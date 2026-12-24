@@ -1,0 +1,10 @@
+{
+  "name": "Mill Harvest",
+  "short_name": "Mill Harvest",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2a211b",
+  "theme_color": "#5c422c",
+  "description": "Jeu incrémental de ferme Néo-Pixel Art mobile-first."
+}
