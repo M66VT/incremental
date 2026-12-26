@@ -1,3 +1,7 @@
+/**
+ * Save persistence, JSON import/export, schema migrations (v4 → v11),
+ * and defensive sanitization/clamping of all upgrade levels and player settings.
+ */
 import {
   ALMANAC_UPGRADES,
   AMBER_UPGRADES,

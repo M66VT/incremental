@@ -1,3 +1,7 @@
+/**
+ * Public barrel for the pure game simulation engine (strict L0 → L6 DAG under `./simulation/`).
+ * UI and canvas modules should import selectors and actions from here rather than deep submodules.
+ */
 export {
   addPlayerXp,
   addResource,

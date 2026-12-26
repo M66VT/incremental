@@ -1,62 +1,52 @@
-# Mill Harvest — Plan Technique & Roadmap Game Design
+# Mill Harvest (L’Épi d’Ambre) — Plan Technique & Roadmap Game Design
 
-Ce document suit les améliorations réalisées, le plan de découpage architectural et les prochaines évolutions Game Design / Qualité.
+Ce document suit les améliorations réalisées, l’architecture en place et les prochaines évolutions Game Design / Qualité.
 
 ---
 
-## 1. Correctifs & améliorations déjà livrés
+## 1. Correctifs & améliorations livrés
 
 - **UI & Ergonomie** :
   - Correction de la collision visuelle en bas à gauche entre le bouton `Zone de clic` et les pilules terrain/palier/élan (`WaveRail.tsx` / `FarmCanvas.tsx`).
-  - Correction de la documentation en jeu du bonus annuel (`+4 %` au lieu de `+10 %` dans `SeasonsScreen.tsx`).
-  - Masquage des boutons de debug *Test hors-ligne* derrière `import.meta.env.DEV` (`SettingsScreen.tsx`).
-  - Ajout d'un **guide d'onboarding doux en 4 étapes** (`OnboardingGuide.tsx`), auto-masqué après les premiers jalons ou via un clic.
-  - Ajout de **raccourcis clavier desktop** (`↑`/`↓`, `1`/`2`, `M`, `Échap`, `A`, `Z`) documentés dans les réglages.
+  - Unification des formules affichées (Rosée, Herbier, Tranchant d’Ambre, bonus annuel) sur une source de vérité moteur unique.
+  - Correction du pulse SVG de l’Obélisque et nettoyage des timers au démontage.
+  - Guide d’onboarding doux en 4 étapes (`OnboardingGuide.tsx`) + raccourcis clavier desktop (`useGameKeyboardShortcuts.ts`).
+  - Factorisation UI complète via `src/ui/shared/` (`UpgradeStrip`, `SubTabBar`, `CostItemList`, `StickyActionBar`, `ConfirmActionPanel`, `ProgressBar`, `useBuyPop`) et découpage de `App.tsx`, `MenuOverlay.tsx` et des écrans d’onglets les plus longs.
 - **Équilibrage & Moteur** :
-  - Garde-fou sur `Maîtrise Temps` (`calendar_mastery`) : impossible d'enchaîner *Hiver → Hiver*, et la Nouvelle Année (Solstice) requiert bien un cycle complet de **4 saisons** (`seasonsCompletedThisYear`).
-  - Amélioration de `simulateOffline` : les récoltes d'abeilles alimentent désormais les créneaux du Moulin en `autoLoop`, avec prise en compte de la Bruine Auto (`auto_sprinkler`) et de la repousse printanière.
-  - Extension de `formatNumber` jusqu'aux très grands nombres (`Qa`, `Qi`, `Sx`, `Sp`, `Oc` + notation scientifique).
-  - Nettoyage de types obsolètes (`menuLayout`, `'sprinkler'` dans `HelperState`).
-- **Performance & PWA** :
-  - Chargement paresseux (`React.lazy` + `Suspense`) des 11 écrans du menu + découpage `manualChunks` dans `vite.config.ts`.
-  - Découplage simulation 10 Hz / rafraîchissement React passif 5 Hz (les actions joueur restent synchronisées instantanément).
-  - Service Worker hors-ligne (`public/sw.js`) + icônes PNG `180×180`, `192×192`, `512×512`.
+  - Découpage complet de `src/engine/` en modules domaines sans dépendance circulaire (`config/*`, `simulation/*` DAG strict L0 → L6, `save.ts` décomposé avec validation/clamping de toutes les cartes d’améliorations).
+  - Typage fort (`CostItem` union discriminée, garde de type `isCropId`, `MenuScreenId` canonique).
+  - Garde-fou sur `Maîtrise Temps` (`calendar_mastery`) et fiabilisation de `simulateOffline` (résonance spéciale, probabilités d’Ambre combinées, pipeline abeilles → moulin `autoLoop`).
+- **Rendu Canvas, Audio & PWA** :
+  - Unification de `PixelPainter`, suppression du code mort et découpage de `FarmRenderer` en couches (`src/canvas/farm/*`), `sprites/*` et `icons/*`.
+  - Cache offscreen pour le décor statique (terrain & palissade) + plafonds sur tous les pools VFX.
+  - Throttling audio/haptique anti-saturation et Service Worker stale-while-revalidate robuste (`public/sw.js`).
+- **Documentation & Workflow** :
+  - Ajout de `README.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md`, versioning SemVer et guide unifié multi-IA (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`).
 
 ---
 
-## 2. Plan de refactoring architectural (prochaine étape)
+## 2. Prochaines pistes techniques
 
-Les fichiers cœur ont atteint une taille importante (`simulation.ts` ~2 900 l., `config.ts` ~1 700 l., `FarmRenderer.ts` ~1 700 l.). Plan de découpage progressif **sans casser les imports existants** (via ré-exports depuis `simulation.ts` et `config.ts`) :
-
-1. **Découpage de `src/engine/` par domaine** :
-   - `engine/stats.ts` : multiplicateurs dérivés (`getScythePower`, `getYieldMultiplier`, `getCritChance`, `getSeasonModifiers`, `getAscensionRankBonuses`).
-   - `engine/waves.ts` : gestion des vagues, paliers, quotas, zones de clic et `interactTile`.
-   - `engine/mill.ts` : file d'attente Moulin, `tickMill`, Atelier permanent (`workshopLevels`).
-   - `engine/market.ts` : rotation des cours, génération/livraison des contrats et contrats dorés.
-   - `engine/prestige.ts` : Ascension, Rangs, cycle des 4 Saisons, Nouvelle Année et Almanach.
-   - `engine/offline.ts` : `simulateOffline` dédié + simulateur d'équilibrage.
-2. **Séparation Rendu / Logique dans `src/canvas/`** :
-   - Extraire le cycle de vie du **Papillon Doré** vers `CurrentRunState` (au lieu d'un état privé dans `FarmRenderer.ts`) pour qu'il soit testable et préservé entre les rechargements.
-   - Découper `FarmRenderer.ts` en couches (`renderEnvironment.ts`, `renderGrid.ts`, `renderEffects.ts`).
-3. **Store UI réactif ciblé** :
-   - Introduire un léger wrapper `useSyncExternalStore` pour que seul le composant abonné (HUD, WaveRail, écran actif) re-rende quand ses valeurs changent.
+- **Séparation Papillon Doré** : migrer l’état du Papillon Doré depuis `FarmLandmarks` vers `CurrentRunState` pour le rendre déterministe, testable et préservé entre rechargements.
+- **Store UI réactif ciblé** : envisager un wrapper `useSyncExternalStore` si la complexité UI grandit encore, afin de limiter les re-renders au strict nécessaire.
+- **Tests E2E / Canvas** : ajouter un smoke test Playwright sur les parcours critiques (onboarding, récolte, moulin, ascension, sauvegarde).
 
 ---
 
 ## 3. Pistes Game Design à explorer
 
 - **Synergies saisonnières plus marquées** :
-  - Ajouter un **objectif de saison** optionnel (ex. *« Récolter 25 plantes géantes en Été »*, *« Moudre 40 fournées en Automne »*) donnant un petit bonus d'Ambre ✦ ou de Graines pour encourager à adapter son style de jeu à chaque saison.
+  - Ajouter un **objectif de saison** optionnel (ex. *« Récolter 25 plantes géantes en Été »*, *« Moudre 40 fournées en Automne »*) donnant un bonus d’Ambre ✦ ou de Graines pour encourager à adapter son style de jeu.
 - **Événements courts actifs** :
-  - *Pluie d'Étoiles* (crépuscule / nuit étoilée) ou *Essaim Doré* : mini-fenêtres de 30s déclenchables ou rares qui récompensent les sessions actives courtes sans pénaliser le jeu idle.
+  - *Pluie d’Étoiles* (crépuscule / nuit étoilée) ou *Essaim Doré* : mini-fenêtres de 30 s récompensant les sessions actives courtes sans pénaliser le jeu idle.
 - **Collection & Complétion** :
-  - Rendre l'Herbier visible plus tôt en aperçu (ex. dès V.25 en mode « Découverte » sans activer les gros multiplicateurs avant V.75, ou en débloquant d'abord uniquement les cartes de Blé/Pommes) pour offrir un fil rouge collectionnable dès le mid-game.
-  - Ajouter une page de **Statistiques de Saison / Records** (meilleur temps vers V.50, total Contrats Dorés, nombre de Saisons Radieuses) dans l'Almanach ou les Options.
+  - Mode « Découverte » de l’Herbier plus tôt (dès V.25) pour offrir un fil rouge collectionnable dès le mid-game.
+  - Page de **Statistiques & Records** (meilleur temps vers V.50, total Contrats Dorés, nombre de Saisons Radieuses).
 - **Audio & Ambiance** :
-  - Ajouter un mode *« Ambiance douce »* optionnel (vent léger / pluie synthétisée Web Audio très discrète selon la météo) avec contrôle de volume séparé des SFX.
+  - Mode *« Ambiance douce »* optionnel (vent léger / pluie synthétisée Web Audio) avec contrôle de volume séparé des SFX.
 - **Confort mobile & accessibilité** :
-  - Contrôler le texte dynamique et l'accessibilité clavier/lecteur d'écran sur les boutons de menu.
-  - Ajouter un rappel discret de sauvegarde/export JSON périodique pour les joueurs sur navigateur privé.
+  - Audit lecteur d’écran / contraste sur les thèmes `parchment`, `oak` et `starlight`.
+  - Rappel discret d’export JSON périodique pour les joueurs en navigation privée.
 
 ---
 
@@ -64,5 +54,5 @@ Les fichiers cœur ont atteint une taille importante (`simulation.ts` ~2 900 l.,
 
 - [x] `tsc -b && vite build` sans erreur ni warning de taille de chunk.
 - [x] Tests unitaires moteur, équilibrage, formatage et migrations de sauvegarde (`vitest run`).
-- [ ] Créer des commits Git propres par thématique pour sécuriser l'historique.
-- [ ] Vérifier manuellement sur mobile réel (iOS Safari + Android Chrome) l'installation PWA, les safe areas et le swipe sur la grille.
+- [x] Historique Git propre par fonctionnalité + versioning SemVer + `CHANGELOG.md`.
+- [ ] Vérifier manuellement sur mobile réel (iOS Safari + Android Chrome) l’installation PWA, les safe areas et le swipe sur la grille.

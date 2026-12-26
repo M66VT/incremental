@@ -1,3 +1,6 @@
+/**
+ * Display formatters for compact numbers (k..Oc + scientific), micro-stat decimals, and durations.
+ */
 const SUFFIXES = ['', 'k', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc'] as const;
 
 export function formatNumber(value: number): string {

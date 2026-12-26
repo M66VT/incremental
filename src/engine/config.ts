@@ -1,3 +1,7 @@
+/**
+ * Public barrel for all static game configuration tables and curves.
+ * Internal cost-curve generators (`./config/costCurves`) are intentionally kept private.
+ */
 export * from './config/constants';
 export * from './config/obelisk';
 export * from './config/seasons';
