@@ -19,8 +19,8 @@ import {
   isWaveWallForPlayer,
 } from '../engine/simulation';
 import type { GameState } from '../engine/types';
-
-const ZONE_LABELS = ['1 case', 'Croix', '3×3', '4×4'] as const;
+import { ProgressBar } from './shared/ProgressBar';
+import { ZONE_TIER_LABELS } from './shared/resourceMeta';
 
 interface WaveRailProps {
   state: GameState;
@@ -145,15 +145,12 @@ export function WaveRail({
             )
           )}
           {atFrontier && (
-            <div
-              className="mt-1 h-1.5 w-full bg-black/25 rounded-full overflow-hidden"
+            <ProgressBar
+              percent={Math.round(unlockPct * 100)}
+              trackClassName="mt-1 h-1.5 w-full bg-black/25 rounded-full overflow-hidden"
+              fillClassName="h-full bg-[#7be362] transition-all"
               title={`${currentRun.waveUnlockProgress}/${effectiveQuota} récoltes pour Vague ${currentRun.maxWaveUnlocked + 1}`}
-            >
-              <div
-                className="h-full bg-[#7be362] transition-all"
-                style={{ width: `${Math.round(unlockPct * 100)}%` }}
-              />
-            </div>
+            />
           )}
         </button>
 
@@ -200,7 +197,7 @@ export function WaveRail({
             className="pointer-events-auto h-7 px-2.5 rounded-xl bg-[#3a2618]/92 hover:bg-[#4d3320] border border-[#d9a441] text-[#fff4d6] text-[11px] font-extrabold inline-flex items-center gap-1 shadow-md active:scale-95 transition"
           >
             <Crosshair className="w-3.5 h-3.5 text-[#ffd24d]" />
-            <span>Zone : {ZONE_LABELS[activeZoneLvl]}</span>
+            <span>Zone : {ZONE_TIER_LABELS[activeZoneLvl]}</span>
           </button>
         )}
 
@@ -208,12 +205,11 @@ export function WaveRail({
           <div className="flex items-center gap-1.5 bg-[#4a210f]/90 border border-[#f59c42] rounded-full px-2.5 py-0.5 text-[10px] font-black text-[#ffe4b8] shadow-sm">
             <Flame className="w-3 h-3 text-[#ff9f38] shrink-0" />
             <span>Élan ×{momentumMult.toFixed(2)}</span>
-            <div className="w-14 h-1.5 bg-black/40 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-[#f59c42] to-[#ffe066]"
-                style={{ width: `${momentumPct}%` }}
-              />
-            </div>
+            <ProgressBar
+              percent={momentumPct}
+              trackClassName="w-14 h-1.5 bg-black/40 rounded-full overflow-hidden"
+              fillClassName="h-full bg-gradient-to-r from-[#f59c42] to-[#ffe066]"
+            />
           </div>
         )}
 

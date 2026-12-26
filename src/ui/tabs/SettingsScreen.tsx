@@ -3,6 +3,7 @@ import { Clock, Copy, Download, Keyboard, RotateCcw, Volume2, VolumeX } from 'lu
 import { formatNumber } from '../../engine/format';
 import { serializeState } from '../../engine/save';
 import type { GameState } from '../../engine/types';
+import { ConfirmActionPanel } from '../shared/ConfirmActionPanel';
 
 interface SettingsScreenProps {
   state: GameState;
@@ -214,25 +215,15 @@ export function SettingsScreen({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-1.5">
-            <button
-              type="button"
-              onClick={() => setConfirmReset(false)}
-              className="min-h-[36px] rounded-lg border-2 border-[#cbb187] bg-[#efe2c8] text-[#3a2618] text-xs font-extrabold"
-            >
-              Annuler
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setConfirmReset(false);
-                onResetSave();
-              }}
-              className="min-h-[36px] rounded-lg border-2 border-[#7a1e18] bg-[#c9382e] text-white text-xs font-black"
-            >
-              Confirmer Reset
-            </button>
-          </div>
+          <ConfirmActionPanel
+            tone="danger"
+            confirmLabel="Confirmer Reset"
+            onCancel={() => setConfirmReset(false)}
+            onConfirm={() => {
+              setConfirmReset(false);
+              onResetSave();
+            }}
+          />
         )}
       </section>
     </div>

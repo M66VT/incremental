@@ -3,12 +3,9 @@ import {
   CloudRain,
   Coins,
   Compass,
-  Flower2,
   Gem,
-  Leaf,
   Settings,
   Shield,
-  Snowflake,
   Sparkles,
   Sprout,
   Sun,
@@ -29,18 +26,13 @@ import {
   isObeliskChallengeReady,
   isWaveMechanicUnlocked,
 } from '../engine/simulation';
-import type { GameState } from '../engine/types';
+import type { GameState, MenuScreenId } from '../engine/types';
+import { ProgressBar } from './shared/ProgressBar';
+import { SeasonGlyph } from './shared/resourceMeta';
 
 interface TopHudProps {
   state: GameState;
-  onOpenSettings: () => void;
-  onJumpToObelisk: () => void;
-  onJumpToFair: () => void;
-  onJumpToMilestones: () => void;
-  onJumpToMarket: () => void;
-  onJumpToAlmanac: () => void;
-  onJumpToAmber: () => void;
-  onJumpToSeasons: () => void;
+  onNavigate: (screen: MenuScreenId) => void;
 }
 
 function useBumpOnIncrease(value: number, disabled: boolean): boolean {
@@ -60,17 +52,7 @@ function useBumpOnIncrease(value: number, disabled: boolean): boolean {
   return bumping;
 }
 
-export function TopHud({
-  state,
-  onOpenSettings,
-  onJumpToObelisk,
-  onJumpToFair,
-  onJumpToMilestones,
-  onJumpToMarket,
-  onJumpToAlmanac,
-  onJumpToAmber,
-  onJumpToSeasons,
-}: TopHudProps) {
+export function TopHud({ state, onNavigate }: TopHudProps) {
   const { currentRun, allRun } = state;
   const reduced = state.settings.reducedMotion;
   const activeCrop = CROPS[getWaveStats(currentRun.currentWave).cropId];
@@ -78,14 +60,6 @@ export function TopHud({
   const weather = WEATHERS[getWeather(state)];
   const activeCalSeason = getActiveCalendarSeason(allRun);
   const calSeasonCfg = activeCalSeason ? CALENDAR_SEASONS[activeCalSeason] : null;
-  const CalSeasonIcon =
-    activeCalSeason === 'spring'
-      ? Flower2
-      : activeCalSeason === 'summer'
-        ? Sun
-        : activeCalSeason === 'autumn'
-          ? Leaf
-          : Snowflake;
   const nextFairId = getNextFair(allRun);
   const nextFair = nextFairId ? FAIRS[nextFairId] : null;
   const nextMilestone = getNextWaveMilestone(state);
@@ -126,7 +100,7 @@ export function TopHud({
           {(marketUnlocked || currentRun.coins > 0) && (
             <button
               type="button"
-              onClick={onJumpToMarket}
+              onClick={() => onNavigate(marketUnlocked ? 'market' : 'bench')}
               className={`flex items-center gap-1 bg-[#432e1e] hover:bg-[#523825] border border-[#7d5b3e] rounded-lg px-2 py-1 text-xs font-bold tabular-nums active:scale-95 transition ${
                 coinsBump ? 'animate-hud-bump border-[#f4c84b]' : ''
               }`}
@@ -139,7 +113,7 @@ export function TopHud({
 
           <button
             type="button"
-            onClick={marketUnlocked ? onJumpToMarket : onJumpToObelisk}
+            onClick={() => onNavigate(marketUnlocked ? 'market' : 'obelisk')}
             className={`flex items-center gap-1 bg-[#432e1e] hover:bg-[#523825] border border-[#7d5b3e] rounded-lg px-2 py-1 text-xs font-bold tabular-nums active:scale-95 transition ${
               cropBump ? 'animate-hud-bump border-[#b8f08f]' : ''
             }`}
@@ -152,7 +126,7 @@ export function TopHud({
           {(allRun.solarAmber > 0 || allRun.totalLifetimeAmber > 0) && (
             <button
               type="button"
-              onClick={onJumpToAmber}
+              onClick={() => onNavigate('amber')}
               className={`flex items-center gap-1 bg-[#5e310c] hover:bg-[#733d10] border border-[#e89f2c] rounded-lg px-2 py-1 text-xs font-bold tabular-nums text-[#ffe9a8] active:scale-95 transition ${
                 amberBump ? 'animate-hud-bump border-[#fff2b2]' : ''
               }`}
@@ -166,7 +140,7 @@ export function TopHud({
           {allRun.ancestralSeeds > 0 && (
             <button
               type="button"
-              onClick={onJumpToAlmanac}
+              onClick={() => onNavigate('almanac')}
               className={`flex items-center gap-1 bg-[#4a2b61] hover:bg-[#5c3678] border border-[#a978cc] rounded-lg px-2 py-1 text-xs font-bold tabular-nums text-[#f0dcff] active:scale-95 transition ${
                 seedsBump ? 'animate-hud-bump border-[#f0dcff]' : ''
               }`}
@@ -189,10 +163,10 @@ export function TopHud({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {calSeasonCfg ? (
+          {calSeasonCfg && activeCalSeason ? (
             <button
               type="button"
-              onClick={onJumpToSeasons}
+              onClick={() => onNavigate('seasons')}
               className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-extrabold active:scale-95 transition border ${
                 allRun.isRadiantSeason
                   ? 'bg-[#5c3c0c] border-[#ffd447] text-[#fff2b2]'
@@ -200,7 +174,8 @@ export function TopHud({
               }`}
               title={`${calSeasonCfg.name} • An ${allRun.year}`}
             >
-              <CalSeasonIcon
+              <SeasonGlyph
+                id={activeCalSeason}
                 className="w-3.5 h-3.5 shrink-0"
                 style={{ color: calSeasonCfg.accentColor }}
                 aria-hidden="true"
@@ -222,7 +197,7 @@ export function TopHud({
 
           <button
             type="button"
-            onClick={onOpenSettings}
+            onClick={() => onNavigate('settings')}
             aria-label="Réglages et accessibilité"
             className="w-9 h-9 flex items-center justify-center rounded-lg bg-[#432e1e] border border-[#7d5b3e] hover:bg-[#6e4e35] active:scale-95 transition"
           >
@@ -249,19 +224,18 @@ export function TopHud({
                 {formatNumber(allRun.playerXp)}/{formatNumber(xpRequired)}
               </span>
             </div>
-            <div className="h-1.5 bg-[#140b06] rounded-full overflow-hidden border border-[#4a3220]">
-              <div
-                className="h-full bg-gradient-to-r from-[#58b839] to-[#9ef578] transition-all duration-300"
-                style={{ width: `${Math.round(xpRatio * 100)}%` }}
-              />
-            </div>
+            <ProgressBar
+              percent={Math.round(xpRatio * 100)}
+              trackClassName="h-1.5 bg-[#140b06] rounded-full overflow-hidden border border-[#4a3220]"
+              fillClassName="h-full bg-gradient-to-r from-[#58b839] to-[#9ef578] transition-all duration-300"
+            />
           </div>
         </div>
 
         {nextObelisk && (
           <button
             type="button"
-            onClick={onJumpToObelisk}
+            onClick={() => onNavigate('obelisk')}
             className={`shrink-0 flex items-center gap-1 rounded-lg px-2 py-1 border text-[10px] font-black transition active:scale-95 ${
               obeliskReady
                 ? `bg-[#2f5c23] hover:bg-[#3a702b] border-[#8ff578] text-[#e8ffd9] ${reduced ? '' : 'btn-shimmer'}`
@@ -277,7 +251,7 @@ export function TopHud({
         {fairsUnlocked && (
           <button
             type="button"
-            onClick={onJumpToFair}
+            onClick={() => onNavigate(fairsUnlocked ? 'fairs' : 'obelisk')}
             className={`shrink-0 flex items-center gap-1 bg-[#432e1e] hover:bg-[#4e3624] border rounded-lg px-2 py-1 text-left transition active:scale-[0.98] ${
               fairReady && !reduced ? 'border-[#ffe066] btn-shimmer' : 'border-[#7d5b3e]'
             }`}
@@ -295,7 +269,7 @@ export function TopHud({
         {milestonesUnlocked && (
           <button
             type="button"
-            onClick={onJumpToMilestones}
+            onClick={() => onNavigate(milestonesUnlocked ? 'milestones' : 'obelisk')}
             className="shrink-0 flex items-center gap-1 bg-[#3a5228] hover:bg-[#466331] border border-[#7aa859] rounded-lg px-2 py-1 text-[10px] font-extrabold text-[#e4ffd1] active:scale-95 transition"
           >
             <Compass className="w-3 h-3 text-[#b8f08f] shrink-0" aria-hidden="true" />

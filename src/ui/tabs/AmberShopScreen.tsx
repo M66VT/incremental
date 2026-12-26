@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Check, Gem, Sparkles, Zap } from 'lucide-react';
+import { Gem, Sparkles, Zap } from 'lucide-react';
 import { haptics } from '../../audio/haptics';
 import { AMBER_ORDER, AMBER_UPGRADES, CRYSTALLIZATION_UNLOCK_WAVE } from '../../engine/config';
 import { formatDuration, formatNumber } from '../../engine/format';
@@ -14,6 +13,8 @@ import {
 } from '../../engine/simulation';
 import type { AmberUpgradeId, GameState } from '../../engine/types';
 import { InfoTip } from '../InfoTip';
+import { MaxedUpgradeStrip, UpgradeStrip } from '../shared/UpgradeStrip';
+import { useBuyPop } from '../shared/useBuyPop';
 
 interface AmberShopScreenProps {
   state: GameState;
@@ -78,17 +79,14 @@ export function AmberShopScreen({
   onBuyAmberUpgrade,
   onUseAmberShake,
 }: AmberShopScreenProps) {
-  const [poppedId, setPoppedId] = useState<string | null>(null);
   const { allRun } = state;
   const reduced = state.settings.reducedMotion;
+  const { poppedId, triggerPop } = useBuyPop(reduced);
 
   const triggerBuy = (id: AmberUpgradeId) => {
     onBuyAmberUpgrade(id);
     haptics.special(!reduced);
-    if (!reduced) {
-      setPoppedId(id);
-      window.setTimeout(() => setPoppedId((cur) => (cur === id ? null : cur)), 280);
-    }
+    triggerPop(id);
   };
 
   const giftTimer = getWindGiftRechargeSeconds(allRun);
@@ -171,62 +169,29 @@ export function AmberShopScreen({
         const stat = getAmberTransition(id, level, cfg.maxLevel);
 
         return (
-          <div
+          <UpgradeStrip
             key={id}
-            className={`rounded-lg border-2 p-1 flex items-center gap-1.5 transition ${
-              poppedId === id ? 'animate-buy-pop' : ''
-            } ${
-              affordable
-                ? 'bg-[#7d420c]/95 border-[#ffbe42] shadow-sm'
-                : 'bg-[#4f2b0c]/92 border-[#261304]'
-            }`}
-          >
-            <div className="flex-1 min-w-0 bg-[#170e07]/92 border border-black/60 rounded px-2 py-1 space-y-1">
-              <div className="flex items-center justify-between gap-1.5 leading-none">
-                <div className="text-[11px] font-extrabold text-[#fff4de] truncate">
-                  <span>{cfg.name}</span>
-                  <span className="text-[#a38b6d] mx-1">-</span>
-                  <span className="tabular-nums text-[#e6d2b5]">{stat.cur}</span>
-                  {stat.next && (
-                    <>
-                      <span className="text-[#ffd24d] mx-1">&gt;</span>
-                      <span className="tabular-nums text-[#ffe68a]">{stat.next}</span>
-                    </>
-                  )}
-                </div>
-                <span className="shrink-0 text-[9px] font-bold tabular-nums text-[#ad9779]">
-                  {level}/{cfg.maxLevel}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 text-[10px] leading-none">
-                <span
-                  className={`inline-flex items-center gap-1 font-bold tabular-nums ${
-                    affordable ? 'text-[#ffe699]' : 'text-[#c98b84]'
-                  }`}
-                >
-                  <Gem className="w-3 h-3 text-[#ffc947] shrink-0" />
-                  {formatNumber(allRun.solarAmber)}/{formatNumber(cost)} ✦
-                </span>
-                <span className="text-[9px] font-semibold text-[#c9b293] truncate">
-                  {stat.tag}
-                </span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              disabled={!affordable}
-              onClick={() => triggerBuy(id)}
-              className={`w-[64px] h-[42px] shrink-0 rounded-md border-2 border-b-[3px] text-[11px] font-black transition active:translate-y-0.5 active:border-b-2 active:scale-95 ${
-                affordable
-                  ? 'bg-gradient-to-b from-[#f5b82e] to-[#d48115] border-[#592b05] text-[#2b1404] hover:brightness-110'
-                  : 'bg-[#4f2723] border-[#26110e] text-[#b38984] cursor-not-allowed'
-              }`}
-            >
-              Acheter
-            </button>
-          </div>
+            tone="amber"
+            name={cfg.name}
+            cur={stat.cur}
+            next={stat.next}
+            level={level}
+            maxLevel={cfg.maxLevel}
+            tag={stat.tag}
+            affordable={affordable}
+            popped={poppedId === id}
+            costSlot={
+              <span
+                className={`inline-flex items-center gap-1 font-bold tabular-nums ${
+                  affordable ? 'text-[#ffe699]' : 'text-[#c98b84]'
+                }`}
+              >
+                <Gem className="w-3 h-3 text-[#ffc947] shrink-0" />
+                {formatNumber(allRun.solarAmber)}/{formatNumber(cost)} ✦
+              </span>
+            }
+            onBuy={() => triggerBuy(id)}
+          />
         );
       })}
 
@@ -234,20 +199,7 @@ export function AmberShopScreen({
         const cfg = AMBER_UPGRADES[id];
         const stat = getAmberTransition(id, cfg.maxLevel, cfg.maxLevel);
         return (
-          <div
-            key={id}
-            className="rounded-lg border-2 border-[#3b2009] bg-[#3d210a]/80 px-1.5 py-1 flex items-center gap-1.5 opacity-85"
-          >
-            <div className="flex-1 min-w-0 bg-[#170e07]/80 rounded px-2 py-1 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-[#f2d6a7] truncate">
-                {cfg.name} - {stat.cur}
-              </span>
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-black text-[#8bd45b] shrink-0">
-                <Check className="w-3 h-3" />
-                MAX
-              </span>
-            </div>
-          </div>
+          <MaxedUpgradeStrip key={id} tone="amber" name={cfg.name} cur={stat.cur} />
         );
       })}
     </div>
