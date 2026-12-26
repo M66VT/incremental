@@ -62,7 +62,6 @@ class PixelPainter {
   }
 
   public ellipse(cx: number, cy: number, rx: number, ry: number, color: string): void {
-    this.ctx.fillStyle = color;
     for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
       for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
         const nx = (x - cx) / rx;
@@ -119,16 +118,6 @@ class PixelPainter {
     this.ctx.fillStyle = color;
     for (const [x, y] of toDraw) {
       this.ctx.fillRect(x, y, 1, 1);
-    }
-  }
-
-  public stampGrid(grid: string[], palette: Record<string, string>, ox = 0, oy = 0): void {
-    for (let y = 0; y < grid.length; y++) {
-      const row = grid[y];
-      for (let x = 0; x < row.length; x++) {
-        const col = palette[row[x]];
-        if (col) this.px(ox + x, oy + y, col);
-      }
     }
   }
 }

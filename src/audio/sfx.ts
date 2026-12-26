@@ -1,10 +1,17 @@
 // Lightweight cozy Web Audio API SFX synthesizer (zero external audio files).
 // Produces gentle marimba/droplet/chime feedback that respects user settings.
 
+const THROTTLE_WATER_MS = 75;
+const THROTTLE_HIT_MS = 65;
+const THROTTLE_CRIT_MS = 45;
+const THROTTLE_HARVEST_MS = 60;
+
 class CozySfx {
   private ctx: AudioContext | null = null;
   private lastWaterAt = 0;
   private lastHitAt = 0;
+  private lastCritAt = 0;
+  private lastHarvestAt = 0;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -13,10 +20,14 @@ class CozySfx {
         window.AudioContext ||
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return null;
-      this.ctx = new AudioCtx();
+      try {
+        this.ctx = new AudioCtx();
+      } catch {
+        return null;
+      }
     }
     if (this.ctx.state === 'suspended') {
-      void this.ctx.resume();
+      this.ctx.resume().catch(() => {});
     }
     return this.ctx;
   }
@@ -47,6 +58,10 @@ class CozySfx {
 
     osc.connect(gain);
     gain.connect(ctx.destination);
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+    };
     osc.start(now);
     osc.stop(now + duration + 0.02);
   }
@@ -54,7 +69,7 @@ class CozySfx {
   public water(enabled: boolean): void {
     if (!enabled) return;
     const now = performance.now();
-    if (now - this.lastWaterAt < 75) return;
+    if (now - this.lastWaterAt < THROTTLE_WATER_MS) return;
     this.lastWaterAt = now;
     const base = 460 + Math.random() * 90;
     this.playTone(base, base * 1.45, 0.08, 0.055, 'sine');
@@ -63,8 +78,13 @@ class CozySfx {
   public hit(enabled: boolean, crit: boolean, astral = false): void {
     if (!enabled) return;
     const now = performance.now();
-    if (!crit && !astral && now - this.lastHitAt < 65) return;
-    this.lastHitAt = now;
+    if (crit || astral) {
+      if (now - this.lastCritAt < THROTTLE_CRIT_MS) return;
+      this.lastCritAt = now;
+    } else {
+      if (now - this.lastHitAt < THROTTLE_HIT_MS) return;
+      this.lastHitAt = now;
+    }
     if (astral) {
       this.playTone(660, 1320, 0.16, 0.095, 'triangle');
       this.playTone(990, 1580, 0.18, 0.08, 'sine', 0.05);
@@ -79,6 +99,9 @@ class CozySfx {
 
   public harvest(enabled: boolean, special: boolean): void {
     if (!enabled) return;
+    const now = performance.now();
+    if (now - this.lastHarvestAt < THROTTLE_HARVEST_MS) return;
+    this.lastHarvestAt = now;
     if (special) {
       this.playTone(523.25, 523.25, 0.14, 0.08, 'triangle', 0);
       this.playTone(659.25, 659.25, 0.14, 0.08, 'triangle', 0.05);

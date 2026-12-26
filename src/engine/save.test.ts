@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration, formatNumber } from './format';
+import { formatDecimal, formatDuration, formatNumber } from './format';
 import { deserializeState, serializeState } from './save';
 import {
   buyWorkshopUpgrade,
@@ -30,6 +30,17 @@ describe('formatNumber & formatDuration', () => {
     expect(formatNumber(Number.NaN)).toBe('0');
   });
 
+  it('formats decimal values cleanly across small and large ranges', () => {
+    expect(formatDecimal(0)).toBe('0.00');
+    expect(formatDecimal(0.5)).toBe('0.50');
+    expect(formatDecimal(3.25)).toBe('3.25');
+    expect(formatDecimal(12.4)).toBe('12.4');
+    expect(formatDecimal(99.9)).toBe('99.9');
+    expect(formatDecimal(125.7)).toBe('126');
+    expect(formatDecimal(2500)).toBe('2.50k');
+    expect(formatDecimal(Number.NaN)).toBe('0');
+  });
+
   it('formats durations cleanly across seconds, minutes and hours', () => {
     expect(formatDuration(0)).toBe('0s');
     expect(formatDuration(45)).toBe('45s');
@@ -40,7 +51,7 @@ describe('formatNumber & formatDuration', () => {
   });
 });
 
-describe('Save migration & integrity (v4 -> v10)', () => {
+describe('Save migration & integrity (v4 -> v11)', () => {
   it('rejects corrupt JSON, wrong versions and missing structures safely', () => {
     expect(deserializeState('not-json')).toBeNull();
     expect(deserializeState('{}')).toBeNull();
@@ -172,5 +183,31 @@ describe('Calendar Mastery anti-exploit & Offline bee-to-mill pipeline', () => {
     expect(repSprinkler.cropsGained.wheat ?? 0).toBeGreaterThanOrEqual(
       repBase.cropsGained.wheat ?? 0,
     );
+  });
+
+  it('never produces negative offline amber when giant + golden chances exceed 100%', () => {
+    const state = createInitialState(0);
+    state.allRun.obeliskLevel = 6;
+    state.allRun.highestWaveEver = 50;
+    state.allRun.playerLevel = 30;
+    state.currentRun.crops.wheat = 50_000;
+    state.currentRun.goods.flour = 50_000;
+    state.currentRun.goods.bread = 50_000;
+    state.currentRun.goods.cider = 50_000;
+    state.allRun.completedFairs.push('fair_wheat', 'fair_autumn');
+    for (let i = 0; i < 4; i++) {
+      buyWorkshopUpgrade(state, 'plot_size');
+      buyWorkshopUpgrade(state, 'apiary_hives');
+    }
+    state.allRun.workshopLevels.special_resonance = 6;
+    state.allRun.amberShopLevels.crystallization = 5;
+    state.allRun.amberShopLevels.golden_dew = 10;
+    state.currentRun.benchLevels.giant_compost = 40;
+    state.currentRun.benchLevels.golden_manure = 40;
+    state.currentRun.maxWaveUnlocked = 40;
+    state.currentRun.currentWave = 20;
+
+    const report = simulateOffline(state, 2 * 3600);
+    expect(report.amberGained).toBeGreaterThan(0);
   });
 });

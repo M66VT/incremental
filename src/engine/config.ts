@@ -37,14 +37,15 @@ export const ASCENSION_UNLOCK_WAVE = 8; // Non-linear early Ascension unlock at 
 export const MAX_ACTIVE_ALMANAC_TIER: AlmanacTier = 1; // Only Tier 1 Ascension upgrades are active for now!
 export const CRYSTALLIZATION_UNLOCK_WAVE = 13; // Parallel Solar Amber drops on harvests start at V.13 (Orchard / Fair 1)
 export const HERBARIUM_UNLOCK_WAVE = 75; // Cards / Herbarium endgame unlocks at Wave 75+!
+export const DEW_BASE_YIELD_BONUS = 0.5; // Base +50% harvest yield per Rest Dew charge
 
-export const SEASONS: Record<SeasonId, { id: SeasonId; name: string; meadowTint: string }> = {
-  spring: { id: 'spring', name: 'Printemps', meadowTint: '#75a653' },
-  summer: { id: 'summer', name: 'Été', meadowTint: '#7fa84a' },
-  autumn: { id: 'autumn', name: 'Automne', meadowTint: '#9c8c46' },
-  amber: { id: 'amber', name: 'Ambre', meadowTint: '#9b7b42' },
-  twilight: { id: 'twilight', name: 'Crépuscule', meadowTint: '#65697a' },
-  starlight: { id: 'starlight', name: 'Nuit étoilée', meadowTint: '#3e4c63' },
+export const SEASONS: Record<SeasonId, { name: string }> = {
+  spring: { name: 'Printemps' },
+  summer: { name: 'Été' },
+  autumn: { name: 'Automne' },
+  amber: { name: 'Ambre' },
+  twilight: { name: 'Crépuscule' },
+  starlight: { name: 'Nuit étoilée' },
 };
 
 // Organic centered expansion on the 4x4 grid: 1 -> 2x1 -> 2x2 -> 3x2 -> 3x3 -> 4x3 -> 4x4
@@ -53,7 +54,7 @@ export const PLOT_UNLOCK_ORDER: number[] = [
 ];
 export const PLOT_SIZE_TIERS: number[] = [1, 2, 4, 6, 9, 12, 16];
 
-// Starting wave tiers unlocked via "Sillons Éternels" Almanac upgrade (10 smooth steps!)
+// Starting wave tiers unlocked via "Bornes Anciennes" Almanac upgrade (10 smooth steps!)
 export const STARTING_WAVE_TIERS: number[] = [1, 3, 6, 10, 14, 19, 25, 32, 40, 50, 62];
 
 // Linear 50-step base scythe progression: +2% per level (50 levels = +100%, 1.00 -> 2.00!)
@@ -312,23 +313,19 @@ export const GOOD_CARD_THRESHOLDS = [12, 60, 240, 900] as const;
 export const CARD_TIER_NAMES = ['Non découverte', 'Bronze', 'Argent', 'Or', 'Astrale'] as const;
 export const CARD_YIELD_BONUSES = [0, 0.1, 0.25, 0.5, 0.9] as const;
 export const CARD_DAMAGE_BONUSES = [0, 0.1, 0.25, 0.5, 0.9] as const;
+export const CARD_MILL_SPEED_BONUSES = [0, 0.08, 0.16, 0.28, 0.45] as const;
 
 export interface AscensionRankConfig {
   rank: number;
   title: string;
   requiredWave: number;
-  powerBonus: number; // +25%..+30% per rank
+  powerBonus: number; // +10%..+26% per rank
   yieldBonus: number;
   speedBonus: number; // growth & mill speed
   seedBonus: number;
   bonusWaveSkip: number; // passive wave-skip bonus!
 }
 
-/**
- * Obelisk-style permanent Ascension Ranks (Rang 1 -> Rang 10):
- * Each rank requires reaching a higher wave before ascending, granting permanent multiplicative power,
- * speed and wave-skipping momentum to push further and faster on every run!
- */
 export const CALENDAR_SEASON_ORDER: CalendarSeasonId[] = ['spring', 'summer', 'autumn', 'winter'];
 
 export interface CalendarSeasonConfig {
@@ -338,7 +335,6 @@ export interface CalendarSeasonConfig {
   title: string;
   accentColor: string;
   bgTint: string;
-  unlockAscension: number;
   bullets: string[];
 }
 
@@ -350,7 +346,6 @@ export const CALENDAR_SEASONS: Record<CalendarSeasonId, CalendarSeasonConfig> = 
     title: 'Floraison',
     accentColor: '#78d45b',
     bgTint: '#26451e',
-    unlockAscension: 1,
     bullets: [
       'Pousse +15 % • Arrosage +12 %',
       '10 % repousse immédiate à 50 % après récolte',
@@ -365,7 +360,6 @@ export const CALENDAR_SEASONS: Record<CalendarSeasonId, CalendarSeasonConfig> = 
     title: 'Canicule & Pollinisation',
     accentColor: '#ffd24d',
     bgTint: '#593b0c',
-    unlockAscension: 2,
     bullets: [
       'Papillons 1,4× plus fréquents (+10 % Ambre ✦)',
       'Chance Grosses & Dorées ×1,25',
@@ -380,7 +374,6 @@ export const CALENDAR_SEASONS: Record<CalendarSeasonId, CalendarSeasonConfig> = 
     title: 'Grandes Vendanges',
     accentColor: '#e87d35',
     bgTint: '#52250e',
-    unlockAscension: 3,
     bullets: [
       'Moulin +18 % vitesse • +5 % double fournée',
       'Contrats +15 % Or & +1 Pt bonus (Prime/Royal)',
@@ -395,7 +388,6 @@ export const CALENDAR_SEASONS: Record<CalendarSeasonId, CalendarSeasonConfig> = 
     title: 'Givre & Solstice',
     accentColor: '#7ee6ff',
     bgTint: '#16364d',
-    unlockAscension: 4,
     bullets: [
       'Épreuve : Pousse -10 % • Plants +15 % PV',
       'Cristallisation d’Ambre ✦ ×1,5 • +3 % Crit (×1,1 dmg)',
@@ -606,9 +598,6 @@ export interface CropConfig {
   id: CropId;
   name: string;
   sellPrice: number;
-  baseGrowthSeconds: number;
-  baseHp: number;
-  baseYield: number;
   color: string;
   associatedGood: GoodId;
   unlockWave: number;
@@ -619,9 +608,6 @@ export const CROPS: Record<CropId, CropConfig> = {
     id: 'wheat',
     name: 'Épi de Soleil',
     sellPrice: 2,
-    baseGrowthSeconds: 18,
-    baseHp: 3,
-    baseYield: 1,
     color: '#f0b849',
     associatedGood: 'flour',
     unlockWave: 1,
@@ -630,9 +616,6 @@ export const CROPS: Record<CropId, CropConfig> = {
     id: 'apple',
     name: 'Pomme-Braise',
     sellPrice: 7,
-    baseGrowthSeconds: 34,
-    baseHp: 28,
-    baseYield: 1,
     color: '#e05344',
     associatedGood: 'cider',
     unlockWave: 13,
@@ -641,9 +624,6 @@ export const CROPS: Record<CropId, CropConfig> = {
     id: 'berry',
     name: 'Mûre de Rosée',
     sellPrice: 22,
-    baseGrowthSeconds: 60,
-    baseHp: 180,
-    baseYield: 2,
     color: '#865bb8',
     associatedGood: 'jam',
     unlockWave: 27,
@@ -652,9 +632,6 @@ export const CROPS: Record<CropId, CropConfig> = {
     id: 'pumpkin',
     name: 'Courge-Lanterne',
     sellPrice: 65,
-    baseGrowthSeconds: 120,
-    baseHp: 1600,
-    baseYield: 2,
     color: '#eb802d',
     associatedGood: 'pie',
     unlockWave: 45,
@@ -663,9 +640,6 @@ export const CROPS: Record<CropId, CropConfig> = {
     id: 'lavender',
     name: 'Lavande de Brume',
     sellPrice: 190,
-    baseGrowthSeconds: 190,
-    baseHp: 18000,
-    baseYield: 3,
     color: '#a378d9',
     associatedGood: 'elixir',
     unlockWave: 65,
@@ -674,9 +648,6 @@ export const CROPS: Record<CropId, CropConfig> = {
     id: 'starflower',
     name: 'Lys Astral',
     sellPrice: 580,
-    baseGrowthSeconds: 280,
-    baseHp: 240000,
-    baseYield: 4,
     color: '#5ad2f7',
     associatedGood: 'starlight_nectar',
     unlockWave: 85,
@@ -788,7 +759,6 @@ export const GOOD_ORDER: GoodId[] = [
 export interface FieldConfig {
   id: FieldId;
   name: string;
-  subtitle: string;
   cropId: CropId;
   seasonId: SeasonId;
   minWave: number;
@@ -800,7 +770,6 @@ export const FIELDS: Record<FieldId, FieldConfig> = {
   meadow: {
     id: 'meadow',
     name: 'Val Doré',
-    subtitle: 'Vagues 1 – 12 • Épi de Soleil',
     cropId: 'wheat',
     seasonId: 'spring',
     minWave: 1,
@@ -809,7 +778,6 @@ export const FIELDS: Record<FieldId, FieldConfig> = {
   orchard: {
     id: 'orchard',
     name: 'Verger de Braise',
-    subtitle: 'Vagues 13 – 26 • Pomme-Braise',
     cropId: 'apple',
     seasonId: 'summer',
     minWave: 13,
@@ -818,7 +786,6 @@ export const FIELDS: Record<FieldId, FieldConfig> = {
   apiary: {
     id: 'apiary',
     name: 'Sous-Bois de Rosée',
-    subtitle: 'Vagues 27 – 44 • Mûre de Rosée',
     cropId: 'berry',
     seasonId: 'autumn',
     minWave: 27,
@@ -827,7 +794,6 @@ export const FIELDS: Record<FieldId, FieldConfig> = {
   pumpkin_patch: {
     id: 'pumpkin_patch',
     name: 'Terres aux Lanternes',
-    subtitle: 'Vagues 45 – 64 • Courge-Lanterne',
     cropId: 'pumpkin',
     seasonId: 'amber',
     minWave: 45,
@@ -836,7 +802,6 @@ export const FIELDS: Record<FieldId, FieldConfig> = {
   lavender_hills: {
     id: 'lavender_hills',
     name: 'Coteaux de Brume',
-    subtitle: 'Vagues 65 – 84 • Lavande de Brume',
     cropId: 'lavender',
     seasonId: 'twilight',
     minWave: 65,
@@ -845,7 +810,6 @@ export const FIELDS: Record<FieldId, FieldConfig> = {
   star_garden: {
     id: 'star_garden',
     name: 'Jardin des Constellations',
-    subtitle: 'Vagues 85 – 100 • Lys Astral',
     cropId: 'starflower',
     seasonId: 'starlight',
     minWave: 85,
@@ -1457,7 +1421,6 @@ export interface FairConfig {
   id: FairId;
   order: number;
   name: string;
-  subtitle: string;
   requirements: { goodId: GoodId; amount: number }[];
   rewardSummary: string;
   permanentYieldBonus: number;
@@ -1470,7 +1433,6 @@ export const FAIRS: Record<FairId, FairConfig> = {
     id: 'fair_wheat',
     order: 1,
     name: 'Fête des Gerbes',
-    subtitle: 'Palier 1',
     requirements: [{ goodId: 'flour', amount: 25 }],
     rewardSummary: 'Braise • Cristallisation • Miche & Cidre • +5 Ambre • +20%',
     permanentYieldBonus: 0.2,
@@ -1481,7 +1443,6 @@ export const FAIRS: Record<FairId, FairConfig> = {
     id: 'fair_autumn',
     order: 2,
     name: 'Foire aux Pressoirs',
-    subtitle: 'Palier 2',
     requirements: [
       { goodId: 'flour', amount: 45 },
       { goodId: 'cider', amount: 25 },
@@ -1495,7 +1456,6 @@ export const FAIRS: Record<FairId, FairConfig> = {
     id: 'fair_grand_harvest',
     order: 3,
     name: 'Foire des Lanternes',
-    subtitle: 'Palier 3',
     requirements: [
       { goodId: 'bread', amount: 24 },
       { goodId: 'cider', amount: 35 },
@@ -1510,7 +1470,6 @@ export const FAIRS: Record<FairId, FairConfig> = {
     id: 'fair_twilight',
     order: 4,
     name: 'Veillée des Brumes',
-    subtitle: 'Palier 4',
     requirements: [
       { goodId: 'jam', amount: 30 },
       { goodId: 'pie', amount: 24 },
@@ -1524,7 +1483,6 @@ export const FAIRS: Record<FairId, FairConfig> = {
     id: 'fair_celestial',
     order: 5,
     name: 'Nuit des Constellations',
-    subtitle: 'Palier 5',
     requirements: [
       { goodId: 'pie', amount: 35 },
       { goodId: 'elixir', amount: 25 },

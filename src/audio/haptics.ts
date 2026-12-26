@@ -2,6 +2,7 @@
 
 class MobileHaptics {
   private lastTapAt = 0;
+  private lastStrongAt = 0;
 
   private vibrate(pattern: number | number[], enabled: boolean): void {
     if (!enabled || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
@@ -15,18 +16,27 @@ class MobileHaptics {
   }
 
   public tap(enabled: boolean): void {
+    if (!enabled) return;
     const now = performance.now();
     if (now - this.lastTapAt < 60) return;
     this.lastTapAt = now;
-    this.vibrate(8, enabled);
+    this.vibrate(8, true);
   }
 
   public crit(enabled: boolean): void {
-    this.vibrate([12, 18, 16], enabled);
+    if (!enabled) return;
+    const now = performance.now();
+    if (now - this.lastStrongAt < 80) return;
+    this.lastStrongAt = now;
+    this.vibrate([12, 18, 16], true);
   }
 
   public special(enabled: boolean): void {
-    this.vibrate([14, 24, 22], enabled);
+    if (!enabled) return;
+    const now = performance.now();
+    if (now - this.lastStrongAt < 80) return;
+    this.lastStrongAt = now;
+    this.vibrate([14, 24, 22], true);
   }
 
   public milestone(enabled: boolean): void {

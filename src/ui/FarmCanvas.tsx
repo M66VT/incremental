@@ -4,6 +4,7 @@ import { sfx } from '../audio/sfx';
 import { FarmRenderer } from '../canvas/FarmRenderer';
 import { WAVE_MILESTONE_BY_ID } from '../engine/config';
 import {
+  getDewYieldBonus,
   getMomentumDamageMultiplier,
   isAbundantWave,
   isWaveMechanicUnlocked,
@@ -214,6 +215,7 @@ export function FarmCanvas({
   const isSanctuary = stateRef.current.currentRun.currentWave === 100;
   const momentumPct = Math.round((getMomentumDamageMultiplier(stateRef.current) - 1) * 100);
   const dewCharges = stateRef.current.currentRun.dewCharges;
+  const dewBonusPct = Math.round(getDewYieldBonus(stateRef.current.allRun) * 100);
 
   return (
     <div className="relative flex-1 w-full select-none overflow-hidden touch-none">
@@ -267,7 +269,7 @@ export function FarmCanvas({
         )}
         {dewCharges > 0 && (
           <div className="bg-[#17465e]/92 border border-[#70dcff] text-[#d8f6ff] text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap tabular-nums">
-            💧 Rosée ×{dewCharges} (+50%)
+            💧 Rosée ×{dewCharges} (+{dewBonusPct}%)
           </div>
         )}
       </div>

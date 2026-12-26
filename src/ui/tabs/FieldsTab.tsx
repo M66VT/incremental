@@ -245,13 +245,7 @@ export function FieldsTab({
           const preview = getBenchBulkPreview(state, id, buyMode);
           const stat = getBenchStatTransition(id, level, preview.targetLevel, cfg.maxLevel);
           const btnLabel =
-            buyMode === 1
-              ? 'Acheter'
-              : preview.affordable
-                ? `+${preview.steps}`
-                : buyMode === 'max'
-                  ? 'Max'
-                  : `+${preview.steps}`;
+            buyMode === 1 ? 'Acheter' : buyMode === 'max' && !preview.affordable ? 'Max' : `+${preview.steps}`;
 
           return (
             <div

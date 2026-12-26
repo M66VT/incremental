@@ -285,6 +285,7 @@ export class FarmRenderer {
   private spellBanner: SpellBanner | null = null;
   private shakeTime = 0;
   private treeShake = 0;
+  private lastButterflyCooldownMult = 1;
   private windmillAngle = 0;
   private elapsed = 0;
   private leafSpawnTimer = 0.8;
@@ -453,7 +454,7 @@ export class FarmRenderer {
             maxLife: 0.62,
           });
         }
-        this.texts.push({
+        this.pushText({
           x: cx,
           y: cy - 10,
           vy: -34,
@@ -572,7 +573,7 @@ export class FarmRenderer {
             maxLife: 0.72,
           });
         }
-        this.texts.push({
+        this.pushText({
           x: pt.cx,
           y: pt.cy - 18,
           vy: -36,
@@ -702,7 +703,7 @@ export class FarmRenderer {
         } else if (ev.wave === 85) {
           label = '★ Palier 85 : Jardin des Constellations !';
         }
-        this.texts.push({
+        this.pushText({
           x: cx,
           y: cy,
           vy: -22,
@@ -718,7 +719,7 @@ export class FarmRenderer {
             ? CROPS[ev.resourceId as CropId].name
             : GOODS[ev.resourceId as GoodId].name;
         const cx = this.gridX + (this.tileSize * GRID_SIZE + this.tileGap * (GRID_SIZE - 1)) / 2;
-        this.texts.push({
+        this.pushText({
           x: cx,
           y: this.gridY + 12,
           vy: -22,
@@ -732,7 +733,7 @@ export class FarmRenderer {
         const bx = this.butterfly.x;
         const by = this.butterfly.y;
         this.butterfly.active = false;
-        this.butterfly.cooldown = 42 + Math.random() * 25;
+        this.butterfly.cooldown = (42 + Math.random() * 25) * this.lastButterflyCooldownMult;
         const count = reducedMotion ? 4 : 20;
         for (let i = 0; i < count; i++) {
           this.particles.push({
@@ -746,7 +747,7 @@ export class FarmRenderer {
             maxLife: 0.78,
           });
         }
-        this.texts.push({
+        this.pushText({
           x: bx,
           y: by - 12,
           vy: -36,
@@ -832,7 +833,7 @@ export class FarmRenderer {
           scale: ev.golden || ev.giant ? 1.22 : ev.doubled ? 1.08 : 1,
         });
         if (ev.bonusGoodId) {
-          this.texts.push({
+          this.pushText({
             x: cx,
             y: cy - 28,
             vy: -36,
@@ -858,7 +859,7 @@ export class FarmRenderer {
           : ev.nextIsAbundant
             ? '★ VAGUE ABONDANTE ×2 ! ★'
             : `Moisson +${ev.bonusAmount} !`;
-        this.texts.push({
+        this.pushText({
           x: cx,
           y: cy,
           vy: -30,
@@ -1062,7 +1063,7 @@ export class FarmRenderer {
     ctx.imageSmoothingEnabled = false;
 
     if (this.shakeTime > 0 && !reduced) {
-      const mag = 2.5 * (this.shakeTime / 0.08);
+      const mag = 3.2 * Math.min(1, this.shakeTime / 0.16);
       ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
     }
 
@@ -1272,7 +1273,9 @@ export class FarmRenderer {
           : 'tree_terroir';
     const treeSize = 72;
     const treeShakeOff =
-      this.treeShake > 0 && !reduced ? Math.sin(this.elapsed * 52) * 3.5 * (this.treeShake / 0.42) : 0;
+      this.treeShake > 0 && !reduced
+        ? Math.sin(this.elapsed * 52) * 3.5 * Math.min(1, this.treeShake / 0.42)
+        : 0;
     const treeX = Math.max(4, this.gridX - 18) + Math.round(treeShakeOff);
     const treeY = Math.max(4, this.gridY - 68);
     this.treeRect = { x: treeX, y: treeY, w: treeSize, h: treeSize };
@@ -1891,13 +1894,14 @@ export class FarmRenderer {
     }
 
     // 10b. Golden Butterfly roaming across the farm (unlocked at Obelisk #3 — Stèle d'Ambre!)
+    this.lastButterflyCooldownMult = getButterflyCooldownMultiplier(state.allRun);
     if (state.allRun.obeliskLevel < 3) {
       this.butterfly.active = false;
     } else if (this.butterfly.active) {
       this.butterfly.x += this.butterfly.vx * dt;
       this.butterfly.phase += dt * 4.2;
       this.butterfly.y = this.butterfly.baseY + Math.sin(this.butterfly.phase) * 18;
-      if (!reduced && Math.random() < 0.25) {
+      if (!reduced && Math.random() < Math.min(1, dt * 15)) {
         this.particles.push({
           x: this.butterfly.x,
           y: this.butterfly.y + 4,

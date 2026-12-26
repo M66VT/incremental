@@ -19,6 +19,7 @@ import { CALENDAR_SEASONS, CROPS, FAIRS, WEATHERS, getWaveStats } from '../engin
 import { formatNumber } from '../engine/format';
 import {
   getActiveCalendarSeason,
+  getDewYieldBonus,
   getNextFair,
   getNextObeliskTier,
   getNextWaveMilestone,
@@ -179,7 +180,7 @@ export function TopHud({
           {currentRun.dewCharges > 0 && (
             <div
               className="flex items-center gap-1 bg-[#2b5870] border border-[#6ad1e3] rounded-lg px-2 py-1 text-xs font-bold tabular-nums text-[#d8f6ff]"
-              title="Rosée de repos : +60 %"
+              title={`Rosée de repos : +${Math.round(getDewYieldBonus(allRun) * 100)} %`}
             >
               <Sparkles className="w-3.5 h-3.5 text-[#6ad1e3]" aria-hidden="true" />
               <span>{currentRun.dewCharges}</span>

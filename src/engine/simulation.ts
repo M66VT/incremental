@@ -7,6 +7,7 @@ import {
   BENCH_UPGRADES,
   CALENDAR_SEASON_ORDER,
   CARD_DAMAGE_BONUSES,
+  CARD_MILL_SPEED_BONUSES,
   CARD_YIELD_BONUSES,
   COMPANIONS,
   CONTRACT_REROLL_COOLDOWN_SECONDS,
@@ -16,6 +17,7 @@ import {
   CROP_ORDER,
   CROPS,
   CRYSTALLIZATION_UNLOCK_WAVE,
+  DEW_BASE_YIELD_BONUS,
   FAIR_ORDER,
   FAIRS,
   GOOD_CARD_THRESHOLDS,
@@ -63,7 +65,6 @@ import type {
   CropId,
   CurrentRunState,
   FairId,
-  FieldId,
   GameState,
   GoodId,
   HelperState,
@@ -494,14 +495,6 @@ export function isAlmanacUpgradeVisible(state: GameState, id: AlmanacUpgradeId):
   return true;
 }
 
-export function getCurrentWaveNumber(run: CurrentRunState): number {
-  return run.currentWave;
-}
-
-export function getActiveFieldId(run: CurrentRunState): FieldId {
-  return getWaveStats(run.currentWave).fieldId;
-}
-
 export function isAbundantWave(run: CurrentRunState, eternalSapUnlocked = false): boolean {
   return getWaveStats(run.currentWave, eternalSapUnlocked).isAbundant;
 }
@@ -785,7 +778,7 @@ export function getMillSpeedMultiplier(state: GameState, recipeId?: GoodId): num
   const celestialBonus = isFairCompleted(state.allRun, 'fair_celestial') ? 0.4 : 0;
   const cardBonus =
     recipeId && isHerbariumUnlocked(state)
-      ? [0, 0.08, 0.16, 0.28, 0.45][getResourceCardProgress(state.allRun, recipeId).tier]
+      ? CARD_MILL_SPEED_BONUSES[getResourceCardProgress(state.allRun, recipeId).tier]
       : 0;
   return (
     bench *
@@ -795,6 +788,14 @@ export function getMillSpeedMultiplier(state: GameState, recipeId?: GoodId): num
     (1 + foxBonus + cardBonus + celestialBonus) *
     weather.millMult
   );
+}
+
+/** Bonus yield fraction granted per active Rest Dew charge (base +50%, boosted by Sheepdog). */
+export function getDewYieldBonus(allRun: AllRunState): number {
+  const dogDewBonus = isCompanionUnlocked(allRun, 'sheepdog')
+    ? (allRun.companions.sheepdog.level - 1) * 0.04
+    : 0;
+  return DEW_BASE_YIELD_BONUS + dogDewBonus;
 }
 
 export function getYieldMultiplier(state: GameState, useDew: boolean, cropId?: CropId): number {
@@ -816,10 +817,7 @@ export function getYieldMultiplier(state: GameState, useDew: boolean, cropId?: C
     ? CARD_YIELD_BONUSES[getResourceCardProgress(state.allRun, activeCrop).tier]
     : 0;
 
-  const dogDewBonus = isCompanionUnlocked(state.allRun, 'sheepdog')
-    ? (state.allRun.companions.sheepdog.level - 1) * 0.04
-    : 0;
-  const dewBonus = useDew && state.currentRun.dewCharges > 0 ? 0.5 + dogDewBonus : 0;
+  const dewBonus = useDew && state.currentRun.dewCharges > 0 ? getDewYieldBonus(state.allRun) : 0;
 
   return (
     benchYield *
@@ -992,7 +990,6 @@ function makeContract(
   allRun: AllRunState,
   contractLevels: Record<ContractUpgradeId, number>,
   maxWaveUnlocked: number,
-  _seasonLevel: number,
   crops?: Record<CropId, number>,
   goods?: Record<GoodId, number>,
   rng: () => number = Math.random,
@@ -1105,7 +1102,6 @@ function makeContract(
 export function createInitialMarketState(
   allRun: AllRunState,
   maxWaveUnlocked: number,
-  seasonLevel: number,
   rng: () => number = Math.random,
   contractLevels: Record<ContractUpgradeId, number> = createEmptyContractUpgradeLevels(),
 ): MarketState {
@@ -1125,7 +1121,6 @@ export function createInitialMarketState(
         allRun,
         contractLevels,
         maxWaveUnlocked,
-        seasonLevel,
         undefined,
         undefined,
         rng,
@@ -1207,7 +1202,6 @@ export function fulfillMarketContract(
     state.allRun,
     state.currentRun.contractUpgradeLevels,
     state.currentRun.maxWaveUnlocked,
-    state.currentRun.seasonLevel,
     state.currentRun.crops,
     state.currentRun.goods,
     rng,
@@ -1274,7 +1268,6 @@ export function buyContractUpgrade(
         state.allRun,
         state.currentRun.contractUpgradeLevels,
         state.currentRun.maxWaveUnlocked,
-        state.currentRun.seasonLevel,
         state.currentRun.crops,
         state.currentRun.goods,
         rng,
@@ -1325,7 +1318,6 @@ export function rerollMarketOffers(
           state.allRun,
           state.currentRun.contractUpgradeLevels,
           state.currentRun.maxWaveUnlocked,
-          state.currentRun.seasonLevel,
           state.currentRun.crops,
           state.currentRun.goods,
           rng,
@@ -1489,7 +1481,7 @@ export function createCurrentRunState(allRun: AllRunState): CurrentRunState {
       astral_edge: 0,
     },
     millSlots,
-    market: createInitialMarketState(allRun, startWave, 1),
+    market: createInitialMarketState(allRun, startWave),
     contractPoints: 0,
     contractUpgradeLevels: createEmptyContractUpgradeLevels(),
     autoContractEnabled: true,
@@ -1737,7 +1729,11 @@ function recordLifetimeResource(
     allRun.lifetimeCraftedByGood[id as GoodId] += delta;
   }
   const nextTier = getResourceCardProgress(allRun, id).tier;
-  if (events && nextTier > prevTier && allRun.highestWaveEver >= HERBARIUM_UNLOCK_WAVE) {
+  if (
+    events &&
+    nextTier > prevTier &&
+    (allRun.obeliskLevel >= 7 || allRun.highestWaveEver >= HERBARIUM_UNLOCK_WAVE)
+  ) {
     events.push({ kind: 'card_tier_up', resourceId: id, tier: nextTier });
   }
 }
@@ -1946,7 +1942,6 @@ function harvestTileInternal(
     abundant,
     doubled,
     bonusGoodId,
-    amberDropped: amberDropped > 0 ? amberDropped : undefined,
   });
 
   // Spring signature mechanic: regrow chance sprouts harvested tile straight to 50% immediately!
@@ -2387,12 +2382,7 @@ export function attackObelisk(
   return { dealt, crit, astral, defeated: false };
 }
 
-function tickObeliskFight(
-  state: GameState,
-  dt: number,
-  events: VisualEvent[],
-  _rng: () => number,
-): void {
+function tickObeliskFight(state: GameState, dt: number, events: VisualEvent[]): void {
   const fight = state.currentRun.obeliskFight;
   if (!fight || fight.lastResult !== 'none') return;
 
@@ -2428,7 +2418,7 @@ export function stepSimulation(
   state.weatherClockSeconds += dt;
 
   // 0a. Active Obelisk Boss Fight timer & Bee auto-attacks
-  tickObeliskFight(state, dt, events, rng);
+  tickObeliskFight(state, dt, events);
 
   // 0. Harvest Momentum decay (Wave 40+)
   if (state.currentRun.momentum > 0) {
@@ -2492,7 +2482,7 @@ export function stepSimulation(
     state.currentRun.autoBenchTimer += dt;
     if (state.currentRun.autoBenchTimer >= 1.2) {
       state.currentRun.autoBenchTimer = 0;
-      buyAllAffordableBenchUpgrades(state, events, rng);
+      buyAllAffordableBenchUpgrades(state);
     }
   }
 
@@ -2580,12 +2570,14 @@ export function simulateOffline(
 
       if (totalCropsHarvested > 0) {
         const sanctuaryMult = waveStats.isSanctuary ? 5 : waveStats.isAbundant ? 2 : 1;
+        const goldenChance = getGoldenChance(state);
+        const giantChance = getGiantChance(state);
         const avgMult =
           getYieldMultiplier(state, false, waveStats.cropId) *
           sanctuaryMult *
           (1 + getDoubleHarvestChance(state)) *
-          (1 + getGoldenChance(state) * 3) *
-          (1 + getGiantChance(state) * 2);
+          (1 + goldenChance * (getGoldenMultiplier(state.allRun) - 1)) *
+          (1 + giantChance * (getGiantMultiplier(state.allRun) - 1));
         const gained = Math.max(1, Math.round(totalCropsHarvested * waveStats.baseYield * avgMult));
         state.currentRun.crops[waveStats.cropId] += gained;
         state.currentRun.totalHarvestsThisRun += totalCropsHarvested;
@@ -2602,9 +2594,10 @@ export function simulateOffline(
         }
 
         // Offline Solar Amber Crystallization from bee harvests!
+        const specialChance = Math.min(1, giantChance + goldenChance - giantChance * goldenChance);
         const avgAmberChance =
-          getAmberDropChance(state, false) * (1 - getGiantChance(state) - getGoldenChance(state)) +
-          getAmberDropChance(state, true) * Math.min(1, getGiantChance(state) + getGoldenChance(state));
+          getAmberDropChance(state, false) * (1 - specialChance) +
+          getAmberDropChance(state, true) * specialChance;
         const offlineAmber = Math.floor(totalCropsHarvested * Math.max(0, avgAmberChance));
         if (offlineAmber > 0) {
           addSolarAmber(state.allRun, offlineAmber);
@@ -2628,7 +2621,6 @@ export function simulateOffline(
 
   return {
     elapsedSeconds: clamped,
-    effectiveSeconds,
     cropsGained,
     goodsCrafted,
     dewGranted,
@@ -2907,12 +2899,7 @@ export function getBenchBulkPreview(
   };
 }
 
-export function buyBenchUpgrade(
-  state: GameState,
-  id: BenchUpgradeId,
-  _events: VisualEvent[] = [],
-  _rng: () => number = Math.random,
-): boolean {
+export function buyBenchUpgrade(state: GameState, id: BenchUpgradeId): boolean {
   const cfg = BENCH_UPGRADES[id];
   if (!isBenchUpgradeVisible(state, id)) return false;
   const level = Math.max(0, Math.floor(state.currentRun.benchLevels[id] ?? 0));
@@ -2929,14 +2916,12 @@ export function buyBenchUpgradeBulk(
   state: GameState,
   id: BenchUpgradeId,
   mode: BenchBuyMode,
-  events: VisualEvent[] = [],
-  rng: () => number = Math.random,
 ): number {
   const preview = getBenchBulkPreview(state, id, mode);
   if (!preview.affordable || preview.steps <= 0) return 0;
   let bought = 0;
   for (let i = 0; i < preview.steps; i++) {
-    if (!buyBenchUpgrade(state, id, events, rng)) break;
+    if (!buyBenchUpgrade(state, id)) break;
     bought += 1;
   }
   return bought;
@@ -3013,11 +2998,7 @@ function getBenchUpgradeCostRatio(run: CurrentRunState, costs: CostItem[]): numb
   return worstRatio;
 }
 
-export function buyAllAffordableBenchUpgrades(
-  state: GameState,
-  events: VisualEvent[] = [],
-  rng: () => number = Math.random,
-): BenchUpgradeId[] {
+export function buyAllAffordableBenchUpgrades(state: GameState): BenchUpgradeId[] {
   const bought: BenchUpgradeId[] = [];
   // Iteratively buy the affordable upgrade consuming the smallest fraction of current stock
   let guard = 0;
@@ -3042,7 +3023,7 @@ export function buyAllAffordableBenchUpgrades(
       }
     }
     if (!bestId) break;
-    if (!buyBenchUpgrade(state, bestId, events, rng)) break;
+    if (!buyBenchUpgrade(state, bestId)) break;
     bought.push(bestId);
   }
   return bought;

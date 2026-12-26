@@ -305,7 +305,6 @@ export interface SettingsState {
 
 export interface OfflineReport {
   elapsedSeconds: number;
-  effectiveSeconds: number;
   cropsGained: Partial<Record<CropId, number>>;
   goodsCrafted: Partial<Record<GoodId, number>>;
   dewGranted: number;
@@ -333,7 +332,6 @@ export type VisualEvent =
       abundant: boolean;
       doubled: boolean;
       bonusGoodId?: GoodId;
-      amberDropped?: number;
     }
   | {
       kind: 'wave_clear';

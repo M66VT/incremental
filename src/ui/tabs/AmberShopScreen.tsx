@@ -57,7 +57,11 @@ function getAmberTransition(
     case 'auto_wind_gift':
       return { cur: lvl > 0 ? 'Actif' : 'Inactif', next: isMax ? null : 'Actif', tag: 'Collecte auto Dons' };
     case 'golden_scythe_blessing':
-      return { cur: `+${lvl * 6}%`, next: isMax ? null : `+${(lvl + 1) * 6}%`, tag: 'Dégâts & récolte' };
+      return {
+        cur: `+${lvl * 6}% / +${lvl * 5}%`,
+        next: isMax ? null : `+${(lvl + 1) * 6}% / +${(lvl + 1) * 5}%`,
+        tag: 'Faux / Récolte',
+      };
     case 'golden_dew':
       return { cur: `+${lvl}%`, next: isMax ? null : `+${lvl + 1}%`, tag: 'Dorées ×4 & Grosses ×3' };
     case 'wave_surge':

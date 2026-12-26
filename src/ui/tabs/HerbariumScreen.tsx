@@ -1,6 +1,7 @@
 import { Layers } from 'lucide-react';
 import {
   CARD_DAMAGE_BONUSES,
+  CARD_MILL_SPEED_BONUSES,
   CARD_TIER_NAMES,
   CARD_YIELD_BONUSES,
   CROP_ORDER,
@@ -106,7 +107,7 @@ export function HerbariumScreen({ state }: HerbariumScreenProps) {
             const good = GOODS[id];
             const { count, tier, nextThreshold } = getResourceCardProgress(allRun, id);
             const pct = nextThreshold ? Math.min(1, count / nextThreshold) : 1;
-            const speedPct = [0, 10, 20, 35, 55][tier];
+            const speedPct = Math.round(CARD_MILL_SPEED_BONUSES[tier] * 100);
 
             return (
               <div

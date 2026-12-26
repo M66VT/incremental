@@ -58,10 +58,6 @@
   image-rendering: crisp-edges;
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
 /* Signature "L'Épi d'Ambre" aged walnut + hammered copper bevel HUD bars */
 .wood-bar-top {
   background:

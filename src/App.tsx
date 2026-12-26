@@ -33,6 +33,7 @@ import {
   fulfillAllReadyContracts,
   fulfillMarketContract,
   getAncestralSeedPreview,
+  getDewYieldBonus,
   getEligibleAscensionRank,
   getMaxClickZoneLevel,
   getNextFair,
@@ -137,6 +138,7 @@ export function App() {
   const stateRef = useRef<GameState | null>(null);
   const pendingEventsRef = useRef<VisualEvent[]>([]);
   const toastTimerRef = useRef<number | null>(null);
+  const pendingOfflineRef = useRef<OfflineReport | null>(null);
   const [offlineReport, setOfflineReport] = useState<OfflineReport | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -150,13 +152,23 @@ export function App() {
       if (elapsedSec >= 60) {
         const report = simulateOffline(loaded, elapsedSec);
         loaded.lastSavedAt = Date.now();
-        setTimeout(() => setOfflineReport(report), 0);
+        pendingOfflineRef.current = report;
       }
       stateRef.current = loaded;
     } else {
       stateRef.current = createInitialState();
     }
   }
+
+  useEffect(() => {
+    if (pendingOfflineRef.current) {
+      setOfflineReport(pendingOfflineRef.current);
+      pendingOfflineRef.current = null;
+    }
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const forceUiSync = useCallback(() => {
     setRenderTick((n) => (n + 1) % 1_000_000);
@@ -571,16 +583,13 @@ export function App() {
                     onBuyBench={(id: BenchUpgradeId, mode: BenchBuyMode) => {
                       sfx.uiClick(state.settings.soundEnabled);
                       mutate((s) => {
-                        if (buyBenchUpgradeBulk(s, id, mode, pendingEventsRef.current) > 0) {
+                        if (buyBenchUpgradeBulk(s, id, mode) > 0) {
                           saveToLocalStorage(s);
                         }
                       });
                     }}
                     onBuyAllBench={() => {
-                      const bought = buyAllAffordableBenchUpgrades(
-                        stateRef.current!,
-                        pendingEventsRef.current,
-                      );
+                      const bought = buyAllAffordableBenchUpgrades(stateRef.current!);
                       if (bought.length > 0) {
                         saveToLocalStorage(stateRef.current!);
                         sfx.milestone(stateRef.current!.settings.soundEnabled);
@@ -845,9 +854,12 @@ export function App() {
       </div>
 
       {offlineReport && (
-        <OfflineModal report={offlineReport} onClose={() => setOfflineReport(null)} />
+        <OfflineModal
+          report={offlineReport}
+          dewBonusPct={Math.round(getDewYieldBonus(state.allRun) * 100)}
+          onClose={() => setOfflineReport(null)}
+        />
       )}
     </div>
   );
 }
-export default App;

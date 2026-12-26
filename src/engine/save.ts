@@ -186,7 +186,7 @@ export function deserializeState(raw: string): GameState | null {
               rewardAmber: c.rewardAmber ?? 0,
             })),
           }
-        : createInitialMarketState(mergedAllRun, maxWave, parsed.currentRun.seasonLevel ?? 1);
+        : createInitialMarketState(mergedAllRun, maxWave);
 
     const clampBench = (id: keyof typeof BENCH_UPGRADES, raw: unknown, fallback: number): number => {
       const n = typeof raw === 'number' && Number.isFinite(raw) ? Math.floor(raw) : fallback;

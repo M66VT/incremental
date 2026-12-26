@@ -60,9 +60,11 @@ export function ObeliskScreen({
   onJumpToScreen,
 }: ObeliskScreenProps) {
   const [hits, setHits] = useState<FloatingHit[]>([]);
-  const [shakeTick, setShakeTick] = useState(0);
+  const [isHitPulse, setIsHitPulse] = useState(false);
   const holdingRef = useRef(false);
   const hitIdRef = useRef(1);
+  const hitPulseTimerRef = useRef<number | null>(null);
+  const floatingTimersRef = useRef<Set<number>>(new Set());
   const onAttackRef = useRef(onAttack);
   onAttackRef.current = onAttack;
 
@@ -95,7 +97,12 @@ export function ObeliskScreen({
     }
 
     if (!reduced) {
-      setShakeTick((n) => (n + 1) % 1000);
+      setIsHitPulse(true);
+      if (hitPulseTimerRef.current !== null) window.clearTimeout(hitPulseTimerRef.current);
+      hitPulseTimerRef.current = window.setTimeout(() => {
+        setIsHitPulse(false);
+        hitPulseTimerRef.current = null;
+      }, 70);
       let rx = 50 + (Math.random() - 0.5) * 32;
       let ry = 42 + (Math.random() - 0.5) * 24;
       if (clientX !== undefined && clientY !== undefined && targetEl) {
@@ -116,11 +123,26 @@ export function ObeliskScreen({
         astral: res.astral,
       };
       setHits((prev) => [...prev.slice(-7), hitObj]);
-      window.setTimeout(() => {
+      const timerId = window.setTimeout(() => {
+        floatingTimersRef.current.delete(timerId);
         setHits((prev) => prev.filter((h) => h.id !== id));
       }, 650);
+      floatingTimersRef.current.add(timerId);
     }
   };
+
+  const performHitRef = useRef(performHit);
+  performHitRef.current = performHit;
+
+  // Clean up all pending animation timers on unmount
+  useEffect(() => {
+    const timers = floatingTimersRef.current;
+    return () => {
+      if (hitPulseTimerRef.current !== null) window.clearTimeout(hitPulseTimerRef.current);
+      for (const timerId of timers) window.clearTimeout(timerId);
+      timers.clear();
+    };
+  }, []);
 
   // Hold-to-attack loop while finger/mouse is held down on the monolith
   useEffect(() => {
@@ -130,12 +152,11 @@ export function ObeliskScreen({
     }
     const id = window.setInterval(() => {
       if (holdingRef.current) {
-        performHit();
+        performHitRef.current();
       }
     }, 75);
     return () => window.clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFighting, reduced, sound]);
+  }, [isFighting]);
 
   const hpPct =
     isFighting && fight.maxHp > 0 ? Math.max(0, Math.min(100, (fight.hp / fight.maxHp) * 100)) : 100;
@@ -330,10 +351,9 @@ export function ObeliskScreen({
 
                 {/* Pixel-Art Monolith SVG */}
                 <svg
-                  key={shakeTick}
                   viewBox="0 0 64 80"
                   className={`w-28 h-32 pixelated drop-shadow-[0_8px_12px_rgba(0,0,0,0.65)] transition-transform duration-75 ${
-                    !reduced && shakeTick > 0 ? 'scale-[0.96]' : 'scale-100'
+                    !reduced && isHitPulse ? 'scale-[0.95]' : 'scale-100'
                   }`}
                   shapeRendering="crispEdges"
                 >

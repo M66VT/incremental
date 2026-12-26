@@ -5,10 +5,11 @@ import type { CropId, GoodId, OfflineReport } from '../engine/types';
 
 interface OfflineModalProps {
   report: OfflineReport;
+  dewBonusPct?: number;
   onClose: () => void;
 }
 
-export function OfflineModal({ report, onClose }: OfflineModalProps) {
+export function OfflineModal({ report, dewBonusPct = 50, onClose }: OfflineModalProps) {
   const crops = Object.entries(report.cropsGained) as [CropId, number][];
   const goods = Object.entries(report.goodsCrafted) as [GoodId, number][];
 
@@ -64,13 +65,15 @@ export function OfflineModal({ report, onClose }: OfflineModalProps) {
             <div className="flex items-center gap-1.5 text-[#1d5e78] font-extrabold pt-1">
               <Sparkles className="w-4 h-4 shrink-0" />
               <span>
-                +{report.dewGranted} Rosée de repos (+60 % sur tes prochaines récoltes !)
+                +{report.dewGranted} Rosée de repos (+{dewBonusPct} % sur tes prochaines récoltes !)
               </span>
             </div>
           )}
           {crops.length === 0 &&
             goods.length === 0 &&
             report.chargesRestored === 0 &&
+            report.windGiftsRestored === 0 &&
+            report.amberGained === 0 &&
             report.dewGranted === 0 && (
               <div className="text-[#6e5034]">
                 Tes parcelles ont continué de pousser tranquillement au soleil.
