@@ -60,12 +60,15 @@ class CozySfx {
     this.playTone(base, base * 1.45, 0.08, 0.055, 'sine');
   }
 
-  public hit(enabled: boolean, crit: boolean): void {
+  public hit(enabled: boolean, crit: boolean, astral = false): void {
     if (!enabled) return;
     const now = performance.now();
-    if (!crit && now - this.lastHitAt < 65) return;
+    if (!crit && !astral && now - this.lastHitAt < 65) return;
     this.lastHitAt = now;
-    if (crit) {
+    if (astral) {
+      this.playTone(660, 1320, 0.16, 0.095, 'triangle');
+      this.playTone(990, 1580, 0.18, 0.08, 'sine', 0.05);
+    } else if (crit) {
       this.playTone(540, 820, 0.12, 0.09, 'triangle');
       this.playTone(810, 1080, 0.14, 0.07, 'sine', 0.04);
     } else {

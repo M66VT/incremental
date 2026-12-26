@@ -19,7 +19,7 @@ export function OfflineModal({ report, onClose }: OfflineModalProps) {
       aria-label="Résumé hors-ligne"
       className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
     >
-      <div className="w-full max-w-[360px] bg-[#fcf5e6] border-2 border-[#5c422c] rounded-2xl p-4 shadow-2xl space-y-3">
+      <div className="animate-modal-pop w-full max-w-[360px] bg-[#fcf5e6] border-2 border-[#5c422c] rounded-2xl p-4 shadow-2xl space-y-3">
         <div className="flex items-center gap-2 text-[#4e2f12]">
           <Sunrise className="w-6 h-6 text-[#d98a36]" />
           <div>
@@ -53,6 +53,11 @@ export function OfflineModal({ report, onClose }: OfflineModalProps) {
             <div>
               <span className="font-extrabold text-[#3a2618]">Dons du Vent reçus : </span>+
               {report.windGiftsRestored} panier{report.windGiftsRestored > 1 ? 's' : ''}
+            </div>
+          )}
+          {report.amberGained > 0 && (
+            <div className="font-extrabold text-[#9e5308]">
+              Ambre Solaire récolté : +{formatNumber(report.amberGained)} ✦
             </div>
           )}
           {report.dewGranted > 0 && (

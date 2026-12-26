@@ -3,6 +3,7 @@ import { FAIR_ORDER, FAIRS, GOODS } from '../../engine/config';
 import { formatNumber } from '../../engine/format';
 import { canCompleteFair, isFairCompleted } from '../../engine/simulation';
 import type { FairId, GameState } from '../../engine/types';
+import { InfoTip } from '../InfoTip';
 
 interface FairsScreenProps {
   state: GameState;
@@ -13,11 +14,19 @@ export function FairsScreen({ state, onCompleteFair }: FairsScreenProps) {
   const { currentRun, allRun } = state;
 
   return (
-    <div className="space-y-3 pb-4">
-      <p className="text-xs text-[#6e5034] leading-snug">
-        Les <strong>Foires du Village</strong> sont des paliers <strong>permanents</strong> : une fois
-        validée, une Foire reste acquise à travers toutes tes Nouvelles Années.
-      </p>
+    <div className="space-y-2.5 pb-4">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#6e5034]">
+          Foires ({allRun.completedFairs.length}/{FAIR_ORDER.length})
+        </span>
+        <InfoTip
+          title="Foires du Village"
+          tips={[
+            'Paliers permanents conservés à travers toutes tes Ascensions.',
+            'Chaque Foire débloque des recettes, compagnons, Ambre ✦ et bonus globaux.',
+          ]}
+        />
+      </div>
 
       {FAIR_ORDER.map((fairId, idx) => {
         const fair = FAIRS[fairId];
@@ -29,14 +38,12 @@ export function FairsScreen({ state, onCompleteFair }: FairsScreenProps) {
           return (
             <div
               key={fairId}
-              className="bg-[#dfebd4] border-2 border-[#7aa859] rounded-xl p-3 flex items-start gap-2.5"
+              className="bg-[#dfebd4] border-2 border-[#7aa859] rounded-xl p-2.5 flex items-start gap-2"
             >
-              <CheckCircle2 className="w-5 h-5 text-[#2f541d] shrink-0 mt-0.5" />
-              <div>
-                <div className="text-sm font-black text-[#2f541d]">
-                  {fair.name} — Validée
-                </div>
-                <p className="text-[11px] text-[#3f6b2a] mt-0.5">{fair.rewardSummary}</p>
+              <CheckCircle2 className="w-4 h-4 text-[#2f541d] shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <div className="text-xs font-black text-[#2f541d]">{fair.name}</div>
+                <div className="text-[11px] text-[#3f6b2a]">{fair.rewardSummary}</div>
               </div>
             </div>
           );
@@ -46,13 +53,13 @@ export function FairsScreen({ state, onCompleteFair }: FairsScreenProps) {
           return (
             <div
               key={fairId}
-              className="bg-[#e6d7bd] border-2 border-[#cbb794] rounded-xl p-3 flex items-center gap-2.5 text-[#7a6349]"
+              className="bg-[#e6d7bd] border-2 border-[#cbb794] rounded-xl p-2.5 flex items-center justify-between text-[#7a6349]"
             >
-              <Lock className="w-5 h-5 shrink-0" />
-              <div>
-                <div className="text-sm font-extrabold">{fair.name}</div>
-                <div className="text-[11px]">Valide d’abord la Foire précédente.</div>
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 shrink-0" />
+                <span className="text-xs font-extrabold">{fair.name}</span>
               </div>
+              <span className="text-[10px] font-bold">Palier {fair.order}</span>
             </div>
           );
         }
@@ -60,7 +67,7 @@ export function FairsScreen({ state, onCompleteFair }: FairsScreenProps) {
         return (
           <div
             key={fairId}
-            className="bg-[#fff7e2] border-2 border-[#d19a3b] rounded-xl p-3 space-y-2.5 shadow-sm"
+            className="bg-[#fff7e2] border-2 border-[#d19a3b] rounded-xl p-3 space-y-2 shadow-sm"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
@@ -68,10 +75,12 @@ export function FairsScreen({ state, onCompleteFair }: FairsScreenProps) {
                   <Award className="w-4 h-4 text-[#d18223]" />
                   <span>{fair.name}</span>
                 </div>
-                <p className="text-[11px] text-[#7a5425] mt-0.5">{fair.rewardSummary}</p>
+                <div className="text-[11px] font-semibold text-[#7a5425] mt-0.5">
+                  {fair.rewardSummary}
+                </div>
               </div>
               <span className="text-[10px] font-extrabold uppercase bg-[#f4d48c] text-[#5c390c] rounded-md px-1.5 py-0.5 shrink-0">
-                Palier {fair.order}
+                #{fair.order}
               </span>
             </div>
 
@@ -102,11 +111,9 @@ export function FairsScreen({ state, onCompleteFair }: FairsScreenProps) {
               type="button"
               disabled={!ready}
               onClick={() => onCompleteFair(fairId)}
-              className="w-full min-h-[44px] rounded-xl border-2 border-[#7a4b12] bg-[#e09f3e] text-[#2b1a0c] text-xs font-black disabled:bg-[#e8dabf] disabled:border-[#cbb794] disabled:text-[#8c7558] active:scale-[0.98] transition"
+              className="w-full min-h-[42px] rounded-xl border-2 border-[#7a4b12] bg-[#e09f3e] text-[#2b1a0c] text-xs font-black disabled:bg-[#e8dabf] disabled:border-[#cbb794] disabled:text-[#8c7558] active:scale-[0.98] transition"
             >
-              {ready
-                ? `Livrer & Valider ${fair.name}`
-                : 'Produis les ressources au Moulin'}
+              {ready ? `Valider (+${fair.amberReward} ✦)` : 'Ressources insuffisantes'}
             </button>
           </div>
         );

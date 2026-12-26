@@ -3,19 +3,18 @@ import {
   CARD_DAMAGE_BONUSES,
   CARD_TIER_NAMES,
   CARD_YIELD_BONUSES,
+  CROP_ORDER,
   CROPS,
+  GOOD_ORDER,
   GOODS,
 } from '../../engine/config';
 import { formatNumber } from '../../engine/format';
 import { getResourceCardProgress } from '../../engine/simulation';
-import type { CropId, GameState, GoodId } from '../../engine/types';
+import type { GameState } from '../../engine/types';
 
 interface HerbariumScreenProps {
   state: GameState;
 }
-
-const CROP_IDS: CropId[] = ['wheat', 'apple', 'berry'];
-const GOOD_IDS: GoodId[] = ['flour', 'bread', 'cider', 'jam'];
 
 const TIER_STYLES = [
   'bg-[#e8dcc4] border-[#c4b08e] text-[#7a6349]', // 0: Locked
@@ -28,7 +27,7 @@ const TIER_STYLES = [
 export function HerbariumScreen({ state }: HerbariumScreenProps) {
   const { allRun } = state;
 
-  const unlockedCount = [...CROP_IDS, ...GOOD_IDS].filter(
+  const unlockedCount = [...CROP_ORDER, ...GOOD_ORDER].filter(
     (id) => getResourceCardProgress(allRun, id).tier > 0,
   ).length;
 
@@ -40,17 +39,17 @@ export function HerbariumScreen({ state }: HerbariumScreenProps) {
           <span>Herbier — Cartes de Maîtrise (Permanent)</span>
         </div>
         <span className="text-xs font-black tabular-nums text-[#5c422c]">
-          {unlockedCount} / {CROP_IDS.length + GOOD_IDS.length}
+          {unlockedCount} / {CROP_ORDER.length + GOOD_ORDER.length}
         </span>
       </div>
 
-      {/* Crop Cards */}
+      {/* Crop Cards (6 crops from Wheat to Starflower) */}
       <section className="space-y-2">
         <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#6e5034]">
           Cultures (Récolte &amp; Dégâts de Faux)
         </div>
         <div className="space-y-2">
-          {CROP_IDS.map((id) => {
+          {CROP_ORDER.map((id) => {
             const crop = CROPS[id];
             const { count, tier, nextThreshold } = getResourceCardProgress(allRun, id);
             const pct = nextThreshold ? Math.min(1, count / nextThreshold) : 1;
@@ -77,8 +76,8 @@ export function HerbariumScreen({ state }: HerbariumScreenProps) {
 
                 <div className="text-[11px] font-bold">
                   {tier > 0
-                    ? `Bonus actif : +${yieldPct} % récolte • +${dmgPct} % dégâts sur ${crop.name}`
-                    : `Récolte ${nextThreshold} ${crop.name} au total pour débloquer la carte Bronze`}
+                    ? `+${yieldPct}% réc. • +${dmgPct}% Faux`
+                    : `${formatNumber(count)} / ${nextThreshold} → Bronze`}
                 </div>
 
                 <div className="h-2 bg-black/10 rounded-full overflow-hidden">
@@ -88,8 +87,8 @@ export function HerbariumScreen({ state }: HerbariumScreenProps) {
                   />
                 </div>
                 <div className="text-[10px] font-bold tabular-nums opacity-85">
-                  Total cumulé : {formatNumber(count)}
-                  {nextThreshold ? ` / ${formatNumber(nextThreshold)}` : ' (MAX)'}
+                  {formatNumber(count)}
+                  {nextThreshold ? ` / ${formatNumber(nextThreshold)}` : ' MAX'}
                 </div>
               </div>
             );
@@ -97,13 +96,13 @@ export function HerbariumScreen({ state }: HerbariumScreenProps) {
         </div>
       </section>
 
-      {/* Mill Good Cards */}
+      {/* Mill Good Cards (7 processed goods) */}
       <section className="space-y-2">
         <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#6e5034]">
           Produits du Moulin (Vitesse de recette)
         </div>
         <div className="grid grid-cols-2 gap-2">
-          {GOOD_IDS.map((id) => {
+          {GOOD_ORDER.map((id) => {
             const good = GOODS[id];
             const { count, tier, nextThreshold } = getResourceCardProgress(allRun, id);
             const pct = nextThreshold ? Math.min(1, count / nextThreshold) : 1;

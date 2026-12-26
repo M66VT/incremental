@@ -1,10 +1,30 @@
 {
-  "name": "Mill Harvest",
-  "short_name": "Mill Harvest",
+  "name": "L’Épi d’Ambre",
+  "short_name": "Épi d’Ambre",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#2a211b",
-  "theme_color": "#5c422c",
-  "description": "Jeu incrémental de ferme Néo-Pixel Art mobile-first."
+  "background_color": "#4a2d1b",
+  "theme_color": "#4a2d1b",
+  "description": "Jeu incrémental de moisson Néo-Pixel Art mobile-first.",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

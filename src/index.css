@@ -4,13 +4,53 @@
   html,
   body,
   #root {
-    height: 100%;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
     margin: 0;
     padding: 0;
+    overflow: hidden;
     overscroll-behavior: none;
-    touch-action: manipulation;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
     font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI', system-ui, sans-serif;
   }
+
+  button,
+  canvas,
+  svg,
+  img {
+    touch-action: none;
+  }
+
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+    touch-action: auto;
+  }
+}
+
+.mobile-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+.mobile-scroll button,
+.mobile-scroll div,
+.mobile-scroll section {
+  touch-action: pan-y;
+}
+
+.mobile-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 .pixelated {
@@ -20,4 +60,221 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Signature "L'Épi d'Ambre" aged walnut + hammered copper bevel HUD bars */
+.wood-bar-top {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 214, 150, 0.03) 0 18px,
+      rgba(20, 10, 4, 0.05) 18px 36px
+    ),
+    linear-gradient(180deg, #593822 0%, #442918 65%, #382012 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 222, 158, 0.28),
+    inset 0 -1px 0 rgba(217, 138, 54, 0.32),
+    0 4px 12px rgba(18, 9, 4, 0.45);
+}
+
+.wood-bar-bottom {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 214, 150, 0.03) 0 18px,
+      rgba(20, 10, 4, 0.05) 18px 36px
+    ),
+    linear-gradient(180deg, #54341f 0%, #3d2414 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 178, 86, 0.35),
+    0 -4px 12px rgba(18, 9, 4, 0.42);
+}
+
+/* --- Juicy Mobile Animations --- */
+
+@keyframes gentle-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes page-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes subpage-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tile-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.82) translateY(8px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.04) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes modal-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes toast-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes hud-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.13);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes buy-pop {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(120, 210, 80, 0.65);
+  }
+  35% {
+    transform: scale(1.035);
+    box-shadow: 0 0 0 6px rgba(120, 210, 80, 0.25);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(120, 210, 80, 0);
+  }
+}
+
+@keyframes badge-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(91, 212, 70, 0.65);
+  }
+  60% {
+    box-shadow: 0 0 0 6px rgba(91, 212, 70, 0);
+  }
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-gentle-bob {
+  animation: gentle-bob 2.2s ease-in-out infinite;
+}
+
+.animate-page-enter {
+  animation: page-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-subpage-enter {
+  animation: subpage-enter 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-tile-pop {
+  animation: tile-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-modal-pop {
+  animation: modal-pop 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-toast-pop {
+  animation: toast-pop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hud-bump {
+  animation: hud-bump 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-buy-pop {
+  animation: buy-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-badge-ring {
+  animation: badge-ring 2s ease-out infinite;
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-120%);
+  animation: shimmer-sweep 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gentle-bob,
+  .animate-page-enter,
+  .animate-subpage-enter,
+  .animate-tile-pop,
+  .animate-modal-pop,
+  .animate-toast-pop,
+  .animate-hud-bump,
+  .animate-buy-pop,
+  .animate-badge-ring,
+  .btn-shimmer::after {
+    animation: none !important;
+  }
 }

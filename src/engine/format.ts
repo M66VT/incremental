@@ -1,16 +1,32 @@
+const SUFFIXES = ['', 'k', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc'] as const;
+
 export function formatNumber(value: number): string {
-  const n = Math.floor(value);
-  if (n < 1000) return String(n);
-  if (n < 1_000_000) {
-    const k = n / 1000;
-    return `${k >= 100 ? k.toFixed(0) : k >= 10 ? k.toFixed(1) : k.toFixed(2)}k`;
+  if (!Number.isFinite(value)) return '0';
+  const sign = value < 0 ? '-' : '';
+  const n = Math.floor(Math.abs(value));
+  if (n < 1000) return `${sign}${n}`;
+
+  const tier = Math.floor(Math.log10(n) / 3);
+  if (tier >= SUFFIXES.length) {
+    return `${sign}${n.toExponential(2).replace('+', '')}`;
   }
-  if (n < 1_000_000_000) {
-    const m = n / 1_000_000;
-    return `${m >= 100 ? m.toFixed(0) : m >= 10 ? m.toFixed(1) : m.toFixed(2)}M`;
-  }
-  const b = n / 1_000_000_000;
-  return `${b.toFixed(2)}B`;
+  const scaled = n / Math.pow(1000, tier);
+  const formatted =
+    scaled >= 100 ? scaled.toFixed(0) : scaled >= 10 ? scaled.toFixed(1) : scaled.toFixed(2);
+  return `${sign}${formatted}${SUFFIXES[tier]}`;
+}
+
+/**
+ * Crisp decimal formatter for linear micro-stats (e.g. 1.00 -> 1.02 -> 2.00 -> 14.5 -> 1.25k)
+ * so every +2% upgrade visibly increments the stat!
+ */
+export function formatDecimal(value: number): string {
+  if (!Number.isFinite(value)) return '0';
+  const abs = Math.abs(value);
+  if (abs >= 1000) return formatNumber(value);
+  if (abs >= 100) return String(Math.round(value));
+  if (abs >= 10) return value.toFixed(1);
+  return value.toFixed(2);
 }
 
 export function formatDuration(seconds: number): string {
