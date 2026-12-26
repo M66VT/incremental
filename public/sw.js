@@ -1,4 +1,4 @@
-const CACHE_NAME = 'epi-ambre-v1';
+const CACHE_NAME = 'epi-ambre-v0.2.0';
 const PRECACHE_URLS = [
   '/',
   '/index.html',

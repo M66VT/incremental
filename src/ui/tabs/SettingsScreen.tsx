@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Clock, Copy, Download, Keyboard, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { SAVE_VERSION } from '../../engine/config';
 import { formatNumber } from '../../engine/format';
 import { serializeState } from '../../engine/save';
 import type { GameState } from '../../engine/types';
@@ -226,6 +227,10 @@ export function SettingsScreen({
           />
         )}
       </section>
+
+      <div className="text-center text-[10px] font-bold text-[#7d6245]/80 tabular-nums pt-1">
+        L’Épi d’Ambre v{__APP_VERSION__} • Sauvegarde v{SAVE_VERSION}
+      </div>
     </div>
   );
 }
