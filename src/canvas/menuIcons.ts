@@ -1,10 +1,9 @@
 // Dedicated 24x24 Neo-Pixel Art menu emblems for Mill Harvest.
 // Each button in the full-page Obelisk-style Menu Hub has its own unique, high-personality icon.
 
-import type { BenchUpgradeId, WorkshopUpgradeId } from '../engine/types';
-import type { MenuScreenId } from '../ui/MenuOverlay';
+import type { BenchUpgradeId, MenuIconId, WorkshopUpgradeId } from '../engine/types';
 
-export type MenuIconId = Exclude<MenuScreenId, 'hub'>;
+export type { MenuIconId };
 
 const iconDataUrlCache = new Map<MenuIconId, string>();
 const benchIconCache = new Map<BenchUpgradeId, string>();

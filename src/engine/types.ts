@@ -12,6 +12,23 @@ export type SeasonId = 'spring' | 'summer' | 'autumn' | 'amber' | 'twilight' | '
 export type CalendarSeasonId = 'spring' | 'summer' | 'autumn' | 'winter';
 export type CompanionId = 'bee_queen' | 'sheepdog' | 'mill_fox' | 'night_owl';
 
+export type MenuScreenId =
+  | 'hub'
+  | 'bench'
+  | 'mill'
+  | 'market'
+  | 'milestones'
+  | 'fairs'
+  | 'almanac'
+  | 'herbarium'
+  | 'prestige'
+  | 'amber'
+  | 'seasons'
+  | 'obelisk'
+  | 'settings';
+
+export type MenuIconId = Exclude<MenuScreenId, 'hub'>;
+
 export type YearUpgradeId =
   | 'spring_bloom'
   | 'summer_solstice'
@@ -22,11 +39,11 @@ export type YearUpgradeId =
   | 'radiant_seasons'
   | 'calendar_mastery';
 
-export interface CostItem {
-  kind: 'coins' | 'crop' | 'good';
-  id?: ResourceId;
-  amount: number;
-}
+/** Single resource or currency cost entry for Bench and Mill Atelier upgrades. */
+export type CostItem =
+  | { kind: 'coins'; amount: number }
+  | { kind: 'crop'; id: CropId; amount: number }
+  | { kind: 'good'; id: GoodId; amount: number };
 
 export type FieldId =
   | 'meadow'
@@ -163,8 +180,8 @@ export interface TileState {
 export interface HelperState {
   id: string;
   kind: 'bee';
-  x: number; // grid coords 0..4
-  y: number; // grid coords 0..4
+  x: number; // grid coords 0.5..3.5
+  y: number; // grid coords 0.5..3.5
   targetIndex: number | null;
   actionCooldown: number;
 }
@@ -189,11 +206,11 @@ export interface MarketContract {
   amount: number;
   rewardCoins: number;
   rewardXp: number;
-  rewardPoints: number; // Permanent Contract Points (Obelisk style!)
+  rewardPoints: number; // Seasonal Contract Points (reset on Ascension)
   rewardSeeds: number; // Rare bonus Ancestral Seeds on royal contracts
-  rewardAmber: number; // Bonus Solar Amber on Golden contracts!
+  rewardAmber: number; // Bonus Solar Amber on Golden contracts
   rarity: 'common' | 'choice' | 'royal';
-  golden?: boolean; // Obelisk-style Golden Contract (x3 rewards + Amber!)
+  golden?: boolean; // Obelisk-style Golden Contract (x3 rewards + Amber)
 }
 
 export interface MarketState {
@@ -227,6 +244,10 @@ export interface WindGiftReward {
   label: string;
 }
 
+/**
+ * Per-season run state reset on Ascension (except crafted goods, active mill slots,
+ * and existing contract scaling, which persist into the next season).
+ */
 export interface CurrentRunState {
   currentWave: number; // 1..100
   maxWaveUnlocked: number;
@@ -241,14 +262,14 @@ export interface CurrentRunState {
   benchLevels: Record<BenchUpgradeId, number>;
   millSlots: MillSlotState[];
   market: MarketState;
-  contractPoints: number; // Seasonal Contract Points (reset on Ascension!)
-  contractUpgradeLevels: Record<ContractUpgradeId, number>; // Seasonal Contract Upgrades (reset on Ascension!)
+  contractPoints: number; // Seasonal Contract Points (reset on Ascension)
+  contractUpgradeLevels: Record<ContractUpgradeId, number>; // Seasonal Contract Upgrades (reset on Ascension)
   autoContractEnabled: boolean; // Toggle for seasonal Auto-Deliver upgrade
   seasonLevel: number;
   seasonXp: number;
   dewCharges: number; // Resting Dew bonus harvests on return
   totalHarvestsThisRun: number;
-  momentum: number; // 0..100 active Harvest Momentum gauge (unlocked at Wave 40)
+  momentum: number; // 0..100 active Harvest Momentum gauge (unlocked at Wave 35)
   momentumDecayTimer: number; // seconds since last active harvest
   sprinklerTimer: number; // seconds accumulated toward next permanent Auto-Sprinkler bloom
   autoBenchTimer: number; // seconds accumulated toward next Auto-Bench buy pass
@@ -256,27 +277,31 @@ export interface CurrentRunState {
   obeliskFight: ObeliskFightState | null;
 }
 
+/**
+ * Permanent cross-Ascension progression state: farmer level, Obelisk tech tiers,
+ * 4-season calendar, meta currencies, Mill Atelier, Almanac, Amber Shop, and lifetime stats.
+ */
 export interface AllRunState {
-  playerLevel: number; // Global Obelisk-style Farmer Level (persists across Ascensions!)
+  playerLevel: number; // Global Obelisk-style Farmer Level (persists across Ascensions)
   playerXp: number;
-  obeliskLevel: number; // Defeated Obelisk Bosses (0..10), unlocks Tech Tiers permanently!
+  obeliskLevel: number; // Defeated Obelisk Bosses (0..10), unlocks Tech Tiers permanently
   year: number;
-  calendarSeason: CalendarSeasonId; // Active 4-Season cycle (activates from Ascension 1!)
-  seasonsCompletedThisYear: number; // 0..3 seasons finished in current year (New Year requires 4 seasons!)
-  isRadiantSeason: boolean; // Rare Radiant Season (positive seasonal bonuses x1.5!)
+  calendarSeason: CalendarSeasonId; // Active 4-Season cycle (activates from Ascension 1)
+  seasonsCompletedThisYear: number; // 0..3 seasons finished in current year (New Year requires 4 seasons)
+  isRadiantSeason: boolean; // Rare Radiant Season (positive seasonal bonuses x1.5)
   preferredNextSeason: CalendarSeasonId | null; // Optional next season lock (via Calendar Mastery)
-  yearRings: number; // Currency earned on every New Year (finishing Winter) for Year Upgrades!
+  yearRings: number; // Currency earned on every New Year (finishing Winter) for Year Upgrades
   totalLifetimeYearRings: number;
   ascensionRank: number; // Obelisk-style permanent Ascension Rank (0..10)
   totalAscensions: number;
   ancestralSeeds: number;
-  solarAmber: number; // Premium-style time currency (Obelisk Gems equivalent!)
+  solarAmber: number; // Premium-style time currency (Obelisk Gems equivalent)
   totalLifetimeAmber: number;
   highestWaveEver: number;
   sanctuary100Cleared: boolean;
   completedFairs: FairId[];
-  workshopLevels: Record<WorkshopUpgradeId, number>; // Permanent Mill Atelier upgrades!
-  yearUpgradeLevels: Record<YearUpgradeId, number>; // Permanent Year Upgrades bought with Year Rings!
+  workshopLevels: Record<WorkshopUpgradeId, number>; // Permanent Mill Atelier upgrades
+  yearUpgradeLevels: Record<YearUpgradeId, number>; // Permanent Year Upgrades bought with Year Rings
   autoBenchEnabled: boolean; // Toggle for permanent Auto-Établi QoL upgrade
   almanacLevels: Record<AlmanacUpgradeId, number>;
   amberShopLevels: Record<AmberUpgradeId, number>;
@@ -313,6 +338,7 @@ export interface OfflineReport {
   amberGained: number;
 }
 
+/** Transient UI/canvas feedback events emitted by simulation actions and ticks. */
 export type VisualEvent =
   | { kind: 'water'; tileIndex: number; amount: number; tag?: string }
   | { kind: 'mature'; tileIndex: number }
@@ -348,6 +374,7 @@ export type VisualEvent =
   | { kind: 'fair_complete'; fairId: FairId }
   | { kind: 'obelisk_defeated'; level: number; name: string; unlockShort: string };
 
+/** Root serializable snapshot of the entire Mill Harvest game state. */
 export interface GameState {
   version: number;
   lastSavedAt: number;

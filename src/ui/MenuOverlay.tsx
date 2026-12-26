@@ -1,24 +1,11 @@
 import { ArrowLeft, Lock, Palette, X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { getMenuIconUrl, type MenuIconId } from '../canvas/menuIcons';
+import { getMenuIconUrl } from '../canvas/menuIcons';
 import { HERBARIUM_UNLOCK_WAVE } from '../engine/config';
 import { isMenuUnlockMet } from '../engine/simulation';
-import type { GameState, MenuThemeId } from '../engine/types';
+import type { GameState, MenuIconId, MenuScreenId, MenuThemeId } from '../engine/types';
 
-export type MenuScreenId =
-  | 'hub'
-  | 'bench'
-  | 'obelisk'
-  | 'mill'
-  | 'market'
-  | 'milestones'
-  | 'amber'
-  | 'fairs'
-  | 'seasons'
-  | 'almanac'
-  | 'herbarium'
-  | 'prestige'
-  | 'settings';
+export type { MenuScreenId };
 
 interface MenuOverlayProps {
   open: boolean;

@@ -181,29 +181,26 @@ function renderWorkshopCost(state: GameState, c: CostItem, idx: number) {
       </span>
     );
   }
-  if (c.id) {
-    const have = getResourceAmount(state.currentRun, c.id);
-    const ok = have >= c.amount;
-    const meta = c.kind === 'crop' ? CROPS[c.id as CropId] : GOODS[c.id as GoodId];
-    const shortName = meta.name.split(' ')[0];
-    return (
+  const have = getResourceAmount(state.currentRun, c.id);
+  const ok = have >= c.amount;
+  const meta = c.kind === 'crop' ? CROPS[c.id] : GOODS[c.id];
+  const shortName = meta.name.split(' ')[0];
+  return (
+    <span
+      key={idx}
+      className={`inline-flex items-center gap-1 text-[10px] font-bold tabular-nums leading-none truncate ${
+        ok ? 'text-[#fff0d4]' : 'text-[#c98b84]'
+      }`}
+    >
       <span
-        key={idx}
-        className={`inline-flex items-center gap-1 text-[10px] font-bold tabular-nums leading-none truncate ${
-          ok ? 'text-[#fff0d4]' : 'text-[#c98b84]'
-        }`}
-      >
-        <span
-          className="w-2.5 h-2.5 rounded-[3px] border border-black/50 shrink-0"
-          style={{ backgroundColor: meta.color }}
-        />
-        <span className="truncate">
-          {formatNumber(have)}/{formatNumber(c.amount)} {shortName}
-        </span>
+        className="w-2.5 h-2.5 rounded-[3px] border border-black/50 shrink-0"
+        style={{ backgroundColor: meta.color }}
+      />
+      <span className="truncate">
+        {formatNumber(have)}/{formatNumber(c.amount)} {shortName}
       </span>
-    );
-  }
-  return null;
+    </span>
+  );
 }
 
 export function MillTab({

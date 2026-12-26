@@ -218,7 +218,7 @@ describe('Mill Harvest simulation engine (Waves 1-100, Dynamic Market & Obelisk 
     expect(hitEv && hitEv.kind === 'hit' && hitEv.crit).toBe(true);
     expect(state.allRun.totalLifetimeCrits).toBe(1);
 
-    // Wave 15: Giant Crops (x3) + Compost géant unlock!
+    // Wave 15: Giant Crops (x3) + Humus des Géants unlock!
     state.currentRun.maxWaveUnlocked = 15;
     state.allRun.highestWaveEver = 15;
     expect(isWaveMechanicUnlocked(state, 'giant_crops')).toBe(true);
@@ -368,7 +368,7 @@ describe('Mill Harvest simulation engine (Waves 1-100, Dynamic Market & Obelisk 
     expect(state.currentRun.market.contracts.map((c) => c.amount)).toEqual(amountsBeforeAscend);
   });
 
-  it('unlocks late-game V60 Solar Dew, V70 Overharvest Mill, V80 Astral Crit, V90 Eternal Sap and V100 Sanctuary', () => {
+  it('unlocks late-game V62 Solar Dew, V75 Overharvest Mill, V88 Astral Crit, V96 Eternal Sap and V100 Sanctuary', () => {
     const state = createInitialState(0);
     state.currentRun.maxWaveUnlocked = MAX_WAVE;
     state.allRun.highestWaveEver = MAX_WAVE;
@@ -551,7 +551,7 @@ describe('Mill Harvest simulation engine (Waves 1-100, Dynamic Market & Obelisk 
     expect(state.currentRun.millSlots[0].progress).toBeCloseTo(progressBeforeAscend, 4);
   });
 
-  it('gates Solar Amber Crystallization (V.15/Fair 1), Amber Shop, Amber Shake & Herbarium (V.70+)', () => {
+  it('gates Solar Amber Crystallization (V.13/Fair 1), Amber Shop, Amber Shake & Herbarium (V.75+)', () => {
     const state = createInitialState(0);
     // At Wave 1 / Boss 0: Herbarium, Fairs, Amber & Ascension hidden, Crystallization 0%
     expect(isHerbariumUnlocked(state)).toBe(false);
@@ -575,7 +575,7 @@ describe('Mill Harvest simulation engine (Waves 1-100, Dynamic Market & Obelisk 
     expect(state.allRun.solarAmber).toBe(6);
     expect(getAmberDropChance(state, true)).toBeGreaterThan(0);
 
-    // Buy Sève Rapide -> reduces Wind Gift recharge timer!
+    // Buy Alambic Solaire -> reduces Wind Gift recharge timer!
     const baseTimer = getWindGiftRechargeSeconds(state.allRun);
     expect(buyAmberUpgrade(state, 'sap_flow')).toBe(true);
     expect(getWindGiftRechargeSeconds(state.allRun)).toBeLessThan(baseTimer);
@@ -631,7 +631,7 @@ describe('Mill Harvest simulation engine (Waves 1-100, Dynamic Market & Obelisk 
     expect(asc3.nextSeason).toBe('autumn');
     expect(getMillSpeedMultiplier(state)).toBeGreaterThan(millBefore * 1.15);
 
-    // Ascension 4 -> Winter (harder HP, x2 Amber Crystallization, +50% Ascension Seeds!)
+    // Ascension 4 -> Winter (harder HP, ×1.5 Amber Crystallization, +20% Ascension Seeds!)
     state.currentRun.maxWaveUnlocked = 15;
     const asc4 = triggerNewYearPrestige(state);
     expect(asc4.nextSeason).toBe('winter');
@@ -690,7 +690,7 @@ describe('Mill Harvest simulation engine (Waves 1-100, Dynamic Market & Obelisk 
     const waterEvents = interactTile(state, 5, [], () => 0.99);
     expect(waterEvents.filter((e) => e.kind === 'water').length).toBe(9);
 
-    // Unlock Level 3 Faux de Zone (Full 4x4 harvest in one click!)
+    // Unlock Level 3 Faux en Arc (Full 4x4 harvest in one click!)
     state.currentRun.goods.bread = 10;
     state.currentRun.goods.jam = 10;
     state.currentRun.goods.elixir = 10;
