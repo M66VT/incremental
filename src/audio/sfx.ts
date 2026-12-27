@@ -206,6 +206,29 @@ class TactileSfx {
       this.playTone(f, f, 0.26, 0.08, 'triangle', i * 0.055);
     });
   }
+
+  public levelUp(enabled: boolean): void {
+    if (!enabled) return;
+    const notes = [587.33, 783.99, 1046.5];
+    notes.forEach((f, i) => {
+      this.playTone(f, f * 1.02, 0.16, 0.065, 'triangle', i * 0.05);
+    });
+  }
+
+  public bossVictory(enabled: boolean): void {
+    if (!enabled) return;
+    const fanfare = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+    fanfare.forEach((f, i) => {
+      this.playTone(f, f * 1.01, 0.28, 0.085, 'triangle', i * 0.07);
+      this.playTone(f * 0.5, f * 0.5, 0.24, 0.045, 'sine', i * 0.07);
+    });
+  }
+
+  public bossDefeat(enabled: boolean): void {
+    if (!enabled) return;
+    this.playTone(340, 220, 0.22, 0.07, 'triangle', 0);
+    this.playTone(240, 150, 0.28, 0.07, 'triangle', 0.12);
+  }
 }
 
 export const sfx = new TactileSfx();

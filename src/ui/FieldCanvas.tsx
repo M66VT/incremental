@@ -9,16 +9,18 @@ interface FieldCanvasProps {
   stateRef: MutableRefObject<GameState>;
   pendingEventsRef: MutableRefObject<FieldEvent[]>;
   onHudPulse: () => void;
+  onXpPulse: (leveledUp: boolean) => void;
   onSyncUi: () => void;
 }
 
-const HIT_COOLDOWN_MS = 115;
-const WATER_COOLDOWN_MS = 130;
+const HIT_COOLDOWN_MS = 195;
+const WATER_COOLDOWN_MS = 145;
 
 export function FieldCanvas({
   stateRef,
   pendingEventsRef,
   onHudPulse,
+  onXpPulse,
   onSyncUi,
 }: FieldCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -32,8 +34,8 @@ export function FieldCanvas({
   const tileCooldownRef = useRef<Map<number, number>>(new Map());
   const uiSyncAccRef = useRef(0);
 
-  const callbacksRef = useRef({ onHudPulse, onSyncUi });
-  callbacksRef.current = { onHudPulse, onSyncUi };
+  const callbacksRef = useRef({ onHudPulse, onXpPulse, onSyncUi });
+  callbacksRef.current = { onHudPulse, onXpPulse, onSyncUi };
 
   if (!rendererRef.current) {
     rendererRef.current = new FieldRenderer();
@@ -49,27 +51,38 @@ export function FieldCanvas({
     const sound = state.settings.soundEnabled;
     const vib = !state.settings.reducedMotion;
 
+    let sawReap = false;
+    let sawLevelUp = false;
+
     for (const ev of events) {
       if (ev.kind === 'water') {
         sfx.water(sound, ev.combo, ev.splash);
         if (!ev.splash) haptics.tap(vib);
       } else if (ev.kind === 'bloom') {
-        sfx.bloom(sound, ev.combo, ev.variant !== 'normal');
-        if (ev.variant !== 'normal') haptics.special(vib);
+        sfx.bloom(sound, ev.combo, ev.crop === 'apple');
+        if (ev.crop === 'apple') haptics.special(vib);
       } else if (ev.kind === 'hit') {
         sfx.hit(sound, ev.crit, ev.combo);
         if (ev.crit) haptics.crit(vib);
         else haptics.tap(vib);
       } else if (ev.kind === 'reap') {
-        sfx.reap(sound, ev.combo, ev.variant !== 'normal');
-        if (ev.variant !== 'normal') haptics.special(vib);
-      } else if (ev.kind === 'unlock_plots') {
+        sawReap = true;
+        sfx.reap(sound, ev.combo, ev.crop === 'apple');
+        if (ev.crop === 'apple') haptics.special(vib);
+      } else if (ev.kind === 'wave_unlock' || ev.kind === 'unlock_plots') {
         sfx.expand(sound);
         haptics.milestone(vib);
+      } else if (ev.kind === 'level_up') {
+        sawLevelUp = true;
+        sfx.levelUp(sound);
+        if (ev.level % 5 === 0) haptics.milestone(vib);
       } else if (ev.kind === 'upgrade') {
         sfx.upgrade(sound);
       }
     }
+
+    if (sawLevelUp) callbacksRef.current.onXpPulse(true);
+    else if (sawReap) callbacksRef.current.onXpPulse(false);
 
     renderer.pushEvents(events, state.settings.reducedMotion, pointerLocal);
     events.length = 0;

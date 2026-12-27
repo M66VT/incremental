@@ -80,10 +80,83 @@
       rgba(255, 214, 150, 0.03) 0 18px,
       rgba(20, 10, 4, 0.05) 18px 36px
     ),
-    linear-gradient(180deg, #54341f 0%, #3d2414 100%);
+    linear-gradient(180deg, #4a2d1b 0%, #331d10 100%);
   box-shadow:
-    inset 0 1px 0 rgba(240, 178, 86, 0.35),
-    0 -4px 12px rgba(18, 9, 4, 0.42);
+    inset 0 2px 0 rgba(235, 174, 82, 0.35),
+    inset 0 4px 0 rgba(36, 18, 8, 0.45),
+    0 -4px 14px rgba(14, 7, 3, 0.55);
+}
+
+/* Tactile Neo-Pixel Wood & Brass Game Buttons */
+.game-hud-counter {
+  background: linear-gradient(180deg, #24140b 0%, #1a0e07 100%);
+  border: 2px solid #754c29;
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 214, 145, 0.16);
+}
+
+.game-dock-btn {
+  background: linear-gradient(180deg, #6e482b 0%, #52331d 58%, #3e2413 100%);
+  border: 2px solid #1e0f07;
+  border-bottom-width: 4px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 219, 156, 0.28),
+    inset 0 -1px 0 rgba(26, 12, 5, 0.55),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.game-dock-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.game-dock-btn-gold {
+  background: linear-gradient(180deg, #ffe278 0%, #e8a427 55%, #b86611 100%);
+  border: 2px solid #2b1304;
+  border-bottom-width: 4px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 252, 224, 0.65),
+    inset 0 -1px 0 rgba(120, 52, 6, 0.55),
+    0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.game-dock-btn-gold:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.game-dock-btn-active {
+  background: linear-gradient(180deg, #6cb346 0%, #4b872c 60%, #37661e 100%);
+  border: 2px solid #18300b;
+  border-bottom-width: 4px;
+  box-shadow:
+    inset 0 2px 0 rgba(210, 255, 178, 0.45),
+    inset 0 -1px 0 rgba(18, 46, 8, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.38);
+}
+
+.game-dock-btn-active:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.game-dock-btn-amber {
+  background: linear-gradient(180deg, #db8e27 0%, #ad6210 62%, #854608 100%);
+  border: 2px solid #2e1503;
+  border-bottom-width: 4px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 168, 0.45),
+    inset 0 -1px 0 rgba(66, 28, 4, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.38);
+}
+
+.game-dock-btn-amber:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
 }
 
 /* --- Juicy Mobile Animations --- */
@@ -169,6 +242,30 @@
   }
 }
 
+@keyframes xp-gain-flash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(192, 132, 252, 0.75);
+    filter: brightness(1.35);
+  }
+  100% {
+    box-shadow: 0 0 8px 2px rgba(192, 132, 252, 0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes xp-level-flash {
+  0% {
+    transform: scaleY(1.35);
+    box-shadow: 0 0 10px 2px rgba(255, 224, 102, 0.85);
+    filter: brightness(1.55);
+  }
+  100% {
+    transform: scaleY(1);
+    box-shadow: 0 0 0 0 rgba(255, 224, 102, 0);
+    filter: brightness(1);
+  }
+}
+
 @keyframes buy-pop {
   0% {
     transform: scale(1);
@@ -229,6 +326,14 @@
 
 .animate-hud-bump {
   animation: hud-bump 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-xp-gain {
+  animation: xp-gain-flash 260ms ease-out;
+}
+
+.animate-xp-level {
+  animation: xp-level-flash 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-buy-pop {

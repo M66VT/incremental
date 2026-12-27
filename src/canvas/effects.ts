@@ -1,5 +1,5 @@
-import { PLOT_COUNT } from '../engine/config';
-import type { FieldEvent } from '../engine/types';
+import { CROPS, PLOT_COUNT, getWaveConfig } from '../engine/config';
+import type { CropId, FieldEvent } from '../engine/types';
 import { getSprite } from './sprites';
 
 export interface PlotSpring {
@@ -75,6 +75,7 @@ type FloatingTextKind = 'damage' | 'crit' | 'harvest' | 'callout';
 
 interface FloatingText {
   kind: FloatingTextKind;
+  crop?: CropId;
   x: number;
   y: number;
   vx: number;
@@ -229,7 +230,6 @@ export class TactileEffects {
       } else if (ev.kind === 'bloom') {
         const { cx, cy } = getCenter(ev.tileIndex);
         const sp = this.springs[ev.tileIndex];
-        // Big celebratory elastic bloom pop!
         sp.scaleX = 1.32;
         sp.scaleY = 0.72;
         sp.velX = -3.5;
@@ -237,23 +237,23 @@ export class TactileEffects {
         sp.flash = 0.75;
         sp.delayedHpRatio = 1;
 
-        const isGolden = ev.variant === 'golden';
-        const isGiant = ev.variant === 'giant';
+        const cropCfg = CROPS[ev.crop];
+        const isApple = ev.crop === 'apple';
         if (!reduced) {
           pushCapped(
             this.rings,
             {
               x: cx,
               y: cy,
-              maxRadius: tileSize * (isGolden || isGiant ? 0.88 : 0.65),
-              color: isGolden ? '#ffe066' : '#aef788',
-              lineWidth: isGolden ? 3.5 : 2.5,
+              maxRadius: tileSize * (isApple ? 0.78 : 0.65),
+              color: isApple ? '#ff8573' : '#aef788',
+              lineWidth: isApple ? 3 : 2.5,
               life: 0.45,
               maxLife: 0.45,
             },
             MAX_RINGS,
           );
-          const count = isGolden || isGiant ? 16 : 10;
+          const count = isApple ? 13 : 10;
           for (let i = 0; i < count; i++) {
             const ang = (Math.PI * 2 * i) / count + Math.random() * 0.2;
             const spd = 48 + Math.random() * 62;
@@ -266,16 +266,9 @@ export class TactileEffects {
                 vy: Math.sin(ang) * spd - 24,
                 rot: Math.random() * Math.PI,
                 vrot: (Math.random() - 0.5) * 9,
-                w: isGolden ? 5 : 4,
-                h: isGolden ? 5 : 3.5,
-                color:
-                  i % 3 === 0
-                    ? '#fff5b8'
-                    : isGolden
-                      ? '#ffd047'
-                      : isGiant
-                        ? '#a8f078'
-                        : '#f2c84b',
+                w: 4,
+                h: 3.5,
+                color: cropCfg.particleColors[i % cropCfg.particleColors.length],
                 life: 0.52,
                 maxLife: 0.52,
                 gravity: 120,
@@ -284,7 +277,6 @@ export class TactileEffects {
             );
           }
 
-          // Visible turquoise water-splash arcs jumping to neighboring tiles!
           for (const nIdx of ev.splashedNeighbors) {
             const target = getCenter(nIdx);
             pushCapped(
@@ -293,22 +285,6 @@ export class TactileEffects {
               MAX_SPLASHES,
             );
           }
-        }
-        if (isGolden || isGiant) {
-          this.pushFloatingText({
-            kind: 'callout',
-            x: cx,
-            y: cy - tileSize * 0.52,
-            vx: 0,
-            vy: -36,
-            drag: 2.6,
-            text: isGolden ? '★ Doré' : 'Géant !',
-            color: isGolden ? '#ffe873' : '#b8ff96',
-            glowColor: isGolden ? 'rgba(255, 212, 64, 0.55)' : 'rgba(130, 235, 96, 0.5)',
-            scale: 1.0,
-            life: 1.0,
-            maxLife: 1.0,
-          });
         }
       } else if (ev.kind === 'hit') {
         const { cx, cy } = getCenter(ev.tileIndex);
@@ -344,7 +320,8 @@ export class TactileEffects {
             MAX_SLASHES,
           );
 
-          // Sliced straw bits flying along the blade direction!
+          // Sliced bits colored by crop (golden straw for Wheat, ember-red & leaf for Apple!)
+          const cropCfg = CROPS[ev.crop];
           const strawCount = ev.crit ? 12 : 6;
           for (let i = 0; i < strawCount; i++) {
             const spread = (Math.random() - 0.5) * 1.1;
@@ -361,8 +338,7 @@ export class TactileEffects {
                 vrot: (Math.random() - 0.5) * 16,
                 w: ev.crit ? 6 : 5,
                 h: 2.5,
-                color:
-                  i % 3 === 0 ? '#fff5c2' : ev.crit && i % 2 === 0 ? '#ffbd38' : '#e6b240',
+                color: cropCfg.particleColors[i % cropCfg.particleColors.length],
                 life: 0.42 + Math.random() * 0.2,
                 maxLife: 0.62,
                 gravity: 310,
@@ -385,6 +361,9 @@ export class TactileEffects {
         // Show normal damage only on non-lethal hits; ALWAYS show big crimson Crit right at click!
         if (ev.hpRatio > 0 || ev.crit) {
           const sideSign = ev.dx >= 0 ? 1 : -1;
+          const dmgText = Number.isInteger(ev.damage)
+            ? String(ev.damage)
+            : ev.damage.toFixed(1).replace('.', ',');
           this.pushFloatingText({
             kind: ev.crit ? 'crit' : 'damage',
             x: clickX,
@@ -392,7 +371,7 @@ export class TactileEffects {
             vx: ev.dx * (ev.crit ? 26 : 22) + sideSign * (ev.crit ? 10 : 8),
             vy: ev.crit ? -28 : -16,
             drag: 3.8,
-            text: ev.crit ? `-${ev.damage}!` : `-${ev.damage}`,
+            text: ev.crit ? `-${dmgText}!` : `-${dmgText}`,
             color: ev.crit ? '#ff332b' : '#ff9c8a',
             glowColor: ev.crit ? 'rgba(255, 36, 28, 0.72)' : undefined,
             scale: ev.crit ? 1.32 : 0.86,
@@ -408,30 +387,30 @@ export class TactileEffects {
         sp.flash = 0.9;
         sp.delayedHpRatio = 0;
 
-        const isSpecial = ev.variant !== 'normal';
+        const cropCfg = CROPS[ev.crop];
+        const isApple = ev.crop === 'apple';
         if (!reduced) {
-          this.shakeMag = Math.max(this.shakeMag, isSpecial ? 5.5 : 2.6);
-          if (isSpecial) this.hitstop = Math.max(this.hitstop, 0.036);
+          this.shakeMag = Math.max(this.shakeMag, isApple ? 4.2 : 2.6);
+          if (isApple) this.hitstop = Math.max(this.hitstop, 0.028);
 
           pushCapped(
             this.rings,
             {
               x: cx,
               y: cy,
-              maxRadius: tileSize * (isSpecial ? 1.05 : 0.72),
-              color: ev.variant === 'golden' ? '#ffe066' : '#fff0b3',
-              lineWidth: isSpecial ? 4 : 2.6,
+              maxRadius: tileSize * (isApple ? 0.9 : 0.72),
+              color: isApple ? '#ff8e75' : '#fff0b3',
+              lineWidth: isApple ? 3.2 : 2.6,
               life: 0.42,
               maxLife: 0.42,
             },
             MAX_RINGS,
           );
 
-          // Explosive sheaf burst!
-          const burstCount = isSpecial ? 22 : 12;
+          const burstCount = isApple ? 16 : 12;
           for (let i = 0; i < burstCount; i++) {
             const ang = (Math.PI * 2 * i) / burstCount + Math.random() * 0.3;
-            const spd = (isSpecial ? 95 : 65) + Math.random() * 85;
+            const spd = (isApple ? 82 : 65) + Math.random() * 80;
             pushCapped(
               this.particles,
               {
@@ -443,8 +422,7 @@ export class TactileEffects {
                 vrot: (Math.random() - 0.5) * 18,
                 w: 6,
                 h: 3,
-                color:
-                  i % 3 === 0 ? '#fff9d6' : ev.variant === 'golden' ? '#ffd038' : '#f0b849',
+                color: cropCfg.particleColors[i % cropCfg.particleColors.length],
                 life: 0.55 + Math.random() * 0.25,
                 maxLife: 0.8,
                 gravity: 280,
@@ -453,8 +431,7 @@ export class TactileEffects {
             );
           }
 
-          // Magnetic golden wheat orbs curving smoothly up to the top-left HUD counter!
-          const orbCount = isSpecial ? 4 : ev.combo >= 4 ? 2 : 1;
+          const orbCount = isApple ? 2 : ev.combo >= 4 ? 2 : 1;
           for (let i = 0; i < orbCount; i++) {
             pushCapped(
               this.orbs,
@@ -463,12 +440,12 @@ export class TactileEffects {
                 y0: cy + (Math.random() - 0.5) * 10,
                 cx: cx + (Math.random() - 0.5) * 110,
                 cy: Math.max(24, cy - 70 - Math.random() * 55),
-                tx: 48,
+                tx: isApple ? 120 : 48,
                 ty: 14,
                 t: 0,
                 duration: 0.48 + i * 0.07,
-                color: ev.variant === 'golden' ? '#ffe055' : '#f5be49',
-                size: isSpecial ? 6 : 5,
+                color: cropCfg.orbColor,
+                size: isApple ? 6 : 5,
               },
               MAX_ORBS,
             );
@@ -480,22 +457,87 @@ export class TactileEffects {
         // Harvest quantity rises smoothly right from the TOP edge of the tile (well above click damage!)
         this.pushFloatingText({
           kind: 'harvest',
+          crop: ev.crop,
           x: cx,
           y: cy - tileSize * 0.6,
           vx: 0,
           vy: -60,
           drag: 2.7,
-          text: isSpecial ? `+${ev.amount} ★` : `+${ev.amount}`,
-          color: ev.variant === 'golden' ? '#ffe866' : '#fff6c9',
-          glowColor:
-            ev.variant === 'golden'
-              ? 'rgba(255, 214, 64, 0.55)'
-              : ev.variant === 'giant'
-                ? 'rgba(150, 245, 110, 0.48)'
-                : 'rgba(255, 200, 72, 0.38)',
-          scale: isSpecial ? 1.18 : 1.04,
-          life: isSpecial ? 1.05 : 0.9,
-          maxLife: isSpecial ? 1.05 : 0.9,
+          text: `+${ev.amount}`,
+          color: cropCfg.textColor,
+          glowColor: cropCfg.glowColor,
+          scale: isApple ? 1.12 : 1.04,
+          life: 0.92,
+          maxLife: 0.92,
+        });
+      } else if (ev.kind === 'wave_unlock') {
+        const { cx, cy } = getCenter(12); // Center of the 5x5 courtyard
+        const wCfg = getWaveConfig(ev.wave);
+        if (!reduced) {
+          pushCapped(
+            this.rings,
+            {
+              x: cx,
+              y: cy,
+              maxRadius: tileSize * 2.6,
+              color: wCfg.appleChance > 0 ? '#ff9c66' : '#ffe066',
+              lineWidth: 4,
+              life: 0.72,
+              maxLife: 0.72,
+            },
+            MAX_RINGS,
+          );
+        }
+        this.pushFloatingText({
+          kind: 'callout',
+          x: cx,
+          y: cy - tileSize * 0.4,
+          vx: 0,
+          vy: -26,
+          drag: 2.2,
+          text:
+            ev.wave === 8
+              ? 'Lisière du Verger — Vague 8 !'
+              : ev.wave === 10
+                ? 'Porte du Verger — Vague 10 !'
+                : `Vague ${ev.wave} débloquée !`,
+          color: wCfg.appleChance > 0 ? '#ffd0a6' : '#fff3a8',
+          glowColor: 'rgba(255, 198, 72, 0.55)',
+          scale: 1.12,
+          life: 1.45,
+          maxLife: 1.45,
+        });
+      } else if (ev.kind === 'level_up') {
+        const { cx, cy } = getCenter(12);
+        const isMilestone = ev.level % 5 === 0;
+        if (!reduced && isMilestone) {
+          pushCapped(
+            this.rings,
+            {
+              x: cx,
+              y: cy,
+              maxRadius: tileSize * 2.1,
+              color: '#c99cff',
+              lineWidth: 3.5,
+              life: 0.62,
+              maxLife: 0.62,
+            },
+            MAX_RINGS,
+          );
+        }
+        this.pushFloatingText({
+          kind: 'callout',
+          x: cx,
+          y: cy - tileSize * 0.8,
+          vx: 0,
+          vy: -30,
+          drag: 2.4,
+          text: isMilestone ? `Niveau ${ev.level} — Établi débloqué !` : `Niveau ${ev.level} !`,
+          color: isMilestone ? '#f0d6ff' : '#fff3b8',
+          glowColor: isMilestone ? 'rgba(176, 112, 255, 0.65)' : 'rgba(255, 212, 84, 0.5)',
+          scale: isMilestone ? 1.12 : 0.98,
+          life: isMilestone ? 1.35 : 0.95,
+          maxLife: isMilestone ? 1.35 : 0.95,
         });
       } else if (ev.kind === 'replant') {
         const sp = this.springs[ev.tileIndex];
@@ -806,7 +848,13 @@ export class TactileEffects {
         const leftX = -totalW / 2;
 
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(getSprite('wheat'), leftX, -iconSize / 2 - 0.5, iconSize, iconSize);
+        ctx.drawImage(
+          getSprite(t.crop === 'apple' ? 'apple' : 'wheat'),
+          leftX,
+          -iconSize / 2 - 0.5,
+          iconSize,
+          iconSize,
+        );
 
         ctx.textAlign = 'left';
         ctx.lineWidth = 3.4;

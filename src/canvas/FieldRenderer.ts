@@ -1,4 +1,4 @@
-import { GRID_SIZE } from '../engine/config';
+import { GRID_SIZE, getWaveConfig } from '../engine/config';
 import { getScytheSweepRadiusPx } from '../engine/simulation';
 import type { FieldEvent, GameState, PlotState } from '../engine/types';
 import { PastoralBackdrop, type FieldLayout } from './backdrop';
@@ -106,17 +106,18 @@ export class FieldRenderer {
 
   private computeLayout(width: number, height: number): FieldLayout {
     const horizonH = Math.max(56, Math.min(104, Math.floor(height * 0.17)));
-    const padSide = 16;
+    const leftMargin = 10;
+    const rightRailReserve = 36; // Sleek slim space for top-right Boss badge & compact Wave totem
     const padTop = horizonH + 26;
-    const padBottom = 38;
-    const availW = width - padSide * 2;
+    const padBottom = 36;
+    const availW = width - leftMargin - rightRailReserve;
     const availH = height - padTop - padBottom;
     const tileGap = 6;
     const maxTile = Math.floor((Math.min(availW, availH) - tileGap * (GRID_SIZE - 1)) / GRID_SIZE);
-    const tileSize = Math.max(42, Math.min(72, maxTile));
+    const tileSize = Math.max(38, Math.min(68, maxTile));
     const stride = tileSize + tileGap;
     const gridTotal = tileSize * GRID_SIZE + tileGap * (GRID_SIZE - 1);
-    const gridX = Math.floor((width - gridTotal) / 2);
+    const gridX = Math.floor(leftMargin + (availW - gridTotal) / 2);
     const gridY = Math.floor(padTop + (availH - gridTotal) / 2);
     const pad = 10;
 
@@ -162,8 +163,18 @@ export class FieldRenderer {
       ctx.translate(shake.x, shake.y);
     }
 
-    // 1. Scenic Pastoral Backdrop + Courtyard
-    this.backdrop.render(ctx, this.layout, dt, this.elapsed, reduced, state.harvestCombo);
+    // 1. Scenic Pastoral Backdrop + Courtyard (warms naturally on Orchard-Edge Waves 8-10!)
+    const wCfg = getWaveConfig(state.currentWave);
+    this.backdrop.render(
+      ctx,
+      this.layout,
+      dt,
+      this.elapsed,
+      reduced,
+      state.harvestCombo,
+      wCfg.appleChance > 0,
+      wCfg.isGate,
+    );
 
     // 2. Living 5x5 Plot Grid
     for (let i = 0; i < state.plots.length; i++) {
@@ -188,33 +199,35 @@ export class FieldRenderer {
     const x = gridX + col * stride;
     const y = gridY + row * stride;
     const cx = x + tileSize / 2;
-    const cy = y + tileSize / 2;
 
     if (!plot.unlocked) {
-      // Cozy overgrown fallow meadow tile awaiting expansion
-      ctx.fillStyle = '#4e7332';
-      ctx.fillRect(x, y, tileSize, tileSize);
-      ctx.fillStyle = '#628d40';
-      ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
-      // Tiny grass tuft & pebble
-      ctx.fillStyle = '#426329';
-      ctx.fillRect(x + Math.floor(tileSize * 0.25), y + Math.floor(tileSize * 0.35), 3, 5);
-      ctx.fillRect(x + Math.floor(tileSize * 0.65), y + Math.floor(tileSize * 0.58), 3, 4);
-      ctx.fillStyle = '#8fa37a';
-      ctx.fillRect(x + Math.floor(tileSize * 0.52), y + Math.floor(tileSize * 0.28), 4, 3);
+      // Seamless wild terrain-vague props (NO visible grid borders — blends naturally into the meadow!)
+      this.drawWildMeadowProp(ctx, x, y, tileSize, index, reduced);
       return;
     }
 
-    // Soil color visibly darkens & glistens as wetness rises (0 -> 1)!
+    // Cultivated garden bed: subtle warm grass-edge transition + carved dark soil border!
     const wet = plot.wetness;
-    const soilOuter = wet > 0.35 ? '#361d0e' : '#57331a';
+    const soilOuter = wet > 0.35 ? '#2e170a' : '#472814';
     const soilMain = wet > 0.55 ? '#593319' : wet > 0.2 ? '#734424' : '#8c5832';
     const soilFurrow = wet > 0.45 ? '#422410' : '#6e4021';
 
+    // Soft earthy shadow rim so cultivated beds rise warmly from the wild meadow
+    ctx.fillStyle = 'rgba(28, 18, 8, 0.28)';
+    ctx.fillRect(x - 1, y + 2, tileSize + 2, tileSize + 1);
+    // Warm timber garden-bed curb around tilled soil
     ctx.fillStyle = soilOuter;
+    ctx.fillRect(x - 1, y - 1, tileSize + 2, tileSize + 2);
+    ctx.fillStyle = '#9c6838';
     ctx.fillRect(x, y, tileSize, tileSize);
     ctx.fillStyle = soilMain;
     ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+    // Tiny corner wooden stakes anchoring the garden plot
+    ctx.fillStyle = '#c99357';
+    ctx.fillRect(x, y, 3, 3);
+    ctx.fillRect(x + tileSize - 3, y, 3, 3);
+    ctx.fillRect(x, y + tileSize - 3, 3, 3);
+    ctx.fillRect(x + tileSize - 3, y + tileSize - 3, 3, 3);
 
     // Tilled soil furrows
     ctx.fillStyle = soilFurrow;
@@ -233,27 +246,10 @@ export class FieldRenderer {
       ctx.fillRect(x + tileSize - 11, y + tileSize - 9, 3, 2);
     }
 
-    // Golden / Giant plot ground aura when mature
-    if (plot.stage === 'mature' && plot.variant !== 'normal') {
-      const pulse = reduced ? 1 : 0.85 + 0.15 * Math.sin(this.elapsed * 4.5 + index);
-      const aura = ctx.createRadialGradient(cx, cy, 4, cx, cy, tileSize * 0.56 * pulse);
-      if (plot.variant === 'golden') {
-        aura.addColorStop(0, 'rgba(255, 228, 92, 0.55)');
-        aura.addColorStop(1, 'rgba(255, 210, 60, 0)');
-      } else {
-        aura.addColorStop(0, 'rgba(155, 245, 110, 0.45)');
-        aura.addColorStop(1, 'rgba(120, 220, 80, 0)');
-      }
-      ctx.fillStyle = aura;
-      ctx.beginPath();
-      ctx.arc(cx, cy, tileSize * 0.56 * pulse, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
     const sp = this.effects.springs[index];
     const growthRatio = plot.maxGrowth > 0 ? Math.min(1, plot.growth / plot.maxGrowth) : 1;
 
-    // Select crisp Neo-Pixel sprite + continuous organic scale
+    // Select crisp Neo-Pixel sprite + continuous organic scale (Wheat vs Pomme-Braise!)
     let spriteId: SpriteId = 'seed';
     let baseScale = 0.72;
     if (plot.stage === 'stubble') {
@@ -267,12 +263,12 @@ export class FieldRenderer {
         spriteId = 'sprout';
         baseScale = 0.62 + (growthRatio - 0.22) * 0.75;
       } else {
-        spriteId = 'bud_wheat';
+        spriteId = plot.crop === 'apple' ? 'bud_apple' : 'bud_wheat';
         baseScale = 0.78 + (growthRatio - 0.62) * 0.55;
       }
     } else {
-      spriteId = plot.variant === 'golden' ? 'wheat_golden' : 'wheat';
-      baseScale = plot.variant === 'giant' ? 1.16 : 0.96;
+      spriteId = plot.crop === 'apple' ? 'apple' : 'wheat';
+      baseScale = plot.crop === 'apple' ? 1.04 : 0.96;
     }
 
     // Gentle living breeze sway on growing & mature plants
@@ -342,6 +338,185 @@ export class FieldRenderer {
       // Current HP bar
       ctx.fillStyle = sp.flash > 0.25 ? '#ffffff' : '#ffe052';
       ctx.fillRect(barX, barY, Math.round(barW * hpFrac), 3);
+    }
+  }
+
+  /**
+   * Renders varied, organic wild-meadow scenery (brush, boulders, mossy logs, wildflowers,
+   * hay bales, fern clusters) over uncultivated spots so the homestead looks like a real
+   * living meadow rather than an empty 5x5 grid waiting to be unlocked!
+   */
+  private drawWildMeadowProp(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    tileSize: number,
+    index: number,
+    reduced: boolean,
+  ): void {
+    // Keep the top-center footpath entry (index 2 & 7) airy with only tiny verge grasses
+    if (index === 2 || index === 7) {
+      const sway = reduced ? 0 : Math.sin(this.elapsed * 2.1 + index) * 1;
+      ctx.fillStyle = '#4f7a2c';
+      ctx.fillRect(Math.round(x + 5 + sway), y + Math.floor(tileSize * 0.4), 2, 5);
+      ctx.fillRect(Math.round(x + tileSize - 8 + sway), y + Math.floor(tileSize * 0.55), 2, 5);
+      ctx.fillStyle = '#fff0a8';
+      ctx.fillRect(Math.round(x + 5 + sway), y + Math.floor(tileSize * 0.4) - 2, 3, 2);
+      return;
+    }
+
+    // Deterministic organic jitter so props never align into a rigid grid!
+    const jx = (((index * 19 + 7) % 13) - 6) * (tileSize / 48);
+    const jy = (((index * 29 + 11) % 13) - 6) * (tileSize / 48);
+    const cx = Math.round(x + tileSize * 0.5 + jx);
+    const cy = Math.round(y + tileSize * 0.54 + jy);
+    const sway = reduced ? 0 : Math.sin(this.elapsed * 2.2 + index * 1.1) * 1.1;
+
+    // 7 distinct wild-nature prop archetypes distributed organically around the homestead
+    const variant = (index * 5 + 3) % 7;
+
+    if (variant === 0) {
+      // Wild leafy berry bush / hedgerow shrub
+      ctx.fillStyle = 'rgba(26, 46, 14, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 7, 13, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#316122';
+      ctx.beginPath();
+      ctx.arc(cx - 5, cy + 2, 7, 0, Math.PI * 2);
+      ctx.arc(cx + 5, cy + 3, 6.5, 0, Math.PI * 2);
+      ctx.arc(cx, cy - 2, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#539432';
+      ctx.beginPath();
+      ctx.arc(cx - 4, cy, 5.5, 0, Math.PI * 2);
+      ctx.arc(cx + 4, cy + 1, 5, 0, Math.PI * 2);
+      ctx.arc(cx, cy - 3, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#8ad452';
+      ctx.fillRect(cx - 4, cy - 7, 5, 2);
+      ctx.fillStyle = '#ff6b57'; // wild meadow berries
+      ctx.fillRect(cx - 5, cy + 1, 2, 2);
+      ctx.fillRect(cx + 3, cy - 2, 2, 2);
+      ctx.fillRect(cx + 5, cy + 3, 2, 2);
+    } else if (variant === 1) {
+      // Mossy field boulder + companion pebbles + grass tuft
+      ctx.fillStyle = 'rgba(26, 46, 14, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 6, 12, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#615d56';
+      ctx.fillRect(cx - 9, cy - 2, 16, 9);
+      ctx.fillRect(cx - 7, cy - 5, 11, 4);
+      ctx.fillStyle = '#8f8b82';
+      ctx.fillRect(cx - 8, cy - 2, 13, 6);
+      ctx.fillRect(cx - 6, cy - 4, 8, 3);
+      ctx.fillStyle = '#b8b4aa';
+      ctx.fillRect(cx - 6, cy - 4, 5, 2);
+      ctx.fillStyle = '#5ea334'; // green moss cap
+      ctx.fillRect(cx - 1, cy - 5, 5, 2);
+      ctx.fillRect(cx + 3, cy - 3, 4, 2);
+      // Small pebble beside it
+      ctx.fillStyle = '#757168';
+      ctx.fillRect(cx + 8, cy + 3, 4, 3);
+    } else if (variant === 2) {
+      // Weathered mossy tree stump + tiny red-cap mushroom
+      ctx.fillStyle = 'rgba(26, 46, 14, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 7, 10, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#57331a';
+      ctx.fillRect(cx - 6, cy - 2, 12, 9);
+      ctx.fillRect(cx - 8, cy + 4, 3, 3);
+      ctx.fillRect(cx + 5, cy + 4, 3, 3);
+      ctx.fillStyle = '#85522c';
+      ctx.fillRect(cx - 5, cy - 1, 9, 7);
+      ctx.fillStyle = '#d4aa72'; // sawn wood rings top
+      ctx.fillRect(cx - 5, cy - 3, 10, 3);
+      ctx.fillStyle = '#a87c47';
+      ctx.fillRect(cx - 2, cy - 2, 4, 1);
+      // Cute pixel toadstool right beside stump
+      ctx.fillStyle = '#f5ecd8';
+      ctx.fillRect(cx + 7, cy + 3, 2, 3);
+      ctx.fillStyle = '#e04838';
+      ctx.fillRect(cx + 6, cy + 1, 4, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx + 7, cy + 1, 1, 1);
+    } else if (variant === 3) {
+      // Swaying wildflower & clover meadow patch
+      const flowers = ['#fff4b8', '#ff9982', '#ffe066', '#b8ebff'];
+      const blades: Array<[number, number]> = [
+        [-9, 3],
+        [-3, -2],
+        [4, 4],
+        [9, -1],
+        [-5, 6],
+      ];
+      for (let b = 0; b < blades.length; b++) {
+        const [bx, by] = blades[b];
+        const tip = Math.round(sway * (b % 2 === 0 ? 1 : 0.7));
+        ctx.fillStyle = '#477829';
+        ctx.fillRect(cx + bx, cy + by, 2, 6);
+        ctx.fillRect(cx + bx + 2 + tip, cy + by - 2, 2, 5);
+        if (b < 3) {
+          ctx.fillStyle = flowers[(index + b) % flowers.length];
+          ctx.fillRect(cx + bx + tip, cy + by - 4, 3, 3);
+        }
+      }
+    } else if (variant === 4) {
+      // Fallen weathered log & fern fronds
+      ctx.fillStyle = 'rgba(26, 46, 14, 0.22)';
+      ctx.fillRect(cx - 11, cy + 4, 22, 4);
+      ctx.fillStyle = '#4d2b14';
+      ctx.fillRect(cx - 11, cy - 1, 21, 6);
+      ctx.fillStyle = '#7d4a26';
+      ctx.fillRect(cx - 10, cy, 19, 4);
+      ctx.fillStyle = '#b58452';
+      ctx.fillRect(cx + 8, cy, 2, 4);
+      ctx.fillStyle = '#6db842'; // moss & fern
+      ctx.fillRect(cx - 5, cy - 2, 7, 2);
+      ctx.fillRect(cx - 3 + Math.round(sway), cy - 5, 4, 3);
+    } else if (variant === 5) {
+      // Tall golden-green wild grass & dry wheat reeds
+      for (let g = -2; g <= 2; g++) {
+        const gx = cx + g * 4;
+        const gh = 7 + ((g + 3) % 3) * 3;
+        const tip = Math.round(sway * 1.2);
+        ctx.fillStyle = g % 2 === 0 ? '#4d822d' : '#659c3c';
+        ctx.fillRect(gx, cy + 5 - gh, 2, gh);
+        if (g === 0 || g === -1) {
+          ctx.fillStyle = '#dec266'; // wild golden reed tip
+          ctx.fillRect(gx + tip, cy + 3 - gh, 2, 3);
+        }
+      }
+    } else {
+      // Cozy rolled hay bale or wild clover mound on outer meadow
+      if (index === 0 || index === 4 || index === 20 || index === 24) {
+        ctx.fillStyle = 'rgba(26, 46, 14, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 7, 11, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#b57f24';
+        ctx.fillRect(cx - 9, cy - 4, 18, 11);
+        ctx.fillStyle = '#e0a938';
+        ctx.fillRect(cx - 8, cy - 3, 16, 8);
+        ctx.fillStyle = '#f7d265';
+        ctx.fillRect(cx - 7, cy - 2, 13, 3);
+        ctx.fillStyle = '#8c5616'; // twine bands
+        ctx.fillRect(cx - 4, cy - 4, 2, 11);
+        ctx.fillRect(cx + 3, cy - 4, 2, 11);
+      } else {
+        // Gentle wild clover & tiny pebble
+        ctx.fillStyle = '#548533';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 2, 9, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#73ab46';
+        ctx.fillRect(cx - 5 + Math.round(sway * 0.5), cy - 2, 3, 4);
+        ctx.fillRect(cx + 2 + Math.round(sway * 0.5), cy - 1, 3, 4);
+        ctx.fillStyle = '#fff5c2';
+        ctx.fillRect(cx - 4 + Math.round(sway * 0.5), cy - 3, 2, 2);
+      }
     }
   }
 }

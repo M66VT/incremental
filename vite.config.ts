@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -7,8 +9,77 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
   version: string;
 };
 
+/**
+ * Dev-only Vite middleware allowing the user to drag-and-drop or paste reference screenshots
+ * directly from their browser into `.dev-refs/` so the AI assistant can inspect them locally.
+ */
+function devRefUploadPlugin(): Plugin {
+  const refDir = resolve(process.cwd(), '.dev-refs');
+
+  return {
+    name: 'dev-ref-upload',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__dev/list-refs', (_req, res) => {
+        try {
+          mkdirSync(refDir, { recursive: true });
+          const files = readdirSync(refDir).sort().reverse();
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ files }));
+        } catch {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ files: [] }));
+        }
+      });
+
+      server.middlewares.use('/__dev/upload-ref', (req, res) => {
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end('Method Not Allowed');
+          return;
+        }
+        const chunks: Buffer[] = [];
+        req.on('data', (chunk: Buffer) => chunks.push(chunk));
+        req.on('end', () => {
+          try {
+            const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as {
+              filename?: string;
+              dataUrl?: string;
+            };
+            const match = /^data:image\/(png|jpeg|jpg|webp|gif);base64,(.+)$/i.exec(
+              body.dataUrl ?? '',
+            );
+            if (!match) {
+              res.statusCode = 400;
+              res.end(JSON.stringify({ ok: false, error: 'Format image invalide' }));
+              return;
+            }
+            const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+            const safeBase = (body.filename ?? 'ref')
+              .replace(/\.[^.]+$/, '')
+              .replace(/[^a-zA-Z0-9_-]/g, '_')
+              .slice(0, 40);
+            const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+            const finalName = `${stamp}_${safeBase || 'ref'}.${ext}`;
+
+            mkdirSync(refDir, { recursive: true });
+            const fullPath = join(refDir, finalName);
+            writeFileSync(fullPath, Buffer.from(match[2], 'base64'));
+
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ ok: true, filename: finalName, path: fullPath }));
+          } catch {
+            res.statusCode = 500;
+            res.end(JSON.stringify({ ok: false, error: 'Erreur écriture fichier' }));
+          }
+        });
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), devRefUploadPlugin()],
   server: {
     host: '0.0.0.0',
     allowedHosts: true,

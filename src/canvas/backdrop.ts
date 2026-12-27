@@ -49,14 +49,16 @@ export class PastoralBackdrop {
     elapsed: number,
     reduced: boolean,
     comboBoost: number,
+    warmEdge = false,
+    isGate = false,
   ): void {
     const { width, height, horizonH, fenceX, fenceY, fenceW, fenceH, pathCx } = layout;
 
-    // 1. Warm Golden-Hour Sky + Breathing Sun + Pixel Clouds + Birds
+    // 1. Warm Golden-Hour Sky (subtly warms toward copper-summer on Orchard-Edge Waves 8-10!)
     const sky = ctx.createLinearGradient(0, 0, 0, horizonH + 10);
-    sky.addColorStop(0, '#5aa2d4');
-    sky.addColorStop(0.68, '#b8ddb8');
-    sky.addColorStop(1, '#fae7be');
+    sky.addColorStop(0, warmEdge ? '#5287bf' : '#5aa2d4');
+    sky.addColorStop(0.68, warmEdge ? '#e0cca0' : '#b8ddb8');
+    sky.addColorStop(1, warmEdge ? '#ffd499' : '#fae7be');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, horizonH + 10);
 
@@ -98,11 +100,11 @@ export class PastoralBackdrop {
     }
 
     // 2. Cached static hills, village, trees, meadow, brook, path, props & timber courtyard
-    const cached = this.getTerrainCanvas(layout);
+    const cached = this.getTerrainCanvas(layout, warmEdge, isGate);
     if (cached) {
       ctx.drawImage(cached, 0, 0);
     } else {
-      this.drawStaticTerrain(ctx, layout);
+      this.drawStaticTerrain(ctx, layout, warmEdge, isGate);
     }
 
     // 3. Mother Tree (top-left) & Animated Windmill (top-right)
@@ -212,11 +214,15 @@ export class PastoralBackdrop {
     ctx.fillRect(pathCx + 2, fenceY - 1, 7, 3);
   }
 
-  private getTerrainCanvas(layout: FieldLayout): HTMLCanvasElement | null {
+  private getTerrainCanvas(
+    layout: FieldLayout,
+    warmEdge: boolean,
+    isGate: boolean,
+  ): HTMLCanvasElement | null {
     if (typeof document === 'undefined') return null;
     const w = Math.ceil(layout.width);
     const h = Math.ceil(layout.height);
-    const key = `${w}x${h}:${layout.fenceX}:${layout.fenceY}:${layout.fenceW}`;
+    const key = `${w}x${h}:${layout.fenceX}:${layout.fenceY}:${layout.fenceW}:${warmEdge ? 1 : 0}:${isGate ? 1 : 0}`;
     if (this.terrainCanvas && this.terrainKey === key) return this.terrainCanvas;
 
     const canvas = this.terrainCanvas ?? document.createElement('canvas');
@@ -226,13 +232,18 @@ export class PastoralBackdrop {
     if (!offCtx) return null;
     offCtx.imageSmoothingEnabled = false;
     offCtx.clearRect(0, 0, w, h);
-    this.drawStaticTerrain(offCtx, layout);
+    this.drawStaticTerrain(offCtx, layout, warmEdge, isGate);
     this.terrainCanvas = canvas;
     this.terrainKey = key;
     return canvas;
   }
 
-  private drawStaticTerrain(ctx: CanvasRenderingContext2D, layout: FieldLayout): void {
+  private drawStaticTerrain(
+    ctx: CanvasRenderingContext2D,
+    layout: FieldLayout,
+    warmEdge: boolean,
+    isGate: boolean,
+  ): void {
     const { width, height, horizonH, fenceX, fenceY, fenceW, fenceH, pathCx } = layout;
 
     // Distant mountains & rolling hills
@@ -296,10 +307,10 @@ export class PastoralBackdrop {
     ctx.fillStyle = 'rgba(255, 244, 212, 0.28)';
     ctx.fillRect(0, horizonH - 4, width, 8);
 
-    // Lush meadow base & organic grass patches
-    ctx.fillStyle = '#78a34c';
+    // Lush meadow base & organic grass patches (warms slightly on Orchard-Edge Waves 8-10)
+    ctx.fillStyle = warmEdge ? '#82a142' : '#78a34c';
     ctx.fillRect(0, horizonH, width, height - horizonH);
-    ctx.fillStyle = '#6a9441';
+    ctx.fillStyle = warmEdge ? '#729136' : '#6a9441';
     for (let i = 0; i < 16; i++) {
       const px = (i * 83 + 17) % Math.max(1, Math.floor(width - 24));
       const py = horizonH + 8 + ((i * 59 + 11) % Math.max(1, Math.floor(height - horizonH - 20)));
@@ -342,21 +353,44 @@ export class PastoralBackdrop {
       ctx.fillRect(brX - 1, brY + 11, 28, 2);
     }
 
-    // Courtyard shadow, timber border, rich earthen base & fence posts
-    ctx.fillStyle = 'rgba(26, 16, 8, 0.30)';
-    ctx.fillRect(fenceX + 3, fenceY + 6, fenceW, fenceH);
-    ctx.fillStyle = '#4d2e19';
-    ctx.fillRect(fenceX, fenceY, fenceW, fenceH);
-    ctx.fillStyle = '#704426';
-    ctx.fillRect(fenceX + 3, fenceY + 3, fenceW - 6, fenceH - 6);
-    ctx.fillStyle = '#825130';
-    ctx.fillRect(fenceX + 5, fenceY + 5, fenceW - 10, fenceH - 10);
+    // Seamless wild meadow inside the homestead fence (NO brown grid background!)
+    // Uncultivated ground blends organically with the surrounding pasture until cleared tile-by-tile!
+    ctx.fillStyle = warmEdge ? '#79993c' : '#6f9c45';
+    ctx.fillRect(fenceX + 2, fenceY + 2, fenceW - 4, fenceH - 4);
 
-    ctx.strokeStyle = '#3a2618';
-    ctx.lineWidth = 4;
+    // Organic dappled grass & clover drifts inside the wild homestead pasture
+    ctx.fillStyle = warmEdge ? '#6c8c33' : '#618c3a';
+    for (let i = 0; i < 14; i++) {
+      const rx = fenceX + 8 + ((i * 57 + 13) % Math.max(12, fenceW - 38));
+      const ry = fenceY + 8 + ((i * 43 + 7) % Math.max(12, fenceH - 26));
+      ctx.fillRect(rx, ry, 20 + (i % 3) * 10, 9 + (i % 2) * 7);
+    }
+    ctx.fillStyle = warmEdge ? '#88a848' : '#7eab50';
+    for (let i = 0; i < 10; i++) {
+      const rx = fenceX + 12 + ((i * 71 + 29) % Math.max(12, fenceW - 34));
+      const ry = fenceY + 10 + ((i * 37 + 19) % Math.max(12, fenceH - 24));
+      ctx.fillRect(rx, ry, 16 + (i % 2) * 10, 7 + (i % 3) * 4);
+    }
+
+    // Winding worn dirt footpath from the wooden garden gate down to the center plot!
+    const centerY = Math.floor(fenceY + fenceH * 0.5);
+    ctx.fillStyle = '#b5925d';
+    ctx.fillRect(pathCx - 11, fenceY + 2, 22, centerY - fenceY - 12);
+    ctx.fillStyle = '#d4b580';
+    ctx.fillRect(pathCx - 8, fenceY + 2, 16, centerY - fenceY - 14);
+    // Scattered worn stepping stones along the garden path
+    ctx.fillStyle = '#e8d4ad';
+    ctx.fillRect(pathCx - 5, fenceY + 12, 6, 4);
+    ctx.fillRect(pathCx + 1, fenceY + 26, 6, 4);
+    ctx.fillRect(pathCx - 4, fenceY + 42, 7, 4);
+    ctx.fillRect(pathCx + 1, fenceY + 58, 6, 4);
+
+    // Rustic timber perimeter fence (no heavy brown fill box)
+    ctx.strokeStyle = isGate ? '#8c4b14' : '#4a2e1a';
+    ctx.lineWidth = isGate ? 4 : 3;
     ctx.strokeRect(fenceX, fenceY, fenceW, fenceH);
-    ctx.strokeStyle = '#c7925b';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = isGate ? '#f5be49' : '#c7925b';
+    ctx.lineWidth = 1.5;
     ctx.strokeRect(fenceX + 1, fenceY + 1, fenceW - 2, fenceH - 2);
 
     const drawPost = (px: number, py: number) => {
