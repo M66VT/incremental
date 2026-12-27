@@ -58,123 +58,171 @@
   image-rendering: crisp-edges;
 }
 
-/* Signature "L'Épi d'Ambre" aged walnut + hammered copper bevel HUD bars */
-.wood-bar-top {
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 214, 150, 0.03) 0 18px,
-      rgba(20, 10, 4, 0.05) 18px 36px
-    ),
-    linear-gradient(180deg, #593822 0%, #442918 65%, #382012 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 222, 158, 0.28),
-    inset 0 -1px 0 rgba(217, 138, 54, 0.32),
-    0 4px 12px rgba(18, 9, 4, 0.45);
+/* ============================================================================
+ * UNIFIED "L'ÉPI D'AMBRE" HANDCRAFTED PASTORAL MATERIALS
+ * Shared across all 3 structural UI/UX architectures:
+ *  - D1 (terroir):    Ciel Ouvert (floating HUD pills + round Wave tokens + curved floating Dock + classic Hub)
+ *  - D2 (atelier):    Tiroir & Grille (1-line slim HUD + 60% Bottom Sheet + folder tabs + 2-col card grid)
+ *  - D3 (enluminure): Diorama & Maîtrise (carved frame + mastery-bar rows + right-thumb asymmetric Dock)
+ * ============================================================================ */
+
+:root {
+  --ui-bar-top:
+    repeating-linear-gradient(90deg, rgba(255, 218, 156, 0.04) 0 16px, rgba(24, 10, 4, 0.06) 16px 32px),
+    linear-gradient(180deg, #593822 0%, #442918 68%, #361f11 100%);
+  --ui-bar-bottom:
+    repeating-linear-gradient(90deg, rgba(255, 218, 156, 0.04) 0 16px, rgba(24, 10, 4, 0.06) 16px 32px),
+    linear-gradient(180deg, #4f311d 0%, #362012 100%);
+  --ui-bar-border: #211007;
+  --ui-brass-line: rgba(242, 186, 84, 0.42);
+
+  --ui-counter-bg: linear-gradient(180deg, #29180d 0%, #1c1008 100%);
+  --ui-counter-border: #9e6b35;
+  --ui-counter-text: #fff4d8;
+
+  --ui-card-bg: linear-gradient(180deg, #573e2c 0%, #453021 100%);
+  --ui-card-bg-afford: linear-gradient(180deg, #6e4e35 0%, #573b25 100%);
+  --ui-card-border: #7d5b3e;
+  --ui-card-border-afford: #e3a844;
+  --ui-well-bg: linear-gradient(180deg, #1b120c 0%, #140d09 100%);
+  --ui-well-border: #382417;
+
+  --ui-text-main: #fbf1de;
+  --ui-text-sub: #d6c09e;
+  --ui-text-muted: #9e8a72;
+  --ui-text-gain: #9cf279;
+  --ui-text-short: #e09c90;
+
+  --ui-btn-radius: 8px;
+  --ui-radius: 10px;
 }
 
-.wood-bar-bottom {
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 214, 150, 0.03) 0 18px,
-      rgba(20, 10, 4, 0.05) 18px 36px
-    ),
-    linear-gradient(180deg, #4a2d1b 0%, #331d10 100%);
+/* Warm Walnut Top / Bottom Structural Bars */
+.ui-bar-top {
+  background: var(--ui-bar-top);
+  border-bottom: 2px solid var(--ui-bar-border);
   box-shadow:
-    inset 0 2px 0 rgba(235, 174, 82, 0.35),
-    inset 0 4px 0 rgba(36, 18, 8, 0.45),
-    0 -4px 14px rgba(14, 7, 3, 0.55);
+    inset 0 1px 0 var(--ui-brass-line),
+    0 3px 10px rgba(14, 7, 3, 0.42);
 }
 
-/* Tactile Neo-Pixel Wood & Brass Game Buttons */
-.game-hud-counter {
-  background: linear-gradient(180deg, #24140b 0%, #1a0e07 100%);
-  border: 2px solid #754c29;
+.ui-bar-bottom {
+  background: var(--ui-bar-bottom);
+  border-top: 2px solid var(--ui-bar-border);
   box-shadow:
-    inset 0 2px 3px rgba(0, 0, 0, 0.65),
-    0 1px 0 rgba(255, 214, 145, 0.16);
+    inset 0 2px 0 var(--ui-brass-line),
+    0 -4px 12px rgba(14, 7, 3, 0.48);
 }
 
-.game-dock-btn {
-  background: linear-gradient(180deg, #6e482b 0%, #52331d 58%, #3e2413 100%);
-  border: 2px solid #1e0f07;
+/* Floating Glass-Timber Pill (D1 Open-Sky HUD & Curved Floating Dock) */
+.ui-float-pill {
+  background: linear-gradient(180deg, rgba(56, 34, 19, 0.92) 0%, rgba(36, 21, 11, 0.94) 100%);
+  border: 2px solid #9c6a35;
+  color: #fff4d8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 158, 0.35),
+    0 3px 8px rgba(14, 7, 3, 0.42);
+}
+
+.ui-counter {
+  background: var(--ui-counter-bg);
+  border: 2px solid var(--ui-counter-border);
+  color: var(--ui-counter-text);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 222, 158, 0.16);
+}
+
+/* Tactile Carved Game Buttons (no generic flat boxes, no red-error unaffordable buttons!) */
+.ui-btn {
+  border-radius: var(--ui-btn-radius);
+  border-style: solid;
+  border-width: 2px;
   border-bottom-width: 4px;
+  font-weight: 900;
   box-shadow:
-    inset 0 2px 0 rgba(255, 219, 156, 0.28),
-    inset 0 -1px 0 rgba(26, 12, 5, 0.55),
-    0 2px 4px rgba(0, 0, 0, 0.35);
+    inset 0 1.5px 0 rgba(255, 250, 232, 0.3),
+    0 2px 4px rgba(0, 0, 0, 0.28);
+  transition: transform 80ms ease, filter 100ms ease, border-bottom-width 80ms ease;
 }
 
-.game-dock-btn:active {
+.ui-btn:not(:disabled):active {
   transform: translateY(2px);
   border-bottom-width: 2px;
+}
+
+.ui-btn-buy {
+  background: linear-gradient(180deg, #68bd42 0%, #468f29 64%, #35701e 100%);
+  border-color: #1b3d0d;
+  color: #ffffff;
+}
+
+.ui-btn-amber {
+  background: linear-gradient(180deg, #ffd459 0%, #e0911f 62%, #b5650c 100%);
+  border-color: #452004;
+  color: #261103;
+}
+
+.ui-btn-danger {
+  background: linear-gradient(180deg, #e04f3a 0%, #b52c1b 62%, #8a1d10 100%);
+  border-color: #3d0b05;
+  color: #fff6f2;
+}
+
+.ui-btn-wood {
+  background: linear-gradient(180deg, #6b472b 0%, #4f331e 62%, #3d2514 100%);
+  border-color: #211007;
+  color: #faf0dc;
+}
+
+.ui-btn-muted {
+  background: linear-gradient(180deg, #54473d 0%, #3f352e 100%);
+  border-color: #241d18;
+  border-bottom-width: 3px;
+  color: #b0a092;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  cursor: not-allowed;
+}
+
+.ui-btn-max {
+  background: linear-gradient(180deg, #3ac96c 0%, #229c4d 100%);
+  border: 2px solid #134a26;
+  border-bottom-width: 3px;
+  border-radius: var(--ui-btn-radius);
+  color: #ffffff;
+  font-weight: 900;
+  box-shadow: inset 0 1.5px 0 rgba(205, 255, 218, 0.42);
+}
+
+.ui-card {
+  background: var(--ui-card-bg);
+  border: 2px solid var(--ui-card-border);
+  border-radius: var(--ui-radius);
+  color: var(--ui-text-main);
   box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.35),
-    0 1px 2px rgba(0, 0, 0, 0.3);
+    inset 0 1px 0 rgba(255, 240, 206, 0.2),
+    0 2px 6px rgba(0, 0, 0, 0.28);
 }
 
-.game-dock-btn-gold {
-  background: linear-gradient(180deg, #ffe278 0%, #e8a427 55%, #b86611 100%);
-  border: 2px solid #2b1304;
-  border-bottom-width: 4px;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 252, 224, 0.65),
-    inset 0 -1px 0 rgba(120, 52, 6, 0.55),
-    0 3px 8px rgba(0, 0, 0, 0.4);
+.ui-card.is-afford {
+  background: var(--ui-card-bg-afford);
+  border-color: var(--ui-card-border-afford);
 }
 
-.game-dock-btn-gold:active {
-  transform: translateY(2px);
-  border-bottom-width: 2px;
-}
-
-.game-dock-btn-active {
-  background: linear-gradient(180deg, #6cb346 0%, #4b872c 60%, #37661e 100%);
-  border: 2px solid #18300b;
-  border-bottom-width: 4px;
-  box-shadow:
-    inset 0 2px 0 rgba(210, 255, 178, 0.45),
-    inset 0 -1px 0 rgba(18, 46, 8, 0.55),
-    0 2px 6px rgba(0, 0, 0, 0.38);
-}
-
-.game-dock-btn-active:active {
-  transform: translateY(2px);
-  border-bottom-width: 2px;
-}
-
-.game-dock-btn-amber {
-  background: linear-gradient(180deg, #db8e27 0%, #ad6210 62%, #854608 100%);
-  border: 2px solid #2e1503;
-  border-bottom-width: 4px;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 232, 168, 0.45),
-    inset 0 -1px 0 rgba(66, 28, 4, 0.55),
-    0 2px 6px rgba(0, 0, 0, 0.38);
-}
-
-.game-dock-btn-amber:active {
-  transform: translateY(2px);
-  border-bottom-width: 2px;
+.ui-well {
+  background: var(--ui-well-bg);
+  border: 1.5px solid var(--ui-well-border);
+  border-radius: 7px;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
 }
 
 /* --- Juicy Mobile Animations --- */
 
-@keyframes gentle-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
 @keyframes page-enter {
   0% {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
+    transform: translateY(12px) scale(0.985);
   }
   100% {
     opacity: 1;
@@ -185,7 +233,7 @@
 @keyframes subpage-enter {
   0% {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translateX(14px);
   }
   100% {
     opacity: 1;
@@ -196,37 +244,15 @@
 @keyframes tile-pop {
   0% {
     opacity: 0;
-    transform: scale(0.82) translateY(8px);
+    transform: scale(0.84) translateY(8px);
   }
   70% {
     opacity: 1;
-    transform: scale(1.04) translateY(-1px);
+    transform: scale(1.03) translateY(-1px);
   }
   100% {
     opacity: 1;
     transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes modal-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.9) translateY(8px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes toast-pop {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -10px) scale(0.92);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
   }
 }
 
@@ -235,7 +261,7 @@
     transform: scale(1);
   }
   40% {
-    transform: scale(1.13);
+    transform: scale(1.12);
   }
   100% {
     transform: scale(1);
@@ -272,8 +298,8 @@
     box-shadow: 0 0 0 0 rgba(120, 210, 80, 0.65);
   }
   35% {
-    transform: scale(1.035);
-    box-shadow: 0 0 0 6px rgba(120, 210, 80, 0.25);
+    transform: scale(1.03);
+    box-shadow: 0 0 0 6px rgba(120, 210, 80, 0.22);
   }
   100% {
     transform: scale(1);
@@ -291,19 +317,6 @@
   }
 }
 
-@keyframes shimmer-sweep {
-  0% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(220%);
-  }
-}
-
-.animate-gentle-bob {
-  animation: gentle-bob 2.2s ease-in-out infinite;
-}
-
 .animate-page-enter {
   animation: page-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -314,14 +327,6 @@
 
 .animate-tile-pop {
   animation: tile-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-modal-pop {
-  animation: modal-pop 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-toast-pop {
-  animation: toast-pop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-hud-bump {
@@ -344,38 +349,15 @@
   animation: badge-ring 2s ease-out infinite;
 }
 
-.btn-shimmer {
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-shimmer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(
-    105deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.28) 50%,
-    transparent 100%
-  );
-  transform: translateX(-120%);
-  animation: shimmer-sweep 2.8s ease-in-out infinite;
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-gentle-bob,
   .animate-page-enter,
   .animate-subpage-enter,
   .animate-tile-pop,
-  .animate-modal-pop,
-  .animate-toast-pop,
   .animate-hud-bump,
+  .animate-xp-gain,
+  .animate-xp-level,
   .animate-buy-pop,
-  .animate-badge-ring,
-  .btn-shimmer::after {
+  .animate-badge-ring {
     animation: none !important;
   }
 }

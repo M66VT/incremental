@@ -7,14 +7,17 @@ export type UpgradeId =
   | 'growth_speed'
   | 'harvest_yield'
   | 'crit_chance'
-  | 'water_splash';
+  | 'water_splash'
+  | 'giant_chance';
 
 export type PrestigeUpgradeId =
-  | 'extra_plot'
   | 'prestige_damage'
+  | 'prestige_water'
+  | 'extra_plot'
+  | 'prestige_xp'
+  | 'prestige_giant'
   | 'prestige_crit'
-  | 'prestige_splash'
-  | 'prestige_xp';
+  | 'prestige_splash';
 
 export type BossId = 'amber_marmot';
 
@@ -38,6 +41,7 @@ export interface PlotState {
   wetness: number; // 0..1 rich damp soil that accelerates growth visibly
   hp: number;
   maxHp: number;
+  giant: boolean; // True when bloomed as a towering Giant crop (3x HP, 5x yield, 4x XP)
   stubbleTimer: number; // brief freshly-cut stubble phase before auto-replant
 }
 
@@ -81,6 +85,7 @@ export type FieldEvent =
       kind: 'bloom';
       tileIndex: number;
       crop: CropId;
+      giant: boolean;
       combo: number;
       splashedNeighbors: number[];
     }
@@ -88,6 +93,7 @@ export type FieldEvent =
       kind: 'hit';
       tileIndex: number;
       crop: CropId;
+      giant: boolean;
       damage: number;
       crit: boolean;
       dx: number;
@@ -99,6 +105,7 @@ export type FieldEvent =
       kind: 'reap';
       tileIndex: number;
       crop: CropId;
+      giant: boolean;
       amount: number;
       xpGained: number;
       crit: boolean;

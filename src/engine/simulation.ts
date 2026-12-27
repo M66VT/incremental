@@ -3,6 +3,9 @@ import {
   CRIT_DAMAGE_MULTIPLIER,
   CROPS,
   FIELD_TIERS,
+  GIANT_HP_MULTIPLIER,
+  GIANT_XP_MULTIPLIER,
+  GIANT_YIELD_MULTIPLIER,
   GRID_SIZE,
   HARVEST_COMBO_WINDOW_SECONDS,
   MAX_WAVE_ZONE_1,
@@ -84,8 +87,14 @@ export function getWaterPowerBonusPct(level: number): number {
   return Math.max(0, Math.floor(level)) * 5;
 }
 
+export function getPrestigeWaterBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * 5;
+}
+
 export function getWaterSurge(state: GameState): number {
-  return 0.58 * (1 + getWaterPowerBonusPct(state.upgrades.water_power) / 100);
+  const benchMult = 1 + getWaterPowerBonusPct(state.upgrades.water_power) / 100;
+  const prestigeMult = 1 + getPrestigeWaterBonusPct(state.prestigeUpgrades.prestige_water) / 100;
+  return 0.58 * benchMult * prestigeMult;
 }
 
 export function getWetGrowthMultiplier(state: GameState): number {
@@ -107,6 +116,25 @@ export function getWaterSplashRatio(state: GameState): number {
     (
       getWaterSplashRatioAtLevel(state.upgrades.water_splash) +
       getPrestigeSplashRatioAtLevel(state.prestigeUpgrades.prestige_splash)
+    ).toFixed(4),
+  );
+}
+
+export function getGiantChanceAtLevel(level: number): number {
+  // Bench unlocks Giant crops at Lv.20: +0.25% / level up to 10% max (40 levels)
+  return Math.min(0.1, Math.max(0, Math.floor(level)) * 0.0025);
+}
+
+export function getPrestigeGiantChanceAtLevel(level: number): number {
+  // Prestige Tier 1 adds +0.5% / level up to +20% permanent (30% combined max!)
+  return Math.min(0.2, Math.max(0, Math.floor(level)) * 0.005);
+}
+
+export function getGiantChance(state: GameState): number {
+  return Number(
+    (
+      getGiantChanceAtLevel(state.upgrades.giant_chance) +
+      getPrestigeGiantChanceAtLevel(state.prestigeUpgrades.prestige_giant)
     ).toFixed(4),
   );
 }
@@ -152,9 +180,13 @@ export function getWaveBaseXp(wave: number): number {
   return Math.round(2 * Math.pow(1.38, safe - 1));
 }
 
-export function getHarvestXp(state: GameState, crop: CropId): number {
+export function getHarvestXp(state: GameState, crop: CropId, giant = false): number {
+  const giantMult = giant ? GIANT_XP_MULTIPLIER : 1;
   const raw =
-    getWaveBaseXp(state.currentWave) * CROPS[crop].xpMultiplier * getXpMultiplier(state);
+    getWaveBaseXp(state.currentWave) *
+    CROPS[crop].xpMultiplier *
+    giantMult *
+    getXpMultiplier(state);
   return Math.max(1, Math.round(raw));
 }
 
@@ -175,6 +207,11 @@ export function isBossDefeated(state: GameState, bossId: BossId): boolean {
 
 export function isPrestigeUnlocked(state: GameState): boolean {
   return isBossDefeated(state, 'amber_marmot');
+}
+
+export function isPrestigeTierUnlocked(state: GameState, tier: 1 | 2): boolean {
+  if (tier === 1) return isPrestigeUnlocked(state);
+  return false; // Palier 2 unlocks in a later chapter!
 }
 
 export interface PendingAmberBreakdown {
@@ -287,6 +324,7 @@ function createPlotForWave(
     wetness: 0,
     hp: maxHp,
     maxHp,
+    giant: false,
     stubbleTimer: 0,
   };
 }
@@ -354,13 +392,16 @@ export function createInitialState(rng: () => number = Math.random): GameState {
       harvest_yield: 0,
       crit_chance: 0,
       water_splash: 0,
+      giant_chance: 0,
     },
     prestigeUpgrades: {
-      extra_plot: 0,
       prestige_damage: 0,
+      prestige_water: 0,
+      extra_plot: 0,
+      prestige_xp: 0,
+      prestige_giant: 0,
       prestige_crit: 0,
       prestige_splash: 0,
-      prestige_xp: 0,
     },
     plots: [],
     settings: {
@@ -412,6 +453,15 @@ function advanceGrowth(
   if (plot.growth >= plot.maxGrowth) {
     plot.stage = 'mature';
     plot.growth = plot.maxGrowth;
+
+    const giantChance = getGiantChance(state);
+    const isGiant = giantChance > 0 && rng() < giantChance;
+    plot.giant = isGiant;
+    if (isGiant) {
+      plot.maxHp = Math.max(1, Math.round(plot.maxHp * GIANT_HP_MULTIPLIER));
+      plot.hp = plot.maxHp;
+    }
+
     state.bloomCombo += 1;
     state.bloomComboTimer = BLOOM_COMBO_WINDOW_SECONDS;
 
@@ -439,6 +489,7 @@ function advanceGrowth(
       kind: 'bloom',
       tileIndex: plot.index,
       crop: plot.crop,
+      giant: isGiant,
       combo: state.bloomCombo,
       splashedNeighbors,
     });
@@ -521,6 +572,7 @@ export function strikePlot(
     kind: 'hit',
     tileIndex,
     crop: plot.crop,
+    giant: plot.giant,
     damage,
     crit,
     dx: ndx,
@@ -545,8 +597,10 @@ export function strikePlot(
       state.bestCombo = state.harvestCombo;
     }
 
+    const wasGiant = plot.giant;
     const comboMult = getComboYieldMultiplier(state.harvestCombo);
-    const rawAmount = getBaseHarvestYield(state) * comboMult;
+    const giantYieldMult = wasGiant ? GIANT_YIELD_MULTIPLIER : 1;
+    const rawAmount = getBaseHarvestYield(state) * comboMult * giantYieldMult;
     const whole = Math.floor(rawAmount);
     const frac = rawAmount - whole;
     const amount = Math.max(1, whole + (frac > 0 && rng() < frac ? 1 : 0));
@@ -556,16 +610,18 @@ export function strikePlot(
     state.totalCrops[plot.crop] += amount;
     state.totalReaped += 1;
 
-    const xpGained = getHarvestXp(state, plot.crop);
+    const xpGained = getHarvestXp(state, plot.crop, wasGiant);
     grantRunXp(state, xpGained, events);
 
     plot.stage = 'stubble';
+    plot.giant = false;
     plot.stubbleTimer = STUBBLE_DURATION_SECONDS;
 
     events.push({
       kind: 'reap',
       tileIndex,
       crop: plot.crop,
+      giant: wasGiant,
       amount,
       xpGained,
       crit,
@@ -782,7 +838,7 @@ export function getPrestigeUpgradeCost(state: GameState, id: PrestigeUpgradeId):
 }
 
 export function canBuyPrestigeUpgrade(state: GameState, id: PrestigeUpgradeId): boolean {
-  if (!isPrestigeUnlocked(state)) return false;
+  if (!isPrestigeTierUnlocked(state, PRESTIGE_UPGRADES[id].tier)) return false;
   const cost = getPrestigeUpgradeCost(state, id);
   return cost !== null && state.amber >= cost;
 }
@@ -793,7 +849,7 @@ export function buyPrestigeUpgrade(
   events: FieldEvent[] = [],
   rng: () => number = Math.random,
 ): boolean {
-  if (!isPrestigeUnlocked(state)) return false;
+  if (!isPrestigeTierUnlocked(state, PRESTIGE_UPGRADES[id].tier)) return false;
   const cost = getPrestigeUpgradeCost(state, id);
   if (cost === null || state.amber < cost) return false;
 
@@ -838,7 +894,7 @@ export function getPrestigeBulkQuote(
     return { count: 0, totalCost: 0, canAfford: false, maxed: true };
   }
 
-  const unlocked = isPrestigeUnlocked(state);
+  const unlocked = isPrestigeTierUnlocked(state, cfg.tier);
   const available = state.amber;
 
   if (mode === 'max') {
@@ -928,6 +984,13 @@ export function applyOfflineNaturalGrowth(
       if (plot.growth >= plot.maxGrowth) {
         plot.stage = 'mature';
         plot.growth = plot.maxGrowth;
+        const giantChance = getGiantChance(state);
+        const isGiant = giantChance > 0 && rng() < giantChance;
+        plot.giant = isGiant;
+        if (isGiant) {
+          plot.maxHp = Math.max(1, Math.round(plot.maxHp * GIANT_HP_MULTIPLIER));
+          plot.hp = plot.maxHp;
+        }
         newlyBloomed += 1;
       }
     }

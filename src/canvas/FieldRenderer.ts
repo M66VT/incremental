@@ -105,19 +105,20 @@ export class FieldRenderer {
   }
 
   private computeLayout(width: number, height: number): FieldLayout {
-    const horizonH = Math.max(56, Math.min(104, Math.floor(height * 0.17)));
-    const leftMargin = 10;
-    const rightRailReserve = 36; // Sleek slim space for top-right Boss badge & compact Wave totem
-    const padTop = horizonH + 26;
-    const padBottom = 36;
-    const availW = width - leftMargin - rightRailReserve;
-    const availH = height - padTop - padBottom;
+    const horizonH = Math.max(66, Math.min(112, Math.floor(height * 0.19)));
+    // Symmetric horizontal margins so all 25 plots, fence & footpath are DEAD-CENTERED on screen
+    // while keeping comfortable clearance for the slim right-edge Wave signpost!
+    const sideMargin = 38;
+    const padTop = horizonH + 22;
+    const padBottom = 34;
+    const availW = Math.max(180, width - sideMargin * 2);
+    const availH = Math.max(180, height - padTop - padBottom);
     const tileGap = 6;
     const maxTile = Math.floor((Math.min(availW, availH) - tileGap * (GRID_SIZE - 1)) / GRID_SIZE);
-    const tileSize = Math.max(38, Math.min(68, maxTile));
+    const tileSize = Math.max(36, Math.min(68, maxTile));
     const stride = tileSize + tileGap;
     const gridTotal = tileSize * GRID_SIZE + tileGap * (GRID_SIZE - 1);
-    const gridX = Math.floor(leftMargin + (availW - gridTotal) / 2);
+    const gridX = Math.floor((width - gridTotal) / 2);
     const gridY = Math.floor(padTop + (availH - gridTotal) / 2);
     const pad = 10;
 
@@ -268,22 +269,32 @@ export class FieldRenderer {
       }
     } else {
       spriteId = plot.crop === 'apple' ? 'apple' : 'wheat';
-      baseScale = plot.crop === 'apple' ? 1.04 : 0.96;
+      const giantScale = plot.giant ? 1.34 : 1;
+      baseScale = (plot.crop === 'apple' ? 1.04 : 0.96) * giantScale;
     }
 
-    // Gentle living breeze sway on growing & mature plants
+    // Gentle living breeze sway on growing & mature plants (Giant plants sway slightly slower & heavier!)
     const breeze =
       reduced || plot.stage === 'stubble'
         ? 0
-        : Math.sin(this.elapsed * 2.6 + index * 0.7) * (plot.stage === 'mature' ? 0.055 : 0.035);
+        : Math.sin(this.elapsed * (plot.giant ? 2.0 : 2.6) + index * 0.7) *
+          (plot.stage === 'mature' ? (plot.giant ? 0.04 : 0.055) : 0.035);
 
     const spriteSize = Math.floor(tileSize * 0.88 * baseScale);
     const pivotY = y + tileSize - 6;
 
-    // Ground contact shadow beneath plant
-    ctx.fillStyle = 'rgba(20, 10, 4, 0.28)';
+    // Heavier, wider contact shadow beneath Giant crops (NO golden halo — reserved for Golden crops!)
+    ctx.fillStyle = plot.giant ? 'rgba(18, 10, 4, 0.42)' : 'rgba(20, 10, 4, 0.28)';
     ctx.beginPath();
-    ctx.ellipse(cx, pivotY + 1, spriteSize * 0.34, 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(
+      cx,
+      pivotY + 1,
+      spriteSize * (plot.giant ? 0.4 : 0.34),
+      plot.giant ? 5.5 : 4,
+      0,
+      0,
+      Math.PI * 2,
+    );
     ctx.fill();
 
     // Draw plant pivoted at its roots with spring squash/stretch + directional hit tilt!
@@ -312,6 +323,21 @@ export class FieldRenderer {
     }
     ctx.restore();
 
+    // Subtle rising verdant leaf motes around mature Giant crops (pure lush vitality, ZERO gold!)
+    if (plot.stage === 'mature' && plot.giant && !reduced) {
+      for (let m = 0; m < 3; m++) {
+        const phase = (this.elapsed * 0.85 + index * 0.37 + m * 0.33) % 1;
+        const mx = cx + Math.sin(this.elapsed * 2.4 + m * 2.1 + index) * (tileSize * 0.34);
+        const my = pivotY - 8 - phase * (spriteSize * 0.82);
+        const alpha = Math.sin(phase * Math.PI) * 0.85;
+        ctx.fillStyle =
+          m % 2 === 0
+            ? `rgba(116, 224, 88, ${alpha.toFixed(2)})`
+            : `rgba(182, 247, 138, ${alpha.toFixed(2)})`;
+        ctx.fillRect(Math.round(mx), Math.round(my), 3, 3);
+      }
+    }
+
     // Subtle, ultra-readable growth bar on growing plots (turns glowing cyan when wet!)
     if (plot.stage === 'growing') {
       const barW = tileSize - 10;
@@ -323,21 +349,21 @@ export class FieldRenderer {
       ctx.fillRect(barX, barY, Math.max(2, Math.round(barW * growthRatio)), 3);
     }
 
-    // Crisp damage HP bar with trailing amber damage fill when a mature plant has been struck!
+    // Crisp damage HP bar with trailing damage fill when a mature plant has been struck!
     if (plot.stage === 'mature' && plot.hp < plot.maxHp) {
       const barW = tileSize - 10;
       const barX = x + 5;
-      const barY = y + tileSize - 7;
+      const barH = plot.giant ? 4 : 3;
+      const barY = y + tileSize - (plot.giant ? 8 : 7);
       const hpFrac = Math.max(0, plot.hp / plot.maxHp);
       const trailFrac = Math.max(hpFrac, sp.delayedHpRatio);
-      ctx.fillStyle = '#241108';
-      ctx.fillRect(barX - 1, barY - 1, barW + 2, 5);
-      // Trailing amber bar (catches up smoothly -> huge hit satisfaction!)
+      ctx.fillStyle = plot.giant ? '#163310' : '#241108';
+      ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
       ctx.fillStyle = '#ff9838';
-      ctx.fillRect(barX, barY, Math.round(barW * trailFrac), 3);
-      // Current HP bar
-      ctx.fillStyle = sp.flash > 0.25 ? '#ffffff' : '#ffe052';
-      ctx.fillRect(barX, barY, Math.round(barW * hpFrac), 3);
+      ctx.fillRect(barX, barY, Math.round(barW * trailFrac), barH);
+      ctx.fillStyle =
+        sp.flash > 0.25 ? '#ffffff' : plot.giant ? '#82eb68' : '#ffe052';
+      ctx.fillRect(barX, barY, Math.round(barW * hpFrac), barH);
     }
   }
 

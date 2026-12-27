@@ -271,127 +271,7 @@ export function App() {
   return (
     <div className="h-dvh w-full flex items-center justify-center bg-[#17110e]">
       <div className="relative w-full sm:max-w-[430px] h-dvh flex flex-col bg-[#efe2c8] shadow-[0_0_48px_rgba(0,0,0,0.65)] sm:border-x-2 border-[#4a2d1b] overflow-hidden">
-        {/* Minimal, Crystal-Clear Top HUD: Pixel Resources + Single Run-XP Bar */}
-        <header className="wood-bar-top text-[#fdf6e7] px-2.5 pt-[calc(0.4rem+env(safe-area-inset-top))] pb-1.5 border-b-2 border-[#211007] space-y-1.5 shrink-0">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <button
-                type="button"
-                onClick={() => openMenuAt('bench')}
-                className={`game-hud-counter flex items-center gap-1.5 rounded-lg px-2 py-0.5 active:scale-95 transition ${
-                  hudPulse ? 'animate-hud-bump border-[#ffe575]' : ''
-                }`}
-                title="Blé — Ouvrir l’Établi"
-              >
-                <img
-                  src={getSpriteDataUrl('wheat')}
-                  alt=""
-                  aria-hidden="true"
-                  className="w-4 h-4 pixelated shrink-0"
-                />
-                <span className="text-xs font-black tabular-nums text-[#fff6d6]">
-                  {formatNumber(state.crops.wheat)}
-                </span>
-              </button>
-
-              {showApple && (
-                <button
-                  type="button"
-                  onClick={() => openMenuAt('bench')}
-                  className="game-hud-counter flex items-center gap-1.5 rounded-lg px-2 py-0.5 border-[#9e3f35] active:scale-95 transition"
-                  title="Pommes-Braise"
-                >
-                  <img
-                    src={getSpriteDataUrl('apple')}
-                    alt=""
-                    aria-hidden="true"
-                    className="w-4 h-4 pixelated shrink-0"
-                  />
-                  <span className="text-xs font-black tabular-nums text-[#ffe0d9]">
-                    {formatNumber(state.crops.apple)}
-                  </span>
-                </button>
-              )}
-
-              {showAmber && (
-                <button
-                  type="button"
-                  onClick={() => openMenuAt('prestige')}
-                  className="game-hud-counter flex items-center gap-1.5 rounded-lg px-2 py-0.5 border-[#c78022] active:scale-95 transition"
-                  title="Ambre — Ouvrir le Prestige"
-                >
-                  <img
-                    src={getAmberIconUrl()}
-                    alt=""
-                    aria-hidden="true"
-                    className="w-4 h-4 pixelated shrink-0"
-                  />
-                  <span className="text-xs font-black tabular-nums text-[#ffe9a8]">
-                    {formatNumber(state.amber)}
-                  </span>
-                </button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              {state.harvestCombo >= 2 && (
-                <div className="flex items-center gap-0.5 bg-[#662610] border border-[#ff9d47] rounded-md px-1.5 py-0.5 text-[10px] font-black text-[#ffe4b5] tabular-nums">
-                  <Flame className="w-3 h-3 text-[#ffae42] shrink-0" aria-hidden="true" />
-                  <span>×{state.harvestCombo}</span>
-                  <span className="text-[9px] text-[#ffd466]">
-                    +{Math.round((comboMult - 1) * 100)}%
-                  </span>
-                </div>
-              )}
-
-              {import.meta.env.DEV && (
-                <button
-                  type="button"
-                  onClick={() => setDevModalOpen(true)}
-                  title="Envoyer une image de référence"
-                  className="px-1.5 py-0.5 rounded bg-[#3d2557] border border-[#b48cff]/70 text-[#f0e0ff] text-[9px] font-black active:scale-95 transition"
-                >
-                  DEV
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Single Clean Run Level & XP Bar (pulses subtly in violet on every harvest!) */}
-          <button
-            type="button"
-            onClick={() => openMenuAt('bench')}
-            className="w-full flex items-center gap-2 active:opacity-85"
-            title={`Niveau ${state.runLevel} — ${state.runXp}/${xpNeed} XP`}
-          >
-            <span
-              className={`shrink-0 text-[10px] font-black tabular-nums transition-colors ${
-                xpPulse === 'level' ? 'text-[#ffe680]' : 'text-[#e6ccff]'
-              }`}
-            >
-              Niv. {state.runLevel}
-            </span>
-            <div
-              className={`flex-1 h-[7px] bg-[#170c06] rounded-full overflow-hidden border transition-colors ${
-                xpPulse === 'level'
-                  ? 'border-[#ffe066] animate-xp-level'
-                  : xpPulse === 'gain'
-                    ? 'border-[#c98fff] animate-xp-gain'
-                    : 'border-[#5c3e7a]'
-              }`}
-            >
-              <div
-                className="h-full bg-gradient-to-r from-[#8f4cf2] via-[#b87aff] to-[#ebd4ff] transition-all duration-200"
-                style={{ width: `${xpPct}%` }}
-              />
-            </div>
-            <span className="shrink-0 text-[9px] font-extrabold tabular-nums text-[#ccb5e6]">
-              {state.runXp}/{xpNeed} XP
-            </span>
-          </button>
-        </header>
-
-        {/* Full-screen breathable Farm + Compact Top-Right Boss & Wave Totem + On-Screen Boss Arena + Menu */}
+        {/* === FULL-SKY FARM VIEWPORT + D1 OPEN-SKY FLOATING HUD + D3 RIGHT SIGNPOST === */}
         <div className="relative flex-1 flex flex-col overflow-hidden">
           <FieldCanvas
             stateRef={stateRef}
@@ -400,6 +280,125 @@ export function App() {
             onXpPulse={triggerXpPulse}
             onSyncUi={syncUi}
           />
+
+          {/* D1 Open-Sky Floating Resource Pills & XP Gauge (zero opaque header bar!) */}
+          {!bossOpen && (
+            <div className="pointer-events-none absolute inset-x-2 top-[calc(0.45rem+env(safe-area-inset-top))] z-20 space-y-1.5">
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="pointer-events-auto flex items-center gap-1 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => openMenuAt('bench')}
+                    className={`ui-float-pill rounded-full px-2 py-0.5 flex items-center gap-1 active:scale-95 transition ${
+                      hudPulse ? 'animate-hud-bump' : ''
+                    }`}
+                    title="Blé — Ouvrir l’Établi"
+                  >
+                    <img
+                      src={getSpriteDataUrl('wheat')}
+                      alt=""
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 pixelated shrink-0"
+                    />
+                    <span className="text-[11px] font-black tabular-nums">
+                      {formatNumber(state.crops.wheat)}
+                    </span>
+                  </button>
+
+                  {showApple && (
+                    <button
+                      type="button"
+                      onClick={() => openMenuAt('bench')}
+                      className="ui-float-pill rounded-full px-2 py-0.5 flex items-center gap-1 active:scale-95 transition"
+                      title="Pommes-Braise"
+                    >
+                      <img
+                        src={getSpriteDataUrl('apple')}
+                        alt=""
+                        aria-hidden="true"
+                        className="w-3.5 h-3.5 pixelated shrink-0"
+                      />
+                      <span className="text-[11px] font-black tabular-nums">
+                        {formatNumber(state.crops.apple)}
+                      </span>
+                    </button>
+                  )}
+
+                  {showAmber && (
+                    <button
+                      type="button"
+                      onClick={() => openMenuAt('prestige')}
+                      className="ui-float-pill rounded-full px-2 py-0.5 flex items-center gap-1 active:scale-95 transition"
+                      title="Ambre — Ouvrir le Prestige"
+                    >
+                      <img
+                        src={getAmberIconUrl()}
+                        alt=""
+                        aria-hidden="true"
+                        className="w-3.5 h-3.5 pixelated shrink-0"
+                      />
+                      <span className="text-[11px] font-black tabular-nums text-[#ffe9a8]">
+                        {formatNumber(state.amber)}
+                      </span>
+                    </button>
+                  )}
+
+                  {state.harvestCombo >= 2 && (
+                    <div className="flex items-center gap-0.5 bg-[#662610]/92 border border-[#ff9d47] rounded-full px-1.5 py-0.5 text-[9.5px] font-black text-[#ffe4b5] tabular-nums">
+                      <Flame className="w-2.5 h-2.5 text-[#ffae42] shrink-0" aria-hidden="true" />
+                      <span>×{state.harvestCombo}</span>
+                      <span className="text-[8.5px] text-[#ffd466]">
+                        +{Math.round((comboMult - 1) * 100)}%
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {import.meta.env.DEV && (
+                  <button
+                    type="button"
+                    onClick={() => setDevModalOpen(true)}
+                    title="Envoyer une image de référence"
+                    className="pointer-events-auto px-1.5 py-0.5 rounded bg-[#3d2557]/90 border border-[#b48cff]/70 text-[#f0e0ff] text-[9px] font-black active:scale-95 transition shrink-0"
+                  >
+                    DEV
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => openMenuAt('bench')}
+                title={`Niveau ${state.runLevel} — ${state.runXp}/${xpNeed} XP`}
+                className="pointer-events-auto ui-float-pill rounded-full px-2.5 py-0.5 inline-flex items-center gap-1.5"
+              >
+                <span
+                  className={`text-[9.5px] font-black tabular-nums ${
+                    xpPulse === 'level' ? 'text-[#ffe680]' : 'text-[#e8d2ff]'
+                  }`}
+                >
+                  Niv.{state.runLevel}
+                </span>
+                <div
+                  className={`w-20 h-[5px] bg-black/50 rounded-full overflow-hidden border ${
+                    xpPulse === 'level'
+                      ? 'border-[#ffe066] animate-xp-level'
+                      : xpPulse === 'gain'
+                        ? 'border-[#c98fff] animate-xp-gain'
+                        : 'border-white/25'
+                  }`}
+                >
+                  <div
+                    className="h-full bg-gradient-to-r from-[#8f4cf2] to-[#ebd4ff] transition-all duration-200"
+                    style={{ width: `${xpPct}%` }}
+                  />
+                </div>
+                <span className="text-[8.5px] font-bold tabular-nums text-[#ded0eb]">
+                  {state.runXp}/{xpNeed}
+                </span>
+              </button>
+            </div>
+          )}
 
           <WaveRail
             state={state}
@@ -470,80 +469,33 @@ export function App() {
           />
         </div>
 
-        {/* Carved Neo-Pixel Wood & Brass Bottom Dock: Établi | Menu/Ferme | Prestige */}
-        <footer className="relative z-40 wood-bar-bottom border-t-2 border-[#1f0f06] px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shrink-0">
-          <div className="grid grid-cols-3 gap-2">
-            {/* Left: Établi */}
+        {/* === D3 ASYMMETRIC RIGHT-THUMB BOTTOM DOCK (Établi · Prestige · Compact Menu Square) === */}
+        <footer className="ui-bar-bottom relative z-40 px-2.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shrink-0">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => (benchActive ? closeMenu() : openMenuAt('bench'))}
-              className={`relative h-[46px] rounded-lg px-2 flex items-center justify-center gap-1.5 text-xs font-black tracking-tight transition ${
-                benchActive ? 'game-dock-btn-active text-white' : 'game-dock-btn text-[#f7ebd4]'
+              className={`ui-btn relative flex-[1.2] h-[42px] px-2.5 flex items-center justify-center gap-1.5 text-xs ${
+                benchActive ? 'ui-btn-buy' : 'ui-btn-wood'
               }`}
             >
               <img
                 src={getMenuIconUrl('bench')}
                 alt=""
                 aria-hidden="true"
-                className="w-6 h-6 pixelated shrink-0 drop-shadow-[0_1px_1px_rgba(0,0,0,0.55)]"
+                className="w-5 h-5 pixelated shrink-0"
               />
               <span>Établi</span>
               {benchBadge && !benchActive && (
-                <span
-                  className={`absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#5bd446] border border-[#1d380e] ${
-                    state.settings.reducedMotion ? '' : 'animate-badge-ring'
-                  }`}
-                />
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#5bd446] border border-[#1d380e]" />
               )}
             </button>
 
-            {/* Center: Menu / Ferme */}
-            <button
-              type="button"
-              onClick={() => {
-                if (bossOpen) {
-                  setBossOpen(false);
-                } else if (menuOpen) {
-                  closeMenu();
-                } else {
-                  openMenuAt('hub');
-                }
-              }}
-              aria-expanded={menuOpen}
-              aria-label={overlayActive ? 'Revenir à la ferme' : 'Ouvrir le Menu'}
-              className={`relative h-[46px] rounded-lg px-2 flex items-center justify-center gap-1.5 text-xs font-black tracking-tight transition ${
-                overlayActive
-                  ? 'game-dock-btn-active text-white'
-                  : 'game-dock-btn-gold text-[#291304]'
-              }`}
-            >
-              <img
-                src={overlayActive ? getDockFarmIconUrl() : getDockMenuIconUrl()}
-                alt=""
-                aria-hidden="true"
-                className="w-6 h-6 pixelated shrink-0 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]"
-              />
-              <span>{overlayActive ? 'Ferme' : 'Menu'}</span>
-              {!overlayActive && badgeCount > 0 && (
-                <span
-                  aria-label={`${badgeCount} actions disponibles`}
-                  className={`absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#5bd446] border-2 border-[#211007] text-[9px] font-black text-[#12260a] flex items-center justify-center tabular-nums ${
-                    state.settings.reducedMotion ? '' : 'animate-badge-ring'
-                  }`}
-                >
-                  {badgeCount}
-                </span>
-              )}
-            </button>
-
-            {/* Right: Prestige */}
             <button
               type="button"
               onClick={() => (prestigeActive ? closeMenu() : openMenuAt('prestige'))}
-              className={`relative h-[46px] rounded-lg px-2 flex items-center justify-center gap-1.5 text-xs font-black tracking-tight transition ${
-                prestigeActive
-                  ? 'game-dock-btn-amber text-[#fff7e0]'
-                  : 'game-dock-btn text-[#f7ebd4]'
+              className={`ui-btn relative flex-1 h-[42px] px-2.5 flex items-center justify-center gap-1.5 text-xs ${
+                prestigeActive ? 'ui-btn-amber' : 'ui-btn-wood'
               }`}
             >
               <span className="relative shrink-0">
@@ -551,21 +503,41 @@ export function App() {
                   src={getMenuIconUrl('prestige')}
                   alt=""
                   aria-hidden="true"
-                  className={`w-6 h-6 pixelated drop-shadow-[0_1px_1px_rgba(0,0,0,0.55)] ${
-                    prestigeOpen ? '' : 'opacity-65 saturate-50'
-                  }`}
+                  className={`w-5 h-5 pixelated ${prestigeOpen ? '' : 'opacity-65'}`}
                 />
                 {!prestigeOpen && (
-                  <Lock className="w-3 h-3 text-[#ffd466] absolute -bottom-0.5 -right-1 drop-shadow-[0_1px_1px_rgba(0,0,0,0.9)]" />
+                  <Lock className="w-2.5 h-2.5 text-[#ffd466] absolute -bottom-0.5 -right-1" />
                 )}
               </span>
               <span>Prestige</span>
               {prestigeBadge && !prestigeActive && (
-                <span
-                  className={`absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#5bd446] border border-[#1d380e] ${
-                    state.settings.reducedMotion ? '' : 'animate-badge-ring'
-                  }`}
-                />
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#5bd446] border border-[#1d380e]" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (bossOpen) setBossOpen(false);
+                else if (menuOpen) closeMenu();
+                else openMenuAt('hub');
+              }}
+              aria-label={overlayActive ? 'Revenir à la ferme' : 'Ouvrir le Menu'}
+              className={`ui-btn relative w-[64px] h-[42px] shrink-0 flex flex-col items-center justify-center leading-none ${
+                overlayActive ? 'ui-btn-buy' : 'ui-btn-amber'
+              }`}
+            >
+              <img
+                src={overlayActive ? getDockFarmIconUrl() : getDockMenuIconUrl()}
+                alt=""
+                aria-hidden="true"
+                className="w-[18px] h-[18px] pixelated"
+              />
+              <span className="text-[9px] mt-0.5">{overlayActive ? 'Ferme' : 'Menu'}</span>
+              {!overlayActive && badgeCount > 0 && (
+                <span className="absolute -top-1.5 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#5bd446] border border-[#211007] text-[9px] font-black text-[#12260a] flex items-center justify-center">
+                  {badgeCount}
+                </span>
               )}
             </button>
           </div>

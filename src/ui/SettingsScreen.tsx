@@ -19,31 +19,30 @@ export function SettingsScreen({
   const [confirmReset, setConfirmReset] = useState(false);
 
   return (
-    <div className="space-y-3 pb-3 text-[#fff4de]">
-      {/* Audio & Comfort toggles */}
-      <section className="rounded-xl border-2 border-[#5c422c] bg-[#1e140e]/92 p-3 space-y-2">
-        <div className="text-[10px] font-black uppercase tracking-wider text-[#e0c49a]">
+    <div className="space-y-3 pb-4">
+      <section className="ui-card p-3 space-y-2">
+        <div className="text-[10px] font-black uppercase tracking-wider text-[var(--ui-text-sub)]">
           Confort &amp; Audio
         </div>
 
         <button
           type="button"
           onClick={onToggleSound}
-          className="w-full min-h-[44px] rounded-lg border border-[#6e4f36] bg-[#2e2017] px-3 flex items-center justify-between text-xs font-extrabold active:scale-[0.99] transition"
+          className="ui-well w-full min-h-[46px] px-3 flex items-center justify-between text-xs font-extrabold text-[var(--ui-text-main)] active:scale-[0.99] transition"
         >
           <span className="inline-flex items-center gap-2">
             {state.settings.soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-[#ffd24d]" />
+              <Volume2 className="w-4 h-4 text-[#d68c1c]" />
             ) : (
-              <VolumeX className="w-4 h-4 text-[#a89078]" />
+              <VolumeX className="w-4 h-4 text-[var(--ui-text-muted)]" />
             )}
             <span>Effets sonores</span>
           </span>
           <span
-            className={`px-2 py-0.5 rounded text-[10px] font-black ${
+            className={`px-2.5 py-1 rounded text-[10px] font-black ${
               state.settings.soundEnabled
                 ? 'bg-[#4f8c32] text-white'
-                : 'bg-[#473324] text-[#baa288]'
+                : 'bg-black/25 text-[var(--ui-text-muted)]'
             }`}
           >
             {state.settings.soundEnabled ? 'ACTIF' : 'COUPÉ'}
@@ -53,17 +52,17 @@ export function SettingsScreen({
         <button
           type="button"
           onClick={onToggleReducedMotion}
-          className="w-full min-h-[44px] rounded-lg border border-[#6e4f36] bg-[#2e2017] px-3 flex items-center justify-between text-xs font-extrabold active:scale-[0.99] transition"
+          className="ui-well w-full min-h-[46px] px-3 flex items-center justify-between text-xs font-extrabold text-[var(--ui-text-main)] active:scale-[0.99] transition"
         >
           <span className="inline-flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#9cd6ff]" />
+            <Sparkles className="w-4 h-4 text-[#6ba8e5]" />
             <span>Animations réduites</span>
           </span>
           <span
-            className={`px-2 py-0.5 rounded text-[10px] font-black ${
+            className={`px-2.5 py-1 rounded text-[10px] font-black ${
               state.settings.reducedMotion
                 ? 'bg-[#4f8c32] text-white'
-                : 'bg-[#473324] text-[#baa288]'
+                : 'bg-black/25 text-[var(--ui-text-muted)]'
             }`}
           >
             {state.settings.reducedMotion ? 'ACTIF' : 'NORMAL'}
@@ -71,49 +70,47 @@ export function SettingsScreen({
         </button>
       </section>
 
-      {/* Run summary stats */}
-      <section className="rounded-xl border-2 border-[#5c422c] bg-[#1e140e]/92 p-3 space-y-2">
-        <div className="text-[10px] font-black uppercase tracking-wider text-[#e0c49a]">
-          Bilan du Val
+      <section className="ui-card p-3 space-y-2">
+        <div className="text-[10px] font-black uppercase tracking-wider text-[var(--ui-text-sub)]">
+          Carnet du Val
         </div>
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded-lg bg-[#140d08] border border-white/10 p-2">
-            <div className="text-[10px] font-bold text-[#b89f82]">Plants récoltés</div>
-            <div className="text-sm font-black tabular-nums text-[#ffe699]">
+          <div className="ui-well p-2">
+            <div className="text-[10px] font-bold text-[var(--ui-text-sub)]">Plants récoltés</div>
+            <div className="text-sm font-black tabular-nums text-[var(--ui-text-main)]">
               {formatNumber(state.totalReaped)}
             </div>
           </div>
-          <div className="rounded-lg bg-[#140d08] border border-white/10 p-2">
-            <div className="text-[10px] font-bold text-[#b89f82]">Meilleur Combo</div>
-            <div className="text-sm font-black tabular-nums text-[#ffae66]">
+          <div className="ui-well p-2">
+            <div className="text-[10px] font-bold text-[var(--ui-text-sub)]">Meilleur Combo</div>
+            <div className="text-sm font-black tabular-nums text-[#d67b1c]">
               ×{state.bestCombo}
             </div>
           </div>
-          <div className="rounded-lg bg-[#140d08] border border-white/10 p-2">
-            <div className="text-[10px] font-bold text-[#b89f82]">Blé total récolté</div>
-            <div className="text-sm font-black tabular-nums text-[#ffd866]">
+          <div className="ui-well p-2">
+            <div className="text-[10px] font-bold text-[var(--ui-text-sub)]">Blé total récolté</div>
+            <div className="text-sm font-black tabular-nums text-[var(--ui-text-main)]">
               {formatNumber(state.totalCrops.wheat)}
             </div>
           </div>
-          <div className="rounded-lg bg-[#140d08] border border-white/10 p-2">
-            <div className="text-[10px] font-bold text-[#b89f82]">Vague max atteinte</div>
-            <div className="text-sm font-black tabular-nums text-[#9cf578]">
+          <div className="ui-well p-2">
+            <div className="text-[10px] font-bold text-[var(--ui-text-sub)]">Vague max</div>
+            <div className="text-sm font-black tabular-nums text-[var(--ui-text-gain)]">
               Vague {state.maxWaveUnlocked}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Safe Reset */}
-      <section className="rounded-xl border-2 border-[#6e2922] bg-[#291310]/92 p-3 space-y-2">
-        <div className="text-[10px] font-black uppercase tracking-wider text-[#ffaba3]">
+      <section className="ui-card p-3 space-y-2">
+        <div className="text-[10px] font-black uppercase tracking-wider text-[var(--ui-text-short)]">
           Zone sensible
         </div>
         {!confirmReset ? (
           <button
             type="button"
             onClick={() => setConfirmReset(true)}
-            className="w-full min-h-[42px] rounded-lg border-2 border-[#8c3228] bg-[#4a1c17] text-[#ffd9d4] text-xs font-black inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
+            className="ui-btn ui-btn-danger w-full min-h-[44px] text-xs inline-flex items-center justify-center gap-1.5"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Réinitialiser la partie</span>
@@ -123,7 +120,7 @@ export function SettingsScreen({
             <button
               type="button"
               onClick={() => setConfirmReset(false)}
-              className="flex-1 min-h-[42px] rounded-lg border border-[#7a5b40] bg-[#362519] text-xs font-black text-[#f0dec2]"
+              className="ui-btn ui-btn-wood flex-1 min-h-[44px] text-xs"
             >
               Annuler
             </button>
@@ -133,7 +130,7 @@ export function SettingsScreen({
                 setConfirmReset(false);
                 onResetSave();
               }}
-              className="flex-1 min-h-[42px] rounded-lg border-2 border-[#ff9b8f] bg-[#b53024] text-xs font-black text-white"
+              className="ui-btn ui-btn-danger flex-1 min-h-[44px] text-xs"
             >
               Confirmer Reset
             </button>
@@ -141,7 +138,7 @@ export function SettingsScreen({
         )}
       </section>
 
-      <div className="text-center text-[10px] font-bold text-[#a89075]">
+      <div className="text-center text-[10px] font-bold text-[#e6d5ba]">
         L’Épi d’Ambre V2 • Sauvegarde v{state.version}
       </div>
     </div>

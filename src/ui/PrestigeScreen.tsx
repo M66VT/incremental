@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { HelpCircle, Lock, RotateCcw, Sparkles, Swords } from 'lucide-react';
 import { getAmberIconUrl, getPrestigeUpgradeIconUrl } from '../canvas/menuIcons';
-import { PRESTIGE_UPGRADE_ORDER, PRESTIGE_UPGRADES } from '../engine/config';
+import { PRESTIGE_TIER_1_ORDER, PRESTIGE_UPGRADES } from '../engine/config';
 import { formatNumber } from '../engine/format';
 import {
   canPrestige,
@@ -9,13 +9,16 @@ import {
   getPrestigeBulkQuote,
   getPrestigeCritChanceAtLevel,
   getPrestigeDamageBonusPct,
+  getPrestigeGiantChanceAtLevel,
   getPrestigeSplashRatioAtLevel,
+  getPrestigeWaterBonusPct,
   getPrestigeXpBonusPct,
   isPrestigeUnlocked,
 } from '../engine/simulation';
 import type { BuyMode, GameState, PrestigeUpgradeId } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
 import { useHoldRepeat } from './hooks/useHoldRepeat';
+import { UpgradeRow } from './shared/UpgradeRow';
 
 interface PrestigeScreenProps {
   state: GameState;
@@ -47,6 +50,11 @@ function getPrestigeTransition(
         cur: `+${getPrestigeDamageBonusPct(lvl)}%`,
         next: targetLvl === null ? null : `+${getPrestigeDamageBonusPct(targetLvl)}%`,
       };
+    case 'prestige_water':
+      return {
+        cur: `+${getPrestigeWaterBonusPct(lvl)}%`,
+        next: targetLvl === null ? null : `+${getPrestigeWaterBonusPct(targetLvl)}%`,
+      };
     case 'prestige_crit': {
       const curPct = Number((getPrestigeCritChanceAtLevel(lvl) * 100).toFixed(1));
       const nextPct =
@@ -71,6 +79,17 @@ function getPrestigeTransition(
         cur: `+${getPrestigeXpBonusPct(lvl)}%`,
         next: targetLvl === null ? null : `+${getPrestigeXpBonusPct(targetLvl)}%`,
       };
+    case 'prestige_giant': {
+      const curPct = Number((getPrestigeGiantChanceAtLevel(lvl) * 100).toFixed(1));
+      const nextPct =
+        targetLvl === null
+          ? null
+          : Number((getPrestigeGiantChanceAtLevel(targetLvl) * 100).toFixed(1));
+      return {
+        cur: `+${formatStatDecimal(curPct)}%`,
+        next: nextPct === null ? null : `+${formatStatDecimal(nextPct)}%`,
+      };
+    }
   }
 }
 
@@ -96,30 +115,30 @@ export function PrestigeScreen({
   if (!unlocked) {
     return (
       <div className="space-y-3 pt-1 pb-4">
-        <div className="rounded-xl border-2 border-[#7a4f26] bg-gradient-to-b from-[#332014]/95 to-[#1f130c]/95 p-4 text-center space-y-3 shadow-lg">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-[#4a2b14] border-2 border-[#d99234] flex items-center justify-center">
-            <Lock className="w-6 h-6 text-[#ffd369]" />
+        <div className="ui-card p-4 text-center space-y-3">
+          <div className="ui-well w-14 h-14 mx-auto flex items-center justify-center">
+            <img src={amberIcon} alt="" aria-hidden="true" className="w-9 h-9 pixelated opacity-80" />
           </div>
 
           <div className="space-y-1">
-            <h3 className="text-base font-black text-[#fff2d4]">Prestige verrouillé</h3>
-            <p className="text-xs font-bold text-[#d4bc98] leading-relaxed">
-              Vaincs <span className="text-[#ffd369]">La Marmotte d’Ambre</span> (bouton Boss en
-              haut à droite) pour débloquer le Prestige et le Palier 1.
+            <h3 className="text-base font-black text-[var(--ui-text-main)]">
+              Sanctuaire d’Ambre scellé
+            </h3>
+            <p className="text-xs font-bold text-[var(--ui-text-sub)] leading-relaxed">
+              Vaincs <span className="font-black text-[#c97412]">La Marmotte d’Ambre</span> (médaillon
+              Boss en haut à droite) pour ouvrir le Sanctuaire et le Palier 1.
             </p>
           </div>
 
-          <div className="rounded-lg bg-[#140e0a]/90 border border-[#8f5c28]/70 px-3 py-2 flex items-center justify-center gap-2 text-xs font-black text-[#ffe6a3]">
+          <div className="ui-well px-3 py-2 flex items-center justify-center gap-2 text-xs font-black text-[var(--ui-text-main)]">
             <img src={amberIcon} alt="" aria-hidden="true" className="w-5 h-5 pixelated" />
-            <span>
-              Déjà cumulée depuis la Vague 1 : +{formatNumber(pendingAmber)} Ambre
-            </span>
+            <span>Cumulée depuis la Vague 1 : +{formatNumber(pendingAmber)} Ambre</span>
           </div>
 
           <button
             type="button"
             onClick={onGoToBoss}
-            className="w-full min-h-[46px] rounded-lg border-2 border-b-4 border-[#4a120d] bg-gradient-to-b from-[#e04c38] to-[#ab281a] text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-md active:translate-y-0.5 active:border-b-2 transition"
+            className="ui-btn ui-btn-danger w-full min-h-[46px] text-xs flex items-center justify-center gap-1.5"
           >
             <Swords className="w-4 h-4" />
             <span>Affronter la Marmotte d’Ambre</span>
@@ -131,56 +150,58 @@ export function PrestigeScreen({
 
   return (
     <div className="space-y-3 pt-0.5 pb-4">
-      {/* Prestige Trigger & Amber Wallet */}
-      <div className="rounded-xl border-2 border-[#c9842a] bg-gradient-to-b from-[#4a2c12]/95 to-[#2b180a]/95 p-3 space-y-2.5 shadow-md">
+      {/* Amber Sanctuary Altar Card */}
+      <div className="ui-card is-afford p-3 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <img src={amberIcon} alt="" aria-hidden="true" className="w-7 h-7 pixelated" />
+            <div className="ui-well w-10 h-10 flex items-center justify-center shrink-0">
+              <img src={amberIcon} alt="" aria-hidden="true" className="w-7 h-7 pixelated" />
+            </div>
             <div>
-              <div className="text-[10px] font-black uppercase tracking-wider text-[#f2c46d]">
-                Ambre disponible
+              <div className="text-[10px] font-black uppercase tracking-wider text-[var(--ui-text-sub)]">
+                Ambre en réserve
               </div>
-              <div className="text-lg font-black tabular-nums text-[#fff4d1] leading-none">
+              <div className="text-lg font-black tabular-nums text-[var(--ui-text-main)] leading-none mt-0.5">
                 {formatNumber(state.amber)}
               </div>
             </div>
           </div>
 
           <div className="text-right">
-            <div className="inline-flex items-center justify-end gap-1 text-[10px] font-black uppercase tracking-wider text-[#e0b879]">
+            <div className="inline-flex items-center justify-end gap-1 text-[10px] font-black uppercase tracking-wider text-[var(--ui-text-sub)]">
               <span>En attente (V.{state.maxWaveUnlocked})</span>
               <button
                 type="button"
                 onClick={() => setShowHelp((v) => !v)}
                 aria-expanded={showHelp}
                 aria-label="Comment calculer le gain d’Ambre"
-                className="text-[#ffd466] hover:text-white active:scale-90 transition"
+                className="w-6 h-6 -mr-1 inline-flex items-center justify-center rounded text-[#d68c1c] hover:brightness-110 active:scale-90 transition"
               >
-                <HelpCircle className="w-3.5 h-3.5" />
+                <HelpCircle className="w-4 h-4" />
               </button>
             </div>
-            <div className="text-base font-black tabular-nums text-[#a8f582] leading-none mt-0.5">
+            <div className="text-base font-black tabular-nums text-[var(--ui-text-gain)] leading-none">
               +{formatNumber(pendingAmber)}
             </div>
           </div>
         </div>
 
-        {/* Optional Amber Formula & Breakdown Tooltip (zero extra gauges!) */}
+        {/* Optional Amber Formula & Breakdown Tooltip */}
         {showHelp && (
-          <div className="rounded-lg bg-[#1a1008]/95 border border-[#b87b33]/75 px-2.5 py-2 text-[11px] font-bold text-[#ead7ba] space-y-1">
-            <div className="text-[10px] font-black uppercase tracking-wider text-[#ffd466]">
-              Comment augmente l’Ambre ?
+          <div className="ui-well px-2.5 py-2 text-[11px] font-bold text-[var(--ui-text-main)] space-y-1">
+            <div className="text-[10px] font-black uppercase tracking-wider text-[#d68c1c]">
+              Calcul du gain d’Ambre
             </div>
             <div className="flex items-center justify-between tabular-nums">
               <span>• Vague max atteinte (V.{state.maxWaveUnlocked})</span>
-              <span className="text-[#ffe8a3]">+{formatStatDecimal(breakdown.wavePart)}</span>
+              <span className="font-black">+{formatStatDecimal(breakdown.wavePart)}</span>
             </div>
             <div className="flex items-center justify-between tabular-nums">
               <span>• Récoltes de la run (Blé + Pommes ×5)</span>
-              <span className="text-[#ffe8a3]">+{formatStatDecimal(breakdown.volumePart)}</span>
+              <span className="font-black">+{formatStatDecimal(breakdown.volumePart)}</span>
             </div>
             {breakdown.nextWaveGain !== null && (
-              <div className="pt-0.5 text-[10px] text-[#a8f582]">
+              <div className="pt-0.5 text-[10px] font-extrabold text-[var(--ui-text-gain)]">
                 Atteindre la Vague {state.maxWaveUnlocked + 1} rapportera +
                 {formatNumber(breakdown.nextWaveGain)} Ambre supplémentaire.
               </div>
@@ -193,41 +214,39 @@ export function PrestigeScreen({
             type="button"
             disabled={!readyToPrestige}
             onClick={() => setConfirming(true)}
-            className={`w-full min-h-[44px] rounded-lg border-2 border-b-4 text-xs font-black flex items-center justify-center gap-1.5 transition active:translate-y-0.5 active:border-b-2 ${
-              readyToPrestige
-                ? 'bg-gradient-to-b from-[#ffce4d] to-[#d67a15] border-[#4d2405] text-[#291304] hover:brightness-110 shadow-sm'
-                : 'bg-[#473324] border-[#261910] text-[#b09a82] cursor-not-allowed'
+            className={`ui-btn w-full min-h-[46px] text-xs flex items-center justify-center gap-1.5 ${
+              readyToPrestige ? 'ui-btn-amber' : 'ui-btn-muted'
             }`}
           >
             <Sparkles className="w-4 h-4" />
             <span>
               {readyToPrestige
-                ? `Prestigier (+${formatNumber(pendingAmber)} Ambre)`
+                ? `Récolter l’Ambre (+${formatNumber(pendingAmber)})`
                 : 'Récolte encore pour gagner +1 Ambre'}
             </span>
           </button>
         ) : (
-          <div className="rounded-lg bg-[#1c1008]/95 border border-[#e09b34] p-2.5 space-y-2">
-            <div className="text-[11px] font-bold text-[#f7e2be] leading-snug text-center">
+          <div className="ui-well p-2.5 space-y-2">
+            <div className="text-[11px] font-bold text-[var(--ui-text-main)] leading-snug text-center">
               Gagner{' '}
-              <span className="text-[#a8f582] font-black">
+              <span className="text-[var(--ui-text-gain)] font-black">
                 +{formatNumber(pendingAmber)} Ambre
               </span>{' '}
               ?
               <br />
-              <span className="text-[#d9a89a]">
-                Reset : Blé, Pommes, Établi, Niveau de Run, Vague.
+              <span className="text-[var(--ui-text-short)]">
+                Reset : Blé, Pommes, Établi, Niveau, Vague.
               </span>
               <br />
-              <span className="text-[#a8f582]">
-                Conservé : Ambre, Cases du champ, Prestige &amp; Boss.
+              <span className="text-[var(--ui-text-gain)]">
+                Conservé : Ambre, Cases, Prestige &amp; Boss.
               </span>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setConfirming(false)}
-                className="flex-1 min-h-[38px] rounded-md border-2 border-[#3b2718] bg-[#4f3726] text-xs font-black text-[#ebd8bf]"
+                className="ui-btn ui-btn-wood flex-1 min-h-[40px] text-xs"
               >
                 Annuler
               </button>
@@ -237,7 +256,7 @@ export function PrestigeScreen({
                   setConfirming(false);
                   onPerformPrestige();
                 }}
-                className="flex-1 min-h-[38px] rounded-md border-2 border-b-4 border-[#4d2405] bg-gradient-to-b from-[#ffce4d] to-[#d67a15] text-xs font-black text-[#291304] flex items-center justify-center gap-1"
+                className="ui-btn ui-btn-amber flex-1 min-h-[40px] text-xs flex items-center justify-center gap-1"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Confirmer</span>
@@ -248,120 +267,55 @@ export function PrestigeScreen({
       </div>
 
       {/* Palier 1 Header + Bulk Buy Mode */}
-      <div className="flex items-center justify-between gap-2 px-0.5 pt-0.5">
-        <span className="text-[11px] font-black uppercase tracking-wider text-[#ffd466]">
+      <div className="ui-card px-2.5 py-2 flex items-center justify-between gap-2">
+        <span className="text-[11px] font-black uppercase tracking-wider text-[var(--ui-text-main)]">
           ✦ Palier 1 · {state.prestigeCount} prest.
         </span>
         <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
       </div>
 
-      {/* 5 Clean Obelisk-Style Prestige Upgrade Rows */}
-      <div className="space-y-3">
-        {PRESTIGE_UPGRADE_ORDER.map((id) => {
+      {/* 5 Focused Tier 1 Upgrades (D3 mastery bars) */}
+      <div className="space-y-2">
+        {PRESTIGE_TIER_1_ORDER.map((id) => {
           const cfg = PRESTIGE_UPGRADES[id];
           const lvl = state.prestigeUpgrades[id];
           const quote = getPrestigeBulkQuote(state, id, buyMode);
-          const maxed = quote.maxed;
-          const affordable = quote.canAfford;
-          const targetLvl = maxed ? null : Math.min(cfg.maxLevel, lvl + Math.max(1, quote.count));
+          const targetLvl = quote.maxed
+            ? null
+            : Math.min(cfg.maxLevel, lvl + Math.max(1, quote.count));
           const stat = getPrestigeTransition(id, lvl, targetLvl);
 
           return (
-            <div key={id} className="relative pt-3.5">
-              {!maxed && (
-                <div className="absolute right-2.5 top-0 z-10 px-2 py-0.5 rounded-t-md bg-[#1a1109] border-x-2 border-t-2 border-[#9c6930] text-[10px] font-black tabular-nums text-[#ffe9bd] leading-none">
-                  {lvl}/{cfg.maxLevel}
-                </div>
-              )}
-
-              <div
-                className={`rounded-lg border-2 p-1.5 flex items-center gap-2 transition ${
-                  poppedId === id ? 'animate-buy-pop' : ''
-                } ${
-                  maxed
-                    ? 'bg-[#5c452d]/92 border-[#8f6c44]'
-                    : affordable
-                      ? 'bg-[#6e4b26]/95 border-[#f2b346] shadow-md'
-                      : 'bg-[#4f3822]/92 border-[#7d5832]'
-                }`}
-              >
-                <div className="w-10 h-10 shrink-0 flex items-center justify-center">
-                  <img
-                    src={getPrestigeUpgradeIconUrl(id)}
-                    alt=""
-                    aria-hidden="true"
-                    className="w-9 h-9 pixelated drop-shadow-[0_2px_2px_rgba(0,0,0,0.45)]"
-                  />
-                </div>
-
-                <div className="flex-1 min-w-0 min-h-[48px] bg-[#140f0a]/95 border border-black/70 rounded-md px-2 py-1.5 flex flex-col items-center justify-center gap-1 text-center">
-                  <div className="text-[12px] font-extrabold text-[#faf2e4] leading-tight">
-                    <span>{cfg.name}</span>
-                    <span className="text-[#998c7d] mx-1.5">-</span>
-                    <span className="tabular-nums text-[#f0e4ce]">{stat.cur}</span>
-                    {stat.next && (
-                      <>
-                        <span className="text-[#f5c24c] mx-1">&gt;</span>
-                        <span className="tabular-nums text-[#a8f582]">{stat.next}</span>
-                      </>
-                    )}
-                  </div>
-
-                  {!maxed && (
-                    <div className="inline-flex items-center justify-center gap-1.5 text-[11px] font-extrabold tabular-nums leading-none">
-                      <img
-                        src={amberIcon}
-                        alt=""
-                        aria-hidden="true"
-                        className="w-4 h-4 pixelated shrink-0"
-                      />
-                      <span className={affordable ? 'text-[#ffecc2]' : 'text-[#d48b84]'}>
-                        {formatNumber(state.amber)}/{formatNumber(quote.totalCost)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {maxed ? (
-                  <div className="w-[72px] min-h-[48px] shrink-0 rounded-md border-2 border-b-[4px] border-[#164a28] bg-gradient-to-b from-[#34c769] to-[#1e9e4c] text-white text-xs font-black flex items-center justify-center shadow-xs">
-                    Max
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={!affordable}
-                    onPointerDown={() => {
-                      if (!affordable) return;
-                      hold.start(() => onBuyPrestigeUpgrade(id, buyMode));
-                    }}
-                    onPointerUp={hold.stop}
-                    onPointerLeave={hold.stop}
-                    onPointerCancel={hold.stop}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        if (affordable) onBuyPrestigeUpgrade(id, buyMode);
-                      }
-                    }}
-                    aria-label={`Acheter ${cfg.name}`}
-                    className={`w-[72px] min-h-[48px] shrink-0 rounded-md border-2 border-b-[4px] text-xs font-black flex flex-col items-center justify-center leading-tight transition active:translate-y-0.5 active:border-b-2 active:scale-95 ${
-                      affordable
-                        ? 'bg-gradient-to-b from-[#f0a830] to-[#c47314] border-[#4a2606] text-[#241104] hover:brightness-110 shadow-xs'
-                        : 'bg-gradient-to-b from-[#b8372e] to-[#8f241d] border-[#4a0f0b] text-[#f5d0cc] opacity-85 cursor-not-allowed'
-                    }`}
-                  >
-                    <span>Acheter</span>
-                    {quote.count > 1 && (
-                      <span className="text-[10px] text-[#3d1c04] tabular-nums">
-                        +{quote.count}
-                      </span>
-                    )}
-                  </button>
-                )}
-              </div>
-            </div>
+            <UpgradeRow
+              key={id}
+              name={cfg.name}
+              iconUrl={getPrestigeUpgradeIconUrl(id)}
+              costIconUrl={amberIcon}
+              level={lvl}
+              maxLevel={cfg.maxLevel}
+              curStat={stat.cur}
+              nextStat={stat.next}
+              cost={quote.totalCost}
+              buyCount={quote.count}
+              affordable={quote.canAfford}
+              maxed={quote.maxed}
+              popped={poppedId === id}
+              variant="prestige"
+              onHoldStart={() => hold.start(() => onBuyPrestigeUpgrade(id, buyMode))}
+              onHoldStop={hold.stop}
+              onKeyboardBuy={() => onBuyPrestigeUpgrade(id, buyMode)}
+            />
           );
         })}
+      </div>
+
+      {/* Palier 2 Locked Plaque */}
+      <div className="ui-card px-3 py-2 text-[11px] font-bold text-[var(--ui-text-sub)] flex items-center justify-between gap-2 opacity-85">
+        <span className="inline-flex items-center gap-1.5">
+          <Lock className="w-3.5 h-3.5 text-[#d68c1c]" />
+          <span>Palier 2 — Critique &amp; Éclaboussure</span>
+        </span>
+        <span className="text-[10px] font-black uppercase text-[#d68c1c]">Verrouillé</span>
       </div>
     </div>
   );

@@ -1,10 +1,13 @@
 import type { BossId, CropCost, CropId, PrestigeUpgradeId, UpgradeId } from './types';
 
-export const SAVE_VERSION = 206;
+export const SAVE_VERSION = 207;
 export const GRID_SIZE = 5;
 export const PLOT_COUNT = GRID_SIZE * GRID_SIZE;
 export const MAX_WAVE_ZONE_1 = 10;
 export const CRIT_DAMAGE_MULTIPLIER = 2.2;
+export const GIANT_HP_MULTIPLIER = 3;
+export const GIANT_YIELD_MULTIPLIER = 5;
+export const GIANT_XP_MULTIPLIER = 4;
 
 export const STUBBLE_DURATION_SECONDS = 0.5;
 export const HARVEST_COMBO_WINDOW_SECONDS = 2.4;
@@ -189,6 +192,13 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     maxLevel: 30, // 0% -> 30% max (+1% per level)
     costs: wheatCosts(30, 35, 1.26),
   },
+  giant_chance: {
+    id: 'giant_chance',
+    name: 'Culture Géante',
+    minRunLevel: 20,
+    maxLevel: 40, // 0% -> 10% max (+0.25% per level)
+    costs: wheatCosts(40, 50, 1.25),
+  },
 };
 
 export const UPGRADE_ORDER: readonly UpgradeId[] = [
@@ -198,11 +208,12 @@ export const UPGRADE_ORDER: readonly UpgradeId[] = [
   'harvest_yield',
   'crit_chance',
   'water_splash',
+  'giant_chance',
 ];
 
 export interface PrestigeUpgradeConfig {
   id: PrestigeUpgradeId;
-  tier: 1;
+  tier: 1 | 2;
   name: string;
   maxLevel: number;
   costs: number[]; // Costs in Amber (permanent Prestige currency)
@@ -220,17 +231,11 @@ function amberCosts(count: number, base: number, ratio: number): number[] {
 
 /**
  * Prestige — Palier 1 (Fondations, Waves 1-10):
- * 5 disciplined long-term permanent upgrades that expand the field (1 -> 5) and
- * complement the Bench without rushing later-game mechanics!
+ * Led by the 2 core early investments (Dégâts de Faux & Puissance d'arrosage),
+ * followed by field expansion (1 -> 5), XP boost, and Giant Crops (+20%).
+ * Palier 2 (Critique & Éclaboussure) unlocks in a later chapter!
  */
 export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig> = {
-  extra_plot: {
-    id: 'extra_plot',
-    tier: 1,
-    name: 'Case supplémentaire',
-    maxLevel: 4, // 1 -> 5 plots (organic cross +)
-    costs: [5, 18, 55, 160],
-  },
   prestige_damage: {
     id: 'prestige_damage',
     tier: 1,
@@ -238,19 +243,19 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     maxLevel: 40, // +5% / lvl -> +200%
     costs: amberCosts(40, 2, 1.24),
   },
-  prestige_crit: {
-    id: 'prestige_crit',
+  prestige_water: {
+    id: 'prestige_water',
     tier: 1,
-    name: 'Chance Critique',
-    maxLevel: 30, // +0.5% / lvl -> +15% permanent (combines with Bench 20% -> 35%)
-    costs: amberCosts(30, 3, 1.25),
+    name: 'Puissance d’arrosage',
+    maxLevel: 40, // +5% / lvl -> +200%
+    costs: amberCosts(40, 2, 1.24),
   },
-  prestige_splash: {
-    id: 'prestige_splash',
+  extra_plot: {
+    id: 'extra_plot',
     tier: 1,
-    name: 'Éclaboussure d’eau',
-    maxLevel: 20, // +1% / lvl -> +20% permanent (combines with Bench 30% -> 50%)
-    costs: amberCosts(20, 3, 1.28),
+    name: 'Case supplémentaire',
+    maxLevel: 4, // 1 -> 5 plots (organic cross +)
+    costs: [5, 18, 55, 160],
   },
   prestige_xp: {
     id: 'prestige_xp',
@@ -259,15 +264,42 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     maxLevel: 25, // +5% / lvl -> +125% (synergizes directly with Run Level reset!)
     costs: amberCosts(25, 2, 1.26),
   },
+  prestige_giant: {
+    id: 'prestige_giant',
+    tier: 1,
+    name: 'Culture Géante',
+    maxLevel: 40, // +0.5% / lvl -> +20% permanent (combines with Bench 10% -> 30% max!)
+    costs: amberCosts(40, 4, 1.25),
+  },
+  prestige_crit: {
+    id: 'prestige_crit',
+    tier: 2,
+    name: 'Chance Critique',
+    maxLevel: 30, // +0.5% / lvl -> +15% permanent (combines with Bench 20% -> 35%)
+    costs: amberCosts(30, 8, 1.25),
+  },
+  prestige_splash: {
+    id: 'prestige_splash',
+    tier: 2,
+    name: 'Éclaboussure d’eau',
+    maxLevel: 20, // +1% / lvl -> +20% permanent (combines with Bench 30% -> 50%)
+    costs: amberCosts(20, 10, 1.28),
+  },
 };
 
 export const PRESTIGE_UPGRADE_ORDER: readonly PrestigeUpgradeId[] = [
-  'extra_plot',
   'prestige_damage',
+  'prestige_water',
+  'extra_plot',
+  'prestige_xp',
+  'prestige_giant',
   'prestige_crit',
   'prestige_splash',
-  'prestige_xp',
 ];
+
+export const PRESTIGE_TIER_1_ORDER: readonly PrestigeUpgradeId[] = PRESTIGE_UPGRADE_ORDER.filter(
+  (id) => PRESTIGE_UPGRADES[id].tier === 1,
+);
 
 export interface BossConfig {
   id: BossId;

@@ -244,8 +244,8 @@ export function BossOverlay({
         state.settings.reducedMotion ? '' : 'animate-page-enter'
       }`}
     >
-      {/* Carved Pixel-Wood Top Banner (native to the Farm world) */}
-      <div className="wood-bar-top px-2.5 py-1.5 border-b-2 border-[#26140a] flex items-center justify-between gap-2 shrink-0">
+      {/* Single Sleek Carved Wood Boss Header (uses active theme bar, no heavy double-box) */}
+      <div className="ui-bar-top px-2.5 pt-[calc(0.45rem+env(safe-area-inset-top))] pb-1.5 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="px-1.5 py-0.5 rounded bg-[#8a2319] border border-[#ff9d7a]/60 text-[9px] font-black uppercase text-[#fff1eb] shrink-0">
             Boss #1
@@ -260,14 +260,14 @@ export function BossOverlay({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-[10px] font-black text-[#ffe18c] bg-black/35 border border-[#a87432]/60 rounded-md px-1.5 py-0.5 tabular-nums">
+          <span className="ui-counter px-1.5 py-0.5 text-[10px] font-black tabular-nums">
             Faux {formatStat(playerDmg)} · {formatStat(playerCritPct)}%
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Retourner au champ"
-            className="w-7 h-7 rounded-lg bg-[#5c3621] border-2 border-b-[3px] border-[#261309] flex items-center justify-center text-[#fff2d6] active:translate-y-0.5 active:border-b-2 transition"
+            className="ui-btn ui-btn-wood w-8 h-8 flex items-center justify-center"
           >
             <X className="w-4 h-4" />
           </button>
@@ -334,18 +334,20 @@ export function BossOverlay({
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
           {phase === 'idle' && (
             <>
-              <div className="px-3 py-1.5 rounded-lg bg-[#2b180c]/90 border-2 border-[#b87b33] text-[11px] font-black text-[#fff0c4] shadow-md text-center space-y-0.5">
+              <div className="ui-card px-3 py-1.5 text-[11px] font-black text-center space-y-0.5">
                 <div>{boss.unlocksLabel}</div>
                 <div className="text-[10px] font-extrabold tabular-nums">
                   <span className={dpsColor}>DPS ~{formatStat(estDps)}/s</span>
-                  <span className="text-[#a89075] mx-1.5">vs</span>
-                  <span className="text-[#8ef59b]">Régén. +{formatStat(boss.regenPerSecond)}/s</span>
+                  <span className="text-[var(--ui-text-muted)] mx-1.5">vs</span>
+                  <span className="text-[var(--ui-text-gain)]">
+                    Régén. +{formatStat(boss.regenPerSecond)}/s
+                  </span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={startFight}
-                className="pointer-events-auto w-full max-w-[260px] min-h-[48px] rounded-xl border-2 border-b-[5px] border-[#420f09] bg-gradient-to-b from-[#e85540] via-[#cc3322] to-[#9c1f14] text-[#fff6eb] text-sm font-black flex items-center justify-center gap-2 shadow-[0_6px_16px_rgba(0,0,0,0.45)] hover:brightness-110 active:translate-y-0.5 active:border-b-2 transition"
+                className="pointer-events-auto ui-btn ui-btn-danger w-full max-w-[260px] min-h-[48px] text-sm flex items-center justify-center gap-2"
               >
                 <Swords className="w-4 h-4" />
                 <span>{alreadyDefeated ? 'Réaffronter la Marmotte' : 'Lancer le défi !'}</span>
@@ -355,13 +357,13 @@ export function BossOverlay({
 
           {phase === 'fighting' && (
             <div className="flex items-center justify-between w-full gap-2">
-              <div className="px-2.5 py-1 rounded-lg bg-[#261409]/85 border border-[#e8a848]/70 text-[10px] font-black text-[#fff3cf] shadow-sm">
+              <div className="ui-card px-2.5 py-1 text-[10px] font-black">
                 Tape, glisse ou maintiens !
               </div>
               <button
                 type="button"
                 onClick={resetArena}
-                className="pointer-events-auto px-3 py-1.5 rounded-lg border-2 border-b-[3px] border-[#261309] bg-[#5c3621]/95 text-[11px] font-black text-[#f7e2c6] shadow-md active:translate-y-0.5 active:border-b-2 transition"
+                className="pointer-events-auto ui-btn ui-btn-wood px-3.5 min-h-[36px] text-[11px]"
               >
                 Arrêter
               </button>
@@ -369,25 +371,25 @@ export function BossOverlay({
           )}
 
           {phase === 'defeat' && (
-            <div className="pointer-events-auto w-full max-w-[290px] rounded-xl border-2 border-[#a8382b] bg-[#29130d]/92 p-3 text-center space-y-2 shadow-xl">
-              <div className="text-sm font-black text-[#ffd4cc]">
+            <div className="pointer-events-auto ui-card w-full max-w-[290px] p-3 text-center space-y-2">
+              <div className="text-sm font-black text-[var(--ui-text-short)]">
                 La Marmotte s’est enfuie !
               </div>
-              <div className="text-[11px] font-bold text-[#e0c4b8]">
+              <div className="text-[11px] font-bold text-[var(--ui-text-sub)]">
                 Renforce ta faux à l’Établi et reviens quand tu veux.
               </div>
               <div className="flex items-center gap-2 pt-0.5">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 min-h-[40px] rounded-lg border-2 border-b-[4px] border-[#24140a] bg-[#593c28] text-xs font-black text-[#f5e4cc] active:translate-y-0.5 active:border-b-2"
+                  className="ui-btn ui-btn-wood flex-1 min-h-[42px] text-xs"
                 >
                   Champ
                 </button>
                 <button
                   type="button"
                   onClick={startFight}
-                  className="flex-1 min-h-[40px] rounded-lg border-2 border-b-[4px] border-[#420f09] bg-gradient-to-b from-[#e85540] to-[#a82417] text-xs font-black text-white flex items-center justify-center gap-1 active:translate-y-0.5 active:border-b-2"
+                  className="ui-btn ui-btn-danger flex-1 min-h-[42px] text-xs flex items-center justify-center gap-1"
                 >
                   <Swords className="w-3.5 h-3.5" />
                   <span>Retenter</span>
@@ -397,26 +399,26 @@ export function BossOverlay({
           )}
 
           {phase === 'victory' && (
-            <div className="pointer-events-auto w-full max-w-[300px] rounded-xl border-2 border-[#f2bc49] bg-[#291809]/94 p-3.5 text-center space-y-2.5 shadow-xl">
-              <div className="inline-flex items-center gap-1.5 text-base font-black text-[#fff0a8]">
-                <Sparkles className="w-5 h-5 text-[#ffd447]" />
+            <div className="pointer-events-auto ui-card is-afford w-full max-w-[300px] p-3.5 text-center space-y-2.5">
+              <div className="inline-flex items-center gap-1.5 text-base font-black text-[var(--ui-text-main)]">
+                <Sparkles className="w-5 h-5 text-[#e69d1e]" />
                 <span>Marmotte vaincue !</span>
               </div>
-              <div className="text-xs font-bold text-[#d8f5c4]">
+              <div className="text-xs font-bold text-[var(--ui-text-gain)]">
                 Le Prestige est débloqué — ton Ambre accumulée t’attend !
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-3 min-h-[44px] rounded-lg border-2 border-b-[4px] border-[#24140a] bg-[#593c28] text-xs font-black text-[#f5e4cc] active:translate-y-0.5 active:border-b-2"
+                  className="ui-btn ui-btn-wood px-3 min-h-[44px] text-xs"
                 >
                   Champ
                 </button>
                 <button
                   type="button"
                   onClick={onOpenPrestige}
-                  className="flex-1 min-h-[44px] rounded-lg border-2 border-b-[4px] border-[#4d2405] bg-gradient-to-b from-[#ffe066] via-[#f0a829] to-[#c76c10] text-xs font-black text-[#291304] flex items-center justify-center gap-1.5 shadow-md active:translate-y-0.5 active:border-b-2"
+                  className="ui-btn ui-btn-amber flex-1 min-h-[44px] text-xs flex items-center justify-center gap-1.5"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Ouvrir le Prestige</span>

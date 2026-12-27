@@ -776,7 +776,7 @@ export class BossArenaRenderer {
     // 1. Rich Neo-Pixel Art Clearing Scenery
     this.drawScenery(ctx, width, height, snap.reducedMotion);
 
-    // 2. La Marmotte d'Ambre (live expressions: idle nibbling, panic <35% HP, burrow dive on defeat!)
+    // 2. Grounded Shadow (stays anchored on soil — NEVER tilts or flashes white!) + 48x48 Marmotte
     if (snap.phase !== 'victory' && this.fleeProgress < 0.98) {
       const isIdleNibbling =
         snap.phase === 'idle' && Math.sin(this.elapsed * 2.1) > 0.35 && Math.sin(this.elapsed * 14) > 0;
@@ -798,7 +798,6 @@ export class BossArenaRenderer {
       const drawW = this.bossSize;
       const drawH = this.bossSize;
 
-      // Burrow-dive interpolation during defeat!
       const ft = this.fleeProgress;
       const fleeEase = ft * ft * (3 - 2 * ft);
       const drawX = this.bossCx + panicJitter - fleeEase * 24;
@@ -806,18 +805,35 @@ export class BossArenaRenderer {
       const fleeScale = 1 - fleeEase * 0.78;
       const fleeRot = this.tilt - fleeEase * 0.85;
 
+      // Grounded shadow anchored directly on clearing dirt
+      ctx.save();
+      ctx.globalAlpha = (1 - Math.max(0, (ft - 0.45) / 0.55)) * 0.42;
+      ctx.fillStyle = '#241106';
+      ctx.beginPath();
+      ctx.ellipse(
+        this.bossCx - fleeEase * 24,
+        this.bossCy + drawH * 0.33,
+        drawW * 0.31 * fleeScale * (2 - this.scaleY) * 0.52 + drawW * 0.14 * fleeScale,
+        drawH * 0.075 * fleeScale,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+      ctx.restore();
+
       ctx.save();
       ctx.globalAlpha = 1 - Math.max(0, (ft - 0.55) / 0.45);
       ctx.translate(drawX, drawY);
       ctx.rotate(fleeRot);
       ctx.scale(this.scaleX * fleeScale, this.scaleY * fleeScale);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(sprite, -drawW / 2, -drawH * 0.86, drawW, drawH);
+      ctx.drawImage(sprite, -drawW / 2, -drawH * 0.88, drawW, drawH);
 
       if (this.flash > 0.04) {
         const flashSprite = getBossSpriteCanvas(snap.bossId, true, pose);
         ctx.globalAlpha = Math.min(0.9, this.flash);
-        ctx.drawImage(flashSprite, -drawW / 2, -drawH * 0.86, drawW, drawH);
+        ctx.drawImage(flashSprite, -drawW / 2, -drawH * 0.88, drawW, drawH);
       }
       ctx.restore();
     }
@@ -917,7 +933,10 @@ export class BossArenaRenderer {
       ctx.restore();
     }
 
-    // 8. Carved Pixel-Wood & Brass HP Bar + Countdown Bar
+    // Close camera-shake transform BEFORE drawing HUD bars so HP & Timer stay rock-solid!
+    ctx.restore();
+
+    // 8. Carved Pixel-Wood & Brass HP Bar + Countdown Bar (anchored cleanly, never shakes!)
     const barW = Math.min(width - 36, 296);
     const barX = Math.floor((width - barW) / 2);
     const hpBarY = 14;
@@ -993,7 +1012,5 @@ export class BossArenaRenderer {
     ctx.strokeText(timeLabel, barX + barW / 2, tBarY + tBarH / 2 + 0.5);
     ctx.fillStyle = '#fff6db';
     ctx.fillText(timeLabel, barX + barW / 2, tBarY + tBarH / 2 + 0.5);
-
-    ctx.restore();
   }
 }

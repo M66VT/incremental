@@ -12,7 +12,7 @@ import { createInitialState, getUnlockedSet } from './simulation';
 import type { BossId, CropId, GameState, UpgradeId } from './types';
 
 export const SAVE_STORAGE_KEY = 'epi_ambre_v2_save';
-const ACCEPTED_VERSIONS = new Set<number>([SAVE_VERSION, 205, 204, 203, 202, 201, 200]);
+const ACCEPTED_VERSIONS = new Set<number>([SAVE_VERSION, 206, 205, 204, 203, 202, 201, 200]);
 
 function finiteOr(raw: unknown, fallback: number): number {
   return typeof raw === 'number' && Number.isFinite(raw) ? raw : fallback;
@@ -119,6 +119,7 @@ export function deserializeState(raw: string): GameState | null {
               wetness: Math.max(0, Math.min(1, finiteOr(p?.wetness, 0))),
               hp: Math.max(0, finiteOr(p?.hp, fresh.plots[i].maxHp)),
               maxHp: Math.max(1, finiteOr(p?.maxHp, fresh.plots[i].maxHp)),
+              giant: Boolean(p?.giant),
               growth: Math.max(0, finiteOr(p?.growth, 0)),
               maxGrowth: Math.max(0.5, finiteOr(p?.maxGrowth, fresh.plots[i].maxGrowth)),
               stubbleTimer: Math.max(0, finiteOr(p?.stubbleTimer, 0)),

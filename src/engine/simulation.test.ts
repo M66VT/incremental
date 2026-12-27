@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   BOSSES,
   CROPS,
+  GIANT_HP_MULTIPLIER,
+  GIANT_XP_MULTIPLIER,
+  GIANT_YIELD_MULTIPLIER,
   PRESTIGE_UPGRADE_ORDER,
   PRESTIGE_UPGRADES,
   STUBBLE_DURATION_SECONDS,
@@ -24,11 +27,14 @@ import {
   getCritChance,
   getCritChanceAtLevel,
   getEstimatedBossDps,
+  getGiantChance,
+  getGiantChanceAtLevel,
   getNaturalGrowthSpeed,
   getPendingAmber,
   getPendingAmberBreakdown,
   getPrestigeBulkQuote,
   getPrestigeCritChanceAtLevel,
+  getPrestigeGiantChanceAtLevel,
   getPrestigeSplashRatioAtLevel,
   getScytheDamage,
   getScytheDamageAtLevel,
@@ -172,16 +178,19 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(buyPrestigeUpgrade(state, 'extra_plot', [], () => 0.5)).toBe(false); // capped at 5 in Palier 1
     expect(getUnlockedPlotCount(state)).toBe(5);
 
-    // Buy Prestige crit, splash, damage, XP and confirm they stack cleanly with Bench
+    // Buy Prestige Tier 1 upgrades (Damage, Water, XP, Giant) — Tier 2 (Crit/Splash) stays locked!
+    const waterBefore = getWaterSurge(state);
     expect(buyPrestigeUpgrade(state, 'prestige_damage')).toBe(true);
-    expect(buyPrestigeUpgrade(state, 'prestige_crit')).toBe(true);
-    expect(buyPrestigeUpgrade(state, 'prestige_splash')).toBe(true);
+    expect(buyPrestigeUpgrade(state, 'prestige_water')).toBe(true);
     expect(buyPrestigeUpgrade(state, 'prestige_xp')).toBe(true);
+    expect(buyPrestigeUpgrade(state, 'prestige_giant')).toBe(true);
+    expect(buyPrestigeUpgrade(state, 'prestige_crit')).toBe(false);
+    expect(buyPrestigeUpgrade(state, 'prestige_splash')).toBe(false);
 
     expect(getScytheDamage(state)).toBeGreaterThan(1);
-    expect(getCritChance(state)).toBeCloseTo(0.005, 4); // permanent crit even at Bench Lv.0!
-    expect(getWaterSplashRatio(state)).toBeCloseTo(0.01, 4);
+    expect(getWaterSurge(state)).toBeGreaterThan(waterBefore);
     expect(getXpMultiplier(state)).toBeCloseTo(1.05, 4);
+    expect(getGiantChance(state)).toBeCloseTo(0.005, 4);
 
     // Another Prestige preserves all 5 plots & Prestige upgrades!
     state.maxWaveUnlocked = 4;
@@ -209,8 +218,10 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(waterPlot(state, 12, [], () => 0.5)).toBe(true);
     expect(right.growth).toBe(0);
 
-    // Unlock Prestige splash (works immediately even at Run Level 1!)
-    for (let i = 0; i < 5; i++) expect(buyPrestigeUpgrade(state, 'prestige_splash')).toBe(true);
+    // Unlock Bench splash at Lv.15 -> 5% neighbor splash activates
+    state.runLevel = 15;
+    state.crops.wheat = 5_000;
+    for (let i = 0; i < 5; i++) expect(buyUpgrade(state, 'water_splash')).toBe(true);
     expect(getWaterSplashRatio(state)).toBeCloseTo(0.05, 4);
 
     const events: FieldEvent[] = [];
@@ -283,9 +294,9 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(applePlot!.stage).toBe('growing');
   });
 
-  it('enforces all Bench/Prestige caps, shared rollScytheStrike formula, and v206 save round-trip & migration', () => {
-    expect(UPGRADE_ORDER.length).toBe(6);
-    expect(PRESTIGE_UPGRADE_ORDER.length).toBe(5);
+  it('enforces all Bench/Prestige caps, shared rollScytheStrike formula, and v207 save round-trip & migration', () => {
+    expect(UPGRADE_ORDER.length).toBe(7);
+    expect(PRESTIGE_UPGRADE_ORDER.length).toBe(7);
     expect(UPGRADES.scythe_damage.maxLevel).toBeGreaterThanOrEqual(50);
     for (const id of UPGRADE_ORDER) {
       expect(UPGRADES[id].maxLevel).toBeGreaterThanOrEqual(30);
@@ -297,6 +308,8 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(getPrestigeCritChanceAtLevel(30)).toBeCloseTo(0.15, 4);
     expect(getWaterSplashRatioAtLevel(30)).toBeCloseTo(0.3, 4);
     expect(getPrestigeSplashRatioAtLevel(20)).toBeCloseTo(0.2, 4);
+    expect(getGiantChanceAtLevel(40)).toBeCloseTo(0.1, 4);
+    expect(getPrestigeGiantChanceAtLevel(40)).toBeCloseTo(0.2, 4);
     expect(getXpForNextLevel(1)).toBeGreaterThan(0);
 
     const state = createInitialState(() => 0.5);
@@ -314,7 +327,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     recordBossVictory(state, 'amber_marmot');
     state.amber = 200;
     buyPrestigeUpgrade(state, 'extra_plot', [], () => 0.5);
-    buyPrestigeUpgrade(state, 'prestige_crit');
+    expect(buyUpgrade(state, 'crit_chance')).toBe(true);
 
     const critRoll = rollScytheStrike(state, () => 0.0001);
     expect(critRoll.crit).toBe(true);
@@ -390,5 +403,52 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(bloomed).toBe(1);
     expect(center.stage).toBe('mature');
     expect(state.crops.wheat).toBe(wheatBefore); // strictly NO auto-harvest!
+  });
+
+  it('unlocks Giant Crops (10% Bench @ Lv.20 + 20% Prestige = 30% max) with 3x HP, 5x yield, 4x XP and +1 wave progress', () => {
+    const state = createInitialState(() => 0.5);
+    expect(getGiantChance(state)).toBe(0);
+    expect(isBenchUpgradeUnlocked(state, 'giant_chance')).toBe(false);
+
+    state.runLevel = 19;
+    expect(isBenchUpgradeUnlocked(state, 'giant_chance')).toBe(false);
+    state.runLevel = 20;
+    expect(isBenchUpgradeUnlocked(state, 'giant_chance')).toBe(true);
+
+    // Max both Bench (10%) and Prestige (20%) -> exact 30% combined cap!
+    state.upgrades.giant_chance = 40;
+    state.prestigeUpgrades.prestige_giant = 40;
+    expect(getGiantChance(state)).toBeCloseTo(0.3, 4);
+
+    // Bloom center plot with deterministic RNG < 0.30 -> becomes Giant (3x HP)!
+    const plot = state.plots[12];
+    plot.stage = 'growing';
+    plot.growth = plot.maxGrowth - 0.1;
+    plot.maxHp = getWaveConfig(1).baseHp;
+    plot.hp = plot.maxHp;
+    plot.giant = false;
+
+    const bloomEv: FieldEvent[] = [];
+    stepSimulation(state, 0.5, bloomEv, () => 0.05);
+    expect(plot.stage).toBe('mature');
+    expect(plot.giant).toBe(true);
+    expect(plot.maxHp).toBe(getWaveConfig(1).baseHp * GIANT_HP_MULTIPLIER);
+    expect(bloomEv.some((e) => e.kind === 'bloom' && e.giant)).toBe(true);
+
+    // Save round-trip preserves giant flag
+    const reloaded = deserializeState(serializeState(state));
+    expect(reloaded?.plots[12].giant).toBe(true);
+
+    // Reap Giant crop -> 5x yield, 4x XP, and strictly +1 wave progress!
+    const waveProgBefore = state.waveProgress;
+    plot.hp = 1;
+    const reapEv: FieldEvent[] = [];
+    expect(strikePlot(state, 12, 1, 0, reapEv, () => 0.99)).toBe(true);
+    const reap = reapEv.find((e) => e.kind === 'reap');
+    expect(reap && reap.kind === 'reap' && reap.giant).toBe(true);
+    expect(reap && reap.kind === 'reap' && reap.amount).toBe(GIANT_YIELD_MULTIPLIER);
+    expect(reap && reap.kind === 'reap' && reap.xpGained).toBe(2 * GIANT_XP_MULTIPLIER);
+    expect(state.waveProgress).toBe(waveProgBefore + 1);
+    expect(plot.giant).toBe(false);
   });
 });

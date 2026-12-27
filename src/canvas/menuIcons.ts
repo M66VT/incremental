@@ -196,6 +196,19 @@ function drawWaterSplashIcon(): string {
   return p.toDataUrl();
 }
 
+function drawPrestigeWaterIcon(): string {
+  const p = new PixelPainter(24);
+  // Bright glossy water droplet with golden-amber Prestige up arrow!
+  p.ellipse(11, 14.5, 5.6, 5.8, '#2894c9');
+  p.ellipse(11, 10.5, 3.6, 4.4, '#4cc4f0');
+  p.rect(10, 4, 2, 3, '#8ce6ff');
+  p.ellipse(9.5, 13.5, 2.2, 2.8, '#9eeeff');
+  p.px(9, 11, '#ffffff');
+  drawUpArrow(p, 16, 14, '#ffae2b', '#fff5b8');
+  p.outline('#11344a');
+  return p.toDataUrl();
+}
+
 function drawPrestigeDamageIcon(): string {
   const p = new PixelPainter(24);
   p.line(6, 19, 17, 6, '#8c5527');
@@ -205,6 +218,25 @@ function drawPrestigeDamageIcon(): string {
   p.rect(5, 7, 3, 2, '#b86411');
   drawUpArrow(p, 15, 14, '#ffae2b', '#fff5b8');
   p.outline('#3b1c05');
+  return p.toDataUrl();
+}
+
+function drawGiantCropIcon(): string {
+  const p = new PixelPainter(24);
+  // Towering oversized wheat stalk bursting upward with lush emerald leaves (NO golden halo!)
+  p.rect(10, 14, 4, 8, '#3f8a2e');
+  p.rect(11, 14, 2, 7, '#6bd44e');
+  // Wide vibrant side leaves
+  p.ellipse(6.5, 16, 4.2, 2.2, '#4ba632');
+  p.ellipse(17.5, 16, 4.2, 2.2, '#5cc23e');
+  p.ellipse(17, 15.4, 2.2, 1.0, '#b5f799');
+  // Big plump oversized wheat head
+  p.ellipse(12, 8.5, 4.6, 6.2, '#d99526');
+  p.ellipse(12, 8.2, 3.6, 5.2, '#f5c249');
+  p.ellipse(11.3, 7.2, 1.8, 3.4, '#fff2b2');
+  // Crisp upward size chevron
+  drawUpArrow(p, 17, 4, '#6bd44e', '#d6ffbf');
+  p.outline('#1c3310');
   return p.toDataUrl();
 }
 
@@ -233,14 +265,17 @@ const UPGRADE_DRAWERS: Record<UpgradeId, () => string> = {
   harvest_yield: drawHarvestYieldIcon,
   crit_chance: drawCritChanceIcon,
   water_splash: drawWaterSplashIcon,
+  giant_chance: drawGiantCropIcon,
 };
 
 const PRESTIGE_UPGRADE_DRAWERS: Record<PrestigeUpgradeId, () => string> = {
-  extra_plot: drawExtraPlotIcon,
   prestige_damage: drawPrestigeDamageIcon,
+  prestige_water: drawPrestigeWaterIcon,
+  extra_plot: drawExtraPlotIcon,
+  prestige_xp: drawPrestigeXpIcon,
+  prestige_giant: drawGiantCropIcon,
   prestige_crit: drawCritChanceIcon,
   prestige_splash: drawWaterSplashIcon,
-  prestige_xp: drawPrestigeXpIcon,
 };
 
 const hubCache = new Map<MenuIconId, string>();

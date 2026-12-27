@@ -16,7 +16,7 @@ export function BuyModeToggle({ mode, onChange }: BuyModeToggleProps) {
     <div
       role="group"
       aria-label="Quantité d’achat"
-      className="inline-flex items-center rounded-md border-2 border-[#29170b] bg-[#1a100a] p-0.5 gap-0.5 shadow-xs"
+      className="ui-well inline-flex items-center p-0.5 gap-0.5"
     >
       {MODES.map((m) => {
         const active = mode === m.id;
@@ -26,10 +26,10 @@ export function BuyModeToggle({ mode, onChange }: BuyModeToggleProps) {
             type="button"
             onClick={() => onChange(m.id)}
             aria-pressed={active}
-            className={`px-2 py-0.5 rounded text-[10px] font-black transition active:scale-95 ${
+            className={`min-h-[28px] px-2.5 rounded-[calc(var(--ui-btn-radius)-3px)] text-[11px] font-black transition active:scale-95 ${
               active
                 ? 'bg-gradient-to-b from-[#f2ba49] to-[#c97e1c] text-[#241104] shadow-xs'
-                : 'text-[#d9c3a5] hover:text-[#fff3dc]'
+                : 'text-[var(--ui-text-sub)] hover:text-[var(--ui-text-main)]'
             }`}
           >
             {m.label}

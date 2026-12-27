@@ -239,38 +239,47 @@ export class TactileEffects {
 
         const cropCfg = CROPS[ev.crop];
         const isApple = ev.crop === 'apple';
+        const isGiant = ev.giant;
+        if (isGiant) {
+          sp.scaleX = 1.46;
+          sp.scaleY = 0.64;
+          sp.velY = 12;
+        }
         if (!reduced) {
           pushCapped(
             this.rings,
             {
               x: cx,
               y: cy,
-              maxRadius: tileSize * (isApple ? 0.78 : 0.65),
-              color: isApple ? '#ff8573' : '#aef788',
-              lineWidth: isApple ? 3 : 2.5,
-              life: 0.45,
-              maxLife: 0.45,
+              maxRadius: tileSize * (isGiant ? 0.95 : isApple ? 0.78 : 0.65),
+              color: isGiant ? '#7ef268' : isApple ? '#ff8573' : '#aef788',
+              lineWidth: isGiant ? 3.8 : isApple ? 3 : 2.5,
+              life: isGiant ? 0.52 : 0.45,
+              maxLife: isGiant ? 0.52 : 0.45,
             },
             MAX_RINGS,
           );
-          const count = isApple ? 13 : 10;
+          const count = isGiant ? 18 : isApple ? 13 : 10;
           for (let i = 0; i < count; i++) {
             const ang = (Math.PI * 2 * i) / count + Math.random() * 0.2;
-            const spd = 48 + Math.random() * 62;
+            const spd = (isGiant ? 64 : 48) + Math.random() * 68;
             pushCapped(
               this.particles,
               {
                 x: cx,
                 y: cy,
                 vx: Math.cos(ang) * spd,
-                vy: Math.sin(ang) * spd - 24,
+                vy: Math.sin(ang) * spd - 26,
                 rot: Math.random() * Math.PI,
                 vrot: (Math.random() - 0.5) * 9,
-                w: 4,
-                h: 3.5,
-                color: cropCfg.particleColors[i % cropCfg.particleColors.length],
-                life: 0.52,
-                maxLife: 0.52,
+                w: isGiant ? 5 : 4,
+                h: isGiant ? 4 : 3.5,
+                color:
+                  isGiant && i % 3 === 0
+                    ? '#7be35b'
+                    : cropCfg.particleColors[i % cropCfg.particleColors.length],
+                life: isGiant ? 0.6 : 0.52,
+                maxLife: isGiant ? 0.6 : 0.52,
                 gravity: 120,
               },
               MAX_PARTICLES,
@@ -389,40 +398,44 @@ export class TactileEffects {
 
         const cropCfg = CROPS[ev.crop];
         const isApple = ev.crop === 'apple';
+        const isGiant = ev.giant;
         if (!reduced) {
-          this.shakeMag = Math.max(this.shakeMag, isApple ? 4.2 : 2.6);
-          if (isApple) this.hitstop = Math.max(this.hitstop, 0.028);
+          this.shakeMag = Math.max(this.shakeMag, isGiant ? 4.8 : isApple ? 4.2 : 2.6);
+          if (isApple || isGiant) this.hitstop = Math.max(this.hitstop, 0.03);
 
           pushCapped(
             this.rings,
             {
               x: cx,
               y: cy,
-              maxRadius: tileSize * (isApple ? 0.9 : 0.72),
-              color: isApple ? '#ff8e75' : '#fff0b3',
-              lineWidth: isApple ? 3.2 : 2.6,
-              life: 0.42,
-              maxLife: 0.42,
+              maxRadius: tileSize * (isGiant ? 1.05 : isApple ? 0.9 : 0.72),
+              color: isGiant ? '#9af788' : isApple ? '#ff8e75' : '#fff0b3',
+              lineWidth: isGiant ? 3.8 : isApple ? 3.2 : 2.6,
+              life: isGiant ? 0.48 : 0.42,
+              maxLife: isGiant ? 0.48 : 0.42,
             },
             MAX_RINGS,
           );
 
-          const burstCount = isApple ? 16 : 12;
+          const burstCount = isGiant ? 22 : isApple ? 16 : 12;
           for (let i = 0; i < burstCount; i++) {
             const ang = (Math.PI * 2 * i) / burstCount + Math.random() * 0.3;
-            const spd = (isApple ? 82 : 65) + Math.random() * 80;
+            const spd = (isGiant ? 95 : isApple ? 82 : 65) + Math.random() * 88;
             pushCapped(
               this.particles,
               {
                 x: cx,
                 y: cy,
                 vx: Math.cos(ang) * spd + ev.dx * 40,
-                vy: Math.sin(ang) * spd - 55,
+                vy: Math.sin(ang) * spd - (isGiant ? 70 : 55),
                 rot: Math.random() * Math.PI,
                 vrot: (Math.random() - 0.5) * 18,
-                w: 6,
-                h: 3,
-                color: cropCfg.particleColors[i % cropCfg.particleColors.length],
+                w: isGiant ? 7.5 : 6,
+                h: isGiant ? 3.5 : 3,
+                color:
+                  isGiant && i % 4 === 0
+                    ? '#7be35b'
+                    : cropCfg.particleColors[i % cropCfg.particleColors.length],
                 life: 0.55 + Math.random() * 0.25,
                 maxLife: 0.8,
                 gravity: 280,
@@ -431,7 +444,7 @@ export class TactileEffects {
             );
           }
 
-          const orbCount = isApple ? 2 : ev.combo >= 4 ? 2 : 1;
+          const orbCount = isGiant ? 3 : isApple ? 2 : ev.combo >= 4 ? 2 : 1;
           for (let i = 0; i < orbCount; i++) {
             pushCapped(
               this.orbs,
@@ -445,7 +458,7 @@ export class TactileEffects {
                 t: 0,
                 duration: 0.48 + i * 0.07,
                 color: cropCfg.orbColor,
-                size: isApple ? 6 : 5,
+                size: isGiant ? 6.5 : isApple ? 6 : 5,
               },
               MAX_ORBS,
             );
@@ -454,21 +467,21 @@ export class TactileEffects {
           this.onOrbArrive?.();
         }
 
-        // Harvest quantity rises smoothly right from the TOP edge of the tile (well above click damage!)
+        // Harvest quantity rises smoothly right from the TOP edge of the tile (larger on Giant!)
         this.pushFloatingText({
           kind: 'harvest',
           crop: ev.crop,
           x: cx,
-          y: cy - tileSize * 0.6,
+          y: cy - tileSize * (isGiant ? 0.72 : 0.6),
           vx: 0,
-          vy: -60,
+          vy: isGiant ? -68 : -60,
           drag: 2.7,
           text: `+${ev.amount}`,
           color: cropCfg.textColor,
           glowColor: cropCfg.glowColor,
-          scale: isApple ? 1.12 : 1.04,
-          life: 0.92,
-          maxLife: 0.92,
+          scale: isGiant ? 1.28 : isApple ? 1.12 : 1.04,
+          life: isGiant ? 1.05 : 0.92,
+          maxLife: isGiant ? 1.05 : 0.92,
         });
       } else if (ev.kind === 'wave_unlock') {
         const { cx, cy } = getCenter(12); // Center of the 5x5 courtyard
