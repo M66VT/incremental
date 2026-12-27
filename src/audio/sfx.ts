@@ -1,17 +1,26 @@
-// Lightweight cozy Web Audio API SFX synthesizer (zero external audio files).
-// Produces gentle marimba/droplet/chime feedback that respects user settings.
+// Tactile procedural Web Audio synthesizer for V2 "L'Épi d'Ambre":
+// - Filtered noise bursts for real scythe-slice whooshes & liquid water splashes
+// - Pentatonic melodic scaling on watering chains, domino blooms, and harvest combos
 
-const THROTTLE_WATER_MS = 75;
-const THROTTLE_HIT_MS = 65;
-const THROTTLE_CRIT_MS = 45;
-const THROTTLE_HARVEST_MS = 60;
+const PENTATONIC = [
+  523.25, // C5
+  587.33, // D5
+  659.25, // E5
+  783.99, // G5
+  880.0, // A5
+  1046.5, // C6
+  1174.66, // D6
+  1318.51, // E6
+  1567.98, // G6
+];
 
-class CozySfx {
+class TactileSfx {
   private ctx: AudioContext | null = null;
+  private noiseBuffer: AudioBuffer | null = null;
   private lastWaterAt = 0;
+  private lastBloomAt = 0;
   private lastHitAt = 0;
-  private lastCritAt = 0;
-  private lastHarvestAt = 0;
+  private lastReapAt = 0;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -30,6 +39,20 @@ class CozySfx {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  private getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+    if (this.noiseBuffer && this.noiseBuffer.sampleRate === ctx.sampleRate) {
+      return this.noiseBuffer;
+    }
+    const len = Math.floor(ctx.sampleRate * 0.25);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    this.noiseBuffer = buf;
+    return buf;
   }
 
   private playTone(
@@ -53,7 +76,7 @@ class CozySfx {
     }
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
@@ -66,71 +89,123 @@ class CozySfx {
     osc.stop(now + duration + 0.02);
   }
 
-  public water(enabled: boolean): void {
+  private playNoiseSweep(
+    startFreq: number,
+    endFreq: number,
+    duration: number,
+    volume: number,
+    q = 2.4,
+    delay = 0,
+  ): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + delay;
+    const src = ctx.createBufferSource();
+    src.buffer = this.getNoiseBuffer(ctx);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.setValueAtTime(q, now);
+    filter.frequency.setValueAtTime(startFreq, now);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(120, endFreq), now + duration);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.onended = () => {
+      src.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+    };
+    src.start(now);
+    src.stop(now + duration + 0.02);
+  }
+
+  public water(enabled: boolean, combo = 0, splash = false): void {
     if (!enabled) return;
     const now = performance.now();
-    if (now - this.lastWaterAt < THROTTLE_WATER_MS) return;
+    if (now - this.lastWaterAt < (splash ? 70 : 48)) return;
     this.lastWaterAt = now;
-    const base = 460 + Math.random() * 90;
-    this.playTone(base, base * 1.45, 0.08, 0.055, 'sine');
+
+    const note = PENTATONIC[Math.min(PENTATONIC.length - 1, combo % 5)] * 0.72;
+    const jitter = 0.96 + Math.random() * 0.08;
+    // Liquid bubble upward pop + soft misty splash
+    this.playTone(note * jitter, note * 1.55 * jitter, 0.085, splash ? 0.045 : 0.07, 'sine');
+    this.playNoiseSweep(1600, 750, 0.075, splash ? 0.028 : 0.045, 2.2);
   }
 
-  public hit(enabled: boolean, crit: boolean, astral = false): void {
+  public bloom(enabled: boolean, combo = 1, special = false): void {
     if (!enabled) return;
     const now = performance.now();
-    if (crit || astral) {
-      if (now - this.lastCritAt < THROTTLE_CRIT_MS) return;
-      this.lastCritAt = now;
-    } else {
-      if (now - this.lastHitAt < THROTTLE_HIT_MS) return;
-      this.lastHitAt = now;
-    }
-    if (astral) {
-      this.playTone(660, 1320, 0.16, 0.095, 'triangle');
-      this.playTone(990, 1580, 0.18, 0.08, 'sine', 0.05);
-    } else if (crit) {
-      this.playTone(540, 820, 0.12, 0.09, 'triangle');
-      this.playTone(810, 1080, 0.14, 0.07, 'sine', 0.04);
-    } else {
-      const f = 220 + Math.random() * 45;
-      this.playTone(f, f * 0.72, 0.07, 0.05, 'triangle');
-    }
-  }
+    if (now - this.lastBloomAt < 38) return;
+    this.lastBloomAt = now;
 
-  public harvest(enabled: boolean, special: boolean): void {
-    if (!enabled) return;
-    const now = performance.now();
-    if (now - this.lastHarvestAt < THROTTLE_HARVEST_MS) return;
-    this.lastHarvestAt = now;
+    const idx = Math.min(PENTATONIC.length - 1, Math.max(0, combo - 1));
+    const note = PENTATONIC[idx];
+    // Crystalline kalimba bloom pop!
+    this.playTone(note, note * 1.01, 0.19, 0.08, 'triangle');
+    this.playTone(note * 2, note * 2, 0.14, 0.035, 'sine', 0.012);
     if (special) {
-      this.playTone(523.25, 523.25, 0.14, 0.08, 'triangle', 0);
-      this.playTone(659.25, 659.25, 0.14, 0.08, 'triangle', 0.05);
-      this.playTone(783.99, 1046.5, 0.22, 0.09, 'sine', 0.1);
-    } else {
-      this.playTone(392, 523.25, 0.1, 0.06, 'sine');
+      this.playTone(note * 1.25, note * 1.5, 0.24, 0.07, 'sine', 0.045);
     }
   }
 
-  public milestone(enabled: boolean): void {
+  public hit(enabled: boolean, crit: boolean, combo = 1): void {
     if (!enabled) return;
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((n, idx) => {
-      this.playTone(n, n, 0.22, 0.085, 'triangle', idx * 0.07);
-    });
+    const now = performance.now();
+    if (now - this.lastHitAt < (crit ? 32 : 45)) return;
+    this.lastHitAt = now;
+
+    // Crisp metallic scythe slice through air + weighted vegetal impact
+    const pitchBoost = 1 + Math.min(0.4, (combo - 1) * 0.04);
+    this.playNoiseSweep(2400 * pitchBoost, 680, 0.085, crit ? 0.095 : 0.065, 1.9);
+    this.playTone(195 * pitchBoost, 105, 0.07, crit ? 0.09 : 0.06, 'triangle');
+
+    if (crit) {
+      // Bright forged-steel ring!
+      const steel = PENTATONIC[Math.min(PENTATONIC.length - 1, Math.max(2, combo))];
+      this.playTone(steel, steel * 1.25, 0.15, 0.09, 'triangle', 0.01);
+      this.playTone(steel * 1.5, steel * 2, 0.16, 0.055, 'sine', 0.035);
+    }
   }
 
-  public butterfly(enabled: boolean): void {
+  public reap(enabled: boolean, combo = 1, special = false): void {
     if (!enabled) return;
-    const notes = [659.25, 880, 1174.66, 1318.51];
-    notes.forEach((n, idx) => {
-      this.playTone(n, n * 1.02, 0.18, 0.08, 'sine', idx * 0.055);
-    });
+    const now = performance.now();
+    if (now - this.lastReapAt < 35) return;
+    this.lastReapAt = now;
+
+    const idx = Math.min(PENTATONIC.length - 1, Math.max(0, combo - 1));
+    const note = PENTATONIC[idx];
+    // Satisfying clean cut swish + resonant marimba harvest pop
+    this.playNoiseSweep(3200, 900, 0.11, 0.08, 1.6);
+    this.playTone(note * 0.5, note, 0.13, 0.085, 'triangle');
+    if (special) {
+      this.playTone(note, note, 0.18, 0.085, 'triangle', 0.035);
+      this.playTone(note * 1.25, note * 1.5, 0.24, 0.09, 'sine', 0.08);
+    }
   }
 
-  public uiClick(enabled: boolean): void {
+  public upgrade(enabled: boolean): void {
     if (!enabled) return;
-    this.playTone(420, 500, 0.05, 0.04, 'sine');
+    this.playTone(523.25, 659.25, 0.11, 0.075, 'triangle', 0);
+    this.playTone(659.25, 783.99, 0.13, 0.075, 'triangle', 0.055);
+    this.playTone(1046.5, 1046.5, 0.18, 0.07, 'sine', 0.11);
+  }
+
+  public expand(enabled: boolean): void {
+    if (!enabled) return;
+    const chord = [392.0, 523.25, 659.25, 783.99, 1046.5];
+    chord.forEach((f, i) => {
+      this.playTone(f, f, 0.26, 0.08, 'triangle', i * 0.055);
+    });
   }
 }
 
-export const sfx = new CozySfx();
+export const sfx = new TactileSfx();
