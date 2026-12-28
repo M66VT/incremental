@@ -55,8 +55,8 @@ flowchart LR
 
 ## 7. Ajouter une amélioration
 
-1. Ajouter l’ID dans `types.ts`, puis la config et la liste `*_ORDER` dans `config.ts`.
+1. Ajouter l’ID dans `types.ts`, puis la config et la liste `*_ORDER` dans le module concerné de `config/`.
 2. L’initialiser à `0` dans `createInitialState` (`simulation/state.ts` ; `save.ts` la validera automatiquement).
 3. Appliquer l’effet dans le module concerné de `simulation/` (souvent `stats.ts`), avec un sélecteur pour l’UI.
-4. Ajouter l’icône dans `menuIcons.ts` et la ligne dans l’écran concerné avec `UpgradeRow`.
+4. Dessiner l’icône dans `canvas/icons/`, la déclarer dans `menuIcons.ts` et la ligne dans l’écran concerné avec `UpgradeRow`.
 5. Ajouter un test.

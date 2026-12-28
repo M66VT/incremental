@@ -1,0 +1,53 @@
+import { Lock, Trophy } from 'lucide-react';
+import { getBossIconUrl } from '../../canvas/menuIcons';
+import { BOSSES } from '../../engine/config';
+import { isBossDefeated, isBossUnlocked } from '../../engine/simulation';
+import type { BossId, GameState } from '../../engine/types';
+
+interface BossTabsProps {
+  bossIds: readonly BossId[];
+  selectedId: BossId;
+  state: GameState;
+  onSelect: (bossId: BossId) => void;
+}
+
+/** Boss picker shown once several bosses are available. */
+export function BossTabs({ bossIds, selectedId, state, onSelect }: BossTabsProps) {
+  return (
+    <div className="bg-[#2b180d] border-b border-[#4a2b18] px-2 py-1 flex items-center gap-1 shrink-0">
+      {bossIds.map((id) => {
+        const cfg = BOSSES[id];
+        const active = id === selectedId;
+        const unlocked = isBossUnlocked(state, id);
+        const beaten = isBossDefeated(state, id);
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => {
+              if (!active) onSelect(id);
+            }}
+            className={`ui-btn flex-1 h-7 px-2 text-[10px] flex items-center justify-center gap-1 ${
+              active ? 'ui-btn-amber' : 'ui-btn-wood opacity-85'
+            }`}
+          >
+            <img
+              src={getBossIconUrl(id)}
+              alt=""
+              aria-hidden="true"
+              className={`w-4 h-4 pixelated shrink-0 ${unlocked ? '' : 'grayscale opacity-60'}`}
+            />
+            <span className="truncate">
+              #{cfg.order} {cfg.shortName}
+            </span>
+            {beaten ? (
+              <Trophy className="w-2.5 h-2.5 text-[#8ef59b] shrink-0" />
+            ) : !unlocked ? (
+              <Lock className="w-2.5 h-2.5 text-[#ffd466] shrink-0" />
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

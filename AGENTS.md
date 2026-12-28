@@ -24,24 +24,26 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 | Domain | Path | Responsibility |
 |---|---|---|
 | Types | `src/engine/types.ts` | Flat `GameState`, ID unions, `FieldEvent`, `OfflineSummary`, `MenuScreenId`, `MenuIconId`. |
-| Config | `src/engine/config.ts` | All constants and tables: `CROPS`, `ZONE_1_WAVES`, `UPGRADES` (Bench), `PRESTIGE_UPGRADES`, `SHOP_UPGRADES`, `BEES`, `ACTIVE_ITEMS`, `MILL_GOODS`, `MILL_UPGRADES`, `BOSSES`. |
+| Config | `src/engine/config.ts` (barrel), `src/engine/config/{constants,field,upgrades,companions,mill,bosses}.ts` | Tuning constants; `CROPS` and `ZONE_1_WAVES`; `UPGRADES` (Bench), `PRESTIGE_UPGRADES`, `SHOP_UPGRADES`; `BEES` and `ACTIVE_ITEMS`; `MILL_GOODS` and `MILL_UPGRADES`; `BOSSES`. |
 | Sim barrel | `src/engine/simulation.ts` | Public simulation API imported by UI, canvas, save and tests. |
 | Sim rules | `src/engine/simulation/{unlocks,stats,items,bees,mill,market,pearls,bench}.ts` | Boss-gated unlocks; damage/water/yield/XP/crit formulas; Satchel and Butterfly; Hive; Mill; Market; Dew Pearls and Shop; Bench purchases. |
 | Sim flow | `src/engine/simulation/{state,field,tick,offline,prestige,bosses}.ts` | Initial state and wave navigation; watering/striking/reaping; `stepSimulation`; `simulateOfflineProgress`; Amber and Prestige; boss victories. |
-| Persistence | `src/engine/save.ts` | `SAVE_VERSION = 216` (in `config.ts`), accepts v200+, clamps every field, backs up unreadable saves. |
+| Persistence | `src/engine/save.ts` | `SAVE_VERSION = 216` (in `config/constants.ts`), accepts v200+, clamps every field, backs up unreadable saves. |
 | Formatters | `src/engine/format.ts` | `formatNumber`, `formatDuration`, `formatCountdown`. |
 | Tests | `src/engine/{simulation,offline,save}.test.ts` | Core mechanics, offline vs. live equivalence, save safety. |
-| Field canvas | `src/canvas/{FieldRenderer,backdrop,effects}.ts` | 5×5 field, scenery and landmarks, capped VFX pools. |
-| Boss canvas | `src/canvas/{BossRenderer,bossSprites}.ts` | Boss arena and boss sprites. |
-| Sprites & icons | `src/canvas/{pixelPainter,sprites,menuIcons}.ts`, `src/canvas/sprites/*` | Shared painter, cached crop/landmark sprites, menu and upgrade icons. |
+| Field canvas | `src/canvas/{FieldRenderer,backdrop}.ts`, `src/canvas/field/{layout,plots,meadowProps,landmarks,companions}.ts` | Render order and hit tests; scenery; grid geometry, plots, wild meadow, tappable landmarks, bee and butterfly. |
+| Field effects | `src/canvas/effects.ts`, `src/canvas/effects/{pools,growth,harvest,callouts,draw,spawnTypes}.ts`, `src/canvas/vfx.ts` | Event dispatch and physics; capped pools; one spawner per event kind; drawing. `vfx.ts` holds particle/ring/text primitives shared with the boss arena. |
+| Boss canvas | `src/canvas/{BossRenderer,bossSprites}.ts`, `src/canvas/boss/{scenery,vfx,hud}.ts` | Arena physics and render order; boss sprites; clearing, effects, HP and timer bars. |
+| Sprites & icons | `src/canvas/{pixelPainter,sprites,menuIcons}.ts`, `src/canvas/sprites/*`, `src/canvas/icons/{navigation,bosses,upgrades,items}.ts` | Shared painter, cached crop/landmark sprites, icon lookup and cache, icon drawings. |
 | Audio | `src/audio/{sfx,haptics}.ts` | Procedural Web Audio SFX and mobile vibration. |
-| App shell | `src/App.tsx` | State ref, action handlers, 3s auto-save, offline resume, HUD, dock and screen routing. |
+| App shell | `src/App.tsx`, `src/ui/{ResourceHud,BottomDock,MenuScreens}.tsx` | State ref, boot, overlays and save import/reset; resource pills and XP gauge; dock; menu screen wiring. |
+| App hooks | `src/ui/hooks/{useGameActions,useAutoSave,useHudPulses,usePopped}.ts` | Player actions (state change + save + feedback); 3s auto-save and offline resume; HUD and purchase animations. |
 | Game loop | `src/ui/FieldCanvas.tsx` | `requestAnimationFrame` loop: simulation step, touch input, event flush (sound, haptics, VFX), ~7Hz UI sync. |
-| Boss fight | `src/ui/BossOverlay.tsx` | Boss arena loop and fight state. |
+| Boss fight | `src/ui/BossOverlay.tsx`, `src/ui/boss/{BossActionStrip,BossTabs}.tsx`, `src/ui/boss/fight.ts` | Arena loop and fight state; phase panels and victory reward; boss picker. |
 | Screens | `src/ui/{Bench,Prestige,Shop,Hive,Market,Mill,Stats,Settings}Screen.tsx` | Menu screens, opened through `MenuOverlay.tsx`. Market is locked until Zone 2 (`isMarketUnlocked`). |
 | Other UI | `src/ui/{WaveRail,ActiveItemRail,DewVialButton,MillCraftStage,OfflineModal,SaveTransferSection,BuyModeToggle}.tsx` | Field controls, mill diorama, offline recap, save export/import. |
 | Shared UI | `src/ui/shared/{UpgradeRow,RunControl,InfoToggle}.tsx`, `src/ui/hooks/{useHoldRepeat,usePreventMobileZoom}.ts` | Reusable upgrade row, start/stop status and button, help toggle, hold-to-buy, zoom lock. |
-| Dev tools | `src/dev/runLogger.ts`, `src/ui/DevRefModal.tsx`, `vite.config.ts` | Run logs (`.dev-logs/`), reference uploads (`.dev-refs/`), time scaling. Dev builds only. |
+| Dev tools | `src/dev/runLogger.ts`, `src/ui/DevRefModal.tsx`, `src/ui/dev/{DevGameTab,DevLogsTab,DevCaptureTab}.tsx`, `vite.config.ts` | Run logs (`.dev-logs/`), reference uploads (`.dev-refs/`), time scaling. Dev builds only. |
 | PWA | `public/{sw.js,manifest.webmanifest,icon.svg}` | Service worker; `vite.config.ts` injects hashed assets and the cache name at build time. |
 
 ## 4. Architecture & Code Quality Invariants

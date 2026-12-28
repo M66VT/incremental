@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { Lock, Sparkles, Swords, Trophy, X } from 'lucide-react';
+import { Trophy, X } from 'lucide-react';
 import { haptics } from '../audio/haptics';
 import { sfx } from '../audio/sfx';
 import { BossArenaRenderer } from '../canvas/BossRenderer';
 import { advanceRunLogSimTime, logBossOutcome } from '../dev/runLogger';
-import { getBossIconUrl } from '../canvas/menuIcons';
 import { BOSS_ORDER, BOSSES } from '../engine/config';
 import {
-  getEstimatedBossDps,
   getScytheDamage,
   isBossDefeated,
   isBossUnlocked,
   rollScytheStrike,
 } from '../engine/simulation';
-import type { BossId, GameState } from '../engine/types';
+import type { BossId, GameState, MenuIconId } from '../engine/types';
+import { BossActionStrip } from './boss/BossActionStrip';
+import { BossTabs } from './boss/BossTabs';
+import { HOLD_STRIKE_MS, formatStat, type FightPhase } from './boss/fight';
 
 interface BossOverlayProps {
   open: boolean;
@@ -23,20 +24,10 @@ interface BossOverlayProps {
   onSelectBoss: (bossId: BossId) => void;
   onClose: () => void;
   onBossDefeated: (bossId: BossId) => void;
-  onOpenShop: () => void;
-  onOpenPrestige: () => void;
-  onOpenHive: () => void;
-  onOpenMill: () => void;
+  onOpenScreen: (screen: MenuIconId) => void;
 }
 
-type FightPhase = 'idle' | 'fighting' | 'victory' | 'defeat';
-
-const HOLD_STRIKE_MS = 165;
 const MIN_TAP_MS = 70;
-
-function formatStat(n: number): string {
-  return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
-}
 
 /**
  * On-screen Canvas 2D Neo-Pixel Art Boss Arena:
@@ -52,10 +43,7 @@ export function BossOverlay({
   onSelectBoss,
   onClose,
   onBossDefeated,
-  onOpenShop,
-  onOpenPrestige,
-  onOpenHive,
-  onOpenMill,
+  onOpenScreen,
 }: BossOverlayProps) {
   const boss = BOSSES[bossId];
   const [phase, setPhase] = useState<FightPhase>('idle');
@@ -249,20 +237,8 @@ export function BossOverlay({
   if (!open) return null;
 
   const state = stateRef.current;
-  const bossUnlocked = isBossUnlocked(state, boss.id);
   const alreadyDefeated = isBossDefeated(state, boss.id);
   const visibleBossTabs = BOSS_ORDER.filter((id) => isBossUnlocked(state, id) || id === boss.id);
-  const showBossTabs = visibleBossTabs.length > 1;
-  const playerDmg = getScytheDamage(state);
-  const estDps = getEstimatedBossDps(state, 1000 / HOLD_STRIKE_MS);
-  const netDps = estDps - boss.regenPerSecond;
-  const dpsNeeded = boss.maxHp / boss.durationSeconds + boss.regenPerSecond;
-  const dpsColor =
-    estDps >= dpsNeeded
-      ? 'text-[#8ef59b]'
-      : netDps > 0
-        ? 'text-[#ffd866]'
-        : 'text-[#ff9c8a]';
 
   const getLocal = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -294,7 +270,7 @@ export function BossOverlay({
 
         <div className="flex items-center gap-1.5 shrink-0">
           <span className="ui-counter px-1.5 py-0.5 text-[10px] font-black tabular-nums">
-            Faux {formatStat(playerDmg)}
+            Faux {formatStat(getScytheDamage(state))}
           </span>
           <button
             type="button"
@@ -307,45 +283,16 @@ export function BossOverlay({
         </div>
       </div>
 
-      {/* Compact Boss Selector Strip once multiple bosses are available */}
-      {showBossTabs && phase !== 'fighting' && (
-        <div className="bg-[#2b180d] border-b border-[#4a2b18] px-2 py-1 flex items-center gap-1 shrink-0">
-          {visibleBossTabs.map((id) => {
-            const cfg = BOSSES[id];
-            const active = id === boss.id;
-            const unlocked = isBossUnlocked(state, id);
-            const beaten = isBossDefeated(state, id);
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  if (active) return;
-                  haptics.tap(!state.settings.reducedMotion);
-                  onSelectBoss(id);
-                }}
-                className={`ui-btn flex-1 h-7 px-2 text-[10px] flex items-center justify-center gap-1 ${
-                  active ? 'ui-btn-amber' : 'ui-btn-wood opacity-85'
-                }`}
-              >
-                <img
-                  src={getBossIconUrl(id)}
-                  alt=""
-                  aria-hidden="true"
-                  className={`w-4 h-4 pixelated shrink-0 ${unlocked ? '' : 'grayscale opacity-60'}`}
-                />
-                <span className="truncate">
-                  #{cfg.order} {cfg.shortName}
-                </span>
-                {beaten ? (
-                  <Trophy className="w-2.5 h-2.5 text-[#8ef59b] shrink-0" />
-                ) : !unlocked ? (
-                  <Lock className="w-2.5 h-2.5 text-[#ffd466] shrink-0" />
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
+      {visibleBossTabs.length > 1 && phase !== 'fighting' && (
+        <BossTabs
+          bossIds={visibleBossTabs}
+          selectedId={boss.id}
+          state={state}
+          onSelect={(id) => {
+            haptics.tap(!state.settings.reducedMotion);
+            onSelectBoss(id);
+          }}
+        />
       )}
 
       {/* Full Sunlit Neo-Pixel Canvas Arena */}
@@ -404,154 +351,16 @@ export function BossOverlay({
           }}
         />
 
-        {/* Game-native Bottom Action Strip floated directly on the Meadow Clearing */}
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
-          {phase === 'idle' && (
-            <>
-              <div className="ui-card px-3 py-1.5 text-[11px] font-black text-center space-y-0.5">
-                <div>{boss.unlocksLabel}</div>
-                <div className="text-[10px] font-extrabold tabular-nums">
-                  <span className={dpsColor}>DPS ~{formatStat(estDps)}/s</span>
-                  <span className="text-[var(--ui-text-muted)] mx-1.5">vs</span>
-                  <span className="text-[var(--ui-text-gain)]">
-                    Régén. +{formatStat(boss.regenPerSecond)}/s
-                  </span>
-                </div>
-              </div>
-              {bossUnlocked ? (
-                <button
-                  type="button"
-                  onClick={startFight}
-                  className="pointer-events-auto ui-btn ui-btn-danger w-full max-w-[260px] min-h-[48px] text-sm flex items-center justify-center gap-2"
-                >
-                  <Swords className="w-4 h-4" />
-                  <span>
-                    {alreadyDefeated ? `Réaffronter ${boss.shortName}` : 'Lancer le défi !'}
-                  </span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => onSelectBoss(boss.requiresBoss ?? 'amber_marmot')}
-                  className="pointer-events-auto ui-btn ui-btn-muted w-full max-w-[270px] min-h-[46px] text-xs flex items-center justify-center gap-1.5"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Vaincs d’abord {BOSSES[boss.requiresBoss ?? 'amber_marmot'].name}</span>
-                </button>
-              )}
-            </>
-          )}
-
-          {phase === 'fighting' && (
-            <div className="flex items-center justify-between w-full gap-2">
-              <div className="ui-card px-2.5 py-1 text-[10px] font-black">
-                Tape, glisse ou maintiens !
-              </div>
-              <button
-                type="button"
-                onClick={resetArena}
-                className="pointer-events-auto ui-btn ui-btn-wood px-3.5 min-h-[36px] text-[11px]"
-              >
-                Arrêter
-              </button>
-            </div>
-          )}
-
-          {phase === 'defeat' && (
-            <div className="pointer-events-auto ui-card w-full max-w-[290px] p-3 text-center space-y-2">
-              <div className="text-sm font-black text-[var(--ui-text-short)]">
-                {boss.fleeMessage}
-              </div>
-              <div className="text-[11px] font-bold text-[var(--ui-text-sub)]">
-                Renforce ta faux à l’Établi ou la Boutique et reviens quand tu veux.
-              </div>
-              <div className="flex items-center gap-2 pt-0.5">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="ui-btn ui-btn-wood flex-1 min-h-[42px] text-xs"
-                >
-                  Champ
-                </button>
-                <button
-                  type="button"
-                  onClick={startFight}
-                  className="ui-btn ui-btn-danger flex-1 min-h-[42px] text-xs flex items-center justify-center gap-1"
-                >
-                  <Swords className="w-3.5 h-3.5" />
-                  <span>Retenter</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {phase === 'victory' && (
-            <div className="pointer-events-auto ui-card is-afford w-full max-w-[300px] p-3.5 text-center space-y-2.5">
-              <div className="inline-flex items-center gap-1.5 text-base font-black text-[var(--ui-text-main)]">
-                <Sparkles className="w-5 h-5 text-[#e69d1e]" />
-                <span>{boss.shortName} vaincu !</span>
-              </div>
-              <div className="text-xs font-bold text-[var(--ui-text-gain)]">
-                {boss.victorySummary}
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="ui-btn ui-btn-wood px-3 min-h-[44px] text-xs"
-                >
-                  Champ
-                </button>
-                {boss.id === 'granary_rat_king' ? (
-                  <button
-                    type="button"
-                    onClick={onOpenMill}
-                    className="ui-btn ui-btn-amber flex-1 min-h-[44px] text-xs flex items-center justify-center gap-1.5"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    <span>Ouvrir le Moulin</span>
-                  </button>
-                ) : boss.id === 'golden_crow' ? (
-                  <button
-                    type="button"
-                    onClick={onOpenHive}
-                    className="ui-btn ui-btn-amber flex-1 min-h-[44px] text-xs flex items-center justify-center gap-1.5"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    <span>Ouvrir la Ruche</span>
-                  </button>
-                ) : boss.id === 'copper_fox' ? (
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="ui-btn ui-btn-buy flex-1 min-h-[44px] text-xs flex items-center justify-center gap-1.5"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    <span>Tester les objets</span>
-                  </button>
-                ) : boss.id === 'orchard_boar' ? (
-                  <button
-                    type="button"
-                    onClick={onOpenPrestige}
-                    className="ui-btn ui-btn-amber flex-1 min-h-[44px] text-xs flex items-center justify-center gap-1.5"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    <span>Ouvrir le Prestige</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onOpenShop}
-                    className="ui-btn ui-btn-pearl flex-1 min-h-[44px] text-xs flex items-center justify-center gap-1.5"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    <span>Ouvrir la Boutique</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
+        <BossActionStrip
+          bossId={boss.id}
+          phase={phase}
+          state={state}
+          onStart={startFight}
+          onStop={resetArena}
+          onClose={onClose}
+          onSelectBoss={onSelectBoss}
+          onOpenScreen={onOpenScreen}
+        />
       </div>
     </section>
   );

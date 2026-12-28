@@ -1,0 +1,114 @@
+import type { BossId, BuyMode, GameState, MenuIconId } from '../engine/types';
+import { BenchScreen } from './BenchScreen';
+import { HiveScreen } from './HiveScreen';
+import { MarketScreen } from './MarketScreen';
+import { MillScreen } from './MillScreen';
+import { PrestigeScreen } from './PrestigeScreen';
+import { SettingsScreen } from './SettingsScreen';
+import { ShopScreen } from './ShopScreen';
+import { StatsScreen } from './StatsScreen';
+import type { GameActions } from './hooks/useGameActions';
+
+interface MenuScreensProps {
+  screen: MenuIconId;
+  state: GameState;
+  actions: GameActions;
+  buyMode: BuyMode;
+  onChangeBuyMode: (mode: BuyMode) => void;
+  onGoToBoss: (bossId: BossId) => void;
+  onImportSave: (raw: string) => boolean;
+  onResetSave: () => void;
+}
+
+/** Wires each menu screen to the player actions. */
+export function MenuScreens({
+  screen,
+  state,
+  actions,
+  buyMode,
+  onChangeBuyMode,
+  onGoToBoss,
+  onImportSave,
+  onResetSave,
+}: MenuScreensProps) {
+  if (screen === 'bench') {
+    return (
+      <BenchScreen
+        state={state}
+        buyMode={buyMode}
+        poppedId={actions.poppedUpgrade}
+        onChangeBuyMode={onChangeBuyMode}
+        onBuyUpgrade={actions.buyUpgrade}
+      />
+    );
+  }
+  if (screen === 'prestige') {
+    return (
+      <PrestigeScreen
+        state={state}
+        buyMode={buyMode}
+        poppedId={actions.poppedPrestige}
+        onChangeBuyMode={onChangeBuyMode}
+        onPerformPrestige={actions.prestige}
+        onBuyPrestigeUpgrade={actions.buyPrestigeUpgrade}
+        onGoToBoss={onGoToBoss}
+      />
+    );
+  }
+  if (screen === 'shop') {
+    return (
+      <ShopScreen
+        state={state}
+        buyMode={buyMode}
+        poppedId={actions.poppedShop}
+        onChangeBuyMode={onChangeBuyMode}
+        onBuyShopUpgrade={actions.buyShopUpgrade}
+        onGoToBoss={() => onGoToBoss('amber_marmot')}
+      />
+    );
+  }
+  if (screen === 'hive') {
+    return (
+      <HiveScreen
+        state={state}
+        onToggleBee={actions.toggleBee}
+        onGoToBoss={onGoToBoss}
+      />
+    );
+  }
+  if (screen === 'market') {
+    return (
+      <MarketScreen
+        state={state}
+        onFulfillContract={actions.fulfillContract}
+        onSellCrop={actions.sellCrop}
+        onSellAll={actions.sellAllCrops}
+      />
+    );
+  }
+  if (screen === 'mill') {
+    return (
+      <MillScreen
+        state={state}
+        buyMode={buyMode}
+        poppedId={actions.poppedMill}
+        onChangeBuyMode={onChangeBuyMode}
+        onToggleRecipe={actions.toggleMillRecipe}
+        onBuyMillUpgrade={actions.buyMillUpgrade}
+        onGoToBoss={onGoToBoss}
+      />
+    );
+  }
+  if (screen === 'stats') {
+    return <StatsScreen state={state} />;
+  }
+  return (
+    <SettingsScreen
+      state={state}
+      onToggleSound={actions.toggleSound}
+      onToggleReducedMotion={actions.toggleReducedMotion}
+      onImportSave={onImportSave}
+      onResetSave={onResetSave}
+    />
+  );
+}
