@@ -45,6 +45,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 
 ### Corrigé
 - **Mode Hors Ligne avec Abeille + Moulin** : les absences de plus de 30 minutes ne font plus passer le Blé en négatif et ne sous-estiment plus les récoltes. Les 8 h sont désormais simulées seconde par seconde, à l’identique du jeu en direct.
+- **Ouverture hors connexion** : le jeu se lance sans réseau dès la première visite (le Service Worker précharge désormais le JS et le CSS).
 
 ---
 

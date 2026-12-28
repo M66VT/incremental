@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
@@ -129,8 +130,35 @@ function devRefUploadPlugin(): Plugin {
   };
 }
 
+/**
+ * Injects the hashed JS/CSS file names into `dist/sw.js` so the game opens offline after a single
+ * visit, and derives the cache name from them so each deploy drops the previous assets.
+ */
+function swPrecachePlugin(): Plugin {
+  return {
+    name: 'sw-precache',
+    apply: 'build',
+    writeBundle(options, bundle) {
+      const assets = Object.keys(bundle)
+        .filter((file) => /\.(js|css)$/.test(file))
+        .sort()
+        .map((file) => `/${file}`);
+      const hash = createHash('sha256').update(assets.join()).digest('hex').slice(0, 8);
+      const swPath = join(options.dir ?? 'dist', 'sw.js');
+      const source = readFileSync(swPath, 'utf8');
+      const output = source
+        .replace("const BUILD_ID = 'dev';", `const BUILD_ID = 'v${pkg.version}-${hash}';`)
+        .replace('const BUILD_ASSETS = [];', `const BUILD_ASSETS = ${JSON.stringify(assets)};`);
+      if (output.includes("BUILD_ID = 'dev'") || output.includes('BUILD_ASSETS = []')) {
+        throw new Error('sw-precache: placeholders not found in public/sw.js');
+      }
+      writeFileSync(swPath, output);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), devRefUploadPlugin()],
+  plugins: [react(), tailwindcss(), devRefUploadPlugin(), swPrecachePlugin()],
   server: {
     host: '0.0.0.0',
     allowedHosts: true,

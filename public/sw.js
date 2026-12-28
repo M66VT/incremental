@@ -1,4 +1,7 @@
-const CACHE_NAME = 'epi-ambre-v0.2.0';
+// Both constants are filled in at build time by the `sw-precache` plugin (vite.config.ts).
+const BUILD_ID = 'dev';
+const BUILD_ASSETS = [];
+const CACHE_NAME = `epi-ambre-${BUILD_ID}`;
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -7,6 +10,7 @@ const PRECACHE_URLS = [
   '/icon-192.png',
   '/icon-512.png',
   '/apple-touch-icon.png',
+  ...BUILD_ASSETS,
 ];
 
 self.addEventListener('install', (event) => {
