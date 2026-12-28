@@ -57,6 +57,8 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Style pixel art jusqu’aux détails** : titres en lettres pixel et icônes redessinées sur grille, à la place des icônes lisses.
 - **Chance de Papillon à améliorer** : jusqu’à 3 % avec l’Établi (Niv. 10, remise à zéro au Prestige), puis 5 % avec le Palier 2 du Prestige (à venir). Les Papillons apparaissent aussi sur la dernière vague.
 - **Papillons gardés hors ligne** : ceux que l’Abeille libère en ton absence t’attendent sur le champ, tous en même temps, jusqu’à ce que tu les attrapes. Un seul au départ, jusqu’à 5 avec l’« Abri à Papillons » du Moulin (Pain).
+- **Statistiques détaillées** : un onglet par système (Faux, Arrosage, Récolte, Cultures géantes, Vague, Papillons, Abeille, Rosée, Prestige, Moulin, Bilan). Un appui sur une ligne explique la valeur, d’où elle vient et son maximum ; les bonus d’objets en cours ressortent en couleur.
+- **Compteurs à vie** : géantes fauchées, critiques, Papillons vus et attrapés, objets utilisés, temps de jeu et hors ligne.
 - **Fiole de Rosée** : sur le champ elle sert à récolter ; dans les menus et l’arène, le bouton ouvre toujours la Boutique, où l’on peut aussi récolter.
 - **Vibrations** : réglage séparé des animations (affiché si l’appareil sait vibrer).
 - Sons discrets pour la navigation et les interrupteurs ; l’option « Animations réduites » s’applique à toutes les animations des menus.

@@ -1,0 +1,352 @@
+/** Stats of the systems around the field: Satchel, Hive, Dew, Prestige, Mill and records. */
+import {
+  ACTIVE_ITEM_ORDER,
+  ACTIVE_ITEMS,
+  BEE_MAX_LEVEL,
+  BOSS_ORDER,
+  BOSSES,
+  BUTTERFLY_BASE_CHANCE,
+  BUTTERFLY_BASE_STOCK,
+  BUTTERFLY_DURATION_SECONDS,
+  ITEM_MAX_STACKED_DURATION_SECONDS,
+  MILL_GOOD_ORDER,
+  MILL_GOODS,
+  MILL_UPGRADES,
+  OFFLINE_MAX_SECONDS,
+  OFFLINE_MIN_SECONDS,
+  PEARL_AMOUNT_PER_CHARGE,
+  PEARL_INTERVAL_SECONDS,
+  PRESTIGE_UPGRADES,
+  SHOP_UPGRADES,
+  UPGRADES,
+} from '../../engine/config';
+import { formatDecimal, formatDuration, formatNumber, formatPercent } from '../../engine/format';
+import {
+  getActiveBossId,
+  getBeeActionInterval,
+  getBeeActionIntervalAtLevel,
+  getBeeDamage,
+  getBeeDamagePctAtLevel,
+  getBeeDps,
+  getBeeXpForNextLevel,
+  getBenchButterflyChanceAtLevel,
+  getBossRequiredDps,
+  getButterflyChance,
+  getButterflyStockCapacity,
+  getEstimatedBossDps,
+  getMaxPearlCharges,
+  getMaxPearlChargesAtLevel,
+  getMillRecipeDurationSeconds,
+  getMillSpeedMultiplier,
+  getMillSpeedMultiplierAtLevel,
+  getPendingAmberBreakdown,
+  getPrestigeButterflyChanceAtLevel,
+  getWaitingButterflyCount,
+  isBossDefeated,
+  isHiveUnlocked,
+  isItemActive,
+  isMillUnlocked,
+  isOfflineModeUnlocked,
+  isPrestigeUpgradeUnlocked,
+} from '../../engine/simulation';
+import type { GameState } from '../../engine/types';
+import { observed } from './helpers';
+import type { StatEntry } from './types';
+
+export function getButterflyStats(state: GameState): StatEntry[] {
+  const { butterfliesSeen, butterfliesCaught, itemsUsed } = state.lifetime;
+  const prestigeOpen = isPrestigeUpgradeUnlocked(state, 'prestige_butterfly');
+  return [
+    {
+      label: 'Chance de Papillon',
+      value: formatPercent(getButterflyChance(state)),
+      help: 'Pour chaque culture fauchée, Abeille comprise. Un seul passe à la fois, en plus de ceux qui t’attendent : attrape-le pour gagner un objet.',
+      sources: [
+        { label: 'Base', value: formatPercent(BUTTERFLY_BASE_CHANCE) },
+        {
+          label: 'Établi',
+          value: `+${formatPercent(getBenchButterflyChanceAtLevel(state.upgrades.butterfly_chance))}`,
+        },
+        ...(prestigeOpen
+          ? [
+              {
+                label: 'Prestige',
+                value: `+${formatPercent(
+                  getPrestigeButterflyChanceAtLevel(state.prestigeUpgrades.prestige_butterfly),
+                )}`,
+              },
+            ]
+          : []),
+        {
+          label: 'En moyenne',
+          value: `1 toutes les ${formatNumber(Math.round(1 / getButterflyChance(state)))} cultures`,
+        },
+      ],
+      max: formatPercent(
+        BUTTERFLY_BASE_CHANCE +
+          getBenchButterflyChanceAtLevel(UPGRADES.butterfly_chance.maxLevel) +
+          (prestigeOpen
+            ? getPrestigeButterflyChanceAtLevel(PRESTIGE_UPGRADES.prestige_butterfly.maxLevel)
+            : 0),
+      ),
+    },
+    {
+      label: 'Chance de chaque objet',
+      value: formatPercent(1 / ACTIVE_ITEM_ORDER.length),
+      help: 'L’objet porté est tiré au hasard, à chances égales.',
+      sources: ACTIVE_ITEM_ORDER.map((id) => ({
+        label: ACTIVE_ITEMS[id].name,
+        value: `${ACTIVE_ITEMS[id].durationSeconds} s d’effet`,
+      })),
+    },
+    {
+      label: 'Temps pour l’attraper',
+      value: `${BUTTERFLY_DURATION_SECONDS} s`,
+      help: 'Durée de vol au plus. Il peut quitter le champ un peu avant.',
+    },
+    ...(isHiveUnlocked(state)
+      ? [
+          {
+            label: 'Papillons gardés hors ligne',
+            value: `${getWaitingButterflyCount(state)} / ${getButterflyStockCapacity(state)}`,
+            help: 'Libérés par les récoltes de l’Abeille en ton absence. Ils restent sur le champ jusqu’à ce que tu les attrapes.',
+            sources: [
+              { label: 'Base', value: String(BUTTERFLY_BASE_STOCK) },
+              ...(isMillUnlocked(state)
+                ? [{ label: 'Moulin', value: `+${state.millUpgrades.mill_butterfly}` }]
+                : []),
+            ],
+            max: isMillUnlocked(state)
+              ? String(BUTTERFLY_BASE_STOCK + MILL_UPGRADES.mill_butterfly.maxLevel)
+              : undefined,
+          },
+        ]
+      : []),
+    {
+      label: 'Papillons vus',
+      value: formatNumber(butterfliesSeen),
+      help: 'Depuis que le jeu les compte.',
+    },
+    {
+      label: 'Papillons attrapés',
+      value: observed(butterfliesCaught, butterfliesSeen),
+      help: 'Part des Papillons vus que tu as attrapés.',
+    },
+    {
+      label: 'Objets utilisés',
+      value: formatNumber(itemsUsed),
+      help: 'Depuis que le jeu les compte.',
+    },
+    {
+      label: 'Durée cumulable',
+      value: formatDuration(ITEM_MAX_STACKED_DURATION_SECONDS),
+      help: 'Réutiliser un objet prolonge son effet jusqu’à cette limite.',
+    },
+  ];
+}
+
+export function getBeeStats(state: GameState): StatEntry[] {
+  const { level, xp } = state.bees.reaper;
+  const interval = getBeeActionInterval(state);
+  const levelSource = (value: string) => [{ label: `Niveau ${level}`, value }];
+  return [
+    {
+      label: 'Niveau de l’Abeille',
+      value: `${level} / ${BEE_MAX_LEVEL}`,
+      help: 'Elle gagne 1 XP à chaque coup, même hors ligne.',
+      sources:
+        level < BEE_MAX_LEVEL
+          ? [
+              {
+                label: 'XP du niveau',
+                value: `${formatNumber(xp)} / ${formatNumber(getBeeXpForNextLevel(level))}`,
+              },
+            ]
+          : undefined,
+    },
+    {
+      label: 'Dégâts de l’Abeille',
+      value: formatDecimal(getBeeDamage(state)),
+      help: 'Une part de tes Dégâts de Faux.',
+      boosted: isItemActive(state, 'wide_scythe'),
+      sources: levelSource(`${getBeeDamagePctAtLevel(level)} % de la Faux`),
+      max: `${getBeeDamagePctAtLevel(BEE_MAX_LEVEL)} % de la Faux`,
+    },
+    {
+      label: 'Cadence',
+      value: interval === null ? 'Au repos' : `${formatDecimal(interval)} s`,
+      help: 'Temps entre deux coups.',
+      boosted: interval !== null && isItemActive(state, 'royal_nectar'),
+      sources: levelSource(`${formatDecimal(getBeeActionIntervalAtLevel(level))} s`),
+      max: `${formatDecimal(getBeeActionIntervalAtLevel(BEE_MAX_LEVEL))} s`,
+    },
+    {
+      label: 'DPS de l’Abeille',
+      value: formatDecimal(getBeeDps(state)),
+      help: 'Dégâts par seconde sur le champ, critiques compris.',
+    },
+  ];
+}
+
+export function getDewStats(state: GameState): StatEntry[] {
+  const charges = getMaxPearlCharges(state);
+  return [
+    {
+      label: 'Une Perle toutes les',
+      value: formatDuration(PEARL_INTERVAL_SECONDS),
+      help: 'La fiole se remplit seule, même hors ligne.',
+      sources: [
+        {
+          label: 'Au plus par heure',
+          value: formatDecimal((3600 / PEARL_INTERVAL_SECONDS) * PEARL_AMOUNT_PER_CHARGE),
+        },
+      ],
+    },
+    {
+      label: 'Réserve de la fiole',
+      value: formatNumber(charges),
+      help: 'Une fois pleine, elle s’arrête jusqu’à la récolte.',
+      sources: [
+        { label: 'Base', value: formatNumber(getMaxPearlChargesAtLevel(0)) },
+        { label: 'Boutique', value: `+${charges - getMaxPearlChargesAtLevel(0)}` },
+        { label: 'Pleine en', value: formatDuration(charges * PEARL_INTERVAL_SECONDS) },
+      ],
+      max: formatNumber(getMaxPearlChargesAtLevel(SHOP_UPGRADES.shop_capacity.maxLevel)),
+    },
+    {
+      label: 'Perles récoltées',
+      value: formatNumber(state.totalPearls),
+      help: 'Depuis le début de la partie.',
+    },
+  ];
+}
+
+export function getPrestigeStats(state: GameState): StatEntry[] {
+  const pending = getPendingAmberBreakdown(state);
+  return [
+    {
+      label: 'Ambre en attente',
+      value: `+${formatNumber(pending.total)}`,
+      help: 'Ce que rapporterait un Prestige maintenant.',
+      sources: [
+        { label: `Vague ${state.maxWaveUnlocked} atteinte`, value: `+${formatDecimal(pending.wavePart)}` },
+        { label: 'Récoltes du cycle', value: `+${formatDecimal(pending.volumePart)}` },
+        ...(pending.nextWaveGain !== null
+          ? [
+              {
+                label: `Avec la Vague ${state.maxWaveUnlocked + 1}`,
+                value: `+${formatNumber(pending.total + pending.nextWaveGain)}`,
+              },
+            ]
+          : []),
+      ],
+    },
+    {
+      label: 'Prestiges',
+      value: formatNumber(state.prestigeCount),
+      help: 'Nombre de fois où tu as recommencé un cycle.',
+    },
+    {
+      label: 'Ambre gagné',
+      value: formatNumber(state.totalAmber),
+      help: 'Depuis le début de la partie.',
+    },
+  ];
+}
+
+export function getMillStats(state: GameState): StatEntry[] {
+  const speed = getMillSpeedMultiplier(state);
+  return [
+    {
+      label: 'Vitesse du Moulin',
+      value: `×${formatDecimal(speed)}`,
+      help: 'Accélère la Meule et le Four.',
+      sources: [{ label: MILL_UPGRADES.mill_speed.name, value: `×${formatDecimal(speed)}` }],
+      max: `×${formatDecimal(getMillSpeedMultiplierAtLevel(MILL_UPGRADES.mill_speed.maxLevel))}`,
+    },
+    ...MILL_GOOD_ORDER.flatMap((id): StatEntry[] => {
+      const { shortName, description } = MILL_GOODS[id];
+      const seconds = getMillRecipeDurationSeconds(state, id);
+      return [
+        {
+          label: `${shortName} par minute`,
+          value: formatDecimal(60 / seconds),
+          help: description,
+          sources: [{ label: 'Temps par unité', value: `${formatDecimal(seconds)} s` }],
+        },
+        {
+          label: `Total : ${shortName}`,
+          value: formatNumber(state.totalMillGoods[id]),
+          help: 'Depuis le début de la partie.',
+        },
+      ];
+    }),
+  ];
+}
+
+export function getRecordStats(state: GameState): StatEntry[] {
+  const { activeSeconds, offlineSeconds } = state.lifetime;
+  const stats: StatEntry[] = [
+    {
+      label: 'Temps de jeu',
+      value: formatDuration(Math.floor(activeSeconds)),
+      help: 'Jeu ouvert à l’écran, depuis que le jeu le compte.',
+    },
+  ];
+  if (isOfflineModeUnlocked(state)) {
+    stats.push({
+      label: 'Temps hors ligne',
+      value: formatDuration(offlineSeconds),
+      help: 'Absences pendant lesquelles la ferme a travaillé.',
+      sources: [
+        { label: 'À partir de', value: formatDuration(OFFLINE_MIN_SECONDS) },
+        { label: 'Au plus par absence', value: formatDuration(OFFLINE_MAX_SECONDS) },
+      ],
+    });
+  }
+  stats.push({
+    label: 'Boss vaincus',
+    value: `${state.defeatedBosses.length} / ${BOSS_ORDER.length}`,
+    help: 'Chaque Boss ouvre un nouveau lieu ou un nouveau système.',
+  });
+  const bossId = getActiveBossId(state);
+  if (!isBossDefeated(state, bossId)) {
+    stats.push({
+      label: 'DPS pour le prochain Boss',
+      value: formatDecimal(getBossRequiredDps(bossId)),
+      help: `${BOSSES[bossId].name} : dégâts par seconde nécessaires pour gagner.`,
+      sources: [
+        { label: 'Ton DPS, pouce maintenu', value: formatDecimal(getEstimatedBossDps(state)) },
+      ],
+    });
+  }
+  stats.push(
+    {
+      label: 'Plants récoltés',
+      value: formatNumber(state.totalReaped),
+      help: 'Depuis le début de la partie, Abeille comprise.',
+    },
+    {
+      label: 'Blé récolté',
+      value: formatNumber(state.totalCrops.wheat),
+      help: 'Depuis le début de la partie.',
+      sources: [{ label: 'Ce cycle', value: formatNumber(state.runCropsHarvested.wheat) }],
+    },
+  );
+  if (state.totalCrops.apple > 0) {
+    stats.push({
+      label: 'Pommes récoltées',
+      value: formatNumber(state.totalCrops.apple),
+      help: 'Depuis le début de la partie.',
+      sources: [{ label: 'Ce cycle', value: formatNumber(state.runCropsHarvested.apple) }],
+    });
+  }
+  if (isMillUnlocked(state) || state.lifetime.strikes > 0) {
+    stats.push({
+      label: 'Coups de Faux',
+      value: formatNumber(state.lifetime.strikes),
+      help: 'Sur le champ, Abeille comprise, depuis que le jeu les compte.',
+    });
+  }
+  return stats;
+}
