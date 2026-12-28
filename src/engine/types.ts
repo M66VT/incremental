@@ -7,6 +7,7 @@ export type UpgradeId =
   | 'water_power'
   | 'harvest_yield'
   | 'giant_chance'
+  | 'butterfly_chance'
   | 'water_splash'
   | 'blade_temper'
   | 'orchard_harvest';
@@ -18,6 +19,7 @@ export type PrestigeUpgradeId =
   | 'prestige_water'
   | 'prestige_xp'
   | 'prestige_giant'
+  | 'prestige_butterfly'
   | 'prestige_splash';
 
 export type ShopUpgradeId = 'shop_damage' | 'shop_water' | 'shop_capacity';
@@ -32,16 +34,17 @@ export interface BeeState {
 }
 
 export interface ButterflyState {
-  active: boolean;
   x: number; // normalized 0..1 across viewport width
   y: number; // normalized 0..1 across viewport height
   vx: number; // normalized units per second
   vy: number;
   timeLeft: number;
   rewardItem: ActiveItemId;
+  /** Kept while the player was away: flies around until caught. */
+  waiting: boolean;
 }
 
-export type MillUpgradeId = 'mill_crit' | 'mill_crit_dmg' | 'mill_speed';
+export type MillUpgradeId = 'mill_crit' | 'mill_crit_dmg' | 'mill_speed' | 'mill_butterfly';
 
 export type BossId =
   | 'amber_marmot'
@@ -123,7 +126,22 @@ export interface OfflineSummary {
   maxPearlCharges: number;
   millGoodsCrafted: Record<MillGoodId, number>;
   plotsBloomed: number;
+  butterfliesWaiting: number;
   beeActive: boolean;
+}
+
+/** Counters kept forever. Rates read from them compare the announced odds with reality. */
+export interface LifetimeCounters {
+  /** Harvests since these counters exist (`totalReaped` is older). */
+  harvests: number;
+  giants: number;
+  strikes: number;
+  crits: number;
+  butterfliesSeen: number;
+  butterfliesCaught: number;
+  itemsUsed: number;
+  activeSeconds: number;
+  offlineSeconds: number;
 }
 
 export interface GameState {
@@ -156,7 +174,7 @@ export interface GameState {
   beeTimer: number; // seconds elapsed toward the next Bee action
   beeTargetTile: number | null; // current plot targeted by the Bee companion
   bees: Record<BeeId, BeeState>; // Hive bees with automatic permanent XP & levels
-  butterfly: ButterflyState | null; // Normal field butterfly spawned on wave clear -> +1 Satchel item
+  butterflies: ButterflyState[]; // On the field: at most one passing by, plus those waiting
   itemStock: Record<ActiveItemId, number>; // consumable stock per Satchel item (persists across Prestige!)
   itemActiveTimers: Record<ActiveItemId, number>; // remaining active buff duration in seconds (stacks!)
   marketContracts: MarketContract[]; // 2 active village contracts (50% Gold value + 1 Tier 1 item)
@@ -173,6 +191,7 @@ export interface GameState {
   shopUpgrades: Record<ShopUpgradeId, number>;
   millUpgrades: Record<MillUpgradeId, number>; // permanent across Prestige!
   plots: PlotState[];
+  lifetime: LifetimeCounters;
   settings: GameSettings;
   lastSavedAt: number;
 }

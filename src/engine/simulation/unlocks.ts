@@ -66,6 +66,7 @@ export function isPrestigeTierUnlocked(state: GameState, tier: 1 | 2): boolean {
 
 export function isPrestigeUpgradeUnlocked(state: GameState, id: PrestigeUpgradeId): boolean {
   if (!isPrestigeTierUnlocked(state, PRESTIGE_UPGRADES[id].tier)) return false;
+  if (id === 'prestige_butterfly') return isSatchelUnlocked(state);
   if (id === 'prestige_combo') {
     return state.prestigeUpgrades.extra_plot >= 1;
   }

@@ -54,6 +54,7 @@ export interface MillUpgradeConfig {
  * - mill_crit: 100% Flour -> unlocks Critical Hits up to 25% (+2.5% / lvl, base x2 damage)
  * - mill_crit_dmg: 100% Bread (3 Flour -> 1 Bread) -> boosts Crit Multiplier x2.0 -> x3.5 (+15% / lvl)
  * - mill_speed: 100% Flour -> speeds up Mill crafting x1.0 -> x2.6 (+20% / lvl)
+ * - mill_butterfly: 100% Bread -> one more Butterfly kept while away per level
  */
 export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_crit: {
@@ -78,10 +79,18 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     maxLevel: 8, // x1.0 -> x2.6 (+20% / lvl)
     costs: [3, 6, 11, 18, 28, 42, 62, 90],
   },
+  mill_butterfly: {
+    id: 'mill_butterfly',
+    name: 'Abri à Papillons',
+    costGood: 'bread',
+    maxLevel: 4, // 1 -> 5 kept (+1 / lvl)
+    costs: [10, 20, 40, 75],
+  },
 };
 
 export const MILL_UPGRADE_ORDER: readonly MillUpgradeId[] = [
   'mill_crit',
   'mill_crit_dmg',
   'mill_speed',
+  'mill_butterfly',
 ];

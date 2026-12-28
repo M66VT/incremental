@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { getAmberIconUrl, getPrestigeUpgradeIconUrl } from '../canvas/menuIcons';
 import { PRESTIGE_TIER_1_ORDER, PRESTIGE_UPGRADE_ORDER, PRESTIGE_UPGRADES } from '../engine/config';
-import { formatNumber } from '../engine/format';
+import { formatDecimal, formatNumber } from '../engine/format';
 import {
   canPrestige,
   getComboStepBonusPctAtLevel,
   getPendingAmberBreakdown,
   getPrestigeBulkQuote,
+  getPrestigeButterflyChanceAtLevel,
   getPrestigeDamageBonusPct,
   getPrestigeGiantChanceAtLevel,
   getPrestigeSplashRatioAtLevel,
@@ -81,6 +82,11 @@ function getPrestigeTransition(
         cur: `+${getPrestigeXpBonusPct(lvl)}%`,
         next: targetLvl === null ? null : `+${getPrestigeXpBonusPct(targetLvl)}%`,
       };
+    case 'prestige_butterfly': {
+      const pct = (level: number) =>
+        `+${formatDecimal(getPrestigeButterflyChanceAtLevel(level) * 100)}%`;
+      return { cur: pct(lvl), next: targetLvl === null ? null : pct(targetLvl) };
+    }
     case 'prestige_giant': {
       const curPct = Number((getPrestigeGiantChanceAtLevel(lvl) * 100).toFixed(1));
       const nextPct =

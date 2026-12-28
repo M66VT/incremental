@@ -1,12 +1,18 @@
 /** Bench upgrade purchases (reset on Prestige). */
 import { UPGRADE_ORDER, UPGRADES } from '../config';
 import type { BuyMode, CropId, FieldEvent, GameState, UpgradeCost, UpgradeId } from '../types';
-import { isMarketUnlocked } from './unlocks';
+import { isMarketUnlocked, isSatchelUnlocked } from './unlocks';
 
-export function isBenchUpgradeUnlocked(state: GameState, id: UpgradeId): boolean {
+/** Whether the Bench shows this upgrade at all, even if its level gate is still closed. */
+export function isBenchUpgradeRevealed(state: GameState, id: UpgradeId): boolean {
   const cfg = UPGRADES[id];
   if (cfg.requiresMarket && !isMarketUnlocked(state)) return false;
-  return state.runLevel >= cfg.minRunLevel;
+  if (cfg.requiresSatchel && !isSatchelUnlocked(state)) return false;
+  return true;
+}
+
+export function isBenchUpgradeUnlocked(state: GameState, id: UpgradeId): boolean {
+  return isBenchUpgradeRevealed(state, id) && state.runLevel >= UPGRADES[id].minRunLevel;
 }
 
 export function getUpgradeCost(state: GameState, id: UpgradeId): UpgradeCost | null {

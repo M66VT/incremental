@@ -1,22 +1,21 @@
 /** Player and bee actions on plots: watering, blooming, striking and reaping. */
 import {
-  ACTIVE_ITEMS,
   BLOOM_COMBO_WINDOW_SECONDS,
   GIANT_HP_MULTIPLIER,
   GRID_SIZE,
-  HARVEST_COMBO_WINDOW_SECONDS,
   MAX_WAVE_ZONE_1,
   STUBBLE_DURATION_SECONDS,
   getWaveConfig,
 } from '../config';
 import type { ActionSource, FieldEvent, GameState, PlotState } from '../types';
-import { maybeSpawnButterfly, isItemActive } from './items';
+import { maybeSpawnButterfly } from './items';
 import { populateWavePlots } from './state';
 import {
   getWaterSurge,
   getWaterSplashRatio,
   getGiantChance,
   getBloomSplashFraction,
+  getComboWindowSeconds,
   getExpectedHarvestYield,
   getXpForNextLevel,
   getHarvestXp,
@@ -166,6 +165,9 @@ export function strikePlot(
 
   const { damage, crit } = rollScytheStrike(state, rng, source);
 
+  state.lifetime.strikes += 1;
+  if (crit) state.lifetime.crits += 1;
+
   plot.hp = Math.max(0, Number((plot.hp - damage).toFixed(2)));
   const hpRatio = plot.maxHp > 0 ? plot.hp / plot.maxHp : 0;
 
@@ -197,10 +199,7 @@ export function strikePlot(
           state.harvestCombo = 1;
         }
         state.lastReapedTile = tileIndex;
-        const comboWindowMult = isItemActive(state, 'royal_nectar')
-          ? (ACTIVE_ITEMS.royal_nectar.comboWindowMultiplier ?? 1)
-          : 1;
-        state.harvestComboTimer = HARVEST_COMBO_WINDOW_SECONDS * comboWindowMult;
+        state.harvestComboTimer = getComboWindowSeconds(state);
         if (state.harvestCombo > state.bestCombo) {
           state.bestCombo = state.harvestCombo;
         }
@@ -222,6 +221,8 @@ export function strikePlot(
     state.runCropsHarvested[plot.crop] += amount;
     state.totalCrops[plot.crop] += amount;
     state.totalReaped += 1;
+    state.lifetime.harvests += 1;
+    if (wasGiant) state.lifetime.giants += 1;
 
     const xpGained = getHarvestXp(state, plot.crop, wasGiant);
     grantRunXp(state, xpGained, events);
@@ -243,6 +244,7 @@ export function strikePlot(
       combo: source === 'player' ? state.harvestCombo : 1,
       source,
     });
+    maybeSpawnButterfly(state, events, rng);
 
     if (
       state.currentWave === state.maxWaveUnlocked &&
@@ -254,7 +256,6 @@ export function strikePlot(
         state.waveProgress = 0;
         state.maxWaveUnlocked = Math.min(MAX_WAVE_ZONE_1, state.maxWaveUnlocked + 1);
         events.push({ kind: 'wave_unlock', wave: state.maxWaveUnlocked });
-        maybeSpawnButterfly(state, events, rng);
 
         if (state.autoAdvanceWave) {
           state.currentWave = state.maxWaveUnlocked;

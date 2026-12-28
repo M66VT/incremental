@@ -1,9 +1,9 @@
 import { GRID_SIZE, getWaveConfig } from '../engine/config';
 import { getScytheSweepRadiusPx, isItemActive } from '../engine/simulation';
-import type { FieldEvent, GameState, MenuIconId } from '../engine/types';
+import type { ButterflyState, FieldEvent, GameState, MenuIconId } from '../engine/types';
 import { PastoralBackdrop, type FieldLayout } from './backdrop';
 import { TactileEffects } from './effects';
-import { BeeCompanion, drawButterfly } from './field/companions';
+import { BeeCompanion, drawButterflies } from './field/companions';
 import { drawLandmarks, getLandmarks } from './field/landmarks';
 import { computeLayout, getTileCenter } from './field/layout';
 import { drawPlot } from './field/plots';
@@ -64,14 +64,22 @@ export class FieldRenderer {
     return getTileCenter(this.layout, index);
   }
 
-  public hitTestButterfly(localX: number, localY: number, state: GameState): boolean {
-    const b = state.butterfly;
-    if (!b || !b.active || this.layout.width <= 0 || this.layout.height <= 0) return false;
-    const bx = b.x * this.layout.width;
-    const by = b.y * this.layout.height;
-    const dx = localX - bx;
-    const dy = localY - by;
-    return dx * dx + dy * dy <= 32 * 32;
+  /** Closest butterfly under the finger. */
+  public hitTestButterfly(
+    localX: number,
+    localY: number,
+    state: GameState,
+  ): ButterflyState | null {
+    let best: ButterflyState | null = null;
+    let bestDist = 32;
+    for (const b of state.butterflies) {
+      const dist = Math.hypot(localX - b.x * this.layout.width, localY - b.y * this.layout.height);
+      if (dist <= bestDist) {
+        best = b;
+        bestDist = dist;
+      }
+    }
+    return best;
   }
 
   public hitTestLandmark(localX: number, localY: number, state: GameState): MenuIconId | null {
@@ -186,8 +194,8 @@ export class FieldRenderer {
     // 2.5. Idle Companion: Hive Bee flying cleanly from plot to plot
     this.bee.updateAndDraw(ctx, this.layout, this.elapsed, state, dt, reduced);
 
-    // 2.6. Normal Field Butterfly (tap to catch +1 Satchel item!)
-    drawButterfly(ctx, this.layout, this.elapsed, state, reduced);
+    // 2.6. Field Butterflies (tap to catch +1 Satchel item!)
+    drawButterflies(ctx, this.layout, this.elapsed, state, reduced);
 
     // 2.75. Active Item Visual: Glowing Wide-Scythe Sweep Range Halo!
     if (isItemActive(state, 'wide_scythe')) {

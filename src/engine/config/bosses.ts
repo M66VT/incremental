@@ -57,7 +57,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
     requiresBoss: 'orchard_boar',
     unlocksLabel: 'Débloque la Besace & les Papillons (+3 objets)',
     victorySummary:
-      'La Besace est débloquée (+2 Lames Élargies & 1 Sablier Solaire) et les Papillons peuvent apparaître à chaque vague terminée !',
+      'La Besace est débloquée (+2 Lames Élargies & 1 Sablier Solaire) et les Papillons peuvent surgir des cultures que tu fauches !',
     fleeMessage: 'Le Renard de Cuivre a filé dans les fourrés !',
   },
   golden_crow: {

@@ -1,13 +1,13 @@
 /** Real-time simulation step. */
-import { ACTIVE_ITEMS, REPLANT_GROWTH_FRACTION, WETNESS_DECAY_PER_SECOND } from '../config';
+import { REPLANT_GROWTH_FRACTION, WETNESS_DECAY_PER_SECOND } from '../config';
 import type { FieldEvent, GameState, PlotState } from '../types';
 import { getBeeActionInterval, grantBeeXp } from './bees';
 import { advanceGrowth, strikePlot } from './field';
-import { stepButterfly, isItemActive, advanceActiveItems } from './items';
+import { advanceActiveItems, stepButterflies } from './items';
 import { stepMillCrafting } from './mill';
 import { advancePearlTimer } from './pearls';
 import { rollWaveCrop, createPlotForWave } from './state';
-import { getWetGrowthMultiplier } from './stats';
+import { getGrowthSpeedMultiplier, getWetGrowthMultiplier } from './stats';
 
 /**
  * Picks the smartest unlocked mature plot for the Reaper Bee (scythe-only; never waters):
@@ -84,6 +84,7 @@ export function stepPlotsAndBee(
   rng: () => number,
 ): void {
   const wetMult = getWetGrowthMultiplier(state);
+  const growthSpeed = getGrowthSpeedMultiplier(state);
   const allUnlockedCleared = state.plots.every((p) => !p.unlocked || p.stage === 'stubble');
 
   if (allUnlockedCleared) {
@@ -122,17 +123,13 @@ export function stepPlotsAndBee(
 
       if (plot.stage === 'growing') {
         const wetFactor = 1 + plot.wetness * (wetMult - 1);
-        const hourglassMult = isItemActive(state, 'sun_hourglass')
-          ? (ACTIVE_ITEMS.sun_hourglass.growthMultiplier ?? 1)
-          : 1;
-        advanceGrowth(state, plot, dt * wetFactor * hourglassMult, false, events, rng, 0);
+        advanceGrowth(state, plot, dt * wetFactor * growthSpeed, false, events, rng, 0);
       }
     }
   }
 
   stepBeeCompanion(state, dt, events, rng);
   stepMillCrafting(state, dt, events);
-  stepButterfly(state, dt);
 }
 
 export function stepSimulation(
@@ -142,6 +139,7 @@ export function stepSimulation(
   rng: () => number = Math.random,
 ): FieldEvent[] {
   if (dt <= 0) return events;
+  state.lifetime.activeSeconds += dt;
 
   advancePearlTimer(state, dt, events);
   advanceActiveItems(state, dt, events, true);
@@ -159,6 +157,7 @@ export function stepSimulation(
   }
 
   stepPlotsAndBee(state, dt, events, rng);
+  stepButterflies(state, dt);
 
   return events;
 }

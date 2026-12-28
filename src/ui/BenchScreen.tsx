@@ -1,17 +1,19 @@
 import { getGoldIconUrl, getUpgradeIconUrl } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
-import { UPGRADE_ORDER, UPGRADES } from '../engine/config';
+import { BUTTERFLY_BASE_CHANCE, UPGRADE_ORDER, UPGRADES } from '../engine/config';
+import { formatDecimal } from '../engine/format';
 import {
   getBaseHarvestYieldAtLevel,
   getBenchBulkQuote,
+  getBenchButterflyChanceAtLevel,
   getBladeTemperBonusPct,
   getGiantChanceAtLevel,
   getOrchardHarvestBonusPct,
   getScytheDamageAtLevel,
   getWaterPowerBonusPct,
   getWaterSplashRatioAtLevel,
+  isBenchUpgradeRevealed,
   isBenchUpgradeUnlocked,
-  isMarketUnlocked,
 } from '../engine/simulation';
 import type { BuyMode, GameState, UpgradeId } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
@@ -64,6 +66,11 @@ function getUpgradeTransition(
         next: nextPct === null ? null : `${formatStatDecimal(nextPct)}%`,
       };
     }
+    case 'butterfly_chance': {
+      const pct = (level: number) =>
+        `${formatDecimal((BUTTERFLY_BASE_CHANCE + getBenchButterflyChanceAtLevel(level)) * 100)}%`;
+      return { cur: pct(lvl), next: targetLvl === null ? null : pct(targetLvl) };
+    }
     case 'water_splash':
       return {
         cur: `${Math.round(getWaterSplashRatioAtLevel(lvl) * 100)}%`,
@@ -91,7 +98,7 @@ export function BenchScreen({
   onBuyUpgrade,
 }: BenchScreenProps) {
   const goldIcon = getGoldIconUrl();
-  const visibleIds = UPGRADE_ORDER.filter((id) => !UPGRADES[id].requiresMarket || isMarketUnlocked(state));
+  const visibleIds = UPGRADE_ORDER.filter((id) => isBenchUpgradeRevealed(state, id));
   const nextMilestone = visibleIds
     .map((id) => UPGRADES[id].minRunLevel)
     .find((lvl) => lvl > state.runLevel);

@@ -18,6 +18,7 @@ import {
 } from './icons/bosses';
 import {
   drawBreadIcon,
+  drawButterflyIcon,
   drawDewVialSprite,
   drawFlourIcon,
   drawGiantDewIcon,
@@ -78,6 +79,7 @@ const UPGRADE_DRAWERS: Record<UpgradeId, () => string> = {
   water_power: drawWaterPowerIcon,
   harvest_yield: drawHarvestYieldIcon,
   giant_chance: drawGiantCropIcon,
+  butterfly_chance: drawButterflyIcon,
   water_splash: drawWaterSplashIcon,
   blade_temper: drawBladeTemperIcon,
   orchard_harvest: drawOrchardHarvestIcon,
@@ -90,6 +92,7 @@ const PRESTIGE_UPGRADE_DRAWERS: Record<PrestigeUpgradeId, () => string> = {
   prestige_water: drawPrestigeWaterIcon,
   prestige_xp: drawPrestigeXpIcon,
   prestige_giant: drawGiantCropIcon,
+  prestige_butterfly: drawButterflyIcon,
   prestige_splash: drawWaterSplashIcon,
 };
 
@@ -121,6 +124,7 @@ const MILL_UPGRADE_DRAWERS: Record<MillUpgradeId, () => string> = {
   mill_crit: drawMillCritIcon,
   mill_crit_dmg: drawMillCritDmgIcon,
   mill_speed: drawMillSpeedIcon,
+  mill_butterfly: drawButterflyIcon,
 };
 
 const ACTIVE_ITEM_DRAWERS: Record<ActiveItemId, () => string> = {
@@ -176,6 +180,10 @@ export function getMillUpgradeIconUrl(id: MillUpgradeId): string {
 
 export function getBeeIconUrl(id: BeeId): string {
   return cachedIcon(`bee:${id}`, BEE_DRAWERS[id]);
+}
+
+export function getButterflyIconUrl(): string {
+  return cachedIcon('butterfly', drawButterflyIcon);
 }
 
 export function getAmberIconUrl(): string {

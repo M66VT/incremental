@@ -8,7 +8,12 @@ import {
 } from '../config';
 import type { FieldEvent, GameState, OfflineSummary } from '../types';
 import { isBeeActive } from './bees';
-import { advanceActiveItems } from './items';
+import {
+  advanceActiveItems,
+  getWaitingButterflyCount,
+  keepPassingButterfly,
+  spreadWaitingButterflies,
+} from './items';
 import { stepMillCrafting } from './mill';
 import { getMaxPearlCharges, advancePearlTimer } from './pearls';
 import { rollWaveCrop, createPlotForWave } from './state';
@@ -99,6 +104,8 @@ export function simulateOfflineProgress(
   const simulatedSeconds = Math.min(OFFLINE_MAX_SECONDS, rawElapsed);
   const wasCapped = rawElapsed > OFFLINE_MAX_SECONDS;
 
+  state.lifetime.offlineSeconds += simulatedSeconds;
+
   const startWheat = state.crops.wheat;
   const startHarvested = { ...state.totalCrops };
   const startFlour = state.millGoods.flour;
@@ -121,6 +128,10 @@ export function simulateOfflineProgress(
   advanceActiveItems(state, simulatedSeconds, [], true);
 
   const beeActive = isBeeActive(state);
+  // The one flying when the player left waits for them too
+  keepPassingButterfly(state);
+  const butterfliesSeen = state.lifetime.butterfliesSeen;
+  const startButterflies = getWaitingButterflyCount(state);
   let plotsBloomed = 0;
 
   if (!beeActive) {
@@ -131,8 +142,14 @@ export function simulateOfflineProgress(
     for (let t = 0; t < simulatedSeconds; t++) {
       scratch.length = 0;
       stepPlotsAndBee(state, 1, scratch, rng);
+      keepPassingButterfly(state);
     }
   }
+
+  spreadWaitingButterflies(state);
+  const butterfliesWaiting = getWaitingButterflyCount(state);
+  // Only the kept ones can be caught: the others must not lower the catch rate
+  state.lifetime.butterfliesSeen = butterfliesSeen + butterfliesWaiting - startButterflies;
 
   const wheatHarvested = state.totalCrops.wheat - startHarvested.wheat;
 
@@ -161,6 +178,7 @@ export function simulateOfflineProgress(
       bread: Math.max(0, state.millGoods.bread - startBread),
     },
     plotsBloomed,
+    butterfliesWaiting,
     beeActive,
   };
 }

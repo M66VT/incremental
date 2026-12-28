@@ -69,6 +69,8 @@ function getMillTransition(
         cur: `×${formatDecimalFr(getCritMultiplierAtLevel(lvl))}`,
         next: targetLvl === null ? null : `×${formatDecimalFr(getCritMultiplierAtLevel(targetLvl))}`,
       };
+    case 'mill_butterfly':
+      return { cur: `+${lvl}`, next: targetLvl === null ? null : `+${targetLvl}` };
     case 'mill_speed':
       return {
         cur: `×${formatDecimalFr(getMillSpeedMultiplierAtLevel(lvl))}`,

@@ -16,7 +16,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
   - **Abeille Faucheuse** active dès l’ouverture de la Ruche : gagne +1 XP par action (actif & hors ligne) et monte automatiquement jusqu’au **Niv. 20** (dégâts 50 % → 202 %, cadence 2,4 s → 0,5 s, conservée au Prestige), sans consommer de Perles de Rosée.
   - Les 3 anciennes lignes d’abeille de la Boutique de Rosée sont migrées dans la Ruche ; teaser de la future **Abeille Arroseuse** (post-Vague 10).
 - **Papillons de champ & compteur de vague chiffré** :
-  - Dès la Besace débloquée (Boss #3), chaque vague terminée a **45 % de chance** de faire apparaître un **Papillon** naturel sur le champ — un tap l’attrape et offre **+1 objet Tier 1** dans la Besace.
+  - Dès la Besace débloquée (Boss #3), chaque culture fauchée a une petite chance (**0,5 %** au départ) de faire apparaître un **Papillon** sur le champ — un tap l’attrape et offre **+1 objet Tier 1** dans la Besace.
   - Le rail de vagues (`WaveRail.tsx`) affiche désormais le compteur exact **`récoltes/quota`** (ex. `34/70`) au lieu d’une simple barre verte.
   - Sauvegarde **v216** avec migration automatique des anciens niveaux d’abeille Boutique vers la Ruche.
 - **Boss #5 — Le Rat-Roi du Grenier & Le Moulin** :
@@ -55,6 +55,8 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Achats plus vivants** : le coût s’échappe du compteur et la stat bondit à chaque niveau, y compris en achat maintenu. Un bouton trop cher se remplit selon tes ressources, tremble et sonne si on le touche.
 - **Cérémonie de Prestige** : le menu se ferme et l’Ambre gagné éclate sur le champ.
 - **Style pixel art jusqu’aux détails** : titres en lettres pixel et icônes redessinées sur grille, à la place des icônes lisses.
+- **Chance de Papillon à améliorer** : jusqu’à 3 % avec l’Établi (Niv. 10, remise à zéro au Prestige), puis 5 % avec le Palier 2 du Prestige (à venir). Les Papillons apparaissent aussi sur la dernière vague.
+- **Papillons gardés hors ligne** : ceux que l’Abeille libère en ton absence t’attendent sur le champ, tous en même temps, jusqu’à ce que tu les attrapes. Un seul au départ, jusqu’à 5 avec l’« Abri à Papillons » du Moulin (Pain).
 - **Fiole de Rosée** : sur le champ elle sert à récolter ; dans les menus et l’arène, le bouton ouvre toujours la Boutique, où l’on peut aussi récolter.
 - **Vibrations** : réglage séparé des animations (affiché si l’appareil sait vibrer).
 - Sons discrets pour la navigation et les interrupteurs ; l’option « Animations réduites » s’applique à toutes les animations des menus.

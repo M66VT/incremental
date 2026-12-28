@@ -1,6 +1,21 @@
 /** Icons for Satchel items, Mill goods and upgrades, the bee and the dew vial. */
 import { PixelPainter } from '../pixelPainter';
 
+export function drawButterflyIcon(): string {
+  const p = new PixelPainter(24);
+  p.ellipse(6.5, 8.5, 4.2, 4.2, '#5cd9ff');
+  p.ellipse(16.5, 8.5, 4.2, 4.2, '#5cd9ff');
+  p.ellipse(6.5, 8, 2.4, 2.4, '#c8f6ff');
+  p.ellipse(16.5, 8, 2.4, 2.4, '#c8f6ff');
+  p.ellipse(8, 15.5, 3, 3, '#ffe680');
+  p.ellipse(15, 15.5, 3, 3, '#ffe680');
+  p.rect(11, 7, 2, 11, '#4a2a14');
+  p.line(10, 6, 8, 3, '#4a2a14');
+  p.line(13, 6, 15, 3, '#4a2a14');
+  p.outline();
+  return p.toDataUrl();
+}
+
 export function drawDewVialSprite(
   fillSteps: number,
   maxSteps: number,

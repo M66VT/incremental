@@ -456,8 +456,8 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
   });
 
   it('enforces all Bench/Prestige caps, shared rollScytheStrike formula, and save round-trip & migration', () => {
-    expect(UPGRADE_ORDER.length).toBe(7);
-    expect(PRESTIGE_UPGRADE_ORDER.length).toBe(7);
+    expect(UPGRADE_ORDER.length).toBe(8);
+    expect(PRESTIGE_UPGRADE_ORDER.length).toBe(8);
     expect(UPGRADES.scythe_damage.maxLevel).toBeGreaterThanOrEqual(50);
     for (const id of UPGRADE_ORDER) {
       expect(UPGRADES[id].maxLevel).toBeGreaterThanOrEqual(25);
@@ -919,15 +919,15 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     const beeFastInterval = getBeeActionInterval(state);
     expect(beeFastInterval).toBeCloseTo(getBeeActionIntervalAtLevel(1) / 2, 2);
 
-    // Normal Butterfly spawns on wave clear (with rng < chance) and catching it grants +1 Tier 1 item!
+    // Normal Butterfly spawns on harvest (with rng < chance) and catching it grants +1 Tier 1 item!
     const bEv: FieldEvent[] = [];
-    expect(maybeSpawnButterfly(state, bEv, () => 0.1)).toBe(true);
-    expect(state.butterfly?.active).toBe(true);
-    const rewardId = state.butterfly!.rewardItem;
+    expect(maybeSpawnButterfly(state, bEv, () => 0.001)).toBe(true);
+    expect(state.butterflies).toHaveLength(1);
+    const rewardId = state.butterflies[0].rewardItem;
     const stockBeforeButterfly = getItemStock(state, rewardId);
-    const caught = catchButterfly(state, bEv);
+    const caught = catchButterfly(state, state.butterflies[0], bEv);
     expect(caught).toBe(rewardId);
-    expect(state.butterfly).toBeNull();
+    expect(state.butterflies).toHaveLength(0);
     expect(getItemStock(state, rewardId)).toBe(stockBeforeButterfly + 1);
     expect(bEv.some((e) => e.kind === 'butterfly_catch' && e.rewardItem === rewardId)).toBe(true);
 

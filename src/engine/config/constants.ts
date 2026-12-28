@@ -1,6 +1,10 @@
 /** Tuning constants shared by the whole simulation. */
 export const SAVE_VERSION = 216;
-export const BUTTERFLY_SPAWN_CHANCE_ON_WAVE_CLEAR = 0.45; // 45% chance per wave clear once Satchel is unlocked
+// Butterfly chance per harvested crop: 0.5% at first, 3% with the Bench, 5% with Prestige Palier 2 too.
+export const BUTTERFLY_BASE_CHANCE = 0.005;
+export const BUTTERFLY_BENCH_STEP = 0.001;
+export const BUTTERFLY_PRESTIGE_STEP = 0.002;
+export const BUTTERFLY_BASE_STOCK = 1; // Butterflies kept while away, until the player catches them
 export const BUTTERFLY_DURATION_SECONDS = 12;
 export const BEE_MAX_LEVEL = 20;
 export const BEE_BASE_INTERVAL_SECONDS = 2.4;
@@ -27,6 +31,8 @@ export const GIANT_XP_MULTIPLIER = 4;
 export const BOSS_HOLD_STRIKE_MS = 165; // Delay between strikes while the thumb is held down
 export const BOSS_FAST_STRIKES_PER_SECOND = 10; // Pace of a fast, sustained swipe
 export const STUBBLE_DURATION_SECONDS = 0.5;
+export const BASE_WATER_SURGE_SECONDS = 0.58; // Growth gained per watering gesture before bonuses
+export const HARVEST_COMBO_MAX_BONUS = 1; // The combo adds at most +100% yield
 export const HARVEST_COMBO_WINDOW_SECONDS = 2.4;
 export const BLOOM_COMBO_WINDOW_SECONDS = 1.8;
 export const REPLANT_GROWTH_FRACTION = 0.04; // Fresh sprouts after a replant or a manual wave change

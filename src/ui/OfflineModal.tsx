@@ -1,5 +1,6 @@
 import {
   getBeeIconUrl,
+  getButterflyIconUrl,
   getMenuIconUrl,
   getMillGoodIconUrl,
   getPearlIconUrl,
@@ -36,7 +37,8 @@ export function OfflineModal({
     summary.millGoodsCrafted.flour > 0 ||
     summary.millGoodsCrafted.bread > 0 ||
     summary.xpGained > 0 ||
-    summary.wavesUnlocked > 0;
+    summary.wavesUnlocked > 0 ||
+    summary.butterfliesWaiting > 0;
 
   return (
     <div
@@ -214,6 +216,25 @@ export function OfflineModal({
                     </div>
                     <div className="text-xs font-black text-[#52268f] tabular-nums truncate">
                       +{formatNumber(summary.xpGained)} XP
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {summary.butterfliesWaiting > 0 && (
+                <div className="ui-well p-2 flex items-center gap-2">
+                  <img
+                    src={getButterflyIconUrl()}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-6 h-6 pixelated shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-[9.5px] font-bold text-[var(--ui-text-sub)]">
+                      Papillon{summary.butterfliesWaiting > 1 ? 's' : ''}
+                    </div>
+                    <div className="text-xs font-black text-[#0e5a75] tabular-nums truncate">
+                      {summary.butterfliesWaiting} à attraper
                     </div>
                   </div>
                 </div>

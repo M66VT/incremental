@@ -1,6 +1,6 @@
 /** The Hive bee with its pollen, and the field butterfly. */
 import { isBeeActive } from '../../engine/simulation';
-import type { FieldEvent, GameState } from '../../engine/types';
+import type { ButterflyState, FieldEvent, GameState } from '../../engine/types';
 import type { FieldLayout } from '../backdrop';
 import { getSprite } from '../sprites';
 import { getTileCenter } from './layout';
@@ -156,21 +156,31 @@ export class BeeCompanion {
   }
 }
 
-export function drawButterfly(
+export function drawButterflies(
   ctx: CanvasRenderingContext2D,
   layout: FieldLayout,
   elapsed: number,
   state: GameState,
   reduced: boolean,
 ): void {
-  const b = state.butterfly;
-  if (!b || !b.active || layout.width <= 0 || layout.height <= 0) return;
+  if (layout.width <= 0 || layout.height <= 0) return;
+  // Shifted in time so that several do not flap together
+  state.butterflies.forEach((b, i) => drawButterfly(ctx, layout, elapsed + i * 0.37, b, reduced));
+}
+
+function drawButterfly(
+  ctx: CanvasRenderingContext2D,
+  layout: FieldLayout,
+  elapsed: number,
+  b: ButterflyState,
+  reduced: boolean,
+): void {
 
   const x = Math.round(b.x * layout.width);
   const y = Math.round(b.y * layout.height);
   const flap = reduced ? 0.85 : 0.35 + Math.abs(Math.sin(elapsed * 14)) * 0.65;
   const wingW = Math.max(3, Math.round(8 * flap));
-  const fade = b.timeLeft < 1.5 ? Math.max(0.25, b.timeLeft / 1.5) : 1;
+  const fade = !b.waiting && b.timeLeft < 1.5 ? Math.max(0.25, b.timeLeft / 1.5) : 1;
 
   ctx.save();
   ctx.globalAlpha = fade;

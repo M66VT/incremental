@@ -1,15 +1,18 @@
 /** Read-only formulas: scythe, water, giant, yield, XP, combo and crit. */
 import {
-  BOSS_HOLD_STRIKE_MS,
   ACTIVE_ITEMS,
+  BASE_WATER_SURGE_SECONDS,
+  BOSS_HOLD_STRIKE_MS,
   CROPS,
   GIANT_XP_MULTIPLIER,
   GIANT_YIELD_MULTIPLIER,
+  HARVEST_COMBO_MAX_BONUS,
+  HARVEST_COMBO_WINDOW_SECONDS,
   TRANSITION_CROP_WAVE_YIELD,
   getWaveConfig,
 } from '../config';
 import type { ActionSource, CropId, GameState } from '../types';
-import { getBeeDamagePctAtLevel, isBeeActive } from './bees';
+import { getBeeActionInterval, getBeeDamagePctAtLevel, isBeeActive } from './bees';
 import { isItemActive } from './items';
 
 export function getScytheDamageAtLevel(level: number): number {
@@ -70,18 +73,29 @@ export function getShopWaterBonusPct(level: number): number {
   return Math.max(0, Math.floor(level)) * 25;
 }
 
+/** Speeds up natural growth and watering alike. */
+export function getGrowthSpeedMultiplier(state: GameState): number {
+  return isItemActive(state, 'sun_hourglass')
+    ? (ACTIVE_ITEMS.sun_hourglass.growthMultiplier ?? 1)
+    : 1;
+}
+
 export function getWaterSurge(state: GameState): number {
   const benchMult = 1 + getWaterPowerBonusPct(state.upgrades.water_power) / 100;
   const prestigeMult = 1 + getPrestigeWaterBonusPct(state.prestigeUpgrades.prestige_water) / 100;
   const shopMult = 1 + getShopWaterBonusPct(state.shopUpgrades.shop_water) / 100;
-  const hourglassMult = isItemActive(state, 'sun_hourglass')
-    ? (ACTIVE_ITEMS.sun_hourglass.growthMultiplier ?? 1)
-    : 1;
   const nectarFallbackMult =
     isItemActive(state, 'royal_nectar') && !isBeeActive(state)
       ? (ACTIVE_ITEMS.royal_nectar.waterFallbackMultiplier ?? 1)
       : 1;
-  return 0.58 * benchMult * prestigeMult * shopMult * hourglassMult * nectarFallbackMult;
+  return (
+    BASE_WATER_SURGE_SECONDS *
+    benchMult *
+    prestigeMult *
+    shopMult *
+    getGrowthSpeedMultiplier(state) *
+    nectarFallbackMult
+  );
 }
 
 export function getWetGrowthMultiplier(state: GameState): number {
@@ -180,6 +194,13 @@ export function getBeeDamage(state: GameState): number {
   return raw < 10 ? Number(raw.toFixed(1)) : Math.round(raw);
 }
 
+/** Sustained damage of the Reaper Bee, or 0 while it rests. */
+export function getBeeDps(state: GameState): number {
+  const interval = getBeeActionInterval(state);
+  if (interval === null) return 0;
+  return Number(((getBeeDamage(state) * getExpectedCritFactor(state)) / interval).toFixed(1));
+}
+
 export function getPrestigeXpBonusPct(level: number): number {
   return Math.max(0, Math.floor(level)) * 10;
 }
@@ -215,7 +236,15 @@ export function getComboStepBonusPctAtLevel(level: number): number {
 export function getComboYieldMultiplier(combo: number, comboLevel = 0): number {
   const stepPct = getComboStepBonusPctAtLevel(comboLevel);
   if (stepPct <= 0 || combo <= 1) return 1;
-  return Number((1 + Math.min(1.0, (combo - 1) * (stepPct / 100))).toFixed(4));
+  return Number((1 + Math.min(HARVEST_COMBO_MAX_BONUS, (combo - 1) * (stepPct / 100))).toFixed(4));
+}
+
+/** Seconds left to reap another plot before the combo resets. */
+export function getComboWindowSeconds(state: GameState): number {
+  const mult = isItemActive(state, 'royal_nectar')
+    ? (ACTIVE_ITEMS.royal_nectar.comboWindowMultiplier ?? 1)
+    : 1;
+  return HARVEST_COMBO_WINDOW_SECONDS * mult;
 }
 
 export function isCurrentWaveTough(state: GameState): boolean {
@@ -242,6 +271,11 @@ export function getCritMultiplier(state: GameState): number {
   return getCritMultiplierAtLevel(state.millUpgrades.mill_crit_dmg);
 }
 
+/** Average damage multiplier once critical hits are counted. */
+export function getExpectedCritFactor(state: GameState): number {
+  return 1 + getCritChance(state) * (getCritMultiplier(state) - 1);
+}
+
 /**
  * Estimates average sustained DPS while holding/swiping in the Boss Arena
  * (used by the Boss pre-fight readiness indicator so UI never hardcodes formulas).
@@ -250,10 +284,7 @@ export function getEstimatedBossDps(
   state: GameState,
   strikesPerSecond = 1000 / BOSS_HOLD_STRIKE_MS,
 ): number {
-  const critChance = getCritChance(state);
-  const critMult = getCritMultiplier(state);
-  const expectedCritFactor = 1 + critChance * (critMult - 1);
-  return Number((getScytheDamage(state) * expectedCritFactor * strikesPerSecond).toFixed(1));
+  return Number((getScytheDamage(state) * getExpectedCritFactor(state) * strikesPerSecond).toFixed(1));
 }
 
 /**

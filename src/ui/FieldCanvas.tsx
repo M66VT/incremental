@@ -136,12 +136,12 @@ export function FieldCanvas({
     const now = simTimeMsRef.current;
 
     // Priority tap: catch field Butterfly for +1 Satchel item!
-    if (renderer.hitTestButterfly(localX, localY, state)) {
-      if (catchButterfly(state, pendingEventsRef.current)) {
-        flushEvents(pendingEventsRef.current, renderer, { x: localX, y: localY });
-        callbacksRef.current.onSyncUi();
-        return;
-      }
+    const butterfly = renderer.hitTestButterfly(localX, localY, state);
+    if (butterfly) {
+      catchButterfly(state, butterfly, pendingEventsRef.current);
+      flushEvents(pendingEventsRef.current, renderer, { x: localX, y: localY });
+      callbacksRef.current.onSyncUi();
+      return;
     }
 
     const wideActive = isItemActive(state, 'wide_scythe');

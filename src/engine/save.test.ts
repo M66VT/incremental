@@ -39,9 +39,28 @@ describe('Save safety', () => {
     expect(loadBackupSave()).toBeNull();
   });
 
+  it.each([true, false])('derives vibration from reduced motion (%s) in older saves', (reduced) => {
+    const parsed = JSON.parse(serializeState(createInitialState()));
+    parsed.settings = { soundEnabled: true, reducedMotion: reduced };
+    expect(deserializeState(JSON.stringify(parsed))?.settings.hapticsEnabled).toBe(!reduced);
+  });
+
   it('repairs an unknown plot stage that would block the field forever', () => {
     const parsed = JSON.parse(serializeState(createInitialState()));
     parsed.plots[12].stage = 'unknown';
     expect(deserializeState(JSON.stringify(parsed))?.plots[12].stage).toBe('growing');
+  });
+
+  it('keeps lifetime counters and starts them at zero in older saves', () => {
+    const state = createInitialState();
+    state.lifetime.giants = 7;
+    const parsed = JSON.parse(serializeState(state));
+    expect(deserializeState(JSON.stringify(parsed))?.lifetime.giants).toBe(7);
+    parsed.lifetime.giants = 'oops';
+    expect(deserializeState(JSON.stringify(parsed))?.lifetime.giants).toBe(0);
+    delete parsed.lifetime;
+    expect(deserializeState(JSON.stringify(parsed))?.lifetime).toEqual(
+      createInitialState().lifetime,
+    );
   });
 });

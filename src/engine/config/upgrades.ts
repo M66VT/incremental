@@ -5,6 +5,7 @@ export interface UpgradeConfig {
   id: UpgradeId;
   name: string;
   minRunLevel: number; // Unlocked progressively in clean steps of 5 (1, 5, 10, 15, 20, 25)
+  requiresSatchel?: boolean; // Hidden until Butterflies exist (Copper Fox)
   requiresMarket?: boolean; // Post-Market Bench upgrades require Boss #3 (Market) + Crop & Gold
   maxLevel: number;
   costs: UpgradeCost[];
@@ -46,6 +47,7 @@ function dualCosts(
 /**
  * Bench upgrades:
  * - 5 core Wheat upgrades unlocked at Run Levels 1, 1, 5, 10, 15
+ * - Butterfly chance at Run Level 10, once the Satchel is open
  * - 2 post-Market dual-cost upgrades (Crop + Gold) unlocked after Boss #3 (Marché) at Niv. 20 & 25
  */
 export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
@@ -77,6 +79,14 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     maxLevel: 40, // 0% -> 10% max (+0.25% per level; works right from 1 plot!)
     costs: wheatCosts(40, 26, 1.25),
   },
+  butterfly_chance: {
+    id: 'butterfly_chance',
+    name: 'Chance de Papillon',
+    minRunLevel: 10,
+    requiresSatchel: true,
+    maxLevel: 25, // 0.5% -> 3% per harvested crop (+0.1% per level)
+    costs: wheatCosts(25, 45, 1.3),
+  },
   water_splash: {
     id: 'water_splash',
     name: 'Éclaboussure d’eau',
@@ -107,6 +117,7 @@ export const UPGRADE_ORDER: readonly UpgradeId[] = [
   'water_power',
   'harvest_yield',
   'giant_chance',
+  'butterfly_chance',
   'water_splash',
   'blade_temper',
   'orchard_harvest',
@@ -186,6 +197,13 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     maxLevel: 10, // +2% / lvl -> +20% permanent (combines with Bench 30% -> 50%)
     costs: amberCosts(10, 10, 1.52),
   },
+  prestige_butterfly: {
+    id: 'prestige_butterfly',
+    tier: 2,
+    name: 'Chance de Papillon',
+    maxLevel: 10, // +0.2% / lvl -> +2% permanent (combines with Bench 3% -> 5%)
+    costs: amberCosts(10, 10, 1.52),
+  },
 };
 
 export const PRESTIGE_UPGRADE_ORDER: readonly PrestigeUpgradeId[] = [
@@ -196,6 +214,7 @@ export const PRESTIGE_UPGRADE_ORDER: readonly PrestigeUpgradeId[] = [
   'prestige_xp',
   'prestige_giant',
   'prestige_splash',
+  'prestige_butterfly',
 ];
 
 export const PRESTIGE_TIER_1_ORDER: readonly PrestigeUpgradeId[] = PRESTIGE_UPGRADE_ORDER.filter(

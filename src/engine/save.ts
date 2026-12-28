@@ -12,6 +12,7 @@ import {
   MILL_UPGRADES,
   PEARL_INTERVAL_SECONDS,
   PLOT_COUNT,
+  BUTTERFLY_DURATION_SECONDS,
   PRESTIGE_UPGRADE_ORDER,
   PRESTIGE_UPGRADES,
   SAVE_VERSION,
@@ -23,6 +24,7 @@ import {
 import {
   createInitialState,
   ensureMarketContracts,
+  getButterflyStockCapacity,
   getMarketSellValue,
   getMaxPearlChargesAtLevel,
   getUnlockedSet,
@@ -32,6 +34,7 @@ import type {
   BossId,
   CropId,
   GameState,
+  LifetimeCounters,
   MarketContract,
   PlotStage,
   UpgradeId,
@@ -278,6 +281,12 @@ export function deserializeState(raw: string): GameState | null {
       Math.floor(finiteOr(parsed.nextContractId, maxContractId + 1)),
     );
 
+    const lifetime = { ...fresh.lifetime };
+    const rawLifetime = parsed.lifetime as Record<string, unknown> | undefined;
+    for (const key of Object.keys(lifetime) as (keyof LifetimeCounters)[]) {
+      lifetime[key] = Math.max(0, finiteOr(rawLifetime?.[key], 0));
+    }
+
     const unlockedSet = getUnlockedSet(prestigeUpgrades.extra_plot);
     const plots =
       Array.isArray(parsed.plots) && parsed.plots.length === PLOT_COUNT
@@ -331,7 +340,6 @@ export function deserializeState(raw: string): GameState | null {
       beeTimer: 0,
       beeTargetTile: null,
       bees,
-      butterfly: null,
       itemStock,
       itemActiveTimers,
       marketContracts,
@@ -348,6 +356,7 @@ export function deserializeState(raw: string): GameState | null {
       shopUpgrades,
       millUpgrades,
       plots,
+      lifetime,
       settings: {
         soundEnabled: parsed.settings?.soundEnabled ?? true,
         reducedMotion: parsed.settings?.reducedMotion ?? false,
@@ -356,6 +365,22 @@ export function deserializeState(raw: string): GameState | null {
       },
       lastSavedAt: Math.max(0, finiteOr(parsed.lastSavedAt, Date.now())),
     };
+
+    // Those on the field when the game closed all wait, as when the game is only hidden
+    if (Array.isArray(parsed.butterflies)) {
+      restored.butterflies = parsed.butterflies
+        .filter((b) => b && validItemSet.has(b.rewardItem))
+        .slice(0, getButterflyStockCapacity(restored))
+        .map((b) => ({
+          x: Math.max(0, Math.min(1, finiteOr(b.x, 0.5))),
+          y: Math.max(0, Math.min(1, finiteOr(b.y, 0.5))),
+          vx: Math.max(-0.05, Math.min(0.05, finiteOr(b.vx, 0.05))),
+          vy: Math.max(-0.02, Math.min(0.02, finiteOr(b.vy, 0.01))),
+          timeLeft: BUTTERFLY_DURATION_SECONDS,
+          rewardItem: b.rewardItem,
+          waiting: true,
+        }));
+    }
 
     if (restored.defeatedBosses.includes('golden_crow')) {
       ensureMarketContracts(restored);

@@ -36,3 +36,14 @@ export function formatCountdown(seconds: number): string {
   const remS = s % 60;
   return `${m}:${remS < 10 ? '0' : ''}${remS}`;
 }
+
+/** Decimal in French notation, without useless zeros: 1.5 -> « 1,5 ». */
+export function formatDecimal(value: number, digits = 2): string {
+  if (Math.abs(value) >= 1000) return formatNumber(value);
+  return String(Number(value.toFixed(digits))).replace('.', ',');
+}
+
+/** Fraction as a percentage: 0.075 -> « 7,5 % ». */
+export function formatPercent(fraction: number, digits = 2): string {
+  return `${formatDecimal(fraction * 100, digits)} %`;
+}
