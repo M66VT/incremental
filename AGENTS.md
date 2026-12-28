@@ -38,7 +38,7 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 | Boss fight | `src/ui/BossOverlay.tsx` | Boss arena loop and fight state. |
 | Screens | `src/ui/{Bench,Prestige,Shop,Hive,Market,Mill,Stats,Settings}Screen.tsx` | Menu screens, opened through `MenuOverlay.tsx`. Market is locked until Zone 2 (`isMarketUnlocked`). |
 | Other UI | `src/ui/{WaveRail,ActiveItemRail,DewVialButton,MillCraftStage,OfflineModal,SaveTransferSection,BuyModeToggle}.tsx` | Field controls, mill diorama, offline recap, save export/import. |
-| Shared UI | `src/ui/shared/{UpgradeRow,InfoToggle}.tsx`, `src/ui/hooks/{useHoldRepeat,usePreventMobileZoom}.ts` | Reusable upgrade row, help toggle, hold-to-buy, zoom lock. |
+| Shared UI | `src/ui/shared/{UpgradeRow,RunControl,InfoToggle}.tsx`, `src/ui/hooks/{useHoldRepeat,usePreventMobileZoom}.ts` | Reusable upgrade row, start/stop status and button, help toggle, hold-to-buy, zoom lock. |
 | Dev tools | `src/dev/runLogger.ts`, `src/ui/DevRefModal.tsx`, `vite.config.ts` | Run logs (`.dev-logs/`), reference uploads (`.dev-refs/`), time scaling. Dev builds only. |
 | PWA | `public/{sw.js,manifest.webmanifest,icon.svg}` | Service worker; `vite.config.ts` injects hashed assets and the cache name at build time. |
 
@@ -48,7 +48,7 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
    - `src/engine/` MUST have 0 circular imports.
    - `src/canvas/` MUST NOT import from `src/ui/` (shared types live in `src/engine/types.ts`).
 2. **Single source of truth for formulas**: Never hardcode gameplay numbers/percentages in UI (e.g., damage, crit, giant or splash %). Always read from `engine/config` or a selector in `engine/simulation`.
-3. **Reuse shared primitives**: New upgrade screens MUST use `src/ui/shared/UpgradeRow`, `BuyModeToggle` and `useHoldRepeat`. Never copy-paste card markup or timeout helpers.
+3. **Reuse shared primitives**: New upgrade screens MUST use `src/ui/shared/UpgradeRow`, `BuyModeToggle` and `useHoldRepeat`; start/stop controls MUST use `RunControl` (status and action shown separately). Never copy-paste card markup or timeout helpers.
 4. **Type safety**: Avoid ID casts (`as CropId`), prefer discriminated unions, clean up every `setTimeout`/`setInterval`/event listener on unmount.
 5. **Offline = live**: `simulateOfflineProgress` steps the same functions as live play. Never extrapolate from a sample.
 6. **Keep modules lean**: Split any new file exceeding ~350–400 lines by domain responsibility; remove dead code immediately.

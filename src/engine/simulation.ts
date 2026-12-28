@@ -1075,7 +1075,7 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     nextContractId: 1,
     millGoods: { flour: 0, bread: 0 },
     totalMillGoods: { flour: 0, bread: 0 },
-    millActive: { flour: true, bread: false },
+    millActive: { flour: false, bread: false },
     millProgress: { flour: 0, bread: 0 },
     defeatedBosses: [],
     upgrades: {
@@ -2030,8 +2030,8 @@ export function recordBossVictory(
     state.bees.reaper.unlocked = true;
     state.bees.reaper.deployed = true;
   } else if (bossId === 'granary_rat_king') {
-    // Unlock the Mill with Flour stone active so milling starts right away!
-    state.millActive.flour = true;
+    // Unlock the Mill stopped: milling eats Wheat, so starting it is always the player's choice
+    state.millActive = { flour: false, bread: false };
   }
   events.push({ kind: 'boss_defeat', bossId });
   return true;

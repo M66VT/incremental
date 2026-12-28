@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Flame, Lock, Pause, Play, Sparkles, Swords } from 'lucide-react';
+import { ArrowRight, Flame, Lock, Sparkles, Swords } from 'lucide-react';
 import {
   getMenuIconUrl,
   getMillGoodIconUrl,
@@ -7,6 +7,7 @@ import {
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
 import {
+  CROPS,
   MILL_GOOD_ORDER,
   MILL_GOODS,
   MILL_UPGRADE_ORDER,
@@ -33,6 +34,7 @@ import { BuyModeToggle } from './BuyModeToggle';
 import { useHoldRepeat } from './hooks/useHoldRepeat';
 import { MillCraftStage } from './MillCraftStage';
 import { InfoToggle } from './shared/InfoToggle';
+import { RunStatusLabel, RunToggleButton } from './shared/RunControl';
 import { UpgradeRow } from './shared/UpgradeRow';
 
 interface MillScreenProps {
@@ -143,8 +145,10 @@ export function MillScreen({
     <div className="space-y-2.5 pt-0.5 pb-4">
       {/* Animated Pixel-Art Crafting Diorama */}
       <MillCraftStage
+        flourActive={state.millActive.flour}
         flourRunning={flourRunning}
         flourProgress={flourProg}
+        breadActive={state.millActive.bread}
         breadRunning={breadRunning}
         breadProgress={breadProg}
         speedMultiplier={speedMult}
@@ -182,6 +186,13 @@ export function MillScreen({
         </div>
       </div>
 
+      {!state.millActive.flour && !state.millActive.bread && (
+        <div className="ui-well px-2.5 py-2 text-[10.5px] font-bold text-[var(--ui-text-main)] leading-snug">
+          Le Moulin est à l’arrêt : ton Blé reste disponible pour l’Établi. Démarre la Meule quand tu
+          veux le moudre.
+        </div>
+      )}
+
       {/* Crafting Stations (Flour & Bread) */}
       <div className="grid grid-cols-2 gap-2">
         {MILL_GOOD_ORDER.map((id) => {
@@ -199,6 +210,11 @@ export function MillScreen({
             cfg.inputKind === 'crop'
               ? getSpriteDataUrl(cfg.inputId as CropId)
               : getMillGoodIconUrl(cfg.inputId as MillGoodId);
+
+          const inputName =
+            cfg.inputKind === 'crop'
+              ? CROPS[cfg.inputId as CropId].shortName
+              : MILL_GOODS[cfg.inputId as MillGoodId].shortName;
 
           return (
             <div key={id} className={`ui-card p-2 space-y-1.5 ${running ? 'is-afford' : ''}`}>
@@ -237,22 +253,25 @@ export function MillScreen({
                 />
               </div>
 
-              <button
-                type="button"
-                onClick={() => onToggleRecipe(id)}
-                className={`ui-btn w-full h-8 text-[10px] flex items-center justify-center gap-1 ${
-                  running ? 'ui-btn-amber' : active ? 'ui-btn-wood' : 'ui-btn-buy'
-                }`}
-              >
-                {active ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                <span className="truncate tabular-nums">
-                  {running
-                    ? 'Actif'
+              <RunStatusLabel
+                status={running ? 'running' : active ? 'waiting' : 'stopped'}
+                label={
+                  running
+                    ? 'En marche'
                     : active
-                      ? `${formatNumber(inputHave)}/${cfg.inputAmount}`
-                      : 'Lancer'}
-                </span>
-              </button>
+                      ? `Attend : ${formatNumber(inputHave)}/${cfg.inputAmount} ${inputName}`
+                      : 'À l’arrêt'
+                }
+              />
+
+              <RunToggleButton
+                active={active}
+                startLabel="Démarrer"
+                stopLabel="Arrêter"
+                target={cfg.stationName}
+                className="w-full h-9 text-[11px]"
+                onToggle={() => onToggleRecipe(id)}
+              />
             </div>
           );
         })}
@@ -274,7 +293,7 @@ export function MillScreen({
 
       {showInfo && (
         <div className="ui-well px-2.5 py-2 text-[10.5px] font-bold text-[var(--ui-text-sub)] leading-snug">
-          Au Prestige, Farine &amp; Pain repartent à 0 et le Moulin se met en pause : relance-le quand
+          Au Prestige, Farine &amp; Pain repartent à 0 et le Moulin s’arrête : redémarre-le quand
           tu veux. Les upgrades du Moulin sont permanentes.
         </div>
       )}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Lock, Pause, Play, Swords } from 'lucide-react';
+import { Lock, Swords } from 'lucide-react';
 import { getBeeIconUrl, getMenuIconUrl } from '../canvas/menuIcons';
 import { BEE_MAX_LEVEL, BEE_ORDER, BEES } from '../engine/config';
 import { formatNumber } from '../engine/format';
@@ -13,6 +13,7 @@ import {
 } from '../engine/simulation';
 import type { BeeId, BossId, GameState } from '../engine/types';
 import { InfoToggle } from './shared/InfoToggle';
+import { RunStatusLabel, RunToggleButton } from './shared/RunControl';
 
 interface HiveScreenProps {
   state: GameState;
@@ -178,16 +179,20 @@ export function HiveScreen({ state, onToggleBee, onGoToBoss }: HiveScreenProps) 
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onToggleBee(id)}
-                  className={`ui-btn w-[78px] h-10 shrink-0 text-[10.5px] flex items-center justify-center gap-1 ${
-                    bee.deployed ? 'ui-btn-amber' : 'ui-btn-buy'
-                  }`}
-                >
-                  {bee.deployed ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                  <span>{bee.deployed ? 'Active' : 'Activer'}</span>
-                </button>
+                <div className="w-[82px] shrink-0 flex flex-col items-center gap-1">
+                  <RunStatusLabel
+                    status={bee.deployed ? 'running' : 'stopped'}
+                    label={bee.deployed ? 'Au travail' : 'Au repos'}
+                  />
+                  <RunToggleButton
+                    active={bee.deployed}
+                    startLabel="Envoyer"
+                    stopLabel="Rappeler"
+                    target={cfg.name}
+                    className="w-full h-9 text-[10.5px]"
+                    onToggle={() => onToggleBee(id)}
+                  />
+                </div>
               </div>
             </div>
           );

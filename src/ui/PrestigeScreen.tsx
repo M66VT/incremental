@@ -236,7 +236,7 @@ export function PrestigeScreen({
               <br />
               <span className="text-[var(--ui-text-short)]">
                 Reset : Blé, Pommes, Or, Établi, Niveau, Vague
-                {millOpen ? ', Farine, Pain (Moulin mis en pause)' : ''}.
+                {millOpen ? ', Farine, Pain (Moulin à l’arrêt)' : ''}.
               </span>
               <br />
               <span className="text-[var(--ui-text-gain)]">

@@ -1,12 +1,18 @@
 import { useEffect, useRef } from 'react';
 
 interface MillCraftStageProps {
+  flourActive: boolean;
   flourRunning: boolean;
   flourProgress: number; // 0..1
+  breadActive: boolean;
   breadRunning: boolean;
   breadProgress: number; // 0..1
   speedMultiplier: number;
   reducedMotion: boolean;
+}
+
+function stationLabel(active: boolean, running: boolean): string {
+  return running ? 'En marche' : active ? 'En attente' : 'Arrêt';
 }
 
 /**
@@ -15,8 +21,10 @@ interface MillCraftStageProps {
  * - Right: Stone baker's oven + crackling embers + rising golden bread loaf + steam wisps.
  */
 export function MillCraftStage({
+  flourActive,
   flourRunning,
   flourProgress,
+  breadActive,
   breadRunning,
   breadProgress,
   speedMultiplier,
@@ -280,10 +288,10 @@ export function MillCraftStage({
       />
       <div className="pointer-events-none absolute inset-x-0 top-1 flex justify-between px-4 text-[9px] font-black uppercase tracking-wider drop-shadow-[0_1px_1px_rgba(0,0,0,0.9)]">
         <span className={flourRunning ? 'text-[#aef598]' : 'text-[#bfa895]'}>
-          Meule {flourRunning ? '• Active' : '• Pause'}
+          Meule • {stationLabel(flourActive, flourRunning)}
         </span>
         <span className={breadRunning ? 'text-[#ffd878]' : 'text-[#bfa895]'}>
-          Four {breadRunning ? '• Actif' : '• Pause'}
+          Four • {stationLabel(breadActive, breadRunning)}
         </span>
       </div>
     </div>

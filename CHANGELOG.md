@@ -43,6 +43,8 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Sauvegarde v214** : migration transparente de `itemCharges` vers `itemStock` et initialisation des 2 Contrats du Marché.
 - **Moulin en pause au Prestige** : la Meule et le Four s’arrêtent à chaque Prestige pour laisser le Blé à l’Établi ; c’est au joueur de les relancer. La confirmation de Prestige indique aussi la perte de la Farine et du Pain.
 - **Changement de vague** : le champ repart de jeunes pousses quand on change de vague à la main, au lieu d’être déjà poussé de 20 à 75 %. L’avance automatique garde sa pousse d’avance.
+- **Le Moulin ne démarre plus tout seul** après la victoire contre le Rat-Roi : c’est au joueur de lancer la Meule.
+- **Commandes du Moulin et de la Ruche plus claires** : l’état (« En marche », « Attend : 3/20 Blé », « À l’arrêt ») est affiché à part, et le bouton annonce l’action (« Démarrer » / « Arrêter », « Envoyer » / « Rappeler »).
 
 ### Corrigé
 - **Mode Hors Ligne avec Abeille + Moulin** : les absences de plus de 30 minutes ne font plus passer le Blé en négatif et ne sous-estiment plus les récoltes. Les 8 h sont désormais simulées seconde par seconde, à l’identique du jeu en direct.

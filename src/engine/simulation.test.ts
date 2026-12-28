@@ -1069,8 +1069,8 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(getActiveBossId(state)).toBe('granary_rat_king');
     expect(recordBossVictory(state, 'granary_rat_king')).toBe(true);
     expect(isMillUnlocked(state)).toBe(true);
-    expect(state.millActive.flour).toBe(true);
-    expect(state.millActive.bread).toBe(false);
+    expect(state.millActive).toEqual({ flour: false, bread: false }); // The player starts it
+    expect(toggleMillRecipe(state, 'flour')).toBe(true);
 
     // Mill 200 wheat -> 10 Flour (at 6s per flour -> 60s)
     state.crops.wheat = 200;

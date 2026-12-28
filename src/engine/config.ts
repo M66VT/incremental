@@ -679,7 +679,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
     requiresBoss: 'golden_crow',
     unlocksLabel: 'Débloque le Moulin (Farine, Pain & Coup Critique)',
     victorySummary:
-      'Le Moulin est ouvert — mouds ton Blé en Farine et Pain pour débloquer les Coups Critiques !',
+      'Le Moulin est ouvert — démarre la Meule pour moudre ton Blé en Farine et débloquer les Coups Critiques !',
     fleeMessage: 'Le Rat-Roi a détalé dans les combles du grenier !',
   },
 };
