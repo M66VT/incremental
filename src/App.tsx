@@ -13,7 +13,12 @@ import {
 } from './canvas/menuIcons';
 import { getSpriteDataUrl } from './canvas/sprites';
 import { formatNumber } from './engine/format';
-import { clearLocalStorageSave, loadFromLocalStorage, saveToLocalStorage } from './engine/save';
+import {
+  clearLocalStorageSave,
+  deserializeState,
+  loadFromLocalStorage,
+  saveToLocalStorage,
+} from './engine/save';
 import {
   activateItem,
   buyMillUpgradeBulk,
@@ -196,6 +201,7 @@ export function App() {
       if (popTimerRef.current !== null) window.clearTimeout(popTimerRef.current);
       if (prestigePopTimerRef.current !== null) window.clearTimeout(prestigePopTimerRef.current);
       if (shopPopTimerRef.current !== null) window.clearTimeout(shopPopTimerRef.current);
+      if (millPopTimerRef.current !== null) window.clearTimeout(millPopTimerRef.current);
     };
   }, [syncUi]);
 
@@ -418,6 +424,17 @@ export function App() {
   const handleClaimOfflinePearlsAndClose = () => {
     handleClaimPearls();
     setOfflineSummary(null);
+  };
+
+  const handleImportSave = (raw: string): boolean => {
+    const imported = deserializeState(raw);
+    if (!imported) return false;
+    stateRef.current = imported;
+    pendingEventsRef.current.length = 0;
+    saveToLocalStorage(imported);
+    setOfflineSummary(null);
+    syncUi();
+    return true;
   };
 
   const handleReset = () => {
@@ -772,6 +789,7 @@ export function App() {
                   state={state}
                   onToggleSound={handleToggleSound}
                   onToggleReducedMotion={handleToggleReducedMotion}
+                  onImportSave={handleImportSave}
                   onResetSave={handleReset}
                 />
               );

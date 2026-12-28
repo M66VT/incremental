@@ -27,9 +27,18 @@ import {
   getMaxPearlChargesAtLevel,
   getUnlockedSet,
 } from './simulation';
-import type { ActiveItemId, BossId, CropId, GameState, MarketContract, UpgradeId } from './types';
+import type {
+  ActiveItemId,
+  BossId,
+  CropId,
+  GameState,
+  MarketContract,
+  PlotStage,
+  UpgradeId,
+} from './types';
 
 export const SAVE_STORAGE_KEY = 'epi_ambre_v2_save';
+export const SAVE_BACKUP_STORAGE_KEY = 'epi_ambre_v2_save_backup';
 const ACCEPTED_VERSIONS = new Set<number>([
   SAVE_VERSION,
   215,
@@ -49,6 +58,8 @@ const ACCEPTED_VERSIONS = new Set<number>([
   201,
   200,
 ]);
+
+const VALID_PLOT_STAGES = new Set<PlotStage>(['growing', 'mature', 'stubble']);
 
 function finiteOr(raw: unknown, fallback: number): number {
   return typeof raw === 'number' && Number.isFinite(raw) ? raw : fallback;
@@ -278,6 +289,7 @@ export function deserializeState(raw: string): GameState | null {
               index: i,
               unlocked: unlockedSet.has(i),
               crop,
+              stage: VALID_PLOT_STAGES.has(p?.stage) ? p.stage : 'growing',
               wetness: Math.max(0, Math.min(1, finiteOr(p?.wetness, 0))),
               hp: Math.max(0, finiteOr(p?.hp, fresh.plots[i].maxHp)),
               maxHp: Math.max(1, finiteOr(p?.maxHp, fresh.plots[i].maxHp)),
@@ -361,10 +373,25 @@ export function saveToLocalStorage(state: GameState): void {
   }
 }
 
+/**
+ * Loads the current save. An unreadable one (corrupted, or written by a newer version) is copied
+ * to a backup slot first, because the fresh game that follows overwrites the main slot.
+ */
 export function loadFromLocalStorage(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_STORAGE_KEY);
-    return raw ? deserializeState(raw) : null;
+    if (!raw) return null;
+    const state = deserializeState(raw);
+    if (!state) localStorage.setItem(SAVE_BACKUP_STORAGE_KEY, raw);
+    return state;
+  } catch {
+    return null;
+  }
+}
+
+export function loadBackupSave(): string | null {
+  try {
+    return localStorage.getItem(SAVE_BACKUP_STORAGE_KEY);
   } catch {
     return null;
   }

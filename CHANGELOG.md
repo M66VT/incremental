@@ -35,6 +35,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
   - Empile automatiquement les **Perles de Rosée** dans la fiole jusqu’à sa capacité actuelle (1 à 5 charges via *Réserve de Rosée*).
   - Simule l’**Abeille Butineuse** hors ligne (arrosage, récoltes Blé/Pommes, XP, montée de niveaux et progression des vagues) et fait mûrir les cultures naturellement.
   - Nouvelle modale récapitulative **Mode Hors Ligne** (`OfflineModal.tsx`) avec récolte directe de la Rosée empilée ou retour au champ, et raccourcis de simulation hors ligne dans les outils Dev.
+- **Export & import de sauvegarde** dans les Options, et copie de secours automatique : une sauvegarde illisible ou issue d’une version plus récente n’est plus écrasée sans recours.
 
 ### Modifié
 - **Nettoyage complet du champ** : les cases récoltées restent fauchées (`stubble`) tant que toutes les cases débloquées du champ n’ont pas été récoltées ; dès que la dernière tombe, tout le champ se replante d’un coup (empêche le camping sur une seule case).

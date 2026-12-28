@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { formatNumber } from '../engine/format';
 import type { GameState } from '../engine/types';
+import { SaveTransferSection } from './SaveTransferSection';
 
 interface SettingsScreenProps {
   state: GameState;
   onToggleSound: () => void;
   onToggleReducedMotion: () => void;
+  onImportSave: (raw: string) => boolean;
   onResetSave: () => void;
 }
 
@@ -14,6 +16,7 @@ export function SettingsScreen({
   state,
   onToggleSound,
   onToggleReducedMotion,
+  onImportSave,
   onResetSave,
 }: SettingsScreenProps) {
   const [confirmReset, setConfirmReset] = useState(false);
@@ -101,6 +104,8 @@ export function SettingsScreen({
           </div>
         </div>
       </section>
+
+      <SaveTransferSection state={state} onImportSave={onImportSave} />
 
       <section className="ui-card p-3 space-y-2">
         <div className="text-[10px] font-black uppercase tracking-wider text-[var(--ui-text-short)]">
