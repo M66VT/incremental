@@ -120,52 +120,53 @@ export function ResourceHud({
               onClick={() => onOpenScreen('shop')}
             />
           )}
-
-          {state.harvestCombo >= 2 && (
-            <div className="flex items-center gap-0.5 bg-[#662610]/92 border border-[#ff9d47] rounded-full px-1.5 py-0.5 text-[9.5px] font-black text-[#ffe4b5] tabular-nums">
-              <Flame className="w-2.5 h-2.5 text-[#ffae42] shrink-0" aria-hidden="true" />
-              <span>×{state.harvestCombo}</span>
-              <span className="text-[8.5px] text-[#ffd466]">
-                +{Math.round((comboMult - 1) * 100)}%
-              </span>
-            </div>
-          )}
         </div>
 
         {trailing}
       </div>
 
-      <button
-        type="button"
-        onClick={() => onOpenScreen('bench')}
-        title={`Niveau ${state.runLevel} — ${state.runXp}/${xpNeed} XP`}
-        className="pointer-events-auto ui-float-pill rounded-full px-2.5 py-0.5 inline-flex items-center gap-1.5"
-      >
-        <span
-          className={`text-[9.5px] font-black tabular-nums ${
-            xpPulse === 'level' ? 'text-[#ffe680]' : 'text-[#e8d2ff]'
-          }`}
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => onOpenScreen('bench')}
+          title={`Niveau ${state.runLevel} — ${state.runXp}/${xpNeed} XP`}
+          className="pointer-events-auto ui-float-pill rounded-full px-2.5 py-0.5 inline-flex items-center gap-1.5"
         >
-          Niv.{state.runLevel}
-        </span>
-        <div
-          className={`w-20 h-[5px] bg-black/50 rounded-full overflow-hidden border ${
-            xpPulse === 'level'
-              ? 'border-[#ffe066] animate-xp-level'
-              : xpPulse === 'gain'
-                ? 'border-[#c98fff] animate-xp-gain'
-                : 'border-white/25'
-          }`}
-        >
+          <span
+            className={`text-[9.5px] font-black tabular-nums ${
+              xpPulse === 'level' ? 'text-[#ffe680]' : 'text-[#e8d2ff]'
+            }`}
+          >
+            Niv.{state.runLevel}
+          </span>
           <div
-            className="h-full bg-gradient-to-r from-[#8f4cf2] to-[#ebd4ff] transition-all duration-200"
-            style={{ width: `${xpPct}%` }}
-          />
-        </div>
-        <span className="text-[8.5px] font-bold tabular-nums text-[#ded0eb]">
-          {state.runXp}/{xpNeed}
-        </span>
-      </button>
+            className={`w-20 h-[5px] bg-black/50 rounded-full overflow-hidden border ${
+              xpPulse === 'level'
+                ? 'border-[#ffe066] animate-xp-level'
+                : xpPulse === 'gain'
+                  ? 'border-[#c98fff] animate-xp-gain'
+                  : 'border-white/25'
+            }`}
+          >
+            <div
+              className="h-full bg-gradient-to-r from-[#8f4cf2] to-[#ebd4ff] transition-all duration-200"
+              style={{ width: `${xpPct}%` }}
+            />
+          </div>
+          <span className="text-[8.5px] font-bold tabular-nums text-[#ded0eb]">
+            {state.runXp}/{xpNeed}
+          </span>
+        </button>
+        {state.harvestCombo >= 2 && (
+          <div className="flex items-center gap-0.5 bg-[#662610]/92 border border-[#ff9d47] rounded-full px-1.5 py-0.5 text-[9.5px] font-black text-[#ffe4b5] tabular-nums">
+            <Flame className="w-2.5 h-2.5 text-[#ffae42] shrink-0" aria-hidden="true" />
+            <span>×{state.harvestCombo}</span>
+            <span className="text-[8.5px] text-[#ffd466]">
+              +{Math.round((comboMult - 1) * 100)}%
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

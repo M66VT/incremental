@@ -54,6 +54,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - Son d’achat joué une seule fois à l’Établi et à la Boutique, champ non redessiné sous les menus et l’arène (batterie), et écran du Marché annoncé en Zone 2 au lieu du Boss #4.
 - **Bilan hors ligne** : le Blé moulu par le Moulin est affiché en rouge à côté du Blé récolté, au lieu de disparaître du bilan.
 - La bulle d’aide du début ne passe plus sous la fiole de Rosée.
+- **Petits écrans** : les onglets de Boss tiennent tous à l’écran (seul le Boss choisi affiche son nom) et le combo passe à côté de la jauge d’XP pour ne plus déborder.
 
 ---
 
