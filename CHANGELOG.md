@@ -49,8 +49,18 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Champ épuré** : la barre d’objets ne montre que les objets possédés, et l’avance des vagues est un interrupteur à deux icônes (boucle = rester, double chevron = avancer).
 - **Textes et icônes plus clairs** : vocabulaire en français (Améliorations, cycle en cours, remis à zéro), aide signalée par « ? », Options reformulées, dessin du Moulin sans titres superposés, icônes dédiées dans la Ruche.
 - **Menu verrouillé** : chaque écran verrouillé garde son nom et porte la tête du Boss à vaincre, au lieu de « Boss 1 » et d’un cadenas. Même principe pour la fiole de Rosée.
+- **Menus refaits** : le hub prend une couleur et une matière par lieu (bois, ambre, rosée, miel, pierre), et sa grille est prête à accueillir de nouveaux écrans. Établi, Prestige, Boutique et Ruche ont leur scène animée, comme le Moulin.
+- **Ressources visibles dans les menus** : l’en-tête affiche ce que l’écran dépense ou produit. Le bouton « Ferme » du bas remplace la croix en double.
+- **Le vert veut dire « achetable »** dans les menus : l’onglet ouvert, le retour à la ferme et les commandes de marche ont leurs propres couleurs.
+- **Achats plus vivants** : le coût s’échappe du compteur et la stat bondit à chaque niveau, y compris en achat maintenu. Un bouton trop cher se remplit selon tes ressources, tremble et sonne si on le touche.
+- **Cérémonie de Prestige** : le menu se ferme et l’Ambre gagné éclate sur le champ.
+- **Style pixel art jusqu’aux détails** : titres en lettres pixel et icônes redessinées sur grille, à la place des icônes lisses.
+- **Fiole de Rosée** : sur le champ elle sert à récolter ; dans les menus et l’arène, le bouton ouvre toujours la Boutique, où l’on peut aussi récolter.
+- **Vibrations** : réglage séparé des animations (affiché si l’appareil sait vibrer).
+- Sons discrets pour la navigation et les interrupteurs ; l’option « Animations réduites » s’applique à toutes les animations des menus.
 
 ### Corrigé
+- **Achat accidentel** : faire défiler une liste avec le doigt posé sur un bouton n’achète plus rien. L’achat part au relâchement, et le maintien achète toujours en série.
 - **Mode Hors Ligne avec Abeille + Moulin** : les absences de plus de 30 minutes ne font plus passer le Blé en négatif et ne sous-estiment plus les récoltes. Les 8 h sont désormais simulées seconde par seconde, à l’identique du jeu en direct.
 - **Ouverture hors connexion** : le jeu se lance sans réseau dès la première visite (le Service Worker précharge désormais le JS et le CSS).
 - Son d’achat joué une seule fois à l’Établi et à la Boutique, champ non redessiné sous les menus et l’arène (batterie), et écran du Marché annoncé en Zone 2 au lieu du Boss #4.

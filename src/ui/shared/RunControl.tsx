@@ -1,4 +1,4 @@
-import { Play, Square } from 'lucide-react';
+import { Play, Stop } from './icons';
 
 export type RunStatus = 'running' | 'waiting' | 'stopped';
 
@@ -40,7 +40,7 @@ export function RunToggleButton({
   className = '',
   onToggle,
 }: RunToggleButtonProps) {
-  const Icon = active ? Square : Play;
+  const Icon = active ? Stop : Play;
   const label = active ? stopLabel : startLabel;
   return (
     <button
@@ -48,10 +48,10 @@ export function RunToggleButton({
       onClick={onToggle}
       aria-label={`${label} : ${target}`}
       className={`ui-btn flex items-center justify-center gap-1 ${
-        active ? 'ui-btn-wood' : 'ui-btn-buy'
+        active ? 'ui-btn-wood' : 'ui-btn-amber'
       } ${className}`}
     >
-      <Icon className="w-3 h-3 fill-current shrink-0" aria-hidden="true" />
+      <Icon className="w-3 h-3 shrink-0" />
       <span className="truncate">{label}</span>
     </button>
   );

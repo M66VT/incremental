@@ -1,8 +1,8 @@
+import { useState } from 'react';
 import {
   getBossIconUrl,
   getDewVialIconUrl,
   getMenuIconUrl,
-  getPearlIconUrl,
 } from '../canvas/menuIcons';
 import { formatCountdown, formatNumber } from '../engine/format';
 import {
@@ -19,16 +19,16 @@ interface DewVialButtonProps {
   state: GameState;
   shopActive: boolean;
   overlayActive: boolean;
-  onClaimPearls: () => void;
+  /** Returns false when there is nothing to harvest yet. */
+  onClaimPearls: () => boolean;
   onToggleShop: () => void;
 }
 
 /**
- * Pixel-art vertical brass-and-glass Dew Vial in the bottom-right dock slot:
- * - On the farm (!overlayActive): crisp PixelPainter 3D liquid cylinder rises above the dock
- *   with perched Pearl gem and flush timer / +N harvest plaque.
- * - While a menu/boss overlay is open: stays flush at 42px (clean Boutique / +N harvest button)
- *   so nothing ever overlaps the menu content.
+ * Right dock slot, with one role per context:
+ * - on the farm, the glass Dew Vial only harvests Pearls (a tap too early is refused);
+ * - over a menu or the boss arena, a flush button only opens the Shop.
+ * While the Shop is locked, both lead to the screen naming the Boss to beat.
  */
 export function DewVialButton({
   state,
@@ -45,14 +45,11 @@ export function DewVialButton({
   const ready = unlocked && claimable > 0;
   const reduced = state.settings.reducedMotion;
 
-  const handleClick = () => {
-    if (!unlocked) {
-      onToggleShop();
-    } else if (ready) {
-      onClaimPearls();
-    } else {
-      onToggleShop();
-    }
+  const [refusals, setRefusals] = useState(0);
+
+  const harvest = () => {
+    if (!unlocked) onToggleShop();
+    else if (!onClaimPearls()) setRefusals((n) => n + 1);
   };
 
   // Flush square button when any menu or boss overlay is open (clean bottom bar like Obelisk Miner!)
@@ -60,25 +57,13 @@ export function DewVialButton({
     return (
       <button
         type="button"
-        onClick={handleClick}
-        aria-label={
-          !unlocked
-            ? 'Boutique de Rosée verrouillée'
-            : ready
-              ? `Récolter ${claimable} Perle${claimable > 1 ? 's' : ''}`
-              : 'Ouvrir la Boutique'
-        }
-        className={`ui-btn relative w-[58px] h-[42px] shrink-0 flex flex-col items-center justify-center leading-none ${
-          !unlocked
-            ? 'ui-btn-wood'
-            : ready || shopActive
-              ? 'ui-btn-pearl'
-              : 'ui-btn-wood'
-        }`}
+        onClick={onToggleShop}
+        aria-label={unlocked ? 'Boutique de Rosée' : 'Boutique de Rosée verrouillée'}
+        className={`ui-btn relative w-[58px] h-[42px] shrink-0 flex flex-col items-center justify-center leading-none ${shopActive ? 'ui-btn-active' : 'ui-btn-wood'}`}
       >
         <span className="relative">
           <img
-            src={ready ? getPearlIconUrl() : getMenuIconUrl('shop')}
+            src={getMenuIconUrl('shop')}
             alt=""
             aria-hidden="true"
             className={`w-[20px] h-[20px] pixelated ${unlocked ? '' : 'opacity-60 grayscale'}`}
@@ -92,13 +77,12 @@ export function DewVialButton({
             />
           )}
         </span>
-        <span className="text-[9px] font-black tabular-nums mt-0.5">
-          {!unlocked
-            ? 'Boutique'
-            : ready
-              ? `+${formatNumber(claimable)}`
-              : formatCountdown(secondsLeft)}
-        </span>
+        <span className="text-[9px] font-black mt-0.5">Boutique</span>
+        {ready && (
+          <span className="absolute -top-1.5 -right-1 h-4 px-1 rounded-full bg-[#7ef0ff] border border-[#0a3042] text-[9px] font-black text-[#041d29] tabular-nums flex items-center">
+            +{formatNumber(claimable)}
+          </span>
+        )}
       </button>
     );
   }
@@ -109,7 +93,7 @@ export function DewVialButton({
     <div className="relative w-[58px] h-[42px] shrink-0">
       <button
         type="button"
-        onClick={handleClick}
+        onClick={harvest}
         aria-label={
           !unlocked
             ? 'Boutique de Rosée verrouillée'
@@ -124,7 +108,9 @@ export function DewVialButton({
               ? `Récolter +${claimable} Perle${claimable > 1 ? 's' : ''} (${state.pearlCharges}/${maxCharges})`
               : `Réserve ${state.pearlCharges}/${maxCharges} · Prochaine dans ${formatCountdown(secondsLeft)}`
         }
-        className="group absolute bottom-0 inset-x-0 flex flex-col items-center focus:outline-none active:translate-y-[1.5px] transition-transform"
+        className={`group absolute bottom-0 inset-x-0 flex flex-col items-center focus:outline-none active:translate-y-[1.5px] transition-transform ${
+          refusals === 0 ? '' : refusals % 2 === 1 ? 'animate-refuse' : 'animate-refuse-again'
+        }`}
       >
         {/* Crisp 24x44 PixelPainter 3D Brass & Glass Dew Vial (scaled 1.5x -> 36x66px) */}
         <span className="relative z-10 -mb-[3px] flex items-center justify-center">

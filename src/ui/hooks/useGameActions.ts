@@ -31,9 +31,10 @@ import type {
   ShopUpgradeId,
   UpgradeId,
 } from '../../engine/types';
+import { getSpending, readWallet, type Spending } from '../wallet';
 import { usePopped } from './usePopped';
 
-type Sound = 'upgrade' | 'expand' | 'pearlClaim' | 'bossVictory';
+type Sound = 'tap' | 'denied' | 'upgrade' | 'expand' | 'pearlClaim' | 'bossVictory';
 type Haptic = 'tap' | 'special' | 'milestone';
 
 /** Player actions: each one changes the state, saves it, gives feedback and refreshes the UI. */
@@ -46,54 +47,82 @@ export function useGameActions(
   const [poppedPrestige, popPrestige] = usePopped<PrestigeUpgradeId>();
   const [poppedShop, popShop] = usePopped<ShopUpgradeId>();
   const [poppedMill, popMill] = usePopped<MillUpgradeId>();
+  const [spent, popSpent] = usePopped<Spending>(700);
 
   const commit = (haptic: Haptic | null, sound?: Sound) => {
     const state = stateRef.current;
     saveToLocalStorage(state);
     if (sound) sfx[sound](state.settings.soundEnabled);
-    if (haptic) haptics[haptic](!state.settings.reducedMotion);
+    if (haptic) haptics[haptic](state.settings.hapticsEnabled);
     syncUi();
   };
 
+  /** Runs a purchase, then shows what it cost, or answers that it is refused. */
+  const purchase = (
+    buy: (state: GameState, events: FieldEvent[]) => number,
+    onBought: () => void,
+    haptic: Haptic = 'special',
+    sound: Sound = 'upgrade',
+  ): boolean => {
+    const state = stateRef.current;
+    const before = readWallet(state);
+    if (buy(state, pendingEventsRef.current) <= 0) {
+      sfx.denied(state.settings.soundEnabled);
+      haptics.tap(state.settings.hapticsEnabled);
+      return false;
+    }
+    popSpent(getSpending(before, state));
+    onBought();
+    commit(haptic, sound);
+    return true;
+  };
+
   return {
+    spent,
     poppedUpgrade,
     poppedPrestige,
     poppedShop,
     poppedMill,
 
-    buyUpgrade(id: UpgradeId, mode: BuyMode) {
-      if (buyUpgradeBulk(stateRef.current, id, mode, pendingEventsRef.current) <= 0) return;
-      popUpgrade(id);
-      commit('special', 'upgrade');
-    },
+    buyUpgrade: (id: UpgradeId, mode: BuyMode) =>
+      purchase((s, ev) => buyUpgradeBulk(s, id, mode, ev), () => popUpgrade(id)),
 
-    buyPrestigeUpgrade(id: PrestigeUpgradeId, mode: BuyMode) {
-      if (buyPrestigeUpgradeBulk(stateRef.current, id, mode, pendingEventsRef.current) <= 0) return;
-      popPrestige(id);
-      if (id === 'extra_plot') commit('milestone', 'expand');
-      else commit('special', 'upgrade');
-    },
+    buyPrestigeUpgrade: (id: PrestigeUpgradeId, mode: BuyMode) =>
+      purchase(
+        (s, ev) => buyPrestigeUpgradeBulk(s, id, mode, ev),
+        () => popPrestige(id),
+        id === 'extra_plot' ? 'milestone' : 'special',
+        id === 'extra_plot' ? 'expand' : 'upgrade',
+      ),
 
-    buyShopUpgrade(id: ShopUpgradeId, mode: BuyMode) {
-      if (buyShopUpgradeBulk(stateRef.current, id, mode, pendingEventsRef.current) <= 0) return;
-      popShop(id);
-      commit('special', 'upgrade');
-    },
+    buyShopUpgrade: (id: ShopUpgradeId, mode: BuyMode) =>
+      purchase((s, ev) => buyShopUpgradeBulk(s, id, mode, ev), () => popShop(id)),
 
-    buyMillUpgrade(id: MillUpgradeId, mode: BuyMode) {
-      if (buyMillUpgradeBulk(stateRef.current, id, mode, pendingEventsRef.current) <= 0) return;
-      popMill(id);
-      commit('special', 'upgrade');
-    },
+    buyMillUpgrade: (id: MillUpgradeId, mode: BuyMode) =>
+      purchase((s, ev) => buyMillUpgradeBulk(s, id, mode, ev), () => popMill(id)),
 
-    prestige() {
-      if (performPrestige(stateRef.current, pendingEventsRef.current) <= 0) return;
+    prestige(): boolean {
+      if (performPrestige(stateRef.current, pendingEventsRef.current) <= 0) return false;
       commit('milestone', 'bossVictory');
+      return true;
     },
 
-    claimPearls() {
-      if (claimPearls(stateRef.current, pendingEventsRef.current) <= 0) return;
+    /** Feedback for plain navigation: opening, closing, switching screens. */
+    navTap() {
+      const { settings } = stateRef.current;
+      sfx.tap(settings.soundEnabled);
+      haptics.tap(settings.hapticsEnabled);
+    },
+
+    claimPearls: (): boolean => {
+      const state = stateRef.current;
+      if (claimPearls(state, pendingEventsRef.current) <= 0) {
+        sfx.denied(state.settings.soundEnabled);
+        haptics.tap(state.settings.hapticsEnabled);
+        return false;
+      }
       commit('milestone', 'pearlClaim');
+      return true;
     },
 
     sellCrop(crop: CropId, quantity: number) {
@@ -118,34 +147,40 @@ export function useGameActions(
 
     toggleMillRecipe(id: MillGoodId) {
       toggleMillRecipe(stateRef.current, id);
-      commit('tap');
+      commit('tap', 'tap');
     },
 
     toggleBee(id: BeeId) {
       toggleBeeDeployed(stateRef.current, id);
-      commit('tap');
+      commit('tap', 'tap');
     },
 
     stepWave(delta: number) {
       const state = stateRef.current;
-      if (goToWave(state, state.currentWave + delta)) commit('tap');
+      if (goToWave(state, state.currentWave + delta)) commit('tap', 'tap');
     },
 
     toggleAutoWave() {
       toggleAutoAdvanceWave(stateRef.current);
-      commit('tap');
+      commit('tap', 'tap');
     },
 
     toggleSound() {
       const { settings } = stateRef.current;
       settings.soundEnabled = !settings.soundEnabled;
-      commit(null);
+      commit(null, 'tap');
+    },
+
+    toggleHaptics() {
+      const { settings } = stateRef.current;
+      settings.hapticsEnabled = !settings.hapticsEnabled;
+      commit('special', 'tap');
     },
 
     toggleReducedMotion() {
       const { settings } = stateRef.current;
       settings.reducedMotion = !settings.reducedMotion;
-      commit(null);
+      commit(null, 'tap');
     },
   };
 }

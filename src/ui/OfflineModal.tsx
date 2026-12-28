@@ -1,9 +1,14 @@
-import { Clock, MoonStar, Sparkles, Sprout, TrendingUp } from 'lucide-react';
-import { getBeeIconUrl, getMenuIconUrl, getMillGoodIconUrl, getPearlIconUrl } from '../canvas/menuIcons';
+import {
+  getBeeIconUrl,
+  getMenuIconUrl,
+  getMillGoodIconUrl,
+  getPearlIconUrl,
+} from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
 import { BASE_PEARL_CHARGES, OFFLINE_MAX_SECONDS, SHOP_UPGRADES } from '../engine/config';
 import { formatDuration, formatNumber } from '../engine/format';
 import type { OfflineSummary } from '../engine/types';
+import { Clock, Moon, Sparkles, Sprout, TrendingUp } from './shared/icons';
 
 interface OfflineModalProps {
   summary: OfflineSummary | null;
@@ -47,7 +52,7 @@ export function OfflineModal({
         <header className="ui-ledger-header px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-7 h-7 rounded-[3px] bg-[#24160d] flex items-center justify-center shrink-0">
-              <MoonStar className="w-4 h-4 text-[#e4d1af]" />
+              <Moon className="w-4 h-4 text-[#e4d1af]" />
             </div>
             <div className="min-w-0">
               <h2 className="text-xs font-black uppercase tracking-wider text-[var(--ui-text-main)] leading-tight truncate">

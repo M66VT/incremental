@@ -71,7 +71,7 @@ export function FieldCanvas({
     if (events.length === 0) return;
     const state = stateRef.current;
     const sound = state.settings.soundEnabled;
-    const vib = !state.settings.reducedMotion;
+    const vib = state.settings.hapticsEnabled;
     const timeScale = timeScaleRef ? Math.max(1, timeScaleRef.current) : 1;
 
     logFieldEvents(events, state, timeScale);

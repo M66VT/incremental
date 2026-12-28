@@ -12,7 +12,7 @@ interface BottomDockProps {
   onToggleBench: () => void;
   onToggleMenu: () => void;
   onToggleShop: () => void;
-  onClaimPearls: () => void;
+  onClaimPearls: () => boolean;
 }
 
 /** Bottom dock: Bench, Menu (or back to the farm) and the Dew vial. */
@@ -35,7 +35,7 @@ export function BottomDock({
           type="button"
           onClick={onToggleBench}
           className={`ui-btn relative flex-[1.15] h-[42px] px-2.5 flex items-center justify-center gap-1.5 text-xs ${
-            benchActive ? 'ui-btn-buy' : 'ui-btn-wood'
+            benchActive ? 'ui-btn-active' : 'ui-btn-wood'
           }`}
         >
           <img
@@ -55,7 +55,7 @@ export function BottomDock({
           onClick={onToggleMenu}
           aria-label={overlayActive ? 'Revenir à la ferme' : 'Ouvrir le Menu'}
           className={`ui-btn relative flex-1 h-[42px] px-2.5 flex items-center justify-center gap-1.5 text-xs ${
-            overlayActive ? 'ui-btn-buy' : 'ui-btn-amber'
+            overlayActive ? 'ui-btn-wood' : 'ui-btn-amber'
           }`}
         >
           <img

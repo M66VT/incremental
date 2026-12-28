@@ -199,6 +199,19 @@ class TactileSfx {
     this.playTone(1046.5, 1046.5, 0.18, 0.07, 'sine', 0.11);
   }
 
+  /** Short wooden tick for navigation and switches. */
+  public tap(enabled: boolean): void {
+    if (!enabled) return;
+    this.playTone(420, 300, 0.05, 0.045, 'triangle');
+  }
+
+  /** Dull double knock: the player cannot afford this yet. */
+  public denied(enabled: boolean): void {
+    if (!enabled) return;
+    this.playTone(190, 150, 0.07, 0.07, 'triangle');
+    this.playTone(160, 120, 0.09, 0.07, 'triangle', 0.075);
+  }
+
   public expand(enabled: boolean): void {
     if (!enabled) return;
     const chord = [392.0, 523.25, 659.25, 783.99, 1046.5];

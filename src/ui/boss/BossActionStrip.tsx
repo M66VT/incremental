@@ -1,4 +1,3 @@
-import { Lock, Sparkles, Swords } from 'lucide-react';
 import { BOSSES } from '../../engine/config';
 import {
   getBossOutlook,
@@ -9,6 +8,7 @@ import {
 } from '../../engine/simulation';
 import type { BossId, GameState, MenuIconId } from '../../engine/types';
 import { OUTLOOK_STYLES, formatStat, type FightPhase } from './fight';
+import { Lock, Sparkles, Swords } from '../shared/icons';
 
 /** What the victory button offers: the screen the boss unlocked, or the field when `screen` is null. */
 const VICTORY_REWARDS: Record<BossId, { screen: MenuIconId | null; label: string; tone: string }> = {

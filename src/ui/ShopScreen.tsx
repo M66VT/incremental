@@ -1,9 +1,10 @@
-import { Lock, Swords } from 'lucide-react';
 import { getPearlIconUrl, getShopUpgradeIconUrl } from '../canvas/menuIcons';
 import { SHOP_UPGRADE_ORDER, SHOP_UPGRADES } from '../engine/config';
-import { formatNumber } from '../engine/format';
+import { formatCountdown, formatNumber } from '../engine/format';
 import {
+  getClaimablePearls,
   getMaxPearlChargesAtLevel,
+  getPearlSecondsUntilNext,
   getShopBulkQuote,
   getShopDamageBonusPct,
   getShopWaterBonusPct,
@@ -12,15 +13,18 @@ import {
 } from '../engine/simulation';
 import type { BuyMode, GameState, ShopUpgradeId } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
-import { useHoldRepeat } from './hooks/useHoldRepeat';
+import { getPopSeq, type Popped } from './hooks/usePopped';
+import { PlaceScene } from './shared/PlaceScene';
 import { UpgradeRow } from './shared/UpgradeRow';
+import { Lock, Swords, Timer } from './shared/icons';
 
 interface ShopScreenProps {
   state: GameState;
   buyMode: BuyMode;
-  poppedId: ShopUpgradeId | null;
+  popped: Popped<ShopUpgradeId> | null;
   onChangeBuyMode: (mode: BuyMode) => void;
-  onBuyShopUpgrade: (id: ShopUpgradeId, mode: BuyMode) => void;
+  onClaimPearls: () => void;
+  onBuyShopUpgrade: (id: ShopUpgradeId, mode: BuyMode) => boolean;
   onGoToBoss: () => void;
 }
 
@@ -51,14 +55,15 @@ function getShopTransition(
 export function ShopScreen({
   state,
   buyMode,
-  poppedId,
+  popped,
   onChangeBuyMode,
+  onClaimPearls,
   onBuyShopUpgrade,
   onGoToBoss,
 }: ShopScreenProps) {
-  const hold = useHoldRepeat();
   const pearlIcon = getPearlIconUrl();
   const unlocked = isShopUnlocked(state);
+  const claimable = getClaimablePearls(state);
 
   if (!unlocked) {
     return (
@@ -96,12 +101,28 @@ export function ShopScreen({
 
   return (
     <div className="space-y-2.5 pt-0.5 pb-4">
-      <div className="ui-card px-2.5 py-1.5 flex items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1.5 text-xs font-black text-[#0f6885] tabular-nums">
-          <img src={pearlIcon} alt="" aria-hidden="true" className="w-4 h-4 pixelated" />
-          <span>{formatNumber(state.pearls)}</span>
-          <span className="text-[10px] font-bold text-[var(--ui-text-sub)]">Perles</span>
-        </div>
+      <PlaceScene
+        place="shop"
+        activity={state.pearlCharges}
+        reducedMotion={state.settings.reducedMotion}
+      />
+
+      <div className="ui-toolbar flex items-center justify-between gap-2">
+        {claimable > 0 ? (
+          <button
+            type="button"
+            onClick={onClaimPearls}
+            className="ui-btn ui-btn-pearl h-9 px-3 inline-flex items-center gap-1.5 text-[11px]"
+          >
+            <img src={pearlIcon} alt="" aria-hidden="true" className="w-4 h-4 pixelated" />
+            <span>Récolter +{formatNumber(claimable)}</span>
+          </button>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-black tabular-nums">
+            <Timer className="w-3.5 h-3.5" aria-label="Prochaine Perle" />
+            {formatCountdown(getPearlSecondsUntilNext(state))}
+          </span>
+        )}
         <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
       </div>
 
@@ -128,12 +149,10 @@ export function ShopScreen({
               cost={quote.totalCost}
               buyCount={quote.count}
               affordable={quote.canAfford}
+              costProgress={state.pearls / Math.max(1, quote.totalCost)}
               maxed={quote.maxed}
-              popped={poppedId === id}
-              variant="shop"
-              onHoldStart={() => hold.start(() => onBuyShopUpgrade(id, buyMode))}
-              onHoldStop={hold.stop}
-              onKeyboardBuy={() => onBuyShopUpgrade(id, buyMode)}
+              popSeq={getPopSeq(popped, id)}
+              onBuy={() => onBuyShopUpgrade(id, buyMode)}
             />
           );
         })}

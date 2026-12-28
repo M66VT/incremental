@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { Download, LifeBuoy, Upload } from 'lucide-react';
 import { loadBackupSave, serializeState } from '../engine/save';
 import type { GameState } from '../engine/types';
+import { Download, Lifebuoy, Upload } from './shared/icons';
 
 interface SaveTransferSectionProps {
   state: GameState;
@@ -111,7 +111,7 @@ export function SaveTransferSection({ state, onImportSave }: SaveTransferSection
           onClick={() => downloadJson(backup, 'epi-ambre-secours')}
           className="ui-btn ui-btn-amber w-full min-h-[40px] text-xs inline-flex items-center justify-center gap-1.5"
         >
-          <LifeBuoy className="w-3.5 h-3.5" />
+          <Lifebuoy className="w-3.5 h-3.5" />
           <span>Télécharger la copie de secours</span>
         </button>
       )}

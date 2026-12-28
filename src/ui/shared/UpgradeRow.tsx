@@ -1,9 +1,10 @@
-import { Lock } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { formatNumber } from '../../engine/format';
+import { PressController } from '../hooks/pressController';
+import { Lock } from './icons';
 
 interface UpgradeRowProps {
   name: string;
-  subtitle?: string;
   iconUrl: string;
   costIconUrl: string;
   secondaryCost?: number;
@@ -15,22 +16,19 @@ interface UpgradeRowProps {
   cost: number;
   buyCount: number;
   affordable: boolean;
+  /** 0..1: how much of the price the player already owns. */
+  costProgress: number;
   maxed: boolean;
   lockedLevel?: number;
-  popped: boolean;
-  variant: 'bench' | 'prestige' | 'shop';
-  onHoldStart: () => void;
-  onHoldStop: () => void;
-  onKeyboardBuy: () => void;
+  /** Changes with each purchase of this row (0 when idle) to replay its animation. */
+  popSeq: number;
+  /** Returns false when the purchase is refused. */
+  onBuy: () => boolean;
 }
 
-/**
- * D3 Sculpted Workbench Strip with integrated horizontal mastery bar (`lvl/max`)
- * and compact crisp 24px pixel icon — shared by Bench & Prestige!
- */
+/** One upgrade: icon, level gauge, stat change and Buy button. Shared by every upgrade screen. */
 export function UpgradeRow({
   name,
-  subtitle,
   iconUrl,
   costIconUrl,
   secondaryCost = 0,
@@ -42,129 +40,137 @@ export function UpgradeRow({
   cost,
   buyCount,
   affordable,
+  costProgress,
   maxed,
   lockedLevel,
-  popped,
-  variant,
-  onHoldStart,
-  onHoldStop,
-  onKeyboardBuy,
+  popSeq,
+  onBuy,
 }: UpgradeRowProps) {
-  const unlocked = lockedLevel === undefined;
+  const pressRef = useRef<PressController | null>(null);
+  pressRef.current ??= new PressController();
+  const press = pressRef.current;
+  useEffect(() => () => press.cancel(), [press]);
+
+  const [refusals, setRefusals] = useState(0);
+  const buyRef = useRef(onBuy);
+  buyRef.current = onBuy;
+  const buy = () => {
+    const bought = buyRef.current();
+    if (!bought) setRefusals((n) => n + 1);
+    return bought;
+  };
+
+  if (lockedLevel !== undefined) {
+    return (
+      <div className="ui-row-locked px-2.5 py-1.5 flex items-center gap-2.5">
+        <img src={iconUrl} alt="" className="w-6 h-6 pixelated shrink-0 grayscale opacity-60" />
+        <span className="flex-1 min-w-0 truncate text-[11.5px] font-black">{name}</span>
+        <span className="inline-flex items-center gap-1 text-[10.5px] font-black tabular-nums">
+          <Lock className="w-3 h-3" />
+          Niv.{lockedLevel}
+        </span>
+      </div>
+    );
+  }
+
   const hasSecondaryCost = secondaryCost > 0 && Boolean(secondaryCostIconUrl);
-  const buyTone =
-    variant === 'prestige'
-      ? 'ui-btn-amber'
-      : variant === 'shop'
-        ? 'ui-btn-pearl'
-        : 'ui-btn-buy';
   const masteryPct = maxLevel > 0 ? Math.min(100, Math.round((level / maxLevel) * 100)) : 100;
 
   return (
-    <div
-      className={`ui-card px-2.5 py-2 transition ${popped ? 'animate-buy-pop' : ''} ${
-        !unlocked ? 'opacity-65' : affordable && !maxed ? 'is-afford' : ''
-      }`}
-    >
+    <div className={`ui-card relative px-2.5 py-2 ${affordable && !maxed ? 'is-afford' : ''}`}>
+      {popSeq > 0 && (
+        <span
+          key={popSeq}
+          aria-hidden="true"
+          className="animate-buy-flash pointer-events-none absolute inset-0 rounded-[inherit]"
+        />
+      )}
       <div className="flex items-center gap-2.5">
         <img
+          key={`icon-${popSeq}`}
           src={iconUrl}
           alt=""
           aria-hidden="true"
-          className={`w-7 h-7 pixelated shrink-0 ${unlocked ? '' : 'grayscale opacity-50'}`}
+          className={`w-7 h-7 pixelated shrink-0 ${popSeq > 0 ? 'animate-stat-jump' : ''}`}
         />
 
         <div className="flex-1 min-w-0 space-y-0.5">
           <div className="flex items-center justify-between gap-1 text-[11.5px] font-black leading-[1.3]">
             <span className="truncate text-[var(--ui-text-main)]">{name}</span>
-            {unlocked && (
-              <span className="shrink-0 text-[10px] tabular-nums text-[var(--ui-text-sub)]">
-                {level}/{maxLevel}
-              </span>
+            <span className="shrink-0 text-[10px] tabular-nums text-[var(--ui-text-sub)]">
+              {level}/{maxLevel}
+            </span>
+          </div>
+
+          <div className="text-[11px] font-extrabold tabular-nums leading-tight">
+            <span
+              key={popSeq}
+              className={`inline-block origin-left text-[var(--ui-text-main)] ${
+                popSeq > 0 ? 'animate-stat-jump' : ''
+              }`}
+            >
+              {curStat}
+            </span>
+            {nextStat && (
+              <>
+                <span className="text-[var(--ui-text-muted)] mx-1">&gt;</span>
+                <span className="text-[var(--ui-text-gain)]">{nextStat}</span>
+              </>
             )}
           </div>
 
-          {unlocked && subtitle && (
-            <div className="text-[9.5px] font-bold text-[var(--ui-text-sub)] leading-tight truncate">
-              {subtitle}
-            </div>
-          )}
-
-          {unlocked ? (
-            <div className="text-[11px] font-extrabold tabular-nums leading-tight">
-              <span className="text-[var(--ui-text-main)]">{curStat}</span>
-              {nextStat && (
-                <>
-                  <span className="text-[#9e6514] mx-1">&gt;</span>
-                  <span className="text-[var(--ui-text-gain)]">{nextStat}</span>
-                </>
-              )}
-            </div>
-          ) : (
-            <div className="inline-flex items-center gap-1 text-[10px] font-black text-[#6332a8]">
-              <Lock className="w-3 h-3" />
-              <span>Niv.{lockedLevel}</span>
-            </div>
-          )}
-
-          {unlocked && (
-            <div className="h-[4px] w-full rounded-[2px] bg-[#24160d]/15 overflow-hidden">
-              <div
-                className={`h-full transition-all duration-200 ${
-                  variant === 'prestige'
-                    ? 'bg-[#c97a12]'
-                    : variant === 'shop'
-                      ? 'bg-[#1c89ad]'
-                      : 'bg-[#3c8525]'
-                }`}
-                style={{ width: `${masteryPct}%` }}
-              />
-            </div>
-          )}
+          <div className="h-[4px] w-full rounded-[2px] bg-[#24160d]/15 overflow-hidden">
+            <div
+              className="h-full bg-[var(--place-accent)] transition-all duration-200"
+              style={{ width: `${masteryPct}%` }}
+            />
+          </div>
         </div>
 
-        {!unlocked ? (
-          <div className="ui-btn ui-btn-muted w-[78px] h-10 shrink-0 text-[10px] flex items-center justify-center gap-1">
-            <Lock className="w-3 h-3" />
-            <span>Niv.{lockedLevel}</span>
-          </div>
-        ) : maxed ? (
+        {maxed ? (
           <div className="ui-btn-max w-[78px] h-10 shrink-0 text-xs flex items-center justify-center">
             Max
           </div>
         ) : (
           <button
             type="button"
-            disabled={!affordable}
-            onPointerDown={() => {
-              if (!affordable) return;
-              onHoldStart();
-            }}
-            onPointerUp={onHoldStop}
-            onPointerLeave={onHoldStop}
-            onPointerCancel={onHoldStop}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                if (affordable) onKeyboardBuy();
-              }
+            aria-disabled={!affordable}
+            onPointerDown={(e) => press.down(e.clientX, e.clientY, buy)}
+            onPointerMove={(e) => press.move(e.clientX, e.clientY)}
+            onPointerUp={() => press.up()}
+            onPointerLeave={() => press.cancel()}
+            onPointerCancel={() => press.cancel()}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={(e) => {
+              // Pointer taps are handled above; detail 0 means keyboard or screen reader.
+              if (e.detail === 0) buy();
             }}
             aria-label={`Acheter ${name}`}
-            className={`ui-btn w-[82px] ${hasSecondaryCost ? 'min-h-[44px] py-1' : 'h-10'} shrink-0 px-1.5 text-[10.5px] flex flex-col items-center justify-center leading-tight ${
-              affordable ? buyTone : 'ui-btn-muted'
+            className={`ui-btn relative overflow-hidden w-[82px] ${
+              hasSecondaryCost ? 'min-h-[44px] py-1' : 'h-10'
+            } shrink-0 px-1.5 text-[10.5px] flex flex-col items-center justify-center leading-tight ${
+              affordable ? 'ui-btn-buy' : 'ui-btn-muted'
+            } ${
+              refusals === 0 ? '' : refusals % 2 === 1 ? 'animate-refuse' : 'animate-refuse-again'
             }`}
           >
-            <span className="inline-flex items-center gap-1 tabular-nums">
-              <img
-                src={costIconUrl}
-                alt=""
+            {!affordable && (
+              <span
                 aria-hidden="true"
-                className="w-3.5 h-3.5 pixelated"
+                className="absolute inset-y-0 left-0 bg-[#24160d]/15"
+                style={{ width: `${Math.floor(Math.max(0, Math.min(1, costProgress)) * 100)}%` }}
               />
+            )}
+            <span className="relative inline-flex items-center gap-1 tabular-nums">
+              <img src={costIconUrl} alt="" aria-hidden="true" className="w-3.5 h-3.5 pixelated" />
               <span>{formatNumber(cost)}</span>
             </span>
             {hasSecondaryCost && (
-              <span className="inline-flex items-center gap-1 tabular-nums text-[#ffe680]">
+              <span
+                className={`relative inline-flex items-center gap-1 tabular-nums ${
+                  affordable ? 'text-[#ffe680]' : ''
+                }`}
+              >
                 <img
                   src={secondaryCostIconUrl}
                   alt=""
@@ -174,7 +180,7 @@ export function UpgradeRow({
                 <span>{formatNumber(secondaryCost)}</span>
               </span>
             )}
-            {buyCount > 1 && <span className="text-[9px] opacity-90">+{buyCount}</span>}
+            {buyCount > 1 && <span className="relative text-[9px] opacity-90">+{buyCount}</span>}
           </button>
         )}
       </div>

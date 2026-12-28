@@ -1,4 +1,3 @@
-import { CheckCircle2, Coins, Lock, ScrollText } from 'lucide-react';
 import { getActiveItemIconUrl, getGoldIconUrl } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
 import { ACTIVE_ITEMS, CROP_ORDER, CROPS } from '../engine/config';
@@ -12,6 +11,7 @@ import {
   isMarketUnlocked,
 } from '../engine/simulation';
 import type { CropId, GameState } from '../engine/types';
+import { Check, Coins, Lock, Scroll } from './shared/icons';
 
 interface MarketScreenProps {
   state: GameState;
@@ -94,11 +94,11 @@ export function MarketScreen({
       {/* Village Contracts (2 active slots: 50% Gold value + 1 Tier 1 Item) */}
       <section className="space-y-2">
         <div className="flex items-center justify-between px-0.5">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[var(--ui-text-main)]">
-            <ScrollText className="w-3.5 h-3.5 text-[#8a5209]" />
+          <div className="inline-flex items-center gap-1.5 text-[12px] font-black text-[var(--place-ink)]">
+            <Scroll className="w-3.5 h-3.5" />
             <span>Contrats</span>
           </div>
-          <span className="text-[10px] font-bold text-[var(--ui-text-sub)]">
+          <span className="text-[10px] font-bold text-[var(--place-ink)]">
             50 % Or + 1 objet
           </span>
         </div>
@@ -191,7 +191,7 @@ export function MarketScreen({
                     canFulfill ? 'ui-btn-buy' : 'ui-btn-muted'
                   }`}
                 >
-                  <CheckCircle2 className="w-4 h-4" />
+                  <Check className="w-4 h-4" />
                   <span className="tabular-nums">
                     {canFulfill
                       ? 'Livrer'
@@ -207,11 +207,11 @@ export function MarketScreen({
       {/* Direct Sale (100% Gold value) */}
       <section className="space-y-2">
         <div className="flex items-center justify-between px-0.5">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[var(--ui-text-main)]">
-            <Coins className="w-3.5 h-3.5 text-[#8a5209]" />
+          <div className="inline-flex items-center gap-1.5 text-[12px] font-black text-[var(--place-ink)]">
+            <Coins className="w-3.5 h-3.5" />
             <span>Vente directe</span>
           </div>
-          <span className="text-[10px] font-bold text-[var(--ui-text-sub)]">100 % Or</span>
+          <span className="text-[10px] font-bold text-[var(--place-ink)]">100 % Or</span>
         </div>
 
         <button

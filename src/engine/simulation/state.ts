@@ -157,6 +157,7 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     settings: {
       soundEnabled: true,
       reducedMotion: false,
+      hapticsEnabled: true,
     },
     lastSavedAt: Date.now(),
   };

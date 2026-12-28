@@ -97,6 +97,7 @@ export interface PlotState {
 export interface GameSettings {
   soundEnabled: boolean;
   reducedMotion: boolean;
+  hapticsEnabled: boolean;
 }
 
 /** How the player's damage compares with what a boss requires. */

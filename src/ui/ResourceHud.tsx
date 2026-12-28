@@ -1,17 +1,13 @@
 import type { ReactNode } from 'react';
-import { Flame } from 'lucide-react';
-import { getAmberIconUrl, getGoldIconUrl, getPearlIconUrl } from '../canvas/menuIcons';
-import { getSpriteDataUrl } from '../canvas/sprites';
 import { formatNumber } from '../engine/format';
 import {
   getComboYieldMultiplier,
   getXpForNextLevel,
-  isMarketUnlocked,
-  isPrestigeUnlocked,
-  isShopUnlocked,
 } from '../engine/simulation';
 import type { GameState, MenuScreenId } from '../engine/types';
 import type { XpPulse } from './hooks/useHudPulses';
+import { WALLET } from './wallet';
+import { Flame } from './shared/icons';
 
 interface ResourcePillProps {
   icon: string;
@@ -66,11 +62,6 @@ export function ResourceHud({
     state.harvestCombo,
     state.prestigeUpgrades.prestige_combo,
   );
-  const showApple =
-    state.totalCrops.apple > 0 || state.crops.apple > 0 || state.maxWaveUnlocked >= 8;
-  const showGold = isMarketUnlocked(state) || state.gold > 0 || state.totalGold > 0;
-  const showAmber = isPrestigeUnlocked(state) || state.amber > 0 || state.totalAmber > 0;
-  const showPearls = isShopUnlocked(state) || state.pearls > 0 || state.totalPearls > 0;
   const xpNeed = getXpForNextLevel(state.runLevel);
   const xpPct = Math.min(100, Math.round((state.runXp / Math.max(1, xpNeed)) * 100));
 
@@ -79,41 +70,41 @@ export function ResourceHud({
       <div className="flex items-center justify-between gap-1.5">
         <div className="pointer-events-auto flex items-center gap-1 min-w-0">
           <ResourcePill
-            icon={getSpriteDataUrl('wheat')}
+            icon={WALLET.wheat.icon()}
             amount={state.crops.wheat}
             title="Blé — Ouvrir l’Établi"
             pulsing={hudPulse}
             onClick={() => onOpenScreen('bench')}
           />
-          {showApple && (
+          {WALLET.apple.visible(state) && (
             <ResourcePill
-              icon={getSpriteDataUrl('apple')}
+              icon={WALLET.apple.icon()}
               amount={state.crops.apple}
               title="Pommes-Braise"
               onClick={() => onOpenScreen('bench')}
             />
           )}
-          {showGold && (
+          {WALLET.gold.visible(state) && (
             <ResourcePill
-              icon={getGoldIconUrl()}
+              icon={WALLET.gold.icon()}
               amount={state.gold}
               title="Or — Ouvrir le Marché"
               tone="text-[#ffe680]"
               onClick={() => onOpenScreen('market')}
             />
           )}
-          {showAmber && (
+          {WALLET.amber.visible(state) && (
             <ResourcePill
-              icon={getAmberIconUrl()}
+              icon={WALLET.amber.icon()}
               amount={state.amber}
               title="Ambre — Ouvrir le Prestige"
               tone="text-[#ffe9a8]"
               onClick={() => onOpenScreen('prestige')}
             />
           )}
-          {showPearls && (
+          {WALLET.pearls.visible(state) && (
             <ResourcePill
-              icon={getPearlIconUrl()}
+              icon={WALLET.pearls.icon()}
               amount={state.pearls}
               title="Perles de Rosée — Ouvrir la Boutique"
               tone="text-[#aef6ff]"
@@ -159,7 +150,7 @@ export function ResourceHud({
         </button>
         {state.harvestCombo >= 2 && (
           <div className="flex items-center gap-0.5 bg-[#662610]/92 border border-[#ff9d47] rounded-full px-1.5 py-0.5 text-[9.5px] font-black text-[#ffe4b5] tabular-nums">
-            <Flame className="w-2.5 h-2.5 text-[#ffae42] shrink-0" aria-hidden="true" />
+            <Flame className="w-2.5 h-2.5 text-[#ffae42] shrink-0" />
             <span>×{state.harvestCombo}</span>
             <span className="text-[8.5px] text-[#ffd466]">
               +{Math.round((comboMult - 1) * 100)}%

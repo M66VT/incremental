@@ -35,14 +35,15 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 | Field effects | `src/canvas/effects.ts`, `src/canvas/effects/{pools,growth,harvest,callouts,draw,spawnTypes}.ts`, `src/canvas/vfx.ts` | Event dispatch and physics; capped pools; one spawner per event kind; drawing. `vfx.ts` holds particle/ring/text primitives shared with the boss arena. |
 | Boss canvas | `src/canvas/{BossRenderer,bossSprites}.ts`, `src/canvas/boss/{scenery,vfx,hud}.ts` | Arena physics and render order; boss sprites; clearing, effects, HP and timer bars. |
 | Sprites & icons | `src/canvas/{pixelPainter,sprites,menuIcons}.ts`, `src/canvas/sprites/*`, `src/canvas/icons/{navigation,bosses,upgrades,items}.ts` | Shared painter, cached crop/landmark sprites, icon lookup and cache, icon drawings. |
+| Menu scenes | `src/canvas/placeScenes.ts`, `src/ui/shared/PlaceScene.tsx` | Animated banner of each menu screen. Place colours live in `src/index.css` (`data-place`). |
 | Audio | `src/audio/{sfx,haptics}.ts` | Procedural Web Audio SFX and mobile vibration. |
 | App shell | `src/App.tsx`, `src/ui/{ResourceHud,BottomDock,MenuScreens}.tsx` | State ref, boot, overlays and save import/reset; resource pills and XP gauge; dock; menu screen wiring. |
-| App hooks | `src/ui/hooks/{useGameActions,useAutoSave,useHudPulses,usePopped}.ts` | Player actions (state change + save + feedback); 3s auto-save and offline resume; HUD and purchase animations. |
+| App hooks | `src/ui/hooks/{useGameActions,useAutoSave,useHudPulses,usePopped}.ts`, `src/ui/wallet.ts` | Player actions (state change + save + feedback); 3s auto-save and offline resume; HUD and purchase animations; resources shown per screen. |
 | Game loop | `src/ui/FieldCanvas.tsx` | `requestAnimationFrame` loop: simulation step, touch input, event flush (sound, haptics, VFX), ~7Hz UI sync. |
 | Boss fight | `src/ui/BossOverlay.tsx`, `src/ui/boss/{BossActionStrip,BossTabs}.tsx`, `src/ui/boss/fight.ts` | Arena loop and fight state; phase panels and victory reward; boss picker. |
 | Screens | `src/ui/{Bench,Prestige,Shop,Hive,Market,Mill,Stats,Settings}Screen.tsx` | Menu screens, opened through `MenuOverlay.tsx`. Market is locked until Zone 2 (`isMarketUnlocked`). |
 | Other UI | `src/ui/{WaveRail,ActiveItemRail,DewVialButton,MillCraftStage,OfflineModal,SaveTransferSection,BuyModeToggle}.tsx` | Field controls, mill diorama, offline recap, save export/import. |
-| Shared UI | `src/ui/shared/{UpgradeRow,RunControl,InfoToggle}.tsx`, `src/ui/hooks/{useHoldRepeat,usePreventMobileZoom}.ts` | Reusable upgrade row, start/stop status and button, help toggle, hold-to-buy, zoom lock. |
+| Shared UI | `src/ui/shared/{UpgradeRow,RunControl,InfoToggle,WalletPills,icons}.tsx`, `src/ui/hooks/{pressController,usePreventMobileZoom}.ts` | Reusable upgrade row, start/stop status and button, help toggle, menu resources, one-colour pixel icons (use these, `lucide-react` is for dev tools only), tap/hold-to-buy, zoom lock. |
 | Dev tools | `src/dev/runLogger.ts`, `src/ui/DevRefModal.tsx`, `src/ui/dev/{DevGameTab,DevLogsTab,DevCaptureTab}.tsx`, `vite.config.ts` | Run logs (`.dev-logs/`), reference uploads (`.dev-refs/`), time scaling. Dev builds only. |
 | PWA | `public/{sw.js,manifest.webmanifest,icon.svg}` | Service worker; `vite.config.ts` injects hashed assets and the cache name at build time. |
 
@@ -52,7 +53,7 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
    - `src/engine/` MUST have 0 circular imports. Order: `unlocks` → `items`, `bench`, `mill`, `pearls`, `state` → `bees`, `market` → `stats`, `prestige` → `field`, `bosses` → `tick` → `offline`. Inside `simulation/`, import sibling modules directly, never the barrel.
    - `src/canvas/` MUST NOT import from `src/ui/` (shared types live in `src/engine/types.ts`).
 2. **Single source of truth for formulas**: Never hardcode gameplay numbers/percentages in UI (e.g., damage, crit, giant or splash %). Always read from `engine/config` or a selector in `engine/simulation`.
-3. **Reuse shared primitives**: New upgrade screens MUST use `src/ui/shared/UpgradeRow`, `BuyModeToggle` and `useHoldRepeat`; start/stop controls MUST use `RunControl` (status and action shown separately). Never copy-paste card markup or timeout helpers.
+3. **Reuse shared primitives**: New upgrade screens MUST use `src/ui/shared/UpgradeRow`, `BuyModeToggle` (tap and hold are built into the row); start/stop controls MUST use `RunControl` (status and action shown separately). Never copy-paste card markup or timeout helpers.
 4. **Type safety**: Avoid ID casts (`as CropId`), prefer discriminated unions, clean up every `setTimeout`/`setInterval`/event listener on unmount.
 5. **Offline = live**: `simulateOfflineProgress` steps the same functions as live play. Never extrapolate from a sample.
 6. **Keep modules lean**: Split any new file exceeding ~350–400 lines by domain responsibility; remove dead code immediately.

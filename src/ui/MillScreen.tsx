@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { ArrowRight, Flame, Lock, Sparkles, Swords } from 'lucide-react';
 import {
   getMenuIconUrl,
   getMillGoodIconUrl,
@@ -16,9 +15,7 @@ import {
 import { formatNumber } from '../engine/format';
 import {
   getActiveBossId,
-  getCritChance,
   getCritChanceAtLevel,
-  getCritMultiplier,
   getCritMultiplierAtLevel,
   getMillBulkQuote,
   getMillRecipeDurationSeconds,
@@ -31,19 +28,20 @@ import {
 } from '../engine/simulation';
 import type { BossId, BuyMode, CropId, GameState, MillGoodId, MillUpgradeId } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
-import { useHoldRepeat } from './hooks/useHoldRepeat';
+import { getPopSeq, type Popped } from './hooks/usePopped';
 import { MillCraftStage } from './MillCraftStage';
 import { InfoToggle } from './shared/InfoToggle';
 import { RunStatusLabel, RunToggleButton } from './shared/RunControl';
 import { UpgradeRow } from './shared/UpgradeRow';
+import { ArrowRight, Lock, Swords } from './shared/icons';
 
 interface MillScreenProps {
   state: GameState;
   buyMode: BuyMode;
-  poppedId: MillUpgradeId | null;
+  popped: Popped<MillUpgradeId> | null;
   onChangeBuyMode: (mode: BuyMode) => void;
   onToggleRecipe: (id: MillGoodId) => void;
-  onBuyMillUpgrade: (id: MillUpgradeId, mode: BuyMode) => void;
+  onBuyMillUpgrade: (id: MillUpgradeId, mode: BuyMode) => boolean;
   onGoToBoss: (bossId: BossId) => void;
 }
 
@@ -83,14 +81,13 @@ function getMillTransition(
 export function MillScreen({
   state,
   buyMode,
-  poppedId,
+  popped,
   onChangeBuyMode,
   onToggleRecipe,
   onBuyMillUpgrade,
   onGoToBoss,
 }: MillScreenProps) {
   const [showInfo, setShowInfo] = useState(false);
-  const hold = useHoldRepeat();
   const millIcon = getMenuIconUrl('mill');
   const unlocked = isMillUnlocked(state);
 
@@ -138,8 +135,6 @@ export function MillScreen({
   const breadRunning = state.millActive.bread && hasMillRecipeInput(state, 'bread');
   const flourProg = flourRunning ? Math.min(1, state.millProgress.flour / Math.max(0.1, flourCycle)) : 0;
   const breadProg = breadRunning ? Math.min(1, state.millProgress.bread / Math.max(0.1, breadCycle)) : 0;
-  const critPct = Number((getCritChance(state) * 100).toFixed(1));
-  const critMult = getCritMultiplier(state);
 
   return (
     <div className="space-y-2.5 pt-0.5 pb-4">
@@ -152,37 +147,6 @@ export function MillScreen({
         speedMultiplier={speedMult}
         reducedMotion={state.settings.reducedMotion}
       />
-
-      {/* Compact Stock & Crit Readout */}
-      <div className="ui-card px-2.5 py-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3">
-          {MILL_GOOD_ORDER.map((id) => (
-            <div key={id} className="inline-flex items-center gap-1.5 tabular-nums">
-              <img
-                src={getMillGoodIconUrl(id)}
-                alt=""
-                aria-hidden="true"
-                className="w-5 h-5 pixelated"
-              />
-              <div>
-                <div className="text-[9px] font-bold text-[var(--ui-text-sub)] leading-none">
-                  {MILL_GOODS[id].shortName}
-                </div>
-                <div className="text-xs font-black text-[var(--ui-text-main)] leading-tight">
-                  {formatNumber(state.millGoods[id])}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="inline-flex items-center gap-1 px-2 py-1 rounded-[3px] bg-[#e6d5b3] border border-[#8a6838] text-[10px] font-black text-[#8a3a08] tabular-nums">
-          <Flame className="w-3.5 h-3.5 text-[#c74f12] shrink-0" />
-          <span>
-            Critique {formatDecimalFr(critPct)}% · ×{formatDecimalFr(critMult)}
-          </span>
-        </div>
-      </div>
 
       {!state.millActive.flour && !state.millActive.bread && (
         <div className="ui-well px-2.5 py-2 text-[10.5px] font-bold text-[var(--ui-text-main)] leading-snug">
@@ -276,9 +240,8 @@ export function MillScreen({
       </div>
 
       {/* Permanent Mill Upgrades Header */}
-      <div className="ui-card px-2.5 py-1.5 flex items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1.5 text-[10.5px] font-black text-[var(--ui-text-main)]">
-          <Sparkles className="w-3.5 h-3.5 text-[#9c5a08] shrink-0" />
+      <div className="ui-toolbar flex items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-1.5 font-title text-[17px]">
           <span>Améliorations</span>
           <InfoToggle
             open={showInfo}
@@ -320,12 +283,10 @@ export function MillScreen({
               cost={quote.totalCost}
               buyCount={quote.count}
               affordable={quote.canAfford}
+              costProgress={state.millGoods[cfg.costGood] / Math.max(1, quote.totalCost)}
               maxed={quote.maxed}
-              popped={poppedId === id}
-              variant="prestige"
-              onHoldStart={() => hold.start(() => onBuyMillUpgrade(id, buyMode))}
-              onHoldStop={hold.stop}
-              onKeyboardBuy={() => onBuyMillUpgrade(id, buyMode)}
+              popSeq={getPopSeq(popped, id)}
+              onBuy={() => onBuyMillUpgrade(id, buyMode)}
             />
           );
         })}

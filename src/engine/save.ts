@@ -351,6 +351,8 @@ export function deserializeState(raw: string): GameState | null {
       settings: {
         soundEnabled: parsed.settings?.soundEnabled ?? true,
         reducedMotion: parsed.settings?.reducedMotion ?? false,
+        // Older saves had one switch for both: keep vibration off for those who reduced motion.
+        hapticsEnabled: parsed.settings?.hapticsEnabled ?? !parsed.settings?.reducedMotion,
       },
       lastSavedAt: Math.max(0, finiteOr(parsed.lastSavedAt, Date.now())),
     };

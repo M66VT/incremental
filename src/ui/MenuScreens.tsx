@@ -15,6 +15,7 @@ interface MenuScreensProps {
   actions: GameActions;
   buyMode: BuyMode;
   onChangeBuyMode: (mode: BuyMode) => void;
+  onPerformPrestige: () => void;
   onGoToBoss: (bossId: BossId) => void;
   onImportSave: (raw: string) => boolean;
   onResetSave: () => void;
@@ -27,6 +28,7 @@ export function MenuScreens({
   actions,
   buyMode,
   onChangeBuyMode,
+  onPerformPrestige,
   onGoToBoss,
   onImportSave,
   onResetSave,
@@ -36,7 +38,7 @@ export function MenuScreens({
       <BenchScreen
         state={state}
         buyMode={buyMode}
-        poppedId={actions.poppedUpgrade}
+        popped={actions.poppedUpgrade}
         onChangeBuyMode={onChangeBuyMode}
         onBuyUpgrade={actions.buyUpgrade}
       />
@@ -47,9 +49,9 @@ export function MenuScreens({
       <PrestigeScreen
         state={state}
         buyMode={buyMode}
-        poppedId={actions.poppedPrestige}
+        popped={actions.poppedPrestige}
         onChangeBuyMode={onChangeBuyMode}
-        onPerformPrestige={actions.prestige}
+        onPerformPrestige={onPerformPrestige}
         onBuyPrestigeUpgrade={actions.buyPrestigeUpgrade}
         onGoToBoss={onGoToBoss}
       />
@@ -60,8 +62,9 @@ export function MenuScreens({
       <ShopScreen
         state={state}
         buyMode={buyMode}
-        poppedId={actions.poppedShop}
+        popped={actions.poppedShop}
         onChangeBuyMode={onChangeBuyMode}
+        onClaimPearls={actions.claimPearls}
         onBuyShopUpgrade={actions.buyShopUpgrade}
         onGoToBoss={() => onGoToBoss('amber_marmot')}
       />
@@ -91,7 +94,7 @@ export function MenuScreens({
       <MillScreen
         state={state}
         buyMode={buyMode}
-        poppedId={actions.poppedMill}
+        popped={actions.poppedMill}
         onChangeBuyMode={onChangeBuyMode}
         onToggleRecipe={actions.toggleMillRecipe}
         onBuyMillUpgrade={actions.buyMillUpgrade}
@@ -106,6 +109,7 @@ export function MenuScreens({
     <SettingsScreen
       state={state}
       onToggleSound={actions.toggleSound}
+      onToggleHaptics={actions.toggleHaptics}
       onToggleReducedMotion={actions.toggleReducedMotion}
       onImportSave={onImportSave}
       onResetSave={onResetSave}

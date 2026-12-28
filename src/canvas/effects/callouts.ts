@@ -1,6 +1,7 @@
-/** Announcements for new waves and levels. */
+/** Announcements for new waves, levels and Prestige. */
 import { getWaveConfig } from '../../engine/config';
-import { MAX_RINGS, pushCapped, pushFloatingText, type EffectPools } from './pools';
+import { formatNumber } from '../../engine/format';
+import { MAX_PARTICLES, MAX_RINGS, pushCapped, pushFloatingText, type EffectPools } from './pools';
 import type { EventOf, SpawnView } from './spawnTypes';
 
 export function spawnWaveUnlock(fx: EffectPools, ev: EventOf<'wave_unlock'>, view: SpawnView): void {
@@ -75,5 +76,69 @@ export function spawnLevelUp(fx: EffectPools, ev: EventOf<'level_up'>, view: Spa
     scale: isMilestone ? 1.12 : 0.98,
     life: isMilestone ? 1.35 : 0.95,
     maxLife: isMilestone ? 1.35 : 0.95,
+  });
+}
+
+/** Prestige ceremony: amber shock waves and a shower of shards over the reborn field. */
+export function spawnPrestige(fx: EffectPools, ev: EventOf<'prestige'>, view: SpawnView): void {
+  const { getCenter, tileSize, reduced } = view;
+  const { cx, cy } = getCenter(12);
+  if (!reduced) {
+    fx.shakeMag = Math.max(fx.shakeMag, 5);
+    for (let i = 0; i < 3; i++) {
+      const life = 0.7 + i * 0.35;
+      pushCapped(
+        fx.rings,
+        {
+          x: cx,
+          y: cy,
+          maxRadius: tileSize * (2.2 + i * 1.3),
+          color: i === 1 ? '#fff0b0' : '#ffab2e',
+          lineWidth: 6 - i,
+          life,
+          maxLife: life,
+        },
+        MAX_RINGS,
+      );
+    }
+    const colors = ['#ffe88a', '#f5a623', '#d67413', '#fff8dc'];
+    for (let i = 0; i < 90; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 70 + Math.random() * 230;
+      const life = 0.9 + Math.random() * 0.9;
+      const size = 3 + Math.random() * 5;
+      pushCapped(
+        fx.particles,
+        {
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 120,
+          rot: angle,
+          vrot: (Math.random() - 0.5) * 8,
+          w: size,
+          h: size * 1.4,
+          color: colors[i % colors.length],
+          life,
+          maxLife: life,
+          gravity: 260,
+        },
+        MAX_PARTICLES,
+      );
+    }
+  }
+  pushFloatingText(fx, {
+    kind: 'callout',
+    x: cx,
+    y: cy - tileSize * 1.2,
+    vx: 0,
+    vy: -18,
+    drag: 1.8,
+    text: `+${formatNumber(ev.amberEarned)} Ambre`,
+    color: '#ffe9a8',
+    glowColor: 'rgba(255, 160, 40, 0.8)',
+    scale: 1.5,
+    life: 2.4,
+    maxLife: 2.4,
   });
 }

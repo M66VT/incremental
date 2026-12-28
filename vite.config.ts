@@ -131,7 +131,7 @@ function devRefUploadPlugin(): Plugin {
 }
 
 /**
- * Injects the hashed JS/CSS file names into `dist/sw.js` so the game opens offline after a single
+ * Injects the hashed JS, CSS and font file names into `dist/sw.js` so the game opens offline after a single
  * visit, and derives the cache name from them so each deploy drops the previous assets.
  */
 function swPrecachePlugin(): Plugin {
@@ -140,7 +140,7 @@ function swPrecachePlugin(): Plugin {
     apply: 'build',
     writeBundle(options, bundle) {
       const assets = Object.keys(bundle)
-        .filter((file) => /\.(js|css)$/.test(file))
+        .filter((file) => /\.(js|css|woff2)$/.test(file))
         .sort()
         .map((file) => `/${file}`);
       const hash = createHash('sha256').update(assets.join()).digest('hex').slice(0, 8);
@@ -171,7 +171,6 @@ export default defineConfig({
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],
-          'vendor-icons': ['lucide-react'],
         },
       },
     },

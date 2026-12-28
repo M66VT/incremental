@@ -75,12 +75,7 @@
   --ui-counter-text: #fff4d8;
 
   /* Unified Aged Parchment & Ink Ledger Surfaces (warm, low-glare vellum) */
-  --ui-paper-bg: #d9c39e;
-  --ui-paper-header: #c9ae82;
   --ui-card-bg: #e4d1af;
-  --ui-card-bg-afford: #ecdcbe;
-  --ui-card-border: #2a180d;
-  --ui-card-border-afford: #2a180d;
   --ui-well-bg: #cbb289;
   --ui-well-border: #7d5f3b;
 
@@ -94,27 +89,134 @@
   --ui-radius: 3px;
 }
 
-/* Ledger Paper Sheet (used by MenuOverlay hub & all sub-screens) */
+/* Each place of the farm has its own material. Cards stay parchment so text reads the same. */
+.ui-place,
+.ui-tile {
+  --place-bg: #4a2e1a;
+  --place-header: #382213;
+  --place-line: rgba(0, 0, 0, 0.12);
+  --place-ink: #fbeed2;
+  --place-accent: #a8662a;
+}
+
+[data-place='bench'] {
+  --place-bg: #7d5130;
+  --place-header: #5a371d;
+}
+
+[data-place='prestige'] {
+  --place-bg: #6e2f33;
+  --place-header: #431a24;
+  --place-accent: #d98213;
+}
+
+[data-place='shop'] {
+  --place-bg: #1d6480;
+  --place-header: #123f56;
+  --place-accent: #1c89ad;
+}
+
+[data-place='hive'] {
+  --place-bg: #b06f12;
+  --place-header: #7a4708;
+  --place-accent: #6d35b8;
+}
+
+[data-place='mill'] {
+  --place-bg: #6a6660;
+  --place-header: #46423e;
+  --place-accent: #8a7d6c;
+}
+
+[data-place='market'] {
+  --place-bg: #8f3429;
+  --place-header: #5f1f18;
+}
+
+[data-place='stats'],
+[data-place='settings'] {
+  --place-bg: #55604a;
+  --place-header: #3a4332;
+}
+
+.ui-place {
+  background-color: var(--place-bg);
+  background-image: repeating-linear-gradient(
+    0deg,
+    var(--place-line) 0 2px,
+    transparent 2px 26px
+  );
+  color: var(--ui-text-main);
+}
+
+/* Pixel lettering for titles and place names only: small text stays in the system font. */
+.font-title {
+  font-family: 'Jersey 15', ui-rounded, system-ui, sans-serif;
+  font-weight: 400;
+}
+
+.ui-place-header {
+  background: var(--place-header);
+  color: var(--place-ink);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+  position: relative;
+  z-index: 1;
+}
+
+.ui-wallet-pill {
+  background: rgba(0, 0, 0, 0.32);
+  border-radius: 999px;
+  color: #fff4d8;
+}
+
+.ui-tile {
+  background: var(--place-bg);
+  color: var(--place-ink);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.16),
+    0 3px 0 var(--place-header);
+  transition: transform 60ms ease, box-shadow 60ms ease;
+}
+
+.group:active .ui-tile {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.16),
+    0 1px 0 var(--place-header);
+}
+
+.ui-tile.is-locked {
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: none;
+}
+
+/* Section title and controls laid straight on the material, so only real items are cards. */
+.ui-toolbar {
+  color: var(--place-ink);
+  min-height: 34px;
+}
+
+.ui-scene {
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--place-header);
+}
+
+.ui-row-locked {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  color: var(--place-ink);
+}
+
+/* Parchment sheet of the offline report */
 .ui-ledger-sheet {
-  background-color: var(--ui-paper-bg);
-  background-image:
-    radial-gradient(rgba(82, 52, 24, 0.06) 1px, transparent 0),
-    repeating-linear-gradient(
-      0deg,
-      rgba(92, 62, 32, 0.03) 0px,
-      rgba(92, 62, 32, 0.03) 1px,
-      transparent 1px,
-      transparent 24px
-    );
-  background-size: 10px 10px, 100% 24px;
+  background-color: #d9c39e;
   color: var(--ui-text-main);
 }
 
 .ui-ledger-header {
-  background-color: var(--ui-paper-header);
+  background-color: #c9ae82;
   border-bottom: 2px solid #24160d;
-  box-shadow: inset 0 -2px 0 rgba(138, 100, 56, 0.35);
-  color: var(--ui-text-main);
 }
 
 /* Warm Walnut Top / Bottom Structural Bars */
@@ -191,8 +293,15 @@
   color: #faf0dc;
 }
 
+/* Selected dock tab: lit, never green (green means "you can buy"). */
+.ui-btn-active {
+  background: #f3dfb4;
+  border-color: #211007;
+  color: #2a170a;
+}
+
 .ui-btn-muted {
-  background: #bfaa87;
+  background: #cdb994;
   border-color: #7a654a;
   border-bottom-width: 3px;
   color: #5c4a35;
@@ -209,19 +318,16 @@
   font-weight: 900;
 }
 
-/* Flat Parchment Card (hard 2px ink shadow, crisp edges, zero blur) */
+/* Parchment card: no ink frame, that outline is kept for buttons. */
 .ui-card {
   background: var(--ui-card-bg);
-  border: 2px solid var(--ui-card-border);
-  border-radius: var(--ui-radius);
+  border-radius: 6px;
   color: var(--ui-text-main);
-  box-shadow: 0 2px 0 #2a180d;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
 }
 
 .ui-card.is-afford {
-  background: var(--ui-card-bg-afford);
-  border-left-width: 4px;
-  border-left-color: #3f8224;
+  background: #f6e8c9;
 }
 
 /* Subtle Linen Inset (replaces heavy black boxes-in-boxes!) */
@@ -255,18 +361,14 @@
   }
 }
 
-@keyframes tile-pop {
+@keyframes subpage-back {
   0% {
     opacity: 0;
-    transform: scale(0.84) translateY(8px);
-  }
-  70% {
-    opacity: 1;
-    transform: scale(1.03) translateY(-1px);
+    transform: translateX(-14px);
   }
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translateX(0);
   }
 }
 
@@ -306,18 +408,73 @@
   }
 }
 
-@keyframes buy-pop {
+@keyframes buy-flash {
+  0% {
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 0 0 rgba(255, 226, 120, 0.9);
+  }
+  100% {
+    background: rgba(255, 255, 255, 0);
+    box-shadow: 0 0 0 8px rgba(255, 226, 120, 0);
+  }
+}
+
+@keyframes stat-jump {
   0% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(120, 210, 80, 0.65);
   }
   35% {
-    transform: scale(1.03);
-    box-shadow: 0 0 0 6px rgba(120, 210, 80, 0.22);
+    transform: scale(1.28);
   }
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(120, 210, 80, 0);
+  }
+}
+
+@keyframes spend {
+  0% {
+    opacity: 1;
+    transform: translateY(-6px);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes refuse {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+/* Same motion under a second name: switching between the two restarts the shake. */
+@keyframes refuse-again {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
   }
 }
 
@@ -339,8 +496,8 @@
   animation: subpage-enter 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-tile-pop {
-  animation: tile-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.animate-subpage-back {
+  animation: subpage-back 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-hud-bump {
@@ -355,23 +512,70 @@
   animation: xp-level-flash 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.animate-buy-pop {
-  animation: buy-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+.animate-buy-flash {
+  animation: buy-flash 380ms ease-out both;
+}
+
+.animate-stat-jump {
+  animation: stat-jump 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-spend {
+  animation: spend 680ms ease-out both;
+}
+
+.animate-refuse {
+  animation: refuse 220ms ease-out;
+}
+
+.animate-refuse-again {
+  animation: refuse-again 220ms ease-out;
 }
 
 .animate-badge-ring {
   animation: badge-ring 2s ease-out infinite;
 }
 
+/* In-game "Animations: réduites" option */
+.reduce-motion .animate-page-enter,
+.reduce-motion .animate-subpage-enter,
+.reduce-motion .animate-subpage-back,
+.reduce-motion .animate-hud-bump,
+.reduce-motion .animate-xp-gain,
+.reduce-motion .animate-xp-level,
+.reduce-motion .animate-buy-flash,
+.reduce-motion .animate-stat-jump,
+.reduce-motion .animate-spend,
+.reduce-motion .animate-refuse,
+.reduce-motion .animate-refuse-again,
+.reduce-motion .animate-badge-ring {
+  animation: none !important;
+}
+
+/* With no motion, these overlays would stay on screen */
+.reduce-motion .animate-buy-flash,
+.reduce-motion .animate-spend {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-page-enter,
   .animate-subpage-enter,
-  .animate-tile-pop,
+  .animate-subpage-back,
   .animate-hud-bump,
   .animate-xp-gain,
   .animate-xp-level,
-  .animate-buy-pop,
+  .animate-buy-flash,
+  .animate-stat-jump,
+  .animate-spend,
+  .animate-refuse,
+  .animate-refuse-again,
   .animate-badge-ring {
     animation: none !important;
+  }
+
+  .animate-buy-flash,
+  .animate-spend {
+    display: none;
   }
 }

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { Trophy, X } from 'lucide-react';
 import { haptics } from '../audio/haptics';
 import { sfx } from '../audio/sfx';
 import { BossArenaRenderer } from '../canvas/BossRenderer';
@@ -15,6 +14,7 @@ import type { BossId, GameState, MenuIconId } from '../engine/types';
 import { BossActionStrip } from './boss/BossActionStrip';
 import { BossTabs } from './boss/BossTabs';
 import { formatStat, type FightPhase } from './boss/fight';
+import { Close, Trophy } from './shared/icons';
 
 interface BossOverlayProps {
   open: boolean;
@@ -89,7 +89,7 @@ export function BossOverlay({
   const startFight = useCallback(() => {
     const state = stateRef.current;
     if (!isBossUnlocked(state, boss.id)) return;
-    haptics.special(!state.settings.reducedMotion);
+    haptics.special(state.settings.hapticsEnabled);
     hpRef.current = boss.maxHp;
     timeRef.current = boss.durationSeconds;
     phaseRef.current = 'fighting';
@@ -112,8 +112,8 @@ export function BossOverlay({
       hpRef.current = nextHp;
 
       sfx.hit(state.settings.soundEnabled, crit, 3);
-      if (crit) haptics.crit(!state.settings.reducedMotion);
-      else haptics.tap(!state.settings.reducedMotion);
+      if (crit) haptics.crit(state.settings.hapticsEnabled);
+      else haptics.tap(state.settings.hapticsEnabled);
 
       rendererRef.current?.triggerHit(
         { x: localX, y: localY, dx, dy, damage, crit },
@@ -126,7 +126,7 @@ export function BossOverlay({
         setPhase('victory');
         rendererRef.current?.triggerVictoryBurst(state.settings.reducedMotion);
         sfx.bossVictory(state.settings.soundEnabled);
-        haptics.milestone(!state.settings.reducedMotion);
+        haptics.milestone(state.settings.hapticsEnabled);
         const scale = timeScaleRef ? Math.max(1, timeScaleRef.current) : 1;
         logBossOutcome(boss.id, true, 0, boss.durationSeconds - timeRef.current, state, scale);
         callbacksRef.current.onBossDefeated(boss.id);
@@ -278,7 +278,7 @@ export function BossOverlay({
             aria-label="Retourner au champ"
             className="ui-btn ui-btn-wood w-8 h-8 flex items-center justify-center"
           >
-            <X className="w-4 h-4" />
+            <Close className="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -289,7 +289,7 @@ export function BossOverlay({
           selectedId={boss.id}
           state={state}
           onSelect={(id) => {
-            haptics.tap(!state.settings.reducedMotion);
+            haptics.tap(state.settings.hapticsEnabled);
             onSelectBoss(id);
           }}
         />

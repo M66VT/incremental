@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { haptics } from './audio/haptics';
 import { logOfflineSummary, logSaveReset, logSessionStart } from './dev/runLogger';
 import {
   clearLocalStorageSave,
@@ -107,20 +106,27 @@ export function App() {
   }, []);
 
   const openMenuAt = (screen: MenuScreenId) => {
-    haptics.tap(!stateRef.current.settings.reducedMotion);
+    actions.navTap();
     setBossOpen(false);
     setMenuScreen(screen);
     setMenuOpen(true);
   };
 
   const closeMenu = () => {
-    haptics.tap(!stateRef.current.settings.reducedMotion);
+    actions.navTap();
+    setMenuOpen(false);
+    setMenuScreen('hub');
+  };
+
+  /** The Prestige ceremony plays on the field, so the menu steps aside. */
+  const handlePrestige = () => {
+    if (!actions.prestige()) return;
     setMenuOpen(false);
     setMenuScreen('hub');
   };
 
   const openBossArena = (bossId: BossId) => {
-    haptics.tap(!stateRef.current.settings.reducedMotion);
+    actions.navTap();
     setSelectedBossId(bossId);
     setMenuOpen(false);
     setMenuScreen('hub');
@@ -128,7 +134,7 @@ export function App() {
   };
 
   const toggleBossArena = () => {
-    haptics.tap(!stateRef.current.settings.reducedMotion);
+    actions.navTap();
     setMenuOpen(false);
     setMenuScreen('hub');
     setBossOpen((prev) => {
@@ -164,7 +170,7 @@ export function App() {
   };
 
   const handleCloseOfflineModal = () => {
-    haptics.tap(!stateRef.current.settings.reducedMotion);
+    actions.navTap();
     setOfflineSummary(null);
   };
 
@@ -215,7 +221,11 @@ export function App() {
   const overlayActive = menuOpen || bossOpen;
 
   return (
-    <div className="h-dvh w-full flex items-center justify-center bg-[#17110e]">
+    <div
+      className={`h-dvh w-full flex items-center justify-center bg-[#17110e] ${
+        state.settings.reducedMotion ? 'reduce-motion' : ''
+      }`}
+    >
       <div className="relative w-full sm:max-w-[430px] h-dvh flex flex-col bg-[#efe2c8] shadow-[0_0_48px_rgba(0,0,0,0.65)] sm:border-x-2 border-[#4a2d1b] overflow-hidden">
         {/* === FULL-SKY FARM VIEWPORT + D1 OPEN-SKY FLOATING HUD + D3 RIGHT SIGNPOST === */}
         <div className="relative flex-1 flex flex-col overflow-hidden">
@@ -274,7 +284,7 @@ export function App() {
             timeScaleRef={import.meta.env.DEV ? devTimeScaleRef : undefined}
             onSelectBoss={setSelectedBossId}
             onClose={() => {
-              haptics.tap(!state.settings.reducedMotion);
+              actions.navTap();
               setBossOpen(false);
             }}
             onBossDefeated={handleBossDefeated}
@@ -286,11 +296,11 @@ export function App() {
             screen={menuScreen}
             state={state}
             badges={badges}
+            spent={actions.spent}
             onNavigate={(next) => {
-              haptics.tap(!state.settings.reducedMotion);
+              actions.navTap();
               setMenuScreen(next);
             }}
-            onClose={closeMenu}
             renderScreen={(screen) => (
               <MenuScreens
                 screen={screen}
@@ -298,6 +308,7 @@ export function App() {
                 actions={actions}
                 buyMode={buyMode}
                 onChangeBuyMode={setBuyMode}
+                onPerformPrestige={handlePrestige}
                 onGoToBoss={openBossArena}
                 onImportSave={handleImportSave}
                 onResetSave={handleReset}

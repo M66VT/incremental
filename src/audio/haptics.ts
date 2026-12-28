@@ -1,6 +1,11 @@
 // Subtle, zero-overhead mobile haptic feedback using navigator.vibrate (safe no-op on iOS/desktop).
 
 class MobileHaptics {
+  /** False on iPhone and most computers, where the option would do nothing. */
+  public get supported(): boolean {
+    return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+  }
+
   private lastTapAt = 0;
   private lastStrongAt = 0;
 

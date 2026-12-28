@@ -1,4 +1,3 @@
-import { Check, ChevronDown, ChevronUp, ChevronsUp, Repeat } from 'lucide-react';
 import { getBossIconUrl } from '../canvas/menuIcons';
 import { BOSS_ORDER, BOSSES, MAX_WAVE_ZONE_1, getWaveConfig } from '../engine/config';
 import {
@@ -10,6 +9,7 @@ import {
 } from '../engine/simulation';
 import type { GameState } from '../engine/types';
 import { OUTLOOK_STYLES } from './boss/fight';
+import { Check, ChevronDown, ChevronUp, ChevronsUp, Repeat } from './shared/icons';
 
 interface WaveRailProps {
   state: GameState;
@@ -83,7 +83,7 @@ export function WaveRail({
 
         {allBossesDefeated && !bossActive && (
           <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#2ea84f] border border-[#12381c] flex items-center justify-center text-white">
-            <Check className="w-2.5 h-2.5 stroke-[3.2]" />
+            <Check className="w-2.5 h-2.5" />
           </span>
         )}
       </button>
@@ -104,7 +104,7 @@ export function WaveRail({
               : 'bg-[#5c3c24] text-[#f2dec0]'
           }`}
         >
-          <ChevronUp className="w-4 h-4 stroke-[3]" />
+          <ChevronUp className="w-4 h-4" />
           {canUp && (
             <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-[#5bd446]" />
           )}
@@ -151,7 +151,7 @@ export function WaveRail({
           aria-label="Vague inférieure"
           className="h-[28px] w-full bg-[#5c3c24] text-[#f2dec0] flex items-center justify-center disabled:opacity-30 active:brightness-90 transition"
         >
-          <ChevronDown className="w-4 h-4 stroke-[3]" />
+          <ChevronDown className="w-4 h-4" />
         </button>
 
         <button
@@ -168,14 +168,14 @@ export function WaveRail({
               state.autoAdvanceWave ? 'text-[#8a7158]' : 'bg-[#d48b20] text-[#291304]'
             }`}
           >
-            <Repeat className="w-3 h-3 stroke-[3]" />
+            <Repeat className="w-3 h-3" />
           </span>
           <span
             className={`flex items-center justify-center ${
               state.autoAdvanceWave ? 'bg-[#46822d] text-[#ecffe3]' : 'text-[#8a7158]'
             }`}
           >
-            <ChevronsUp className="w-3.5 h-3.5 stroke-[3]" />
+            <ChevronsUp className="w-3.5 h-3.5" />
           </span>
         </button>
       </aside>

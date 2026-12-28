@@ -15,15 +15,16 @@ import {
 } from '../engine/simulation';
 import type { BuyMode, GameState, UpgradeId } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
-import { useHoldRepeat } from './hooks/useHoldRepeat';
+import { getPopSeq, type Popped } from './hooks/usePopped';
+import { PlaceScene } from './shared/PlaceScene';
 import { UpgradeRow } from './shared/UpgradeRow';
 
 interface BenchScreenProps {
   state: GameState;
   buyMode: BuyMode;
-  poppedId: UpgradeId | null;
+  popped: Popped<UpgradeId> | null;
   onChangeBuyMode: (mode: BuyMode) => void;
-  onBuyUpgrade: (id: UpgradeId, mode: BuyMode) => void;
+  onBuyUpgrade: (id: UpgradeId, mode: BuyMode) => boolean;
 }
 
 function formatStatDecimal(n: number): string {
@@ -85,25 +86,29 @@ function getUpgradeTransition(
 export function BenchScreen({
   state,
   buyMode,
-  poppedId,
+  popped,
   onChangeBuyMode,
   onBuyUpgrade,
 }: BenchScreenProps) {
-  const hold = useHoldRepeat();
-  const marketOpen = isMarketUnlocked(state);
   const goldIcon = getGoldIconUrl();
-  const visibleIds = UPGRADE_ORDER.filter((id) => !UPGRADES[id].requiresMarket || marketOpen);
+  const visibleIds = UPGRADE_ORDER.filter((id) => !UPGRADES[id].requiresMarket || isMarketUnlocked(state));
   const nextMilestone = visibleIds
     .map((id) => UPGRADES[id].minRunLevel)
     .find((lvl) => lvl > state.runLevel);
 
   return (
     <div className="space-y-2.5 pt-0.5 pb-4">
-      <div className="ui-card px-2.5 py-1.5 flex items-center justify-between gap-2">
-        <div className="text-[11px] font-extrabold text-[var(--ui-text-main)] truncate tabular-nums">
+      <PlaceScene
+        place="bench"
+        activity={0}
+        reducedMotion={state.settings.reducedMotion}
+      />
+
+      <div className="ui-toolbar flex items-center justify-between gap-2">
+        <div className="text-[11px] font-extrabold truncate tabular-nums">
           Niv.{state.runLevel}
           {nextMilestone !== undefined && (
-            <span className="text-[#6332a8]"> · Palier Niv.{nextMilestone}</span>
+            <span className="opacity-80"> · Palier Niv.{nextMilestone}</span>
           )}
         </div>
         <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
@@ -135,13 +140,14 @@ export function BenchScreen({
               cost={quote.totalCost}
               buyCount={quote.count}
               affordable={quote.canAfford}
+              costProgress={Math.min(
+                state.crops[quote.crop] / Math.max(1, quote.totalCost),
+                quote.totalGoldCost > 0 ? state.gold / quote.totalGoldCost : 1,
+              )}
               maxed={quote.maxed}
               lockedLevel={unlocked ? undefined : cfg.minRunLevel}
-              popped={poppedId === id}
-              variant="bench"
-              onHoldStart={() => hold.start(() => onBuyUpgrade(id, buyMode))}
-              onHoldStop={hold.stop}
-              onKeyboardBuy={() => onBuyUpgrade(id, buyMode)}
+              popSeq={getPopSeq(popped, id)}
+              onBuy={() => onBuyUpgrade(id, buyMode)}
             />
           );
         })}

@@ -1,8 +1,8 @@
-import { Lock, Trophy } from 'lucide-react';
 import { getBossIconUrl } from '../../canvas/menuIcons';
 import { BOSSES } from '../../engine/config';
 import { isBossDefeated, isBossUnlocked } from '../../engine/simulation';
 import type { BossId, GameState } from '../../engine/types';
+import { Lock, Trophy } from '../shared/icons';
 
 interface BossTabsProps {
   bossIds: readonly BossId[];

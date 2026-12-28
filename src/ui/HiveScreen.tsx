@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Lock, Swords, Timer } from 'lucide-react';
 import { getBeeIconUrl, getMenuIconUrl } from '../canvas/menuIcons';
 import { BEE_MAX_LEVEL, BEE_ORDER, BEES } from '../engine/config';
 import { formatNumber } from '../engine/format';
@@ -13,7 +12,9 @@ import {
 } from '../engine/simulation';
 import type { BeeId, BossId, GameState } from '../engine/types';
 import { InfoToggle } from './shared/InfoToggle';
+import { PlaceScene } from './shared/PlaceScene';
 import { RunStatusLabel, RunToggleButton } from './shared/RunControl';
+import { Lock, Swords, Timer } from './shared/icons';
 
 interface HiveScreenProps {
   state: GameState;
@@ -69,8 +70,14 @@ export function HiveScreen({ state, onToggleBee, onGoToBoss }: HiveScreenProps) 
 
   return (
     <div className="space-y-2.5 pt-0.5 pb-4">
-      <div className="ui-card px-2.5 py-1.5 flex items-center justify-between gap-2">
-        <span className="text-[11px] font-black text-[var(--ui-text-main)]">
+      <PlaceScene
+        place="hive"
+        activity={BEE_ORDER.filter((id) => state.bees[id].deployed).length}
+        reducedMotion={state.settings.reducedMotion}
+      />
+
+      <div className="ui-toolbar flex items-center justify-between gap-2">
+        <span className="text-[11px] font-black">
           Essaim · {BEE_ORDER.filter((id) => state.bees[id].deployed).length}/{BEE_ORDER.length}
         </span>
         <InfoToggle
