@@ -60,9 +60,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for static assets
+  // Stale-while-revalidate for static assets. Vary is ignored: precached files are stored without
+  // the Origin header that module scripts send, and would never match on `Vary: Origin` hosts.
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request, { ignoreVary: true }).then((cached) => {
       const networkFetch = fetch(request)
         .then((response) => {
           if (response.ok) {
