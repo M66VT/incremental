@@ -186,9 +186,9 @@ export class TactileEffects {
       if (ev.kind === 'water') {
         const { cx, cy } = getCenter(ev.tileIndex);
         const sp = this.springs[ev.tileIndex];
-        // Joyful buoyant upward stretch when watered!
-        sp.velX -= 4.2;
-        sp.velY += 5.4;
+        // Joyful buoyant upward stretch when watered (clamped so accelerated bursts never stack!)
+        sp.velX = Math.max(-7, sp.velX - 4.2);
+        sp.velY = Math.min(8.5, sp.velY + 5.4);
         if (!reduced) {
           pushCapped(
             this.rings,
@@ -595,21 +595,27 @@ export class TactileEffects {
       }
     }
 
-    // Spring-damper physics for every plot
+    // Sub-stepped spring-damper physics (max 1/60s per step) so x3/x10/x25 speed boosts
+    // NEVER destabilize scales or spin plants around!
     const stiffness = 210;
     const damping = 16;
+    const springSteps = Math.max(1, Math.min(16, Math.ceil(dt / 0.016)));
+    const sdt = dt / springSteps;
+
     for (let i = 0; i < this.springs.length; i++) {
       const sp = this.springs[i];
-      const ax = (1 - sp.scaleX) * stiffness - sp.velX * damping;
-      const ay = (1 - sp.scaleY) * stiffness - sp.velY * damping;
-      sp.velX += ax * dt;
-      sp.velY += ay * dt;
-      sp.scaleX = Math.max(0.55, Math.min(1.55, sp.scaleX + sp.velX * dt));
-      sp.scaleY = Math.max(0.55, Math.min(1.55, sp.scaleY + sp.velY * dt));
+      for (let s = 0; s < springSteps; s++) {
+        const ax = (1 - sp.scaleX) * stiffness - sp.velX * damping;
+        const ay = (1 - sp.scaleY) * stiffness - sp.velY * damping;
+        sp.velX = Math.max(-10, Math.min(10, sp.velX + ax * sdt));
+        sp.velY = Math.max(-10, Math.min(10, sp.velY + ay * sdt));
+        sp.scaleX = Math.max(0.62, Math.min(1.42, sp.scaleX + sp.velX * sdt));
+        sp.scaleY = Math.max(0.62, Math.min(1.42, sp.scaleY + sp.velY * sdt));
 
-      const at = (0 - sp.tilt) * 180 - sp.tiltVel * 14;
-      sp.tiltVel += at * dt;
-      sp.tilt += sp.tiltVel * dt;
+        const at = (0 - sp.tilt) * 180 - sp.tiltVel * 14;
+        sp.tiltVel = Math.max(-9, Math.min(9, sp.tiltVel + at * sdt));
+        sp.tilt = Math.max(-0.45, Math.min(0.45, sp.tilt + sp.tiltVel * sdt));
+      }
 
       if (sp.flash > 0) sp.flash = Math.max(0, sp.flash - dt * 5.8);
 

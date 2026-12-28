@@ -1,7 +1,9 @@
 import { Check, ChevronDown, ChevronUp, FastForward, Pause } from 'lucide-react';
 import { getBossIconUrl } from '../canvas/menuIcons';
-import { MAX_WAVE_ZONE_1, getWaveConfig } from '../engine/config';
+import { BOSS_ORDER, BOSSES, MAX_WAVE_ZONE_1, getWaveConfig } from '../engine/config';
 import {
+  getActiveBossId,
+  getCropWaveBaseYield,
   isBossChallengeRecommended,
   isBossDefeated,
   isCurrentWaveTough,
@@ -39,23 +41,31 @@ export function WaveRail({
       ? Math.min(100, Math.round((state.waveProgress / waveCfg.quota) * 100))
       : 100;
 
-  const marmotDefeated = isBossDefeated(state, 'amber_marmot');
+  const activeBossId = getActiveBossId(state);
+  const activeBoss = BOSSES[activeBossId];
+  const allBossesDefeated = BOSS_ORDER.every((id) => isBossDefeated(state, id));
   const bossRecommended = isBossChallengeRecommended(state);
+  const wheatWaveYield = getCropWaveBaseYield('wheat', state.currentWave);
+  const appleWaveYield = getCropWaveBaseYield('apple', state.currentWave);
+  const yieldSummary =
+    waveCfg.appleChance > 0
+      ? `Blé ×${wheatWaveYield} · Pomme ×${String(appleWaveYield).replace('.', ',')}`
+      : `Blé ×${wheatWaveYield}`;
 
   return (
     <>
-      {/* Top-Right Compact Boss Medallion (below Open-Sky HUD pills) */}
+      {/* Top-Right Compact Boss Medallion (tracks next undefeated Boss #1 -> Boss #2) */}
       <button
         type="button"
         onClick={onOpenBoss}
-        aria-label="Affronter le Boss : La Marmotte d’Ambre"
-        title="Boss — La Marmotte d’Ambre"
+        aria-label={`Affronter le Boss #${activeBoss.order} : ${activeBoss.name}`}
+        title={`Boss #${activeBoss.order} — ${activeBoss.name}`}
         className={`ui-btn absolute right-1.5 top-[58px] z-20 w-9 h-9 flex items-center justify-center ${
-          bossActive ? 'ui-btn-amber' : marmotDefeated ? 'ui-btn-wood' : 'ui-btn-danger'
+          bossActive ? 'ui-btn-amber' : allBossesDefeated ? 'ui-btn-wood' : 'ui-btn-danger'
         }`}
       >
         <img
-          src={getBossIconUrl()}
+          src={getBossIconUrl(activeBossId)}
           alt=""
           aria-hidden="true"
           className="w-5 h-5 pixelated drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)]"
@@ -70,7 +80,7 @@ export function WaveRail({
           />
         )}
 
-        {marmotDefeated && !bossActive && (
+        {allBossesDefeated && !bossActive && (
           <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#2ea84f] border border-[#12381c] flex items-center justify-center text-white">
             <Check className="w-2.5 h-2.5 stroke-[3.2]" />
           </span>
@@ -80,7 +90,7 @@ export function WaveRail({
       {/* Vertically Centered Carved Wooden Signpost Wave Totem */}
       <aside
         aria-label="Navigation des vagues"
-        className="absolute right-1.5 top-1/2 -translate-y-1/2 z-20 w-[32px] rounded-[5px] border-2 border-[#211007] bg-[#362012]/96 shadow-lg overflow-hidden flex flex-col divide-y divide-[#1e0f07]"
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 z-20 w-[40px] rounded-[5px] border-2 border-[#211007] bg-[#362012]/96 shadow-lg overflow-hidden flex flex-col divide-y divide-[#1e0f07]"
       >
         <button
           type="button"
@@ -102,8 +112,8 @@ export function WaveRail({
         <div
           title={
             tough
-              ? `Vague ${state.currentWave}/${state.maxWaveUnlocked} — Coriace (${waveCfg.baseHp} PV)`
-              : `Vague ${state.currentWave}/${state.maxWaveUnlocked} (${waveCfg.baseHp} PV)`
+              ? `Vague ${state.currentWave}/${state.maxWaveUnlocked} — Coriace (${waveCfg.baseHp} PV · ${yieldSummary})`
+              : `Vague ${state.currentWave}/${state.maxWaveUnlocked} (${waveCfg.baseHp} PV · ${yieldSummary})`
           }
           className={`w-full py-1.5 text-center tabular-nums ${
             waveCfg.isGate
@@ -114,15 +124,20 @@ export function WaveRail({
           }`}
         >
           <div className="text-[11px] font-black leading-none">V.{state.currentWave}</div>
-          {atFrontier ? (
-            <div className="mt-1 mx-1 h-[3px] bg-black/45 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#7be362] transition-all duration-200"
-                style={{ width: `${pct}%` }}
-              />
+          {atFrontier && waveCfg.quota > 0 ? (
+            <div className="mt-1 space-y-0.5 px-0.5">
+              <div className="text-[8px] font-black leading-none text-[#aef598] tabular-nums">
+                {state.waveProgress}/{waveCfg.quota}
+              </div>
+              <div className="h-[3px] bg-black/45 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#7be362] transition-all duration-200"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
             </div>
           ) : (
-            <div className="text-[7px] font-bold opacity-70 mt-0.5">
+            <div className="text-[7.5px] font-bold opacity-75 mt-0.5">
               /{state.maxWaveUnlocked}
             </div>
           )}

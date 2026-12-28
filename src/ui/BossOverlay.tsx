@@ -1,24 +1,32 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { Sparkles, Swords, Trophy, X } from 'lucide-react';
+import { Lock, Sparkles, Swords, Trophy, X } from 'lucide-react';
 import { haptics } from '../audio/haptics';
 import { sfx } from '../audio/sfx';
 import { BossArenaRenderer } from '../canvas/BossRenderer';
-import { BOSSES } from '../engine/config';
+import { advanceRunLogSimTime, logBossOutcome } from '../dev/runLogger';
+import { getBossIconUrl } from '../canvas/menuIcons';
+import { BOSS_ORDER, BOSSES } from '../engine/config';
 import {
-  getCritChance,
   getEstimatedBossDps,
   getScytheDamage,
   isBossDefeated,
+  isBossUnlocked,
   rollScytheStrike,
 } from '../engine/simulation';
 import type { BossId, GameState } from '../engine/types';
 
 interface BossOverlayProps {
   open: boolean;
+  bossId: BossId;
   stateRef: MutableRefObject<GameState>;
+  timeScaleRef?: MutableRefObject<number>;
+  onSelectBoss: (bossId: BossId) => void;
   onClose: () => void;
   onBossDefeated: (bossId: BossId) => void;
+  onOpenShop: () => void;
   onOpenPrestige: () => void;
+  onOpenHive: () => void;
+  onOpenMill: () => void;
 }
 
 type FightPhase = 'idle' | 'fighting' | 'victory' | 'defeat';
@@ -38,12 +46,18 @@ function formatStat(n: number): string {
  */
 export function BossOverlay({
   open,
+  bossId,
   stateRef,
+  timeScaleRef,
+  onSelectBoss,
   onClose,
   onBossDefeated,
+  onOpenShop,
   onOpenPrestige,
+  onOpenHive,
+  onOpenMill,
 }: BossOverlayProps) {
-  const boss = BOSSES.amber_marmot;
+  const boss = BOSSES[bossId];
   const [phase, setPhase] = useState<FightPhase>('idle');
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -58,7 +72,8 @@ export function BossOverlay({
   const pointerLocalRef = useRef<{ x: number; y: number }>({ x: 180, y: 180 });
   const lastSwipePosRef = useRef<{ x: number; y: number } | null>(null);
   const swipeDirRef = useRef<{ dx: number; dy: number }>({ dx: 1, dy: -0.25 });
-  const lastStrikeAtRef = useRef(0);
+  const lastStrikeAtRef = useRef(-HOLD_STRIKE_MS);
+  const simTimeMsRef = useRef(0);
 
   const callbacksRef = useRef({ onBossDefeated });
   callbacksRef.current = { onBossDefeated };
@@ -85,19 +100,21 @@ export function BossOverlay({
 
   const startFight = useCallback(() => {
     const state = stateRef.current;
+    if (!isBossUnlocked(state, boss.id)) return;
     haptics.special(!state.settings.reducedMotion);
     hpRef.current = boss.maxHp;
     timeRef.current = boss.durationSeconds;
     phaseRef.current = 'fighting';
-    lastStrikeAtRef.current = 0;
+    simTimeMsRef.current = 0;
+    lastStrikeAtRef.current = -HOLD_STRIKE_MS;
     rendererRef.current?.reset(1);
     setPhase('fighting');
-  }, [boss.maxHp, boss.durationSeconds, stateRef]);
+  }, [boss.id, boss.maxHp, boss.durationSeconds, stateRef]);
 
   const applyHit = useCallback(
     (localX: number, localY: number, dx: number, dy: number, cooldownMs: number) => {
       if (phaseRef.current !== 'fighting') return;
-      const now = performance.now();
+      const now = simTimeMsRef.current;
       if (now - lastStrikeAtRef.current < cooldownMs) return;
       lastStrikeAtRef.current = now;
 
@@ -127,10 +144,12 @@ export function BossOverlay({
         rendererRef.current?.triggerVictoryBurst(state.settings.reducedMotion);
         sfx.bossVictory(state.settings.soundEnabled);
         haptics.milestone(!state.settings.reducedMotion);
+        const scale = timeScaleRef ? Math.max(1, timeScaleRef.current) : 1;
+        logBossOutcome(boss.id, true, 0, boss.durationSeconds - timeRef.current, state, scale);
         callbacksRef.current.onBossDefeated(boss.id);
       }
     },
-    [boss.id, stateRef],
+    [boss.id, stateRef, timeScaleRef],
   );
 
   useEffect(() => {
@@ -148,30 +167,47 @@ export function BossOverlay({
       const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
       lastTs = ts;
       const state = stateRef.current;
+      const timeScale = timeScaleRef ? Math.max(1, timeScaleRef.current) : 1;
+      const simDt = dt * timeScale;
 
       if (phaseRef.current === 'fighting') {
-        const nextTime = Math.max(0, timeRef.current - dt);
-        timeRef.current = nextTime;
+        advanceRunLogSimTime(simDt);
+        const subSteps = Math.max(1, Math.min(30, Math.ceil(simDt / 0.05)));
+        const stepDt = simDt / subSteps;
+        for (let s = 0; s < subSteps; s++) {
+          if (phaseRef.current !== 'fighting') break;
+          simTimeMsRef.current += stepDt * 1000;
+          const nextTime = Math.max(0, timeRef.current - stepDt);
+          timeRef.current = nextTime;
 
-        if (hpRef.current > 0 && hpRef.current < boss.maxHp) {
-          hpRef.current = Math.min(boss.maxHp, hpRef.current + boss.regenPerSecond * dt);
-        }
+          if (hpRef.current > 0 && hpRef.current < boss.maxHp) {
+            hpRef.current = Math.min(boss.maxHp, hpRef.current + boss.regenPerSecond * stepDt);
+          }
 
-        if (draggingRef.current) {
-          applyHit(
-            pointerLocalRef.current.x,
-            pointerLocalRef.current.y,
-            swipeDirRef.current.dx,
-            swipeDirRef.current.dy,
-            HOLD_STRIKE_MS,
-          );
-        }
+          if (draggingRef.current) {
+            applyHit(
+              pointerLocalRef.current.x,
+              pointerLocalRef.current.y,
+              swipeDirRef.current.dx,
+              swipeDirRef.current.dy,
+              HOLD_STRIKE_MS,
+            );
+          }
 
-        if (nextTime <= 0 && hpRef.current > 0) {
-          phaseRef.current = 'defeat';
-          draggingRef.current = false;
-          setPhase('defeat');
-          sfx.bossDefeat(state.settings.soundEnabled);
+          if (phaseRef.current === 'fighting' && nextTime <= 0 && hpRef.current > 0) {
+            phaseRef.current = 'defeat';
+            draggingRef.current = false;
+            setPhase('defeat');
+            sfx.bossDefeat(state.settings.soundEnabled);
+            logBossOutcome(
+              boss.id,
+              false,
+              hpRef.current,
+              boss.durationSeconds,
+              state,
+              timeScale,
+            );
+          }
         }
       }
 
@@ -201,7 +237,7 @@ export function BossOverlay({
               phase: phaseRef.current,
               reducedMotion: state.settings.reducedMotion,
             },
-            dt,
+            dt * Math.min(timeScale, 4),
           );
         } finally {
           ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -213,14 +249,16 @@ export function BossOverlay({
 
     rafId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId);
-  }, [open, boss, stateRef, applyHit]);
+  }, [open, boss, stateRef, timeScaleRef, applyHit]);
 
   if (!open) return null;
 
   const state = stateRef.current;
+  const bossUnlocked = isBossUnlocked(state, boss.id);
   const alreadyDefeated = isBossDefeated(state, boss.id);
+  const visibleBossTabs = BOSS_ORDER.filter((id) => isBossUnlocked(state, id) || id === boss.id);
+  const showBossTabs = visibleBossTabs.length > 1;
   const playerDmg = getScytheDamage(state);
-  const playerCritPct = Number((getCritChance(state) * 100).toFixed(1));
   const estDps = getEstimatedBossDps(state, 1000 / HOLD_STRIKE_MS);
   const netDps = estDps - boss.regenPerSecond;
   const dpsNeeded = boss.maxHp / boss.durationSeconds + boss.regenPerSecond;
@@ -248,7 +286,7 @@ export function BossOverlay({
       <div className="ui-bar-top px-2.5 pt-[calc(0.45rem+env(safe-area-inset-top))] pb-1.5 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="px-1.5 py-0.5 rounded bg-[#8a2319] border border-[#ff9d7a]/60 text-[9px] font-black uppercase text-[#fff1eb] shrink-0">
-            Boss #1
+            Boss #{boss.order}
           </span>
           <span className="text-xs font-black text-[#fff3d4] truncate">{boss.name}</span>
           {alreadyDefeated && (
@@ -261,7 +299,7 @@ export function BossOverlay({
 
         <div className="flex items-center gap-1.5 shrink-0">
           <span className="ui-counter px-1.5 py-0.5 text-[10px] font-black tabular-nums">
-            Faux {formatStat(playerDmg)} · {formatStat(playerCritPct)}%
+            Faux {formatStat(playerDmg)}
           </span>
           <button
             type="button"
@@ -274,11 +312,52 @@ export function BossOverlay({
         </div>
       </div>
 
+      {/* Compact Boss Selector Strip once multiple bosses are available */}
+      {showBossTabs && phase !== 'fighting' && (
+        <div className="bg-[#2b180d] border-b border-[#4a2b18] px-2 py-1 flex items-center gap-1 shrink-0">
+          {visibleBossTabs.map((id) => {
+            const cfg = BOSSES[id];
+            const active = id === boss.id;
+            const unlocked = isBossUnlocked(state, id);
+            const beaten = isBossDefeated(state, id);
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  if (active) return;
+                  haptics.tap(!state.settings.reducedMotion);
+                  onSelectBoss(id);
+                }}
+                className={`ui-btn flex-1 h-7 px-2 text-[10px] flex items-center justify-center gap-1 ${
+                  active ? 'ui-btn-amber' : 'ui-btn-wood opacity-85'
+                }`}
+              >
+                <img
+                  src={getBossIconUrl(id)}
+                  alt=""
+                  aria-hidden="true"
+                  className={`w-4 h-4 pixelated shrink-0 ${unlocked ? '' : 'grayscale opacity-60'}`}
+                />
+                <span className="truncate">
+                  #{cfg.order} {cfg.shortName}
+                </span>
+                {beaten ? (
+                  <Trophy className="w-2.5 h-2.5 text-[#8ef59b] shrink-0" />
+                ) : !unlocked ? (
+                  <Lock className="w-2.5 h-2.5 text-[#ffd466] shrink-0" />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Full Sunlit Neo-Pixel Canvas Arena */}
       <div className="relative flex-1 w-full select-none overflow-hidden touch-none">
         <canvas
           ref={canvasRef}
-          aria-label="Clairière de la Marmotte d’Ambre : tape, glisse ou maintiens le pouce pour faucher"
+          aria-label={`Arène de ${boss.name} : tape, glisse ou maintiens le pouce pour faucher`}
           className="w-full h-full block pixelated touch-none cursor-pointer"
           onContextMenu={(e) => e.preventDefault()}
           onDoubleClick={(e) => e.preventDefault()}
@@ -344,14 +423,27 @@ export function BossOverlay({
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={startFight}
-                className="pointer-events-auto ui-btn ui-btn-danger w-full max-w-[260px] min-h-[48px] text-sm flex items-center justify-center gap-2"
-              >
-                <Swords className="w-4 h-4" />
-                <span>{alreadyDefeated ? 'Réaffronter la Marmotte' : 'Lancer le défi !'}</span>
-              </button>
+              {bossUnlocked ? (
+                <button
+                  type="button"
+                  onClick={startFight}
+                  className="pointer-events-auto ui-btn ui-btn-danger w-full max-w-[260px] min-h-[48px] text-sm flex items-center justify-center gap-2"
+                >
+                  <Swords className="w-4 h-4" />
+                  <span>
+                    {alreadyDefeated ? `Réaffronter ${boss.shortName}` : 'Lancer le défi !'}
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onSelectBoss(boss.requiresBoss ?? 'amber_marmot')}
+                  className="pointer-events-auto ui-btn ui-btn-muted w-full max-w-[270px] min-h-[46px] text-xs flex items-center justify-center gap-1.5"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Vaincs d’abord {BOSSES[boss.requiresBoss ?? 'amber_marmot'].name}</span>
+                </button>
+              )}
             </>
           )}
 
@@ -373,10 +465,10 @@ export function BossOverlay({
           {phase === 'defeat' && (
             <div className="pointer-events-auto ui-card w-full max-w-[290px] p-3 text-center space-y-2">
               <div className="text-sm font-black text-[var(--ui-text-short)]">
-                La Marmotte s’est enfuie !
+                {boss.fleeMessage}
               </div>
               <div className="text-[11px] font-bold text-[var(--ui-text-sub)]">
-                Renforce ta faux à l’Établi et reviens quand tu veux.
+                Renforce ta faux à l’Établi ou la Boutique et reviens quand tu veux.
               </div>
               <div className="flex items-center gap-2 pt-0.5">
                 <button
@@ -402,10 +494,10 @@ export function BossOverlay({
             <div className="pointer-events-auto ui-card is-afford w-full max-w-[300px] p-3.5 text-center space-y-2.5">
               <div className="inline-flex items-center gap-1.5 text-base font-black text-[var(--ui-text-main)]">
                 <Sparkles className="w-5 h-5 text-[#e69d1e]" />
-                <span>Marmotte vaincue !</span>
+                <span>{boss.shortName} vaincu !</span>
               </div>
               <div className="text-xs font-bold text-[var(--ui-text-gain)]">
-                Le Prestige est débloqué — ton Ambre accumulée t’attend !
+                {boss.victorySummary}
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -415,14 +507,52 @@ export function BossOverlay({
                 >
                   Champ
                 </button>
-                <button
-                  type="button"
-                  onClick={onOpenPrestige}
-                  className="ui-btn ui-btn-amber flex-1 min-h-[44px] text-xs flex items-center justify-center gap-1.5"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  <span>Ouvrir le Prestige</span>
-                </button>
+                {boss.id === 'granary_rat_king' ? (
+                  <button
+                    type="button"
+                    onClick={onOpenMill}
+                    className="ui-btn ui-btn-amber flex-1 min-h-[44px] text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Ouvrir le Moulin</span>
+                  </button>
+                ) : boss.id === 'golden_crow' ? (
+                  <button
+                    type="button"
+                    onClick={onOpenHive}
+                    className="ui-btn ui-btn-amber flex-1 min-h-[44px] text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Ouvrir la Ruche</span>
+                  </button>
+                ) : boss.id === 'copper_fox' ? (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="ui-btn ui-btn-buy flex-1 min-h-[44px] text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Tester les objets</span>
+                  </button>
+                ) : boss.id === 'orchard_boar' ? (
+                  <button
+                    type="button"
+                    onClick={onOpenPrestige}
+                    className="ui-btn ui-btn-amber flex-1 min-h-[44px] text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Ouvrir le Prestige</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onOpenShop}
+                    className="ui-btn ui-btn-pearl flex-1 min-h-[44px] text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Ouvrir la Boutique</span>
+                  </button>
+                )}
               </div>
             </div>
           )}

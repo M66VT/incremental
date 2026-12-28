@@ -215,6 +215,21 @@ class TactileSfx {
     });
   }
 
+  public pearlReady(enabled: boolean): void {
+    if (!enabled) return;
+    this.playTone(1046.5, 1046.5, 0.16, 0.045, 'sine', 0);
+    this.playTone(1318.51, 1318.51, 0.2, 0.05, 'sine', 0.075);
+  }
+
+  public pearlClaim(enabled: boolean): void {
+    if (!enabled) return;
+    const notes = [783.99, 1046.5, 1318.51, 1567.98];
+    notes.forEach((f, i) => {
+      this.playTone(f, f * 1.01, 0.2, 0.07, 'sine', i * 0.045);
+      this.playTone(f * 0.5, f * 0.5, 0.14, 0.03, 'triangle', i * 0.045);
+    });
+  }
+
   public bossVictory(enabled: boolean): void {
     if (!enabled) return;
     const fanfare = [523.25, 659.25, 783.99, 1046.5, 1318.51];

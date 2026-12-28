@@ -1,16 +1,17 @@
-import { getUpgradeIconUrl } from '../canvas/menuIcons';
+import { getGoldIconUrl, getUpgradeIconUrl } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
 import { UPGRADE_ORDER, UPGRADES } from '../engine/config';
 import {
   getBaseHarvestYieldAtLevel,
   getBenchBulkQuote,
-  getCritChanceAtLevel,
+  getBladeTemperBonusPct,
   getGiantChanceAtLevel,
-  getGrowthSpeedBonusPct,
+  getOrchardHarvestBonusPct,
   getScytheDamageAtLevel,
   getWaterPowerBonusPct,
   getWaterSplashRatioAtLevel,
   isBenchUpgradeUnlocked,
+  isMarketUnlocked,
 } from '../engine/simulation';
 import type { BuyMode, GameState, UpgradeId } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
@@ -45,11 +46,6 @@ function getUpgradeTransition(
         cur: `+${getWaterPowerBonusPct(lvl)}%`,
         next: targetLvl === null ? null : `+${getWaterPowerBonusPct(targetLvl)}%`,
       };
-    case 'growth_speed':
-      return {
-        cur: `+${getGrowthSpeedBonusPct(lvl)}%`,
-        next: targetLvl === null ? null : `+${getGrowthSpeedBonusPct(targetLvl)}%`,
-      };
     case 'harvest_yield':
       return {
         cur: `+${Math.round((getBaseHarvestYieldAtLevel(lvl) - 1) * 100)}%`,
@@ -58,10 +54,10 @@ function getUpgradeTransition(
             ? null
             : `+${Math.round((getBaseHarvestYieldAtLevel(targetLvl) - 1) * 100)}%`,
       };
-    case 'crit_chance': {
-      const curPct = Number((getCritChanceAtLevel(lvl) * 100).toFixed(1));
+    case 'giant_chance': {
+      const curPct = Number((getGiantChanceAtLevel(lvl) * 100).toFixed(2));
       const nextPct =
-        targetLvl === null ? null : Number((getCritChanceAtLevel(targetLvl) * 100).toFixed(1));
+        targetLvl === null ? null : Number((getGiantChanceAtLevel(targetLvl) * 100).toFixed(2));
       return {
         cur: `${formatStatDecimal(curPct)}%`,
         next: nextPct === null ? null : `${formatStatDecimal(nextPct)}%`,
@@ -73,15 +69,16 @@ function getUpgradeTransition(
         next:
           targetLvl === null ? null : `${Math.round(getWaterSplashRatioAtLevel(targetLvl) * 100)}%`,
       };
-    case 'giant_chance': {
-      const curPct = Number((getGiantChanceAtLevel(lvl) * 100).toFixed(2));
-      const nextPct =
-        targetLvl === null ? null : Number((getGiantChanceAtLevel(targetLvl) * 100).toFixed(2));
+    case 'blade_temper':
       return {
-        cur: `${formatStatDecimal(curPct)}%`,
-        next: nextPct === null ? null : `${formatStatDecimal(nextPct)}%`,
+        cur: `+${getBladeTemperBonusPct(lvl)}%`,
+        next: targetLvl === null ? null : `+${getBladeTemperBonusPct(targetLvl)}%`,
       };
-    }
+    case 'orchard_harvest':
+      return {
+        cur: `+${getOrchardHarvestBonusPct(lvl)}%`,
+        next: targetLvl === null ? null : `+${getOrchardHarvestBonusPct(targetLvl)}%`,
+      };
   }
 }
 
@@ -93,28 +90,27 @@ export function BenchScreen({
   onBuyUpgrade,
 }: BenchScreenProps) {
   const hold = useHoldRepeat();
-  const nextMilestone = UPGRADE_ORDER.map((id) => UPGRADES[id].minRunLevel).find(
-    (lvl) => lvl > state.runLevel,
-  );
+  const marketOpen = isMarketUnlocked(state);
+  const goldIcon = getGoldIconUrl();
+  const visibleIds = UPGRADE_ORDER.filter((id) => !UPGRADES[id].requiresMarket || marketOpen);
+  const nextMilestone = visibleIds
+    .map((id) => UPGRADES[id].minRunLevel)
+    .find((lvl) => lvl > state.runLevel);
 
   return (
     <div className="space-y-2.5 pt-0.5 pb-4">
       <div className="ui-card px-2.5 py-1.5 flex items-center justify-between gap-2">
-        <div className="text-[11px] font-extrabold text-[var(--ui-text-main)] truncate">
-          {nextMilestone !== undefined ? (
-            <>
-              Niv. {state.runLevel} ·{' '}
-              <span className="text-[#cfa6ff]">Palier Niv. {nextMilestone}</span>
-            </>
-          ) : (
-            <span className="text-[var(--ui-text-gain)]">Tous les paliers débloqués</span>
+        <div className="text-[11px] font-extrabold text-[var(--ui-text-main)] truncate tabular-nums">
+          Niv.{state.runLevel}
+          {nextMilestone !== undefined && (
+            <span className="text-[#6332a8]"> · Palier Niv.{nextMilestone}</span>
           )}
         </div>
         <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
       </div>
 
       <div className="space-y-2">
-        {UPGRADE_ORDER.map((id) => {
+        {visibleIds.map((id) => {
           const cfg = UPGRADES[id];
           const unlocked = isBenchUpgradeUnlocked(state, id);
           const lvl = state.upgrades[id];
@@ -130,6 +126,8 @@ export function BenchScreen({
               name={cfg.name}
               iconUrl={getUpgradeIconUrl(id)}
               costIconUrl={getSpriteDataUrl(quote.crop)}
+              secondaryCost={quote.totalGoldCost}
+              secondaryCostIconUrl={quote.totalGoldCost > 0 ? goldIcon : undefined}
               level={lvl}
               maxLevel={cfg.maxLevel}
               curStat={stat.cur}

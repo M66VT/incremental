@@ -59,92 +59,101 @@
 }
 
 /* ============================================================================
- * UNIFIED "L'ÉPI D'AMBRE" HANDCRAFTED PASTORAL MATERIALS
- * Shared across all 3 structural UI/UX architectures:
- *  - D1 (terroir):    Ciel Ouvert (floating HUD pills + round Wave tokens + curved floating Dock + classic Hub)
- *  - D2 (atelier):    Tiroir & Grille (1-line slim HUD + 60% Bottom Sheet + folder tabs + 2-col card grid)
- *  - D3 (enluminure): Diorama & Maîtrise (carved frame + mastery-bar rows + right-thumb asymmetric Dock)
+ * "CARNET DE FERME" — HANDCRAFTED PARCHMENT & INK VISUAL IDENTITY
+ * Unified, tactile, zero-blur aesthetic: warm paper, crisp ink outlines,
+ * hard pixel-style drop shadows, and flat matte stamp buttons.
  * ============================================================================ */
 
 :root {
-  --ui-bar-top:
-    repeating-linear-gradient(90deg, rgba(255, 218, 156, 0.04) 0 16px, rgba(24, 10, 4, 0.06) 16px 32px),
-    linear-gradient(180deg, #593822 0%, #442918 68%, #361f11 100%);
-  --ui-bar-bottom:
-    repeating-linear-gradient(90deg, rgba(255, 218, 156, 0.04) 0 16px, rgba(24, 10, 4, 0.06) 16px 32px),
-    linear-gradient(180deg, #4f311d 0%, #362012 100%);
-  --ui-bar-border: #211007;
-  --ui-brass-line: rgba(242, 186, 84, 0.42);
+  --ui-bar-top: #382213;
+  --ui-bar-bottom: #331e10;
+  --ui-bar-border: #1a0d06;
+  --ui-brass-line: rgba(242, 198, 108, 0.35);
 
-  --ui-counter-bg: linear-gradient(180deg, #29180d 0%, #1c1008 100%);
-  --ui-counter-border: #9e6b35;
+  --ui-counter-bg: #24140a;
+  --ui-counter-border: #8c5c2d;
   --ui-counter-text: #fff4d8;
 
-  --ui-card-bg: linear-gradient(180deg, #573e2c 0%, #453021 100%);
-  --ui-card-bg-afford: linear-gradient(180deg, #6e4e35 0%, #573b25 100%);
-  --ui-card-border: #7d5b3e;
-  --ui-card-border-afford: #e3a844;
-  --ui-well-bg: linear-gradient(180deg, #1b120c 0%, #140d09 100%);
-  --ui-well-border: #382417;
+  /* Unified Aged Parchment & Ink Ledger Surfaces (warm, low-glare vellum) */
+  --ui-paper-bg: #d9c39e;
+  --ui-paper-header: #c9ae82;
+  --ui-card-bg: #e4d1af;
+  --ui-card-bg-afford: #ecdcbe;
+  --ui-card-border: #2a180d;
+  --ui-card-border-afford: #2a180d;
+  --ui-well-bg: #cbb289;
+  --ui-well-border: #7d5f3b;
 
-  --ui-text-main: #fbf1de;
-  --ui-text-sub: #d6c09e;
-  --ui-text-muted: #9e8a72;
-  --ui-text-gain: #9cf279;
-  --ui-text-short: #e09c90;
+  --ui-text-main: #21130a;
+  --ui-text-sub: #573e27;
+  --ui-text-muted: #755b40;
+  --ui-text-gain: #1f6118;
+  --ui-text-short: #992519;
 
-  --ui-btn-radius: 8px;
-  --ui-radius: 10px;
+  --ui-btn-radius: 3px;
+  --ui-radius: 3px;
+}
+
+/* Ledger Paper Sheet (used by MenuOverlay hub & all sub-screens) */
+.ui-ledger-sheet {
+  background-color: var(--ui-paper-bg);
+  background-image:
+    radial-gradient(rgba(82, 52, 24, 0.06) 1px, transparent 0),
+    repeating-linear-gradient(
+      0deg,
+      rgba(92, 62, 32, 0.03) 0px,
+      rgba(92, 62, 32, 0.03) 1px,
+      transparent 1px,
+      transparent 24px
+    );
+  background-size: 10px 10px, 100% 24px;
+  color: var(--ui-text-main);
+}
+
+.ui-ledger-header {
+  background-color: var(--ui-paper-header);
+  border-bottom: 2px solid #24160d;
+  box-shadow: inset 0 -2px 0 rgba(138, 100, 56, 0.35);
+  color: var(--ui-text-main);
 }
 
 /* Warm Walnut Top / Bottom Structural Bars */
 .ui-bar-top {
   background: var(--ui-bar-top);
   border-bottom: 2px solid var(--ui-bar-border);
-  box-shadow:
-    inset 0 1px 0 var(--ui-brass-line),
-    0 3px 10px rgba(14, 7, 3, 0.42);
+  box-shadow: inset 0 1px 0 var(--ui-brass-line);
 }
 
 .ui-bar-bottom {
   background: var(--ui-bar-bottom);
   border-top: 2px solid var(--ui-bar-border);
-  box-shadow:
-    inset 0 2px 0 var(--ui-brass-line),
-    0 -4px 12px rgba(14, 7, 3, 0.48);
+  box-shadow: inset 0 2px 0 var(--ui-brass-line);
 }
 
-/* Floating Glass-Timber Pill (D1 Open-Sky HUD & Curved Floating Dock) */
+/* Floating Timber Pill on the Farm Viewport */
 .ui-float-pill {
-  background: linear-gradient(180deg, rgba(56, 34, 19, 0.92) 0%, rgba(36, 21, 11, 0.94) 100%);
-  border: 2px solid #9c6a35;
+  background: rgba(38, 22, 12, 0.92);
+  border: 2px solid #8c5c2d;
   color: #fff4d8;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 224, 158, 0.35),
-    0 3px 8px rgba(14, 7, 3, 0.42);
+  box-shadow: 0 2px 0 rgba(16, 8, 3, 0.75);
 }
 
 .ui-counter {
   background: var(--ui-counter-bg);
   border: 2px solid var(--ui-counter-border);
   color: var(--ui-counter-text);
-  border-radius: 8px;
-  box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, 0.5),
-    0 1px 0 rgba(255, 222, 158, 0.16);
+  border-radius: 3px;
 }
 
-/* Tactile Carved Game Buttons (no generic flat boxes, no red-error unaffordable buttons!) */
+/* Tactile Handcrafted Stamp Buttons (crisp ink outline + hard press shadow, zero blur!) */
 .ui-btn {
   border-radius: var(--ui-btn-radius);
   border-style: solid;
   border-width: 2px;
   border-bottom-width: 4px;
   font-weight: 900;
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 250, 232, 0.3),
-    0 2px 4px rgba(0, 0, 0, 0.28);
-  transition: transform 80ms ease, filter 100ms ease, border-bottom-width 80ms ease;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.28);
+  transition: transform 60ms ease, border-bottom-width 60ms ease;
 }
 
 .ui-btn:not(:disabled):active {
@@ -153,68 +162,73 @@
 }
 
 .ui-btn-buy {
-  background: linear-gradient(180deg, #68bd42 0%, #468f29 64%, #35701e 100%);
-  border-color: #1b3d0d;
+  background: #488f2a;
+  border-color: #1c3d0e;
   color: #ffffff;
 }
 
 .ui-btn-amber {
-  background: linear-gradient(180deg, #ffd459 0%, #e0911f 62%, #b5650c 100%);
-  border-color: #452004;
-  color: #261103;
+  background: #e39a24;
+  border-color: #3d1d04;
+  color: #241103;
+}
+
+.ui-btn-pearl {
+  background: #27a3cc;
+  border-color: #0b3347;
+  color: #ffffff;
 }
 
 .ui-btn-danger {
-  background: linear-gradient(180deg, #e04f3a 0%, #b52c1b 62%, #8a1d10 100%);
+  background: #bf3626;
   border-color: #3d0b05;
   color: #fff6f2;
 }
 
 .ui-btn-wood {
-  background: linear-gradient(180deg, #6b472b 0%, #4f331e 62%, #3d2514 100%);
+  background: #613f26;
   border-color: #211007;
   color: #faf0dc;
 }
 
 .ui-btn-muted {
-  background: linear-gradient(180deg, #54473d 0%, #3f352e 100%);
-  border-color: #241d18;
+  background: #bfaa87;
+  border-color: #7a654a;
   border-bottom-width: 3px;
-  color: #b0a092;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #5c4a35;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
 .ui-btn-max {
-  background: linear-gradient(180deg, #3ac96c 0%, #229c4d 100%);
-  border: 2px solid #134a26;
+  background: #2a8c4a;
+  border: 2px solid #134022;
   border-bottom-width: 3px;
   border-radius: var(--ui-btn-radius);
   color: #ffffff;
   font-weight: 900;
-  box-shadow: inset 0 1.5px 0 rgba(205, 255, 218, 0.42);
 }
 
+/* Flat Parchment Card (hard 2px ink shadow, crisp edges, zero blur) */
 .ui-card {
   background: var(--ui-card-bg);
   border: 2px solid var(--ui-card-border);
   border-radius: var(--ui-radius);
   color: var(--ui-text-main);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 240, 206, 0.2),
-    0 2px 6px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 2px 0 #2a180d;
 }
 
 .ui-card.is-afford {
   background: var(--ui-card-bg-afford);
-  border-color: var(--ui-card-border-afford);
+  border-left-width: 4px;
+  border-left-color: #3f8224;
 }
 
+/* Subtle Linen Inset (replaces heavy black boxes-in-boxes!) */
 .ui-well {
   background: var(--ui-well-bg);
   border: 1.5px solid var(--ui-well-border);
-  border-radius: 7px;
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
+  border-radius: 3px;
 }
 
 /* --- Juicy Mobile Animations --- */

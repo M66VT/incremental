@@ -375,14 +375,29 @@ export class BossArenaRenderer {
     width: number,
     height: number,
     reduced: boolean,
+    bossId: BossId,
   ): void {
     const horizonY = Math.floor(height * 0.36);
 
-    // 1. Warm Golden-Hour Sky + Sun Halo + Stepped Pixel Clouds
+    // 1. Warm Golden-Hour Sky (autumn sunset for Boar, twilight gold-indigo for Golden Crow!)
     const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 12);
-    skyGrad.addColorStop(0, '#4f92c9');
-    skyGrad.addColorStop(0.58, '#a8d6c2');
-    skyGrad.addColorStop(1, '#fae3ae');
+    if (bossId === 'golden_crow') {
+      skyGrad.addColorStop(0, '#2a2a54');
+      skyGrad.addColorStop(0.55, '#6e4e7d');
+      skyGrad.addColorStop(1, '#f5be67');
+    } else if (bossId === 'copper_fox') {
+      skyGrad.addColorStop(0, '#2e6b5e');
+      skyGrad.addColorStop(0.55, '#7cb88c');
+      skyGrad.addColorStop(1, '#f7d894');
+    } else if (bossId === 'orchard_boar') {
+      skyGrad.addColorStop(0, '#5e3c6b');
+      skyGrad.addColorStop(0.55, '#c96f53');
+      skyGrad.addColorStop(1, '#ffd485');
+    } else {
+      skyGrad.addColorStop(0, '#4f92c9');
+      skyGrad.addColorStop(0.58, '#a8d6c2');
+      skyGrad.addColorStop(1, '#fae3ae');
+    }
     ctx.fillStyle = skyGrad;
     ctx.fillRect(-12, -12, width + 24, horizonY + 24);
 
@@ -475,7 +490,7 @@ export class BossArenaRenderer {
     // 4. Framing Pixel Trees on Left & Right Edges of the Clearing!
     const sway = reduced ? 0 : Math.sin(this.elapsed * 1.9) * 1.8;
     drawPixelTree(ctx, 26, horizonY + 24, 1.15, sway, true);
-    drawPixelTree(ctx, width - 24, horizonY + 28, 1.25, -sway * 0.85, false);
+    drawPixelTree(ctx, width - 24, horizonY + 28, 1.25, -sway * 0.85, bossId !== 'amber_marmot');
 
     // 5. Detailed Sunlit Clearing, Pebble Ring, Marmotte Burrow & Hoarded Golden Wheat Sheaves!
     const moundY = this.bossCy + this.bossSize * 0.34;
@@ -622,16 +637,20 @@ export class BossArenaRenderer {
     } else {
       const stiffness = 225;
       const damping = 15;
-      const ax = (1 - this.scaleX) * stiffness - this.velX * damping;
-      const ay = (1 - this.scaleY) * stiffness - this.velY * damping;
-      this.velX += ax * dt;
-      this.velY += ay * dt;
-      this.scaleX = Math.max(0.6, Math.min(1.5, this.scaleX + this.velX * dt));
-      this.scaleY = Math.max(0.6, Math.min(1.5, this.scaleY + this.velY * dt));
+      const springSteps = Math.max(1, Math.min(16, Math.ceil(dt / 0.016)));
+      const sdt = dt / springSteps;
+      for (let s = 0; s < springSteps; s++) {
+        const ax = (1 - this.scaleX) * stiffness - this.velX * damping;
+        const ay = (1 - this.scaleY) * stiffness - this.velY * damping;
+        this.velX = Math.max(-10, Math.min(10, this.velX + ax * sdt));
+        this.velY = Math.max(-10, Math.min(10, this.velY + ay * sdt));
+        this.scaleX = Math.max(0.62, Math.min(1.42, this.scaleX + this.velX * sdt));
+        this.scaleY = Math.max(0.62, Math.min(1.42, this.scaleY + this.velY * sdt));
 
-      const at = (0 - this.tilt) * 185 - this.tiltVel * 13;
-      this.tiltVel += at * dt;
-      this.tilt += this.tiltVel * dt;
+        const at = (0 - this.tilt) * 185 - this.tiltVel * 13;
+        this.tiltVel = Math.max(-9, Math.min(9, this.tiltVel + at * sdt));
+        this.tilt = Math.max(-0.45, Math.min(0.45, this.tilt + this.tiltVel * sdt));
+      }
 
       if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 6.5);
       if (this.hpBarFlash > 0) this.hpBarFlash = Math.max(0, this.hpBarFlash - dt * 5.2);
@@ -774,7 +793,7 @@ export class BossArenaRenderer {
     ctx.translate(this.shakeX, this.shakeY);
 
     // 1. Rich Neo-Pixel Art Clearing Scenery
-    this.drawScenery(ctx, width, height, snap.reducedMotion);
+    this.drawScenery(ctx, width, height, snap.reducedMotion, snap.bossId);
 
     // 2. Grounded Shadow (stays anchored on soil — NEVER tilts or flashes white!) + 48x48 Marmotte
     if (snap.phase !== 'victory' && this.fleeProgress < 0.98) {

@@ -8,6 +8,39 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 
 ## [Unreleased]
 
+### Ajouté
+- **Barre d’objets rapide en bas d’écran & Écran Statistiques** :
+  - Suppression du menu Besace : les 4 objets consommables sont directement accessibles en bas du champ (et en haut de l’arène Boss) sous forme d’icônes compactes.
+  - Nouvel écran **Stats** (`StatsScreen.tsx`) dans le menu *Divers*, affichant en temps réel tous les pourcentages et multiplicateurs débloqués (Dégâts, Critiques, Arrosage, Éclaboussure, Récolte, Géantes, XP, Combo, Abeille, Moulin, bilan global).
+- **La Ruche (Boss #4 — Le Corbeau Doré)** : remplace temporairement le Marché (décalé en Zone 2) pour introduire les **Abeilles à XP automatique permanente** (façon *Obelisk Miner*) :
+  - **Abeille Faucheuse** active dès l’ouverture de la Ruche : gagne +1 XP par action (actif & hors ligne) et monte automatiquement jusqu’au **Niv. 20** (dégâts 50 % → 202 %, cadence 2,4 s → 0,5 s, conservée au Prestige), sans consommer de Perles de Rosée.
+  - Les 3 anciennes lignes d’abeille de la Boutique de Rosée sont migrées dans la Ruche ; teaser de la future **Abeille Arroseuse** (post-Vague 10).
+- **Papillons de champ & compteur de vague chiffré** :
+  - Dès la Besace débloquée (Boss #3), chaque vague terminée a **45 % de chance** de faire apparaître un **Papillon** naturel sur le champ — un tap l’attrape et offre **+1 objet Tier 1** dans la Besace.
+  - Le rail de vagues (`WaveRail.tsx`) affiche désormais le compteur exact **`récoltes/quota`** (ex. `34/70`) au lieu d’une simple barre verte.
+  - Sauvegarde **v216** avec migration automatique des anciens niveaux d’abeille Boutique vers la Ruche.
+- **Boss #5 — Le Rat-Roi du Grenier & Le Moulin** :
+  - Nouveau Boss #5 (V.9, 4 600 PV) avec sprite pixel-art 32×32 dédié débloquant **Le Moulin**.
+  - **HUD de crafting animé** (`MillCraftStage.tsx` + `MillScreen.tsx`) : Meule à Grain rotative (**20 Blés → 1 Farine Dorée**) et Four du Moulin crépitant (**3 Farines → 1 Pain Doré**), également actifs en Mode Hors Ligne.
+  - **Améliorations permanentes du Moulin** (conservées au Prestige, tandis que Farine & Pain repartent à 0) : **Coup Critique** (0 % → 25 % en 10 niveaux, 100 % Farine, base ×2 dégâts sur champ & Boss), **Puissance Critique** (×2,0 → ×3,5 en 10 niveaux, 100 % Pain), et **Vitesse de Meule** (×1,0 → ×2,6 en 8 niveaux, 100 % Farine).
+  - Sauvegarde **v215** avec migration transparente.
+- **Marché — Contrats du Village** : 2 contrats actifs simultanés offrant **50 % de la valeur en Or** des récoltes livrées + **1 objet consommable Tier 1** (remplacés immédiatement après livraison, à côté de la vente directe à 100 % Or).
+- **Besace consommable & 4 objets Tier 1** (façon *Obelisk Miner*) : suppression de la recharge automatique au profit d’un stock consommable **conservé au Prestige** et **cumulable en durée** :
+  - **Lame Élargie** (15 s) : portée ×2,2 et dégâts de faux +50 %.
+  - **Sablier Solaire** (20 s) : vitesse de pousse naturelle et arrosage ×3.
+  - **Rosée d’Abondance** (25 s) : +25 % de chance de Culture Géante.
+  - **Nectar Royal** (30 s) : vitesse de l’Abeille ×2 et fenêtre de Combo ×2,5 (+50 % arrosage sans Abeille).
+  - Vaincre **Le Renard de Cuivre** (Boss #3) offre un pack de départ (`2× Lame Élargie` et `1× Sablier Solaire`).
+- **Mode Hors Ligne** : débloqué dès l’accès à la goutte de rosée (Boss #1 — La Marmotte d’Ambre) et déclenché à partir de **1 minute** d’absence (`OFFLINE_MIN_SECONDS = 60`, plafonné à 8 h).
+  - Empile automatiquement les **Perles de Rosée** dans la fiole jusqu’à sa capacité actuelle (1 à 5 charges via *Réserve de Rosée*).
+  - Simule l’**Abeille Butineuse** hors ligne (arrosage, récoltes Blé/Pommes, XP, montée de niveaux et progression des vagues) et fait mûrir les cultures naturellement.
+  - Nouvelle modale récapitulative **Mode Hors Ligne** (`OfflineModal.tsx`) avec récolte directe de la Rosée empilée ou retour au champ, et raccourcis de simulation hors ligne dans les outils Dev.
+
+### Modifié
+- **Nettoyage complet du champ** : les cases récoltées restent fauchées (`stubble`) tant que toutes les cases débloquées du champ n’ont pas été récoltées ; dès que la dernière tombe, tout le champ se replante d’un coup (empêche le camping sur une seule case).
+- **Équilibrage & réétalement V.1–V.10** : Boss #2 (Sanglier-Braise), Boss #3 (Renard de Cuivre) et Boss #4 (Corbeau Doré / Marché) réétalés sur V.6 / V.7 / V.8 ; *Lame Dorée* abaissée à Niv. 15 et *Récolte du Verger* à Niv. 20 (avec libellés explicites `Dégâts +…%` / `Récolte +…%`), coûts des cases supplémentaires (`extra_plot`) ramenés à `[4, 12, 32, 85]` Ambre, `prestige_damage` monté à +20 %/niv, `shop_damage` ajusté à +20 %/niv, et quotas/PV V.5–V.10 lissés.
+- **Sauvegarde v214** : migration transparente de `itemCharges` vers `itemStock` et initialisation des 2 Contrats du Marché.
+
 ---
 
 ## [0.2.0] - 2026-12-26

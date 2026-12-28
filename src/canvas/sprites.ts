@@ -12,7 +12,8 @@ export type SpriteId =
   | 'stubble'
   | 'windmill'
   | 'windmill_active'
-  | 'tree_terroir';
+  | 'tree_terroir'
+  | 'bee';
 
 function bakeStubble(): HTMLCanvasElement {
   const p = new PixelPainter(24);
@@ -34,6 +35,29 @@ function bakeStubble(): HTMLCanvasElement {
   return p.canvas;
 }
 
+function bakeBee(): HTMLCanvasElement {
+  const p = new PixelPainter(24, 24);
+  // Translucent fluttering wings
+  p.ellipse(9.5, 8.5, 3.2, 2.4, '#d9f2ff');
+  p.ellipse(9.2, 8.0, 2.0, 1.4, '#ffffff');
+  p.ellipse(14.5, 8.5, 3.2, 2.4, '#c7e8fa');
+  p.ellipse(14.2, 8.0, 2.0, 1.4, '#ffffff');
+  // Plump fuzzy bee body
+  p.ellipse(12, 13.5, 5.8, 4.2, '#e8a825');
+  p.ellipse(11.8, 12.6, 5.0, 3.0, '#ffd859');
+  p.ellipse(11.0, 11.4, 3.2, 1.4, '#fff4b8');
+  // Dark brown stripes
+  p.rect(9, 10, 2, 7, '#3b2414');
+  p.rect(13, 10, 2, 7, '#3b2414');
+  // Cute face & eyes (faces left)
+  p.px(7, 13, '#24140a');
+  p.px(7, 12, '#ffffff');
+  // Tiny stinger
+  p.rect(18, 13, 2, 1, '#3b2414');
+  p.outline('#2a170f');
+  return p.canvas;
+}
+
 const SPRITE_BAKERS: Record<SpriteId, () => HTMLCanvasElement> = {
   seed: bakeSeed,
   sprout: bakeSprout,
@@ -45,6 +69,7 @@ const SPRITE_BAKERS: Record<SpriteId, () => HTMLCanvasElement> = {
   windmill: () => bakeWindmill(false),
   windmill_active: () => bakeWindmill(true),
   tree_terroir: () => bakeMotherTree('terroir'),
+  bee: bakeBee,
 };
 
 const cache = new Map<SpriteId, HTMLCanvasElement>();

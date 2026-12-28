@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -15,11 +15,62 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
  */
 function devRefUploadPlugin(): Plugin {
   const refDir = resolve(process.cwd(), '.dev-refs');
+  const logDir = resolve(process.cwd(), '.dev-logs');
 
   return {
     name: 'dev-ref-upload',
     apply: 'serve',
     configureServer(server) {
+      server.middlewares.use('/__dev/list-logs', (_req, res) => {
+        try {
+          mkdirSync(logDir, { recursive: true });
+          const files = readdirSync(logDir)
+            .filter((f) => f.endsWith('.jsonl'))
+            .sort()
+            .reverse();
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ files }));
+        } catch {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ files: [] }));
+        }
+      });
+
+      server.middlewares.use('/__dev/log', (req, res) => {
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end('Method Not Allowed');
+          return;
+        }
+        const chunks: Buffer[] = [];
+        req.on('data', (chunk: Buffer) => chunks.push(chunk));
+        req.on('end', () => {
+          try {
+            const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as {
+              sessionId?: string;
+              entry?: Record<string, unknown>;
+            };
+            const safeSession = (body.sessionId ?? 'run')
+              .replace(/[^a-zA-Z0-9_-]/g, '_')
+              .slice(0, 64);
+            if (!body.entry || typeof body.entry !== 'object') {
+              res.statusCode = 400;
+              res.end(JSON.stringify({ ok: false }));
+              return;
+            }
+            mkdirSync(logDir, { recursive: true });
+            const filename = `${safeSession}.jsonl`;
+            const fullPath = join(logDir, filename);
+            appendFileSync(fullPath, `${JSON.stringify(body.entry)}\n`, 'utf8');
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ ok: true, filename }));
+          } catch {
+            res.statusCode = 500;
+            res.end(JSON.stringify({ ok: false }));
+          }
+        });
+      });
+
       server.middlewares.use('/__dev/list-refs', (_req, res) => {
         try {
           mkdirSync(refDir, { recursive: true });

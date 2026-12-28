@@ -1,16 +1,28 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
 import { haptics } from '../audio/haptics';
 import { sfx } from '../audio/sfx';
+import {
+  advanceRunLogSimTime,
+  logFieldEvents,
+  maybeLogPeriodicSnapshot,
+} from '../dev/runLogger';
 import { FieldRenderer } from '../canvas/FieldRenderer';
-import { interactPlot, stepSimulation } from '../engine/simulation';
-import type { FieldEvent, GameState } from '../engine/types';
+import {
+  catchButterfly,
+  interactPlot,
+  isItemActive,
+  stepSimulation,
+} from '../engine/simulation';
+import type { FieldEvent, GameState, MenuIconId } from '../engine/types';
 
 interface FieldCanvasProps {
   stateRef: MutableRefObject<GameState>;
   pendingEventsRef: MutableRefObject<FieldEvent[]>;
+  timeScaleRef?: MutableRefObject<number>;
   onHudPulse: () => void;
   onXpPulse: (leveledUp: boolean) => void;
   onSyncUi: () => void;
+  onOpenScreen?: (screen: MenuIconId) => void;
 }
 
 const HIT_COOLDOWN_MS = 195;
@@ -19,9 +31,11 @@ const WATER_COOLDOWN_MS = 145;
 export function FieldCanvas({
   stateRef,
   pendingEventsRef,
+  timeScaleRef,
   onHudPulse,
   onXpPulse,
   onSyncUi,
+  onOpenScreen,
 }: FieldCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rendererRef = useRef<FieldRenderer | null>(null);
@@ -30,12 +44,14 @@ export function FieldCanvas({
   const pointerIdRef = useRef<number | null>(null);
   const pointerPosRef = useRef<{ x: number; y: number } | null>(null);
   const lastSwipePosRef = useRef<{ x: number; y: number } | null>(null);
+  const landmarkTapRef = useRef<{ screen: MenuIconId; x: number; y: number } | null>(null);
   const swipeVelRef = useRef<{ dx: number; dy: number }>({ dx: 1, dy: 0 });
   const tileCooldownRef = useRef<Map<number, number>>(new Map());
+  const simTimeMsRef = useRef(0);
   const uiSyncAccRef = useRef(0);
 
-  const callbacksRef = useRef({ onHudPulse, onXpPulse, onSyncUi });
-  callbacksRef.current = { onHudPulse, onXpPulse, onSyncUi };
+  const callbacksRef = useRef({ onHudPulse, onXpPulse, onSyncUi, onOpenScreen });
+  callbacksRef.current = { onHudPulse, onXpPulse, onSyncUi, onOpenScreen };
 
   if (!rendererRef.current) {
     rendererRef.current = new FieldRenderer();
@@ -50,26 +66,33 @@ export function FieldCanvas({
     const state = stateRef.current;
     const sound = state.settings.soundEnabled;
     const vib = !state.settings.reducedMotion;
+    const timeScale = timeScaleRef ? Math.max(1, timeScaleRef.current) : 1;
+
+    logFieldEvents(events, state, timeScale);
 
     let sawReap = false;
     let sawLevelUp = false;
 
     for (const ev of events) {
       if (ev.kind === 'water') {
-        sfx.water(sound, ev.combo, ev.splash);
-        if (!ev.splash) haptics.tap(vib);
+        sfx.water(sound, ev.combo, ev.splash || ev.source === 'bee');
+        if (!ev.splash && ev.source !== 'bee') haptics.tap(vib);
       } else if (ev.kind === 'bloom') {
         sfx.bloom(sound, ev.combo, ev.crop === 'apple' || ev.giant);
         if (ev.crop === 'apple' || ev.giant) haptics.special(vib);
       } else if (ev.kind === 'hit') {
         sfx.hit(sound, ev.crit, ev.combo);
-        if (ev.crit) haptics.crit(vib);
-        else haptics.tap(vib);
+        if (ev.source !== 'bee') {
+          if (ev.crit) haptics.crit(vib);
+          else haptics.tap(vib);
+        }
       } else if (ev.kind === 'reap') {
         sawReap = true;
         sfx.reap(sound, ev.combo, ev.crop === 'apple' || ev.giant);
-        if (ev.giant) haptics.milestone(vib);
-        else if (ev.crop === 'apple') haptics.special(vib);
+        if (ev.source !== 'bee') {
+          if (ev.giant) haptics.milestone(vib);
+          else if (ev.crop === 'apple') haptics.special(vib);
+        }
       } else if (ev.kind === 'wave_unlock' || ev.kind === 'unlock_plots') {
         sfx.expand(sound);
         haptics.milestone(vib);
@@ -77,8 +100,13 @@ export function FieldCanvas({
         sawLevelUp = true;
         sfx.levelUp(sound);
         if (ev.level % 5 === 0) haptics.milestone(vib);
-      } else if (ev.kind === 'upgrade') {
+      } else if (ev.kind === 'upgrade' || ev.kind === 'shop_upgrade') {
         sfx.upgrade(sound);
+      } else if (ev.kind === 'pearl_ready') {
+        sfx.pearlReady(sound);
+      } else if (ev.kind === 'butterfly_catch' || ev.kind === 'bee_level_up') {
+        sfx.pearlClaim(sound);
+        haptics.milestone(vib);
       }
     }
 
@@ -99,15 +127,26 @@ export function FieldCanvas({
     const renderer = rendererRef.current;
     if (!renderer) return;
     const state = stateRef.current;
-    const now = performance.now();
+    const now = simTimeMsRef.current;
 
-    const touched = isMove
-      ? renderer.hitTestTiles(localX, localY, state)
-      : (() => {
-          const primary = renderer.hitTestPrimaryTile(localX, localY);
-          if (primary !== null && state.plots[primary]?.unlocked) return [primary];
-          return renderer.hitTestTiles(localX, localY, state);
-        })();
+    // Priority tap: catch field Butterfly for +1 Satchel item!
+    if (renderer.hitTestButterfly(localX, localY, state)) {
+      if (catchButterfly(state, pendingEventsRef.current)) {
+        flushEvents(pendingEventsRef.current, renderer, { x: localX, y: localY });
+        callbacksRef.current.onSyncUi();
+        return;
+      }
+    }
+
+    const wideActive = isItemActive(state, 'wide_scythe');
+    const touched =
+      isMove || wideActive
+        ? renderer.hitTestTiles(localX, localY, state)
+        : (() => {
+            const primary = renderer.hitTestPrimaryTile(localX, localY);
+            if (primary !== null && state.plots[primary]?.unlocked) return [primary];
+            return renderer.hitTestTiles(localX, localY, state);
+          })();
 
     let actedMode: 'water' | 'scythe' | null = null;
     let acted = false;
@@ -118,7 +157,7 @@ export function FieldCanvas({
       if (plot.stage === 'stubble') continue;
 
       const cd = plot.stage === 'mature' ? HIT_COOLDOWN_MS : WATER_COOLDOWN_MS;
-      const prevAt = tileCooldownRef.current.get(idx) ?? 0;
+      const prevAt = tileCooldownRef.current.get(idx) ?? -cd;
       if (now - prevAt < cd) continue;
 
       const mode: 'water' | 'scythe' = plot.stage === 'mature' ? 'scythe' : 'water';
@@ -169,19 +208,29 @@ export function FieldCanvas({
       lastTs = ts;
 
       const state = stateRef.current;
-      stepSimulation(state, dt, pendingEventsRef.current);
+      const timeScale = timeScaleRef ? Math.max(1, timeScaleRef.current) : 1;
+      // Sub-step virtual clock + simulation + hold-to-act together so x3/x10/x25
+      // truly accelerates growth, stubble, watering, reaping, Bee, and Pearls uniformly!
+      const totalSimDt = dt * timeScale;
+      advanceRunLogSimTime(totalSimDt);
+      const subSteps = Math.max(1, Math.min(30, Math.ceil(totalSimDt / 0.05)));
+      const stepDt = totalSimDt / subSteps;
+      const rect = draggingRef.current && pointerPosRef.current ? canvas.getBoundingClientRect() : null;
+      const holdX = rect && pointerPosRef.current ? pointerPosRef.current.x - rect.left : 0;
+      const holdY = rect && pointerPosRef.current ? pointerPosRef.current.y - rect.top : 0;
 
-      // Hold-to-water / hold-to-reap smoothly while thumb rests on a plot
-      if (draggingRef.current && pointerPosRef.current) {
-        const rect = canvas.getBoundingClientRect();
-        const lx = pointerPosRef.current.x - rect.left;
-        const ly = pointerPosRef.current.y - rect.top;
-        applyThumbAt(lx, ly, swipeVelRef.current.dx, swipeVelRef.current.dy, false);
+      for (let s = 0; s < subSteps; s++) {
+        simTimeMsRef.current += stepDt * 1000;
+        stepSimulation(state, stepDt, pendingEventsRef.current);
+        if (rect) {
+          applyThumbAt(holdX, holdY, swipeVelRef.current.dx, swipeVelRef.current.dy, false);
+        }
       }
 
       if (pendingEventsRef.current.length > 0) {
         flushEvents(pendingEventsRef.current, renderer);
       }
+      maybeLogPeriodicSnapshot(state, timeScale);
 
       uiSyncAccRef.current += dt;
       if (uiSyncAccRef.current >= 0.14) {
@@ -201,7 +250,14 @@ export function FieldCanvas({
         }
         ctx.setTransform(canvas.width / cssW, 0, 0, canvas.height / cssH, 0, 0);
         try {
-          renderer.render(ctx, cssW, cssH, state, dt);
+          renderer.render(
+            ctx,
+            cssW,
+            cssH,
+            state,
+            dt * Math.min(timeScale, 4),
+            rect ? { x: holdX, y: holdY } : null,
+          );
         } finally {
           ctx.setTransform(1, 0, 0, 1, 0, 0);
         }
@@ -212,7 +268,7 @@ export function FieldCanvas({
 
     rafId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId);
-  }, [stateRef, pendingEventsRef]);
+  }, [stateRef, pendingEventsRef, timeScaleRef]);
 
   const handleSwipeMove = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
@@ -253,6 +309,7 @@ export function FieldCanvas({
     pointerIdRef.current = null;
     pointerPosRef.current = null;
     lastSwipePosRef.current = null;
+    landmarkTapRef.current = null;
   };
 
   const showHint = stateRef.current.totalReaped < 4;
@@ -274,19 +331,41 @@ export function FieldCanvas({
           const lx = e.clientX - rect.left;
           const ly = e.clientY - rect.top;
           lastSwipePosRef.current = { x: lx, y: ly };
+          const renderer = rendererRef.current;
+          const lm =
+            renderer && renderer.hitTestPrimaryTile(lx, ly) === null
+              ? renderer.hitTestLandmark(lx, ly, stateRef.current)
+              : null;
+          landmarkTapRef.current = lm ? { screen: lm, x: lx, y: ly } : null;
           try {
             e.currentTarget.setPointerCapture(e.pointerId);
           } catch {
             // Ignore synthetic events
           }
-          applyThumbAt(lx, ly, swipeVelRef.current.dx, swipeVelRef.current.dy, false);
+          if (!lm) {
+            applyThumbAt(lx, ly, swipeVelRef.current.dx, swipeVelRef.current.dy, false);
+          }
         }}
         onPointerMove={(e) => {
           if (!draggingRef.current || pointerIdRef.current !== e.pointerId) return;
           pointerPosRef.current = { x: e.clientX, y: e.clientY };
+          if (landmarkTapRef.current) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const dist = Math.hypot(
+              e.clientX - rect.left - landmarkTapRef.current.x,
+              e.clientY - rect.top - landmarkTapRef.current.y,
+            );
+            if (dist > 12) landmarkTapRef.current = null;
+          }
           handleSwipeMove(e.clientX, e.clientY);
         }}
-        onPointerUp={(e) => resetPointer(e.pointerId)}
+        onPointerUp={(e) => {
+          const tap = landmarkTapRef.current;
+          resetPointer(e.pointerId);
+          if (tap && callbacksRef.current.onOpenScreen) {
+            callbacksRef.current.onOpenScreen(tap.screen);
+          }
+        }}
         onPointerCancel={(e) => resetPointer(e.pointerId)}
       />
 

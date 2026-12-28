@@ -1,23 +1,26 @@
 import { useState } from 'react';
-import { HelpCircle, Lock, RotateCcw, Sparkles, Swords } from 'lucide-react';
+import { Lock, RotateCcw, Sparkles, Swords } from 'lucide-react';
 import { getAmberIconUrl, getPrestigeUpgradeIconUrl } from '../canvas/menuIcons';
 import { PRESTIGE_TIER_1_ORDER, PRESTIGE_UPGRADES } from '../engine/config';
 import { formatNumber } from '../engine/format';
 import {
   canPrestige,
+  getComboStepBonusPctAtLevel,
   getPendingAmberBreakdown,
   getPrestigeBulkQuote,
-  getPrestigeCritChanceAtLevel,
   getPrestigeDamageBonusPct,
   getPrestigeGiantChanceAtLevel,
   getPrestigeSplashRatioAtLevel,
   getPrestigeWaterBonusPct,
   getPrestigeXpBonusPct,
+  isBossUnlocked,
   isPrestigeUnlocked,
+  isPrestigeUpgradeUnlocked,
 } from '../engine/simulation';
-import type { BuyMode, GameState, PrestigeUpgradeId } from '../engine/types';
+import type { BossId, BuyMode, GameState, PrestigeUpgradeId } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
 import { useHoldRepeat } from './hooks/useHoldRepeat';
+import { InfoToggle } from './shared/InfoToggle';
 import { UpgradeRow } from './shared/UpgradeRow';
 
 interface PrestigeScreenProps {
@@ -27,7 +30,7 @@ interface PrestigeScreenProps {
   onChangeBuyMode: (mode: BuyMode) => void;
   onPerformPrestige: () => void;
   onBuyPrestigeUpgrade: (id: PrestigeUpgradeId, mode: BuyMode) => void;
-  onGoToBoss: () => void;
+  onGoToBoss: (bossId: BossId) => void;
 }
 
 function formatStatDecimal(n: number): string {
@@ -45,6 +48,14 @@ function getPrestigeTransition(
         cur: `${1 + lvl}`,
         next: targetLvl === null ? null : `${1 + targetLvl}`,
       };
+    case 'prestige_combo': {
+      const curPct = getComboStepBonusPctAtLevel(lvl);
+      const nextPct = targetLvl === null ? null : getComboStepBonusPctAtLevel(targetLvl);
+      return {
+        cur: curPct <= 0 ? 'Inactif' : `+${curPct}%/combo`,
+        next: nextPct === null ? null : `+${nextPct}%/combo`,
+      };
+    }
     case 'prestige_damage':
       return {
         cur: `+${getPrestigeDamageBonusPct(lvl)}%`,
@@ -55,17 +66,6 @@ function getPrestigeTransition(
         cur: `+${getPrestigeWaterBonusPct(lvl)}%`,
         next: targetLvl === null ? null : `+${getPrestigeWaterBonusPct(targetLvl)}%`,
       };
-    case 'prestige_crit': {
-      const curPct = Number((getPrestigeCritChanceAtLevel(lvl) * 100).toFixed(1));
-      const nextPct =
-        targetLvl === null
-          ? null
-          : Number((getPrestigeCritChanceAtLevel(targetLvl) * 100).toFixed(1));
-      return {
-        cur: `+${formatStatDecimal(curPct)}%`,
-        next: nextPct === null ? null : `+${formatStatDecimal(nextPct)}%`,
-      };
-    }
     case 'prestige_splash':
       return {
         cur: `+${Math.round(getPrestigeSplashRatioAtLevel(lvl) * 100)}%`,
@@ -107,6 +107,7 @@ export function PrestigeScreen({
   const hold = useHoldRepeat();
 
   const unlocked = isPrestigeUnlocked(state);
+  const boarUnlocked = isBossUnlocked(state, 'orchard_boar');
   const breakdown = getPendingAmberBreakdown(state);
   const pendingAmber = breakdown.total;
   const readyToPrestige = canPrestige(state);
@@ -117,31 +118,34 @@ export function PrestigeScreen({
       <div className="space-y-3 pt-1 pb-4">
         <div className="ui-card p-4 text-center space-y-3">
           <div className="ui-well w-14 h-14 mx-auto flex items-center justify-center">
-            <img src={amberIcon} alt="" aria-hidden="true" className="w-9 h-9 pixelated opacity-80" />
+            <img
+              src={amberIcon}
+              alt=""
+              aria-hidden="true"
+              className="w-9 h-9 pixelated opacity-80"
+            />
           </div>
 
           <div className="space-y-1">
-            <h3 className="text-base font-black text-[var(--ui-text-main)]">
-              Sanctuaire d’Ambre scellé
-            </h3>
-            <p className="text-xs font-bold text-[var(--ui-text-sub)] leading-relaxed">
-              Vaincs <span className="font-black text-[#c97412]">La Marmotte d’Ambre</span> (médaillon
-              Boss en haut à droite) pour ouvrir le Sanctuaire et le Palier 1.
-            </p>
+            <h3 className="text-sm font-black text-[var(--ui-text-main)]">Prestige</h3>
+            <div className="inline-flex items-center gap-1 text-xs font-black text-[#e69d1e]">
+              <Lock className="w-3.5 h-3.5" />
+              <span>Boss #2 · Sanglier-Braise</span>
+            </div>
           </div>
 
-          <div className="ui-well px-3 py-2 flex items-center justify-center gap-2 text-xs font-black text-[var(--ui-text-main)]">
-            <img src={amberIcon} alt="" aria-hidden="true" className="w-5 h-5 pixelated" />
-            <span>Cumulée depuis la Vague 1 : +{formatNumber(pendingAmber)} Ambre</span>
+          <div className="ui-well px-3 py-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-black text-[var(--ui-text-main)] tabular-nums">
+            <img src={amberIcon} alt="" aria-hidden="true" className="w-4 h-4 pixelated" />
+            <span>+{formatNumber(pendingAmber)}</span>
           </div>
 
           <button
             type="button"
-            onClick={onGoToBoss}
-            className="ui-btn ui-btn-danger w-full min-h-[46px] text-xs flex items-center justify-center gap-1.5"
+            onClick={() => onGoToBoss(boarUnlocked ? 'orchard_boar' : 'amber_marmot')}
+            className="ui-btn ui-btn-danger w-full min-h-[42px] text-xs flex items-center justify-center gap-1.5"
           >
             <Swords className="w-4 h-4" />
-            <span>Affronter la Marmotte d’Ambre</span>
+            <span>Affronter</span>
           </button>
         </div>
       </div>
@@ -168,19 +172,15 @@ export function PrestigeScreen({
           </div>
 
           <div className="text-right">
-            <div className="inline-flex items-center justify-end gap-1 text-[10px] font-black uppercase tracking-wider text-[var(--ui-text-sub)]">
-              <span>En attente (V.{state.maxWaveUnlocked})</span>
-              <button
-                type="button"
-                onClick={() => setShowHelp((v) => !v)}
-                aria-expanded={showHelp}
-                aria-label="Comment calculer le gain d’Ambre"
-                className="w-6 h-6 -mr-1 inline-flex items-center justify-center rounded text-[#d68c1c] hover:brightness-110 active:scale-90 transition"
-              >
-                <HelpCircle className="w-4 h-4" />
-              </button>
+            <div className="inline-flex items-center justify-end gap-1.5 text-[10px] font-black uppercase tracking-wider text-[var(--ui-text-sub)]">
+              <span>En attente</span>
+              <InfoToggle
+                open={showHelp}
+                onToggle={() => setShowHelp((v) => !v)}
+                label="Calcul du gain d’Ambre"
+              />
             </div>
-            <div className="text-base font-black tabular-nums text-[var(--ui-text-gain)] leading-none">
+            <div className="text-base font-black tabular-nums text-[var(--ui-text-gain)] leading-none mt-0.5">
               +{formatNumber(pendingAmber)}
             </div>
           </div>
@@ -220,9 +220,7 @@ export function PrestigeScreen({
           >
             <Sparkles className="w-4 h-4" />
             <span>
-              {readyToPrestige
-                ? `Récolter l’Ambre (+${formatNumber(pendingAmber)})`
-                : 'Récolte encore pour gagner +1 Ambre'}
+              {readyToPrestige ? `Prestige (+${formatNumber(pendingAmber)})` : '+0 Ambre'}
             </span>
           </button>
         ) : (
@@ -235,11 +233,11 @@ export function PrestigeScreen({
               ?
               <br />
               <span className="text-[var(--ui-text-short)]">
-                Reset : Blé, Pommes, Établi, Niveau, Vague.
+                Reset : Blé, Pommes, Or, Établi, Niveau, Vague.
               </span>
               <br />
               <span className="text-[var(--ui-text-gain)]">
-                Conservé : Ambre, Cases, Prestige &amp; Boss.
+                Conservé : Ambre, Perles, Cases, Prestige, Boutique, Besace, Marché &amp; Boss.
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -274,9 +272,9 @@ export function PrestigeScreen({
         <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
       </div>
 
-      {/* 5 Focused Tier 1 Upgrades (D3 mastery bars) */}
+      {/* Tier 1 Upgrades (Combo unlocks automatically right after unlocking a 2nd plot!) */}
       <div className="space-y-2">
-        {PRESTIGE_TIER_1_ORDER.map((id) => {
+        {PRESTIGE_TIER_1_ORDER.filter((id) => isPrestigeUpgradeUnlocked(state, id)).map((id) => {
           const cfg = PRESTIGE_UPGRADES[id];
           const lvl = state.prestigeUpgrades[id];
           const quote = getPrestigeBulkQuote(state, id, buyMode);
@@ -313,7 +311,7 @@ export function PrestigeScreen({
       <div className="ui-card px-3 py-2 text-[11px] font-bold text-[var(--ui-text-sub)] flex items-center justify-between gap-2 opacity-85">
         <span className="inline-flex items-center gap-1.5">
           <Lock className="w-3.5 h-3.5 text-[#d68c1c]" />
-          <span>Palier 2 — Critique &amp; Éclaboussure</span>
+          <span>Palier 2 — Éclaboussure</span>
         </span>
         <span className="text-[10px] font-black uppercase text-[#d68c1c]">Verrouillé</span>
       </div>

@@ -1,14 +1,40 @@
 import { GRID_SIZE, getWaveConfig } from '../engine/config';
-import { getScytheSweepRadiusPx } from '../engine/simulation';
-import type { FieldEvent, GameState, PlotState } from '../engine/types';
+import {
+  getScytheSweepRadiusPx,
+  hasAnyMarketAction,
+  hasAnyMillAction,
+  hasAnyPrestigeAction,
+  isBeeActive,
+  isHiveUnlocked,
+  isItemActive,
+  isMarketUnlocked,
+  isMillUnlocked,
+  isPrestigeUnlocked,
+} from '../engine/simulation';
+import type { FieldEvent, GameState, MenuIconId, PlotState } from '../engine/types';
 import { PastoralBackdrop, type FieldLayout } from './backdrop';
 import { TactileEffects } from './effects';
 import { getFlashSprite, getSprite, type SpriteId } from './sprites';
+
+interface BeePollenDot {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  color: string;
+}
 
 export class FieldRenderer {
   private readonly backdrop = new PastoralBackdrop();
   private readonly effects = new TactileEffects();
   private elapsed = 0;
+  private beePos: { x: number; y: number } | null = null;
+  private beeFacing: 1 | -1 = 1;
+  private beeDip = 0;
+  private beePollen: BeePollenDot[] = [];
+  private beePollenAcc = 0;
 
   private layout: FieldLayout = {
     width: 0,
@@ -46,6 +72,46 @@ export class FieldRenderer {
     reduced: boolean,
     pointerPos: { x: number; y: number } | null = null,
   ): void {
+    for (const ev of events) {
+      if (ev.kind === 'butterfly_catch' && !reduced) {
+        const bx = ev.x * this.layout.width;
+        const by = ev.y * this.layout.height;
+        for (let i = 0; i < 10; i++) {
+          const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
+          const spd = 30 + Math.random() * 35;
+          this.beePollen.push({
+            x: bx,
+            y: by,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 16,
+            life: 0.55,
+            maxLife: 0.55,
+            color: i % 2 === 0 ? '#a8ecff' : '#fff8e3',
+          });
+        }
+      } else if (ev.kind === 'bee_act') {
+        this.beeDip = 1;
+        if (!reduced) {
+          const { cx, cy } = this.getTileCenter(ev.tileIndex);
+          for (let i = 0; i < 5; i++) {
+            const ang = (Math.PI * 2 * i) / 5 + Math.random() * 0.6;
+            const spd = 22 + Math.random() * 26;
+            this.beePollen.push({
+              x: cx + (Math.random() - 0.5) * 8,
+              y: cy - this.layout.tileSize * 0.2,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 12,
+              life: 0.42,
+              maxLife: 0.42,
+              color: ev.mode === 'water' ? '#9ef4ff' : '#ffe36e',
+            });
+          }
+          if (this.beePollen.length > 28) {
+            this.beePollen.splice(0, this.beePollen.length - 28);
+          }
+        }
+      }
+    }
     this.effects.pushEvents(
       events,
       (idx) => this.getTileCenter(idx),
@@ -68,6 +134,101 @@ export class FieldRenderer {
    * Returns all unlocked tile indices touched by a thumb point (or sweep segment)
    * using the player's current scythe/water feel radius so fast 1-thumb sweeps never miss!
    */
+  public hitTestButterfly(localX: number, localY: number, state: GameState): boolean {
+    const b = state.butterfly;
+    if (!b || !b.active || this.layout.width <= 0 || this.layout.height <= 0) return false;
+    const bx = b.x * this.layout.width;
+    const by = b.y * this.layout.height;
+    const dx = localX - bx;
+    const dy = localY - by;
+    return dx * dx + dy * dy <= 32 * 32;
+  }
+
+  public hitTestLandmark(localX: number, localY: number, state: GameState): MenuIconId | null {
+    const landmarks = this.getLandmarks(state);
+    for (const lm of landmarks) {
+      if (
+        localX >= lm.x - 4 &&
+        localX <= lm.x + lm.w + 4 &&
+        localY >= lm.y - 4 &&
+        localY <= lm.y + lm.h + 4
+      ) {
+        return lm.screen;
+      }
+    }
+    return null;
+  }
+
+  private getLandmarks(
+    state: GameState,
+  ): Array<{ screen: MenuIconId; x: number; y: number; w: number; h: number; badge: boolean }> {
+    const { width, height, fenceX, fenceY, fenceW, fenceH } = this.layout;
+    if (width <= 0 || height <= 0) return [];
+    const list: Array<{
+      screen: MenuIconId;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      badge: boolean;
+    }> = [];
+
+    // 1. Windmill (top-right — already in scenic backdrop, always tappable!)
+    const millSize = 66;
+    const millX = Math.min(width - millSize - 4, fenceX + fenceW - millSize + 10);
+    const millY = Math.max(2, fenceY - 58);
+    list.push({
+      screen: 'mill',
+      x: millX,
+      y: millY,
+      w: millSize,
+      h: millSize,
+      badge: isMillUnlocked(state) && hasAnyMillAction(state),
+    });
+
+    // 2. Straw Beehive (top-left beside Mother Tree, appears once Hive unlocked)
+    if (isHiveUnlocked(state)) {
+      const treeX = Math.max(4, fenceX - 10);
+      const treeY = Math.max(4, fenceY - 56);
+      list.push({
+        screen: 'hive',
+        x: treeX + 46,
+        y: treeY + 34,
+        w: 28,
+        h: 30,
+        badge: false,
+      });
+    }
+
+    const southY = Math.min(height - 52, fenceY + fenceH + 6);
+
+    // 3. Village Market Stall (bottom-left of footpath, appears once Market unlocked)
+    if (isMarketUnlocked(state)) {
+      list.push({
+        screen: 'market',
+        x: Math.max(10, fenceX + 2),
+        y: southY,
+        w: 40,
+        h: 34,
+        badge: hasAnyMarketAction(state),
+      });
+    }
+
+    // 4. Amber Obelisk Stone (bottom-right of footpath, appears once Prestige unlocked)
+    if (isPrestigeUnlocked(state)) {
+      list.push({
+        screen: 'prestige',
+        x: Math.min(width - 46, fenceX + fenceW - 38),
+        y: southY - 2,
+        w: 32,
+        h: 36,
+        badge: hasAnyPrestigeAction(state),
+      });
+    }
+
+    return list;
+  }
+
   public hitTestTiles(localX: number, localY: number, state: GameState): number[] {
     const { gridX, gridY, tileSize, stride } = this.layout;
     const hitRadius = getScytheSweepRadiusPx(state, tileSize);
@@ -146,6 +307,7 @@ export class FieldRenderer {
     height: number,
     state: GameState,
     dt: number,
+    activePointer: { x: number; y: number } | null = null,
   ): void {
     if (width < 20 || height < 20) return;
 
@@ -177,13 +339,288 @@ export class FieldRenderer {
       wCfg.isGate,
     );
 
+    // 1.5. Interactive Scenic Landmarks (Hive, Market Stall, Amber Stone + action dots)
+    this.drawInteractiveLandmarks(ctx, state, reduced);
+
     // 2. Living 5x5 Plot Grid
     for (let i = 0; i < state.plots.length; i++) {
       this.drawPlot(ctx, state.plots[i], i, reduced);
     }
 
+    // 2.5. Idle Companion: Hive Bee flying cleanly from plot to plot
+    this.updateAndDrawBee(ctx, state, dt, reduced);
+
+    // 2.6. Normal Field Butterfly (tap to catch +1 Satchel item!)
+    this.drawButterfly(ctx, state, reduced);
+
+    // 2.75. Active Item Visual: Glowing Wide-Scythe Sweep Range Halo!
+    if (isItemActive(state, 'wide_scythe')) {
+      const auraPos = activePointer ?? {
+        x: this.layout.gridX + this.layout.gridTotal / 2,
+        y: this.layout.gridY + this.layout.gridTotal / 2,
+      };
+      const r = getScytheSweepRadiusPx(state, this.layout.tileSize);
+      const pulse = reduced ? 1 : 0.94 + Math.sin(this.elapsed * 9) * 0.06;
+      const drawR = r * pulse;
+      ctx.save();
+      ctx.fillStyle = activePointer ? 'rgba(255, 224, 102, 0.14)' : 'rgba(255, 224, 102, 0.06)';
+      ctx.beginPath();
+      ctx.arc(auraPos.x, auraPos.y, drawR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = activePointer ? 'rgba(255, 234, 128, 0.85)' : 'rgba(255, 224, 102, 0.42)';
+      ctx.lineWidth = activePointer ? 2.5 : 1.8;
+      ctx.setLineDash([7, 5]);
+      ctx.lineDashOffset = reduced ? 0 : -this.elapsed * 28;
+      ctx.beginPath();
+      ctx.arc(auraPos.x, auraPos.y, drawR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // 3. Foreground Juicy VFX (ripples, splash arcs, scythe arcs, trails, particles, orbs, numbers)
     this.effects.renderForeground(ctx);
+
+    ctx.restore();
+  }
+
+  private drawInteractiveLandmarks(
+    ctx: CanvasRenderingContext2D,
+    state: GameState,
+    reduced: boolean,
+  ): void {
+    const landmarks = this.getLandmarks(state);
+    const bob = reduced ? 0 : Math.round(Math.sin(this.elapsed * 4.5) * 1.5);
+
+    for (const lm of landmarks) {
+      if (lm.screen === 'hive') {
+        const x = Math.round(lm.x);
+        const y = Math.round(lm.y);
+        // Ground shadow
+        ctx.fillStyle = 'rgba(20, 12, 6, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(x + 14, y + 27, 11, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Wooden trestle legs
+        ctx.fillStyle = '#4f2f18';
+        ctx.fillRect(x + 6, y + 21, 3, 6);
+        ctx.fillRect(x + 19, y + 21, 3, 6);
+        ctx.fillStyle = '#7a4b26';
+        ctx.fillRect(x + 4, y + 19, 20, 3);
+        // Straw skep hive dome
+        ctx.fillStyle = '#24140a';
+        ctx.fillRect(x + 7, y + 4, 14, 16);
+        ctx.fillRect(x + 5, y + 8, 18, 12);
+        ctx.fillStyle = '#e0a938';
+        ctx.fillRect(x + 8, y + 5, 12, 14);
+        ctx.fillRect(x + 6, y + 9, 16, 10);
+        // Straw coil bands
+        ctx.fillStyle = '#b57b1b';
+        ctx.fillRect(x + 6, y + 11, 16, 1.5);
+        ctx.fillRect(x + 6, y + 15, 16, 1.5);
+        ctx.fillStyle = '#ffdf78';
+        ctx.fillRect(x + 8, y + 6, 8, 2);
+        // Entrance hole
+        ctx.fillStyle = '#24140a';
+        ctx.fillRect(x + 12, y + 14, 4, 5);
+      } else if (lm.screen === 'market') {
+        const x = Math.round(lm.x);
+        const y = Math.round(lm.y);
+        // Ground shadow
+        ctx.fillStyle = 'rgba(20, 12, 6, 0.25)';
+        ctx.fillRect(x + 2, y + 30, 36, 4);
+        // Wooden counter & posts
+        ctx.fillStyle = '#24140a';
+        ctx.fillRect(x + 3, y + 10, 34, 21);
+        ctx.fillStyle = '#7d4d27';
+        ctx.fillRect(x + 5, y + 20, 30, 10);
+        ctx.fillStyle = '#a86b38';
+        ctx.fillRect(x + 5, y + 20, 30, 3);
+        ctx.fillStyle = '#5c361a';
+        ctx.fillRect(x + 5, y + 10, 3, 20);
+        ctx.fillRect(x + 32, y + 10, 3, 20);
+        // Little wheat & apple crates on counter
+        ctx.fillStyle = '#f2c84b';
+        ctx.fillRect(x + 10, y + 16, 7, 4);
+        ctx.fillStyle = '#d94538';
+        ctx.fillRect(x + 21, y + 16, 7, 4);
+        // Striped red & cream awning
+        ctx.fillStyle = '#24140a';
+        ctx.fillRect(x + 1, y + 2, 38, 10);
+        for (let s = 0; s < 6; s++) {
+          ctx.fillStyle = s % 2 === 0 ? '#c43729' : '#f5ebd6';
+          ctx.fillRect(x + 2 + s * 6, y + 3, 6, 8);
+        }
+      } else if (lm.screen === 'prestige') {
+        const x = Math.round(lm.x);
+        const y = Math.round(lm.y);
+        // Warm amber ground aura when ready
+        if (lm.badge) {
+          ctx.fillStyle = 'rgba(245, 185, 55, 0.28)';
+          ctx.beginPath();
+          ctx.ellipse(x + 16, y + 31, 16, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Stone plinth
+        ctx.fillStyle = '#24140a';
+        ctx.fillRect(x + 5, y + 25, 22, 9);
+        ctx.fillStyle = '#736558';
+        ctx.fillRect(x + 6, y + 26, 20, 7);
+        ctx.fillStyle = '#99897a';
+        ctx.fillRect(x + 6, y + 26, 20, 2);
+        // Carved Amber Obelisk monolith
+        ctx.fillStyle = '#24140a';
+        ctx.fillRect(x + 9, y + 4, 14, 22);
+        ctx.fillRect(x + 12, y + 1, 8, 4);
+        ctx.fillStyle = '#c47112';
+        ctx.fillRect(x + 10, y + 5, 12, 20);
+        ctx.fillStyle = '#f2b233';
+        ctx.fillRect(x + 11, y + 5, 6, 18);
+        ctx.fillStyle = '#fff0a8';
+        ctx.fillRect(x + 14, y + 8, 3, 9);
+      }
+
+      // Crisp bobbing green action dot when something is ready at this landmark!
+      if (lm.badge) {
+        const dotX = Math.round(lm.x + lm.w - 6);
+        const dotY = Math.round(lm.y + 4 + bob);
+        ctx.fillStyle = '#1a0d06';
+        ctx.fillRect(dotX - 4, dotY - 4, 9, 9);
+        ctx.fillStyle = '#5bd446';
+        ctx.fillRect(dotX - 3, dotY - 3, 7, 7);
+        ctx.fillStyle = '#d4ffbf';
+        ctx.fillRect(dotX - 2, dotY - 2, 2, 2);
+      }
+    }
+  }
+
+  private drawButterfly(
+    ctx: CanvasRenderingContext2D,
+    state: GameState,
+    reduced: boolean,
+  ): void {
+    const b = state.butterfly;
+    if (!b || !b.active || this.layout.width <= 0 || this.layout.height <= 0) return;
+
+    const x = Math.round(b.x * this.layout.width);
+    const y = Math.round(b.y * this.layout.height);
+    const flap = reduced ? 0.85 : 0.35 + Math.abs(Math.sin(this.elapsed * 14)) * 0.65;
+    const wingW = Math.max(3, Math.round(8 * flap));
+    const fade = b.timeLeft < 1.5 ? Math.max(0.25, b.timeLeft / 1.5) : 1;
+
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.translate(x, y);
+
+    // Soft ground shadow
+    ctx.fillStyle = 'rgba(20, 12, 6, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 13, 6, 2.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Luminous pastel cyan-gold pixel wings
+    ctx.fillStyle = '#5cd9ff';
+    ctx.fillRect(-wingW - 1, -5, wingW, 6);
+    ctx.fillRect(2, -5, wingW, 6);
+    ctx.fillStyle = '#c8f6ff';
+    ctx.fillRect(-wingW, -4, Math.max(2, wingW - 2), 3);
+    ctx.fillRect(3, -4, Math.max(2, wingW - 2), 3);
+    ctx.fillStyle = '#ffe680';
+    ctx.fillRect(-wingW + 1, 1, Math.max(2, wingW - 2), 3);
+    ctx.fillRect(2, 1, Math.max(2, wingW - 2), 3);
+
+    // Crisp body & antennae
+    ctx.fillStyle = '#261409';
+    ctx.fillRect(-1, -4, 3, 9);
+    ctx.fillRect(-3, -6, 1, 2);
+    ctx.fillRect(3, -6, 1, 2);
+
+    ctx.restore();
+  }
+
+  private updateAndDrawBee(
+    ctx: CanvasRenderingContext2D,
+    state: GameState,
+    dt: number,
+    reduced: boolean,
+  ): void {
+    // Update & render pollen dots even if bee briefly pauses
+    for (let i = this.beePollen.length - 1; i >= 0; i--) {
+      const p = this.beePollen[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        this.beePollen.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      const a = Math.max(0, Math.min(1, p.life / p.maxLife));
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), 2.5, 2.5);
+      ctx.restore();
+    }
+
+    if (!isBeeActive(state)) {
+      this.beePos = null;
+      return;
+    }
+
+    const targetIdx = state.beeTargetTile ?? 12;
+    const target = this.getTileCenter(targetIdx);
+    const goalX = target.cx;
+    const goalY = target.cy - this.layout.tileSize * 0.28;
+
+    if (!this.beePos) {
+      this.beePos = { x: goalX, y: goalY };
+    } else {
+      const dx = goalX - this.beePos.x;
+      const dy = goalY - this.beePos.y;
+      if (Math.abs(dx) > 2) this.beeFacing = dx >= 0 ? 1 : -1;
+      const lerp = Math.min(1, dt * 6.5);
+      this.beePos.x += dx * lerp;
+      this.beePos.y += dy * lerp;
+    }
+
+    if (this.beeDip > 0) {
+      this.beeDip = Math.max(0, this.beeDip - dt * 4.5);
+    }
+
+    if (!reduced) {
+      this.beePollenAcc += dt;
+      if (this.beePollenAcc >= 0.18) {
+        this.beePollenAcc = 0;
+        this.beePollen.push({
+          x: this.beePos.x - this.beeFacing * 5,
+          y: this.beePos.y + 2,
+          vx: -this.beeFacing * 8 + (Math.random() - 0.5) * 8,
+          vy: 6 + Math.random() * 6,
+          life: 0.45,
+          maxLife: 0.45,
+          color: '#ffe57f',
+        });
+      }
+    }
+
+    const hover = reduced ? 0 : Math.sin(this.elapsed * 9) * 3;
+    const dipY = this.beeDip * 6;
+    const bx = Math.round(this.beePos.x);
+    const by = Math.round(this.beePos.y + hover + dipY);
+    const beeSprite = getSprite('bee');
+    const size = Math.max(22, Math.round(this.layout.tileSize * 0.56));
+
+    ctx.save();
+    ctx.translate(bx, by);
+    // Sprite faces left by default -> flip when moving right
+    ctx.scale(-this.beeFacing, 1);
+
+    // Soft ground shadow
+    ctx.fillStyle = 'rgba(20, 12, 6, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(0, Math.round(size * 0.55 - hover * 0.4), 7, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.drawImage(beeSprite, -size / 2, -size / 2, size, size);
 
     ctx.restore();
   }

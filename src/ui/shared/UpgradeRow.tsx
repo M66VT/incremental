@@ -3,8 +3,11 @@ import { formatNumber } from '../../engine/format';
 
 interface UpgradeRowProps {
   name: string;
+  subtitle?: string;
   iconUrl: string;
   costIconUrl: string;
+  secondaryCost?: number;
+  secondaryCostIconUrl?: string;
   level: number;
   maxLevel: number;
   curStat: string;
@@ -15,7 +18,7 @@ interface UpgradeRowProps {
   maxed: boolean;
   lockedLevel?: number;
   popped: boolean;
-  variant: 'bench' | 'prestige';
+  variant: 'bench' | 'prestige' | 'shop';
   onHoldStart: () => void;
   onHoldStop: () => void;
   onKeyboardBuy: () => void;
@@ -27,8 +30,11 @@ interface UpgradeRowProps {
  */
 export function UpgradeRow({
   name,
+  subtitle,
   iconUrl,
   costIconUrl,
+  secondaryCost = 0,
+  secondaryCostIconUrl,
   level,
   maxLevel,
   curStat,
@@ -45,59 +51,71 @@ export function UpgradeRow({
   onKeyboardBuy,
 }: UpgradeRowProps) {
   const unlocked = lockedLevel === undefined;
-  const buyTone = variant === 'prestige' ? 'ui-btn-amber' : 'ui-btn-buy';
+  const hasSecondaryCost = secondaryCost > 0 && Boolean(secondaryCostIconUrl);
+  const buyTone =
+    variant === 'prestige'
+      ? 'ui-btn-amber'
+      : variant === 'shop'
+        ? 'ui-btn-pearl'
+        : 'ui-btn-buy';
   const masteryPct = maxLevel > 0 ? Math.min(100, Math.round((level / maxLevel) * 100)) : 100;
 
   return (
     <div
-      className={`ui-card p-2 transition ${popped ? 'animate-buy-pop' : ''} ${
-        !unlocked ? 'opacity-75' : affordable && !maxed ? 'is-afford' : ''
+      className={`ui-card px-2.5 py-2 transition ${popped ? 'animate-buy-pop' : ''} ${
+        !unlocked ? 'opacity-65' : affordable && !maxed ? 'is-afford' : ''
       }`}
     >
-      <div className="flex items-center gap-2">
-        <div className="ui-well w-9 h-9 shrink-0 flex items-center justify-center">
-          <img
-            src={iconUrl}
-            alt=""
-            aria-hidden="true"
-            className={`w-6 h-6 pixelated ${unlocked ? '' : 'grayscale opacity-50'}`}
-          />
-        </div>
+      <div className="flex items-center gap-2.5">
+        <img
+          src={iconUrl}
+          alt=""
+          aria-hidden="true"
+          className={`w-7 h-7 pixelated shrink-0 ${unlocked ? '' : 'grayscale opacity-50'}`}
+        />
 
         <div className="flex-1 min-w-0 space-y-0.5">
-          <div className="flex items-center justify-between gap-1 text-[11px] font-black leading-none">
-            <span className="truncate text-[#fbf1de]">{name}</span>
+          <div className="flex items-center justify-between gap-1 text-[11.5px] font-black leading-none">
+            <span className="truncate text-[var(--ui-text-main)]">{name}</span>
             {unlocked && (
-              <span className="shrink-0 text-[10px] tabular-nums text-[#d6c09e]">
+              <span className="shrink-0 text-[10px] tabular-nums text-[var(--ui-text-sub)]">
                 {level}/{maxLevel}
               </span>
             )}
           </div>
 
+          {unlocked && subtitle && (
+            <div className="text-[9.5px] font-bold text-[var(--ui-text-sub)] leading-tight truncate">
+              {subtitle}
+            </div>
+          )}
+
           {unlocked ? (
             <div className="text-[11px] font-extrabold tabular-nums leading-tight">
-              <span className="text-[#e8d9be]">{curStat}</span>
+              <span className="text-[var(--ui-text-main)]">{curStat}</span>
               {nextStat && (
                 <>
-                  <span className="text-[#f5c24c] mx-1">&gt;</span>
-                  <span className="text-[#9cf279]">{nextStat}</span>
+                  <span className="text-[#9e6514] mx-1">&gt;</span>
+                  <span className="text-[var(--ui-text-gain)]">{nextStat}</span>
                 </>
               )}
             </div>
           ) : (
-            <div className="inline-flex items-center gap-1 text-[10px] font-black text-[#cfa6ff]">
+            <div className="inline-flex items-center gap-1 text-[10px] font-black text-[#6332a8]">
               <Lock className="w-3 h-3" />
-              <span>Débloqué au Niv. {lockedLevel}</span>
+              <span>Niv.{lockedLevel}</span>
             </div>
           )}
 
           {unlocked && (
-            <div className="h-[5px] w-full rounded-full bg-black/45 overflow-hidden border border-white/10">
+            <div className="h-[4px] w-full rounded-[2px] bg-[#24160d]/15 overflow-hidden">
               <div
                 className={`h-full transition-all duration-200 ${
                   variant === 'prestige'
-                    ? 'bg-gradient-to-r from-[#d9871c] to-[#ffe066]'
-                    : 'bg-gradient-to-r from-[#4f9e31] to-[#9cf279]'
+                    ? 'bg-[#c97a12]'
+                    : variant === 'shop'
+                      ? 'bg-[#1c89ad]'
+                      : 'bg-[#3c8525]'
                 }`}
                 style={{ width: `${masteryPct}%` }}
               />
@@ -132,7 +150,7 @@ export function UpgradeRow({
               }
             }}
             aria-label={`Acheter ${name}`}
-            className={`ui-btn w-[78px] h-10 shrink-0 px-1.5 text-[11px] flex flex-col items-center justify-center leading-tight ${
+            className={`ui-btn w-[82px] ${hasSecondaryCost ? 'min-h-[44px] py-1' : 'h-10'} shrink-0 px-1.5 text-[10.5px] flex flex-col items-center justify-center leading-tight ${
               affordable ? buyTone : 'ui-btn-muted'
             }`}
           >
@@ -145,6 +163,17 @@ export function UpgradeRow({
               />
               <span>{formatNumber(cost)}</span>
             </span>
+            {hasSecondaryCost && (
+              <span className="inline-flex items-center gap-1 tabular-nums text-[#ffe680]">
+                <img
+                  src={secondaryCostIconUrl}
+                  alt=""
+                  aria-hidden="true"
+                  className="w-3 h-3 pixelated"
+                />
+                <span>{formatNumber(secondaryCost)}</span>
+              </span>
+            )}
             {buyCount > 1 && <span className="text-[9px] opacity-90">+{buyCount}</span>}
           </button>
         )}

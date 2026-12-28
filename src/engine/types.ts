@@ -1,34 +1,83 @@
 export type CropId = 'wheat' | 'apple';
+export type MillGoodId = 'flour' | 'bread';
 export type PlotStage = 'growing' | 'mature' | 'stubble';
 
 export type UpgradeId =
   | 'scythe_damage'
   | 'water_power'
-  | 'growth_speed'
   | 'harvest_yield'
-  | 'crit_chance'
+  | 'giant_chance'
   | 'water_splash'
-  | 'giant_chance';
+  | 'blade_temper'
+  | 'orchard_harvest';
 
 export type PrestigeUpgradeId =
+  | 'extra_plot'
+  | 'prestige_combo'
   | 'prestige_damage'
   | 'prestige_water'
-  | 'extra_plot'
   | 'prestige_xp'
   | 'prestige_giant'
-  | 'prestige_crit'
   | 'prestige_splash';
 
-export type BossId = 'amber_marmot';
+export type ShopUpgradeId = 'shop_damage' | 'shop_water' | 'shop_capacity';
+
+export type BeeId = 'reaper' | 'waterer';
+
+export interface BeeState {
+  unlocked: boolean;
+  level: number; // 1..20, permanent across Prestige!
+  xp: number;
+  deployed: boolean;
+}
+
+export interface ButterflyState {
+  active: boolean;
+  x: number; // normalized 0..1 across viewport width
+  y: number; // normalized 0..1 across viewport height
+  vx: number; // normalized units per second
+  vy: number;
+  timeLeft: number;
+  rewardItem: ActiveItemId;
+}
+
+export type MillUpgradeId = 'mill_crit' | 'mill_crit_dmg' | 'mill_speed';
+
+export type BossId =
+  | 'amber_marmot'
+  | 'orchard_boar'
+  | 'copper_fox'
+  | 'golden_crow'
+  | 'granary_rat_king';
+
+export type ActiveItemId = 'wide_scythe' | 'sun_hourglass' | 'giant_dew' | 'royal_nectar';
+
+export interface MarketContract {
+  id: number;
+  crop: CropId;
+  quantity: number;
+  rewardItem: ActiveItemId;
+  goldReward: number; // 50% of crop sell value
+}
 
 export type BuyMode = '1' | '5' | 'max';
 
-export type MenuScreenId = 'hub' | 'bench' | 'prestige' | 'settings';
+export type MenuScreenId =
+  | 'hub'
+  | 'bench'
+  | 'prestige'
+  | 'shop'
+  | 'hive'
+  | 'market'
+  | 'mill'
+  | 'stats'
+  | 'settings';
 export type MenuIconId = Exclude<MenuScreenId, 'hub'>;
 
-export interface CropCost {
+export interface UpgradeCost {
   crop: CropId;
   amount: number;
+  gold?: number; // Optional Gold cost for post-Market dual-cost Bench upgrades
 }
 
 export interface PlotState {
@@ -50,6 +99,27 @@ export interface GameSettings {
   reducedMotion: boolean;
 }
 
+export interface OfflineSummary {
+  elapsedSeconds: number;
+  simulatedSeconds: number;
+  wasCapped: boolean;
+  cropsGained: Record<CropId, number>;
+  reapedCount: number;
+  xpGained: number;
+  levelsGained: number;
+  startLevel: number;
+  endLevel: number;
+  startWave: number;
+  endWave: number;
+  wavesUnlocked: number;
+  pearlsStacked: number;
+  pearlChargesAfter: number;
+  maxPearlCharges: number;
+  millGoodsCrafted: Record<MillGoodId, number>;
+  plotsBloomed: number;
+  beeActive: boolean;
+}
+
 export interface GameState {
   version: number;
   currentWave: number; // 1..10 (Zone 1: Val Doré -> Lisière du Verger)
@@ -59,6 +129,8 @@ export interface GameState {
   crops: Record<CropId, number>;
   runCropsHarvested: Record<CropId, number>; // resets on Prestige; feeds pending Amber from Wave 1
   totalCrops: Record<CropId, number>;
+  gold: number; // run currency earned by selling crops at the Market; resets on Prestige
+  totalGold: number;
   totalReaped: number;
   bestCombo: number;
   harvestCombo: number;
@@ -71,16 +143,38 @@ export interface GameState {
   amber: number; // permanent Prestige currency
   totalAmber: number;
   prestigeCount: number;
+  pearls: number; // permanent premium/freebie currency (Perles de Rosée)
+  totalPearls: number;
+  pearlCharges: number; // ready-to-claim periodic pearls (capped)
+  pearlTimer: number; // seconds elapsed toward the next pearl charge
+  beeTimer: number; // seconds elapsed toward the next Bee action
+  beeTargetTile: number | null; // current plot targeted by the Bee companion
+  bees: Record<BeeId, BeeState>; // Hive bees with automatic permanent XP & levels
+  butterfly: ButterflyState | null; // Normal field butterfly spawned on wave clear -> +1 Satchel item
+  itemStock: Record<ActiveItemId, number>; // consumable stock per Satchel item (persists across Prestige!)
+  itemActiveTimers: Record<ActiveItemId, number>; // remaining active buff duration in seconds (stacks!)
+  marketContracts: MarketContract[]; // 2 active village contracts (50% Gold value + 1 Tier 1 item)
+  contractsCompletedRun: number; // resets on Prestige; scales run contract quantities
+  contractsCompletedTotal: number;
+  nextContractId: number;
+  millGoods: Record<MillGoodId, number>; // resets on Prestige; crafted at the Mill
+  totalMillGoods: Record<MillGoodId, number>; // lifetime crafted goods
+  millActive: Record<MillGoodId, boolean>; // whether each Mill station is running
+  millProgress: Record<MillGoodId, number>; // seconds elapsed toward the next crafted good
   defeatedBosses: BossId[];
   upgrades: Record<UpgradeId, number>;
   prestigeUpgrades: Record<PrestigeUpgradeId, number>;
+  shopUpgrades: Record<ShopUpgradeId, number>;
+  millUpgrades: Record<MillUpgradeId, number>; // permanent across Prestige!
   plots: PlotState[];
   settings: GameSettings;
   lastSavedAt: number;
 }
 
+export type ActionSource = 'player' | 'bee';
+
 export type FieldEvent =
-  | { kind: 'water'; tileIndex: number; splash: boolean; combo: number }
+  | { kind: 'water'; tileIndex: number; splash: boolean; combo: number; source?: ActionSource }
   | {
       kind: 'bloom';
       tileIndex: number;
@@ -100,6 +194,7 @@ export type FieldEvent =
       dy: number;
       hpRatio: number;
       combo: number;
+      source?: ActionSource;
     }
   | {
       kind: 'reap';
@@ -112,12 +207,32 @@ export type FieldEvent =
       dx: number;
       dy: number;
       combo: number;
+      source?: ActionSource;
     }
+  | { kind: 'bee_act'; tileIndex: number; mode: 'water' | 'scythe' }
+  | { kind: 'bee_level_up'; beeId: BeeId; level: number }
+  | { kind: 'butterfly_spawn'; rewardItem: ActiveItemId }
+  | { kind: 'butterfly_catch'; rewardItem: ActiveItemId; x: number; y: number }
   | { kind: 'replant'; tileIndex: number }
   | { kind: 'wave_unlock'; wave: number }
   | { kind: 'level_up'; level: number }
   | { kind: 'unlock_plots'; indices: number[] }
   | { kind: 'upgrade'; id: UpgradeId; level: number }
   | { kind: 'prestige_upgrade'; id: PrestigeUpgradeId; level: number }
+  | { kind: 'shop_upgrade'; id: ShopUpgradeId; level: number }
+  | { kind: 'mill_upgrade'; id: MillUpgradeId; level: number }
+  | { kind: 'mill_craft'; good: MillGoodId; amount: number }
+  | { kind: 'pearl_ready'; charges: number }
+  | { kind: 'pearl_claim'; amount: number }
+  | { kind: 'item_activate'; id: ActiveItemId; duration: number; totalRemaining: number }
+  | { kind: 'sell'; crop: CropId; sold: number; goldEarned: number }
+  | {
+      kind: 'contract_fulfill';
+      contractId: number;
+      crop: CropId;
+      quantity: number;
+      goldEarned: number;
+      rewardItem: ActiveItemId;
+    }
   | { kind: 'prestige'; amberEarned: number; prestigeCount: number }
   | { kind: 'boss_defeat'; bossId: BossId };

@@ -42,3 +42,10 @@ export function formatDuration(seconds: number): string {
   const remM = m % 60;
   return remM > 0 ? `${h}h ${remM}m` : `${h}h`;
 }
+
+export function formatCountdown(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds));
+  const m = Math.floor(s / 60);
+  const remS = s % 60;
+  return `${m}:${remS < 10 ? '0' : ''}${remS}`;
+}

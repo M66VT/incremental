@@ -1,18 +1,54 @@
 import {
+  ACTIVE_ITEM_ORDER,
+  BEE_MAX_LEVEL,
+  BEE_ORDER,
   BOSS_ORDER,
+  ITEM_MAX_STACKED_DURATION_SECONDS,
+  MARKET_CONTRACT_GOLD_RATIO,
+  MARKET_CONTRACT_SLOTS,
   MAX_WAVE_ZONE_1,
+  MILL_GOOD_ORDER,
+  MILL_UPGRADE_ORDER,
+  MILL_UPGRADES,
+  PEARL_INTERVAL_SECONDS,
   PLOT_COUNT,
   PRESTIGE_UPGRADE_ORDER,
   PRESTIGE_UPGRADES,
   SAVE_VERSION,
+  SHOP_UPGRADE_ORDER,
+  SHOP_UPGRADES,
   UPGRADE_ORDER,
   UPGRADES,
 } from './config';
-import { createInitialState, getUnlockedSet } from './simulation';
-import type { BossId, CropId, GameState, UpgradeId } from './types';
+import {
+  createInitialState,
+  ensureMarketContracts,
+  getMarketSellValue,
+  getMaxPearlChargesAtLevel,
+  getUnlockedSet,
+} from './simulation';
+import type { ActiveItemId, BossId, CropId, GameState, MarketContract, UpgradeId } from './types';
 
 export const SAVE_STORAGE_KEY = 'epi_ambre_v2_save';
-const ACCEPTED_VERSIONS = new Set<number>([SAVE_VERSION, 206, 205, 204, 203, 202, 201, 200]);
+const ACCEPTED_VERSIONS = new Set<number>([
+  SAVE_VERSION,
+  215,
+  214,
+  213,
+  212,
+  211,
+  210,
+  209,
+  208,
+  207,
+  206,
+  205,
+  204,
+  203,
+  202,
+  201,
+  200,
+]);
 
 function finiteOr(raw: unknown, fallback: number): number {
   return typeof raw === 'number' && Number.isFinite(raw) ? raw : fallback;
@@ -44,7 +80,6 @@ export function deserializeState(raw: string): GameState | null {
     const legacyMap: Partial<Record<UpgradeId, string>> = {
       scythe_damage: 'scythe',
       water_power: 'watering',
-      growth_speed: 'soil',
       harvest_yield: 'soil',
     };
     for (const id of UPGRADE_ORDER) {
@@ -61,6 +96,37 @@ export function deserializeState(raw: string): GameState | null {
       prestigeUpgrades[id] = Math.max(0, Math.min(PRESTIGE_UPGRADES[id].maxLevel, n));
     }
 
+    const shopUpgrades = { ...fresh.shopUpgrades };
+    const rawShop = parsed.shopUpgrades as Record<string, unknown> | undefined;
+    for (const id of SHOP_UPGRADE_ORDER) {
+      const n = Math.floor(finiteOr(rawShop?.[id], 0));
+      shopUpgrades[id] = Math.max(0, Math.min(SHOP_UPGRADES[id].maxLevel, n));
+    }
+
+    const millUpgrades = { ...fresh.millUpgrades };
+    const rawMillUpgrades = parsed.millUpgrades as Record<string, unknown> | undefined;
+    for (const id of MILL_UPGRADE_ORDER) {
+      const n = Math.floor(finiteOr(rawMillUpgrades?.[id], 0));
+      millUpgrades[id] = Math.max(0, Math.min(MILL_UPGRADES[id].maxLevel, n));
+    }
+
+    const millGoods = { ...fresh.millGoods };
+    const totalMillGoods = { ...fresh.totalMillGoods };
+    const millActive = { ...fresh.millActive };
+    const millProgress = { ...fresh.millProgress };
+    const rawMillGoods = parsed.millGoods as Record<string, unknown> | undefined;
+    const rawTotalMillGoods = parsed.totalMillGoods as Record<string, unknown> | undefined;
+    const rawMillActive = parsed.millActive as Record<string, unknown> | undefined;
+    const rawMillProgress = parsed.millProgress as Record<string, unknown> | undefined;
+    for (const id of MILL_GOOD_ORDER) {
+      const amt = Math.max(0, Math.floor(finiteOr(rawMillGoods?.[id], 0)));
+      millGoods[id] = amt;
+      totalMillGoods[id] = Math.max(amt, Math.floor(finiteOr(rawTotalMillGoods?.[id], amt)));
+      millActive[id] =
+        typeof rawMillActive?.[id] === 'boolean' ? (rawMillActive[id] as boolean) : fresh.millActive[id];
+      millProgress[id] = Math.max(0, finiteOr(rawMillProgress?.[id], 0));
+    }
+
     const validBossSet = new Set<BossId>(BOSS_ORDER);
     const defeatedBosses: BossId[] = Array.isArray(parsed.defeatedBosses)
       ? Array.from(
@@ -69,6 +135,34 @@ export function deserializeState(raw: string): GameState | null {
           ),
         )
       : [];
+
+    const bees = {
+      reaper: { ...fresh.bees.reaper },
+      waterer: { ...fresh.bees.waterer },
+    };
+    const rawBees = parsed.bees as Record<string, Record<string, unknown>> | undefined;
+    for (const id of BEE_ORDER) {
+      const rb = rawBees?.[id];
+      if (rb && typeof rb === 'object') {
+        bees[id] = {
+          unlocked: Boolean(rb.unlocked),
+          level: Math.max(1, Math.min(BEE_MAX_LEVEL, Math.floor(finiteOr(rb.level, 1)))),
+          xp: Math.max(0, Math.floor(finiteOr(rb.xp, 0))),
+          deployed: Boolean(rb.deployed),
+        };
+      }
+    }
+    // Migrate legacy v215 Shop Bee upgrades into Reaper Bee auto-XP level if golden_crow defeated
+    const legacyBeeLvl =
+      Math.floor(finiteOr(rawShop?.shop_bee_damage, 0)) +
+      Math.floor(finiteOr(rawShop?.shop_bee_speed, 0));
+    if (defeatedBosses.includes('golden_crow') && !bees.reaper.unlocked) {
+      bees.reaper.unlocked = true;
+      bees.reaper.deployed = true;
+      if (legacyBeeLvl > 0) {
+        bees.reaper.level = Math.max(bees.reaper.level, Math.min(BEE_MAX_LEVEL, 1 + legacyBeeLvl));
+      }
+    }
 
     const maxWaveUnlocked = Math.max(
       1,
@@ -101,9 +195,77 @@ export function deserializeState(raw: string): GameState | null {
 
     const amber = Math.max(0, Math.floor(finiteOr(parsed.amber, 0)));
     const totalAmber = Math.max(amber, Math.floor(finiteOr(parsed.totalAmber, amber)));
+    const gold = Math.max(0, Math.floor(finiteOr(parsed.gold, 0)));
+    const totalGold = Math.max(gold, Math.floor(finiteOr(parsed.totalGold, gold)));
     const prestigeCount = Math.max(0, Math.floor(finiteOr(parsed.prestigeCount, 0)));
+    const pearls = Math.max(0, Math.floor(finiteOr(parsed.pearls, 0)));
+    const totalPearls = Math.max(pearls, Math.floor(finiteOr(parsed.totalPearls, pearls)));
+    const maxPearlCharges = getMaxPearlChargesAtLevel(shopUpgrades.shop_capacity);
+    const pearlCharges = Math.max(
+      0,
+      Math.min(maxPearlCharges, Math.floor(finiteOr(parsed.pearlCharges, 0))),
+    );
+    const pearlTimer =
+      pearlCharges >= maxPearlCharges
+        ? 0
+        : Math.max(0, Math.min(PEARL_INTERVAL_SECONDS, finiteOr(parsed.pearlTimer, 0)));
     const runLevel = Math.max(1, Math.floor(finiteOr(parsed.runLevel, 1)));
     const runXp = Math.max(0, Math.floor(finiteOr(parsed.runXp, 0)));
+
+    const itemStock = { ...fresh.itemStock };
+    const itemActiveTimers = { ...fresh.itemActiveTimers };
+    const rawItemStock = (parsed.itemStock ??
+      (parsed as { itemCharges?: Record<string, unknown> }).itemCharges) as
+      | Record<string, unknown>
+      | undefined;
+    const rawItemActive = parsed.itemActiveTimers as Record<string, unknown> | undefined;
+    for (const id of ACTIVE_ITEM_ORDER) {
+      itemStock[id] = Math.max(0, Math.floor(finiteOr(rawItemStock?.[id], 0)));
+      itemActiveTimers[id] = Math.max(
+        0,
+        Math.min(ITEM_MAX_STACKED_DURATION_SECONDS, finiteOr(rawItemActive?.[id], 0)),
+      );
+    }
+
+    const validItemSet = new Set<ActiveItemId>(ACTIVE_ITEM_ORDER);
+    const marketContracts: MarketContract[] = [];
+    if (Array.isArray(parsed.marketContracts)) {
+      for (const rawC of parsed.marketContracts) {
+        if (!rawC || typeof rawC !== 'object') continue;
+        const c = rawC as Partial<MarketContract>;
+        const crop: CropId = c.crop === 'apple' ? 'apple' : 'wheat';
+        const quantity = Math.max(1, Math.floor(finiteOr(c.quantity, 0)));
+        const rewardItem: ActiveItemId = validItemSet.has(c.rewardItem as ActiveItemId)
+          ? (c.rewardItem as ActiveItemId)
+          : 'wide_scythe';
+        const goldReward = Math.max(
+          1,
+          Math.floor(
+            finiteOr(
+              c.goldReward,
+              Math.round(getMarketSellValue(crop, quantity) * MARKET_CONTRACT_GOLD_RATIO),
+            ),
+          ),
+        );
+        const id = Math.max(1, Math.floor(finiteOr(c.id, marketContracts.length + 1)));
+        marketContracts.push({ id, crop, quantity, rewardItem, goldReward });
+        if (marketContracts.length >= MARKET_CONTRACT_SLOTS) break;
+      }
+    }
+
+    const contractsCompletedRun = Math.max(
+      0,
+      Math.floor(finiteOr(parsed.contractsCompletedRun, 0)),
+    );
+    const contractsCompletedTotal = Math.max(
+      contractsCompletedRun,
+      Math.floor(finiteOr(parsed.contractsCompletedTotal, contractsCompletedRun)),
+    );
+    const maxContractId = marketContracts.reduce((m, c) => Math.max(m, c.id), 0);
+    const nextContractId = Math.max(
+      maxContractId + 1,
+      Math.floor(finiteOr(parsed.nextContractId, maxContractId + 1)),
+    );
 
     const unlockedSet = getUnlockedSet(prestigeUpgrades.extra_plot);
     const plots =
@@ -127,7 +289,7 @@ export function deserializeState(raw: string): GameState | null {
           })
         : fresh.plots;
 
-    return {
+    const restored: GameState = {
       ...fresh,
       currentWave,
       maxWaveUnlocked,
@@ -136,6 +298,8 @@ export function deserializeState(raw: string): GameState | null {
       crops: { wheat, apple },
       runCropsHarvested: { wheat: runWheat, apple: runApple },
       totalCrops: { wheat: totalWheat, apple: totalApple },
+      gold,
+      totalGold,
       totalReaped: Math.max(0, Math.floor(finiteOr(parsed.totalReaped, 0))),
       bestCombo: Math.max(0, Math.floor(finiteOr(parsed.bestCombo, 0))),
       harvestCombo: 0,
@@ -148,9 +312,29 @@ export function deserializeState(raw: string): GameState | null {
       amber,
       totalAmber,
       prestigeCount,
+      pearls,
+      totalPearls,
+      pearlCharges,
+      pearlTimer,
+      beeTimer: 0,
+      beeTargetTile: null,
+      bees,
+      butterfly: null,
+      itemStock,
+      itemActiveTimers,
+      marketContracts,
+      contractsCompletedRun,
+      contractsCompletedTotal,
+      nextContractId,
+      millGoods,
+      totalMillGoods,
+      millActive,
+      millProgress,
       defeatedBosses,
       upgrades,
       prestigeUpgrades,
+      shopUpgrades,
+      millUpgrades,
       plots,
       settings: {
         soundEnabled: parsed.settings?.soundEnabled ?? true,
@@ -158,6 +342,12 @@ export function deserializeState(raw: string): GameState | null {
       },
       lastSavedAt: Math.max(0, finiteOr(parsed.lastSavedAt, Date.now())),
     };
+
+    if (restored.defeatedBosses.includes('golden_crow')) {
+      ensureMarketContracts(restored);
+    }
+
+    return restored;
   } catch {
     return null;
   }
