@@ -493,6 +493,7 @@ export function App() {
             stateRef={stateRef}
             pendingEventsRef={pendingEventsRef}
             timeScaleRef={import.meta.env.DEV ? devTimeScaleRef : undefined}
+            covered={overlayActive}
             onHudPulse={triggerHudPulse}
             onXpPulse={triggerXpPulse}
             onSyncUi={syncUi}
@@ -764,7 +765,6 @@ export function App() {
                     onFulfillContract={handleFulfillContract}
                     onSellCrop={handleSellCrop}
                     onSellAll={handleSellAllCrops}
-                    onGoToBoss={(bossId) => openBossArena(bossId)}
                   />
                 );
               }

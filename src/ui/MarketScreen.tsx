@@ -1,26 +1,23 @@
-import { CheckCircle2, Coins, Lock, ScrollText, Swords } from 'lucide-react';
+import { CheckCircle2, Coins, Lock, ScrollText } from 'lucide-react';
 import { getActiveItemIconUrl, getGoldIconUrl } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
 import { ACTIVE_ITEMS, CROP_ORDER, CROPS } from '../engine/config';
 import { formatNumber } from '../engine/format';
 import {
   canFulfillMarketContract,
-  getActiveBossId,
   getCropSellPrice,
   getItemStock,
   getMarketSellValue,
   getTotalMarketSellValue,
-  isBossUnlocked,
   isMarketUnlocked,
 } from '../engine/simulation';
-import type { BossId, CropId, GameState } from '../engine/types';
+import type { CropId, GameState } from '../engine/types';
 
 interface MarketScreenProps {
   state: GameState;
   onFulfillContract: (contractId: number) => void;
   onSellCrop: (crop: CropId, quantity: number) => void;
   onSellAll: () => void;
-  onGoToBoss: (bossId: BossId) => void;
 }
 
 export function MarketScreen({
@@ -28,14 +25,11 @@ export function MarketScreen({
   onFulfillContract,
   onSellCrop,
   onSellAll,
-  onGoToBoss,
 }: MarketScreenProps) {
   const goldIcon = getGoldIconUrl();
   const unlocked = isMarketUnlocked(state);
 
   if (!unlocked) {
-    const crowUnlocked = isBossUnlocked(state, 'golden_crow');
-    const nextBoss = crowUnlocked ? 'golden_crow' : getActiveBossId(state);
     return (
       <div className="space-y-3 pt-1 pb-4">
         <div className="ui-card p-4 text-center space-y-3">
@@ -52,18 +46,9 @@ export function MarketScreen({
             <h3 className="text-sm font-black text-[var(--ui-text-main)]">Marché</h3>
             <div className="inline-flex items-center gap-1 text-xs font-black text-[#9c5a08]">
               <Lock className="w-3.5 h-3.5" />
-              <span>Boss #4 · Corbeau Doré</span>
+              <span>Bientôt · Zone 2</span>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => onGoToBoss(nextBoss)}
-            className="ui-btn ui-btn-danger w-full min-h-[42px] text-xs flex items-center justify-center gap-1.5"
-          >
-            <Swords className="w-4 h-4" />
-            <span>Affronter</span>
-          </button>
         </div>
       </div>
     );

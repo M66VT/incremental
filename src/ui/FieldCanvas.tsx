@@ -19,6 +19,8 @@ interface FieldCanvasProps {
   stateRef: MutableRefObject<GameState>;
   pendingEventsRef: MutableRefObject<FieldEvent[]>;
   timeScaleRef?: MutableRefObject<number>;
+  /** True while an opaque screen hides the field: the simulation runs on but drawing is skipped. */
+  covered: boolean;
   onHudPulse: () => void;
   onXpPulse: (leveledUp: boolean) => void;
   onSyncUi: () => void;
@@ -32,6 +34,7 @@ export function FieldCanvas({
   stateRef,
   pendingEventsRef,
   timeScaleRef,
+  covered,
   onHudPulse,
   onXpPulse,
   onSyncUi,
@@ -49,6 +52,9 @@ export function FieldCanvas({
   const tileCooldownRef = useRef<Map<number, number>>(new Map());
   const simTimeMsRef = useRef(0);
   const uiSyncAccRef = useRef(0);
+
+  const coveredRef = useRef(covered);
+  coveredRef.current = covered;
 
   const callbacksRef = useRef({ onHudPulse, onXpPulse, onSyncUi, onOpenScreen });
   callbacksRef.current = { onHudPulse, onXpPulse, onSyncUi, onOpenScreen };
@@ -100,8 +106,6 @@ export function FieldCanvas({
         sawLevelUp = true;
         sfx.levelUp(sound);
         if (ev.level % 5 === 0) haptics.milestone(vib);
-      } else if (ev.kind === 'upgrade' || ev.kind === 'shop_upgrade') {
-        sfx.upgrade(sound);
       } else if (ev.kind === 'pearl_ready') {
         sfx.pearlReady(sound);
       } else if (ev.kind === 'butterfly_catch' || ev.kind === 'bee_level_up') {
@@ -113,7 +117,9 @@ export function FieldCanvas({
     if (sawLevelUp) callbacksRef.current.onXpPulse(true);
     else if (sawReap) callbacksRef.current.onXpPulse(false);
 
-    renderer.pushEvents(events, state.settings.reducedMotion, pointerLocal);
+    if (!coveredRef.current) {
+      renderer.pushEvents(events, state.settings.reducedMotion, pointerLocal);
+    }
     events.length = 0;
   };
 
@@ -240,7 +246,7 @@ export function FieldCanvas({
 
       const cssW = canvas.clientWidth;
       const cssH = canvas.clientHeight;
-      if (cssW >= 20 && cssH >= 20) {
+      if (!coveredRef.current && cssW >= 20 && cssH >= 20) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const tw = Math.max(1, Math.round(cssW * dpr));
         const th = Math.max(1, Math.round(cssH * dpr));

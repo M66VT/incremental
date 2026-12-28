@@ -21,7 +21,7 @@ const MENU_TILES: readonly MenuTileConfig[] = [
   { id: 'shop', label: 'Boutique', section: 'permanent', lockHint: 'Boss 1' },
   { id: 'prestige', label: 'Prestige', section: 'permanent', lockHint: 'Boss 2' },
   { id: 'hive', label: 'Ruche', section: 'permanent', lockHint: 'Boss 4' },
-  { id: 'market', label: 'Marché', section: 'permanent', lockHint: 'Boss 4' },
+  { id: 'market', label: 'Marché', section: 'permanent', lockHint: 'Zone 2' },
   { id: 'mill', label: 'Moulin', section: 'permanent', lockHint: 'Boss 5' },
   { id: 'bench', label: 'Établi', section: 'run' },
   { id: 'stats', label: 'Stats', section: 'misc' },
