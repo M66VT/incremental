@@ -2065,7 +2065,8 @@ export function recordBossVictory(
 /**
  * Executes a Prestige reset:
  * - Awards pending Amber (already accumulating since Wave 1)
- * - Resets Run Level & XP to 1, Bench upgrades to 0, Crops to 0, Wave to 1
+ * - Resets Run Level & XP to 1, Bench upgrades to 0, Crops & Mill goods to 0, Wave to 1
+ * - Pauses both Mill stations
  * - Keeps Amber, Prestige upgrades (including permanent field plots!), and defeated Bosses
  */
 export function performPrestige(
@@ -2100,6 +2101,8 @@ export function performPrestige(
   state.butterfly = null;
   state.contractsCompletedRun = 0;
   // Reset crafted Mill goods & progress on Prestige, while keeping permanent millUpgrades!
+  // Stations stay paused so Wheat goes to the Bench first, until the player restarts them.
+  state.millActive = { flour: false, bread: false };
   state.millGoods = { flour: 0, bread: 0 };
   state.millProgress = { flour: 0, bread: 0 };
 

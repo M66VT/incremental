@@ -274,7 +274,8 @@ export function MillScreen({
 
       {showInfo && (
         <div className="ui-well px-2.5 py-2 text-[10.5px] font-bold text-[var(--ui-text-sub)] leading-snug">
-          Farine &amp; Pain repartent à 0 au Prestige. Les upgrades du Moulin sont permanentes.
+          Au Prestige, Farine &amp; Pain repartent à 0 et le Moulin se met en pause : relance-le quand
+          tu veux. Les upgrades du Moulin sont permanentes.
         </div>
       )}
 

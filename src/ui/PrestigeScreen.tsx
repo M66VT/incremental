@@ -14,6 +14,7 @@ import {
   getPrestigeWaterBonusPct,
   getPrestigeXpBonusPct,
   isBossUnlocked,
+  isMillUnlocked,
   isPrestigeUnlocked,
   isPrestigeUpgradeUnlocked,
 } from '../engine/simulation';
@@ -110,6 +111,7 @@ export function PrestigeScreen({
   const boarUnlocked = isBossUnlocked(state, 'orchard_boar');
   const breakdown = getPendingAmberBreakdown(state);
   const pendingAmber = breakdown.total;
+  const millOpen = isMillUnlocked(state);
   const readyToPrestige = canPrestige(state);
   const amberIcon = getAmberIconUrl();
 
@@ -233,11 +235,13 @@ export function PrestigeScreen({
               ?
               <br />
               <span className="text-[var(--ui-text-short)]">
-                Reset : Blé, Pommes, Or, Établi, Niveau, Vague.
+                Reset : Blé, Pommes, Or, Établi, Niveau, Vague
+                {millOpen ? ', Farine, Pain (Moulin mis en pause)' : ''}.
               </span>
               <br />
               <span className="text-[var(--ui-text-gain)]">
-                Conservé : Ambre, Perles, Cases, Prestige, Boutique, Besace, Marché &amp; Boss.
+                Conservé : Ambre, Perles, Cases, Prestige, Boutique, Besace, Ruche, améliorations du
+                Moulin &amp; Boss.
               </span>
             </div>
             <div className="flex items-center gap-2">

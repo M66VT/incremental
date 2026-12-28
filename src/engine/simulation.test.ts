@@ -1124,6 +1124,15 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(state.millUpgrades.mill_crit_dmg).toBe(1);
     expect(state.millUpgrades.mill_speed).toBe(1);
     expect(getCritChance(state)).toBe(0.25);
+
+    // Prestige pauses the Mill: Wheat stays available for the Bench until the player restarts it
+    expect(state.millActive).toEqual({ flour: false, bread: false });
+    state.crops.wheat = 100;
+    stepMillCrafting(state, 60);
+    expect(state.crops.wheat).toBe(100);
+    expect(deserializeState(serializeState(state))?.millActive.flour).toBe(false);
+    expect(toggleMillRecipe(state, 'flour')).toBe(true);
+    expect(stepMillCrafting(state, MILL_GOODS.flour.craftSeconds).flour).toBe(1);
   });
 
   it('requires clearing all unlocked plots before replanting the field (no single-tile camping)', () => {
