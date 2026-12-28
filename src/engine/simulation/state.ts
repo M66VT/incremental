@@ -36,6 +36,7 @@ export function createPlotForWave(
     hp: maxHp,
     maxHp,
     giant: false,
+    playerHits: 0,
     stubbleTimer: 0,
   };
 }
@@ -134,6 +135,12 @@ export function createInitialState(rng: () => number = Math.random): GameState {
       water_splash: 0,
       blade_temper: 0,
       orchard_harvest: 0,
+      apple_xp: 0,
+      apple_butterfly: 0,
+      apple_crit: 0,
+      relentless: 0,
+      wide_cut: 0,
+      combo_window: 0,
     },
     prestigeUpgrades: {
       extra_plot: 0,

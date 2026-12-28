@@ -305,6 +305,7 @@ export function deserializeState(raw: string): GameState | null {
               giant: Boolean(p?.giant),
               growth: Math.max(0, finiteOr(p?.growth, 0)),
               maxGrowth: Math.max(0.5, finiteOr(p?.maxGrowth, fresh.plots[i].maxGrowth)),
+              playerHits: Math.max(0, Math.floor(finiteOr(p?.playerHits, 0))),
               stubbleTimer: Math.max(0, finiteOr(p?.stubbleTimer, 0)),
             };
           })

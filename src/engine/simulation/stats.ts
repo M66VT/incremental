@@ -1,14 +1,20 @@
 /** Read-only formulas: scythe, water, giant, yield, XP, combo and crit. */
 import {
   ACTIVE_ITEMS,
+  APPLE_CRIT_CHANCE_STEP,
+  APPLE_CRIT_DAMAGE_STEP,
+  APPLE_XP_STEP_PCT,
   BASE_WATER_SURGE_SECONDS,
   BOSS_HOLD_STRIKE_MS,
+  COMBO_WINDOW_STEP_PCT,
   CROPS,
   GIANT_XP_MULTIPLIER,
   GIANT_YIELD_MULTIPLIER,
   HARVEST_COMBO_MAX_BONUS,
   HARVEST_COMBO_WINDOW_SECONDS,
+  RELENTLESS_HIT_BONUS,
   TRANSITION_CROP_WAVE_YIELD,
+  WIDE_CUT_STEP,
   getWaveConfig,
 } from '../config';
 import type { ActionSource, CropId, GameState } from '../types';
@@ -205,8 +211,13 @@ export function getPrestigeXpBonusPct(level: number): number {
   return Math.max(0, Math.floor(level)) * 10;
 }
 
+export function getAppleXpBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * APPLE_XP_STEP_PCT;
+}
+
 export function getXpMultiplier(state: GameState): number {
-  return 1 + getPrestigeXpBonusPct(state.prestigeUpgrades.prestige_xp) / 100;
+  const prestigeMult = 1 + getPrestigeXpBonusPct(state.prestigeUpgrades.prestige_xp) / 100;
+  return prestigeMult * (1 + getAppleXpBonusPct(state.upgrades.apple_xp) / 100);
 }
 
 export function getXpForNextLevel(level: number): number {
@@ -239,12 +250,17 @@ export function getComboYieldMultiplier(combo: number, comboLevel = 0): number {
   return Number((1 + Math.min(HARVEST_COMBO_MAX_BONUS, (combo - 1) * (stepPct / 100))).toFixed(4));
 }
 
+export function getComboWindowBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * COMBO_WINDOW_STEP_PCT;
+}
+
 /** Seconds left to reap another plot before the combo resets. */
 export function getComboWindowSeconds(state: GameState): number {
   const mult = isItemActive(state, 'royal_nectar')
     ? (ACTIVE_ITEMS.royal_nectar.comboWindowMultiplier ?? 1)
     : 1;
-  return HARVEST_COMBO_WINDOW_SECONDS * mult;
+  const benchMult = 1 + getComboWindowBonusPct(state.upgrades.combo_window) / 100;
+  return HARVEST_COMBO_WINDOW_SECONDS * benchMult * mult;
 }
 
 export function isCurrentWaveTough(state: GameState): boolean {
@@ -258,8 +274,23 @@ export function getCritChanceAtLevel(level: number): number {
   return Number(Math.min(0.25, Math.max(0, Math.floor(level)) * 0.025).toFixed(4));
 }
 
+/** Added by the Bench, on top of the Mill. */
+export function getAppleCritChanceAtLevel(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * APPLE_CRIT_CHANCE_STEP).toFixed(4));
+}
+
+/** Added by the Bench to the critical multiplier. */
+export function getAppleCritDamageAtLevel(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * APPLE_CRIT_DAMAGE_STEP).toFixed(4));
+}
+
 export function getCritChance(state: GameState): number {
-  return getCritChanceAtLevel(state.millUpgrades.mill_crit);
+  return Number(
+    (
+      getCritChanceAtLevel(state.millUpgrades.mill_crit) +
+      getAppleCritChanceAtLevel(state.upgrades.apple_crit)
+    ).toFixed(4),
+  );
 }
 
 export function getCritMultiplierAtLevel(level: number): number {
@@ -268,7 +299,30 @@ export function getCritMultiplierAtLevel(level: number): number {
 }
 
 export function getCritMultiplier(state: GameState): number {
-  return getCritMultiplierAtLevel(state.millUpgrades.mill_crit_dmg);
+  return Number(
+    (
+      getCritMultiplierAtLevel(state.millUpgrades.mill_crit_dmg) +
+      getAppleCritDamageAtLevel(state.upgrades.apple_crit)
+    ).toFixed(4),
+  );
+}
+
+/** Highest damage bonus that hits on the same target can build up. */
+export function getRelentlessMaxBonusAtLevel(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * RELENTLESS_HIT_BONUS).toFixed(4));
+}
+
+/** Damage bonus after `priorHits` hits of the player on the same target. */
+export function getRelentlessBonus(state: GameState, priorHits: number): number {
+  return Math.min(
+    getRelentlessMaxBonusAtLevel(state.upgrades.relentless),
+    Math.max(0, priorHits) * RELENTLESS_HIT_BONUS,
+  );
+}
+
+/** Chance that a player hit also strikes a ripe neighbor. */
+export function getWideCutChanceAtLevel(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * WIDE_CUT_STEP).toFixed(4));
 }
 
 /** Average damage multiplier once critical hits are counted. */
@@ -278,13 +332,22 @@ export function getExpectedCritFactor(state: GameState): number {
 
 /**
  * Estimates average sustained DPS while holding/swiping in the Boss Arena
+ * Counts the full Relentless bonus: a fight lasts far longer than the few hits needed to build it up
  * (used by the Boss pre-fight readiness indicator so UI never hardcodes formulas).
  */
 export function getEstimatedBossDps(
   state: GameState,
   strikesPerSecond = 1000 / BOSS_HOLD_STRIKE_MS,
 ): number {
-  return Number((getScytheDamage(state) * getExpectedCritFactor(state) * strikesPerSecond).toFixed(1));
+  const relentlessMult = 1 + getRelentlessMaxBonusAtLevel(state.upgrades.relentless);
+  return Number(
+    (
+      getScytheDamage(state) *
+      getExpectedCritFactor(state) *
+      relentlessMult *
+      strikesPerSecond
+    ).toFixed(1),
+  );
 }
 
 /**
@@ -294,8 +357,12 @@ export function rollScytheStrike(
   state: GameState,
   rng: () => number = Math.random,
   source: ActionSource = 'player',
+  priorHits = 0,
 ): { damage: number; crit: boolean } {
-  const baseDmg = source === 'bee' ? getBeeDamage(state) : getScytheDamage(state);
+  const baseDmg =
+    source === 'bee'
+      ? getBeeDamage(state)
+      : getScytheDamage(state) * (1 + getRelentlessBonus(state, priorHits));
   const critChance = getCritChance(state);
   const crit = critChance > 0 && rng() < critChance;
   const rawDmg = crit ? baseDmg * getCritMultiplier(state) : baseDmg;

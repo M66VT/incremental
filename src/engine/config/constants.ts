@@ -1,9 +1,16 @@
 /** Tuning constants shared by the whole simulation. */
 export const SAVE_VERSION = 216;
-// Butterfly chance per harvested crop: 0.5% at first, 3% with the Bench, 5% with Prestige Palier 2 too.
+// Butterfly chance per harvested crop: 0.5% at first, 3% with the Wheat Bench, 5% with the
+// Apple one, 7% with Prestige Palier 2 too.
 export const BUTTERFLY_BASE_CHANCE = 0.005;
-export const BUTTERFLY_BENCH_STEP = 0.001;
+export const BUTTERFLY_BENCH_STEP = 0.001; // Per level, for both the Wheat and the Apple upgrades
 export const BUTTERFLY_PRESTIGE_STEP = 0.002;
+export const APPLE_XP_STEP_PCT = 5;
+export const APPLE_CRIT_CHANCE_STEP = 0.01;
+export const APPLE_CRIT_DAMAGE_STEP = 0.05;
+export const RELENTLESS_HIT_BONUS = 0.01; // Damage added by each hit already landed on the same target
+export const WIDE_CUT_STEP = 0.01;
+export const COMBO_WINDOW_STEP_PCT = 5;
 export const BUTTERFLY_BASE_STOCK = 1; // Butterflies kept while away, until the player catches them
 export const BUTTERFLY_DURATION_SECONDS = 12;
 export const BEE_MAX_LEVEL = 20;

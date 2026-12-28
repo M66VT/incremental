@@ -43,6 +43,7 @@ import {
   getPrestigeButterflyChanceAtLevel,
   getWaitingButterflyCount,
   isBossDefeated,
+  isBenchUpgradeRevealed,
   isHiveUnlocked,
   isItemActive,
   isMillUnlocked,
@@ -56,6 +57,10 @@ import type { StatEntry } from './types';
 export function getButterflyStats(state: GameState): StatEntry[] {
   const { butterfliesSeen, butterfliesCaught, itemsUsed } = state.lifetime;
   const prestigeOpen = isPrestigeUpgradeUnlocked(state, 'prestige_butterfly');
+  const orchardOpen = isBenchUpgradeRevealed(state, 'apple_butterfly');
+  const benchChance =
+    getBenchButterflyChanceAtLevel(state.upgrades.butterfly_chance) +
+    getBenchButterflyChanceAtLevel(state.upgrades.apple_butterfly);
   return [
     {
       label: 'Chance de Papillon',
@@ -65,7 +70,7 @@ export function getButterflyStats(state: GameState): StatEntry[] {
         { label: 'Base', value: formatPercent(BUTTERFLY_BASE_CHANCE) },
         {
           label: 'Établi',
-          value: `+${formatPercent(getBenchButterflyChanceAtLevel(state.upgrades.butterfly_chance))}`,
+          value: `+${formatPercent(benchChance)}`,
         },
         ...(prestigeOpen
           ? [
@@ -85,6 +90,7 @@ export function getButterflyStats(state: GameState): StatEntry[] {
       max: formatPercent(
         BUTTERFLY_BASE_CHANCE +
           getBenchButterflyChanceAtLevel(UPGRADES.butterfly_chance.maxLevel) +
+          (orchardOpen ? getBenchButterflyChanceAtLevel(UPGRADES.apple_butterfly.maxLevel) : 0) +
           (prestigeOpen
             ? getPrestigeButterflyChanceAtLevel(PRESTIGE_UPGRADES.prestige_butterfly.maxLevel)
             : 0),

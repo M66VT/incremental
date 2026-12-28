@@ -19,6 +19,7 @@ import {
   getExpectedHarvestYield,
   getXpForNextLevel,
   getHarvestXp,
+  getWideCutChanceAtLevel,
   rollScytheStrike,
 } from './stats';
 import { isHarvestComboUnlocked } from './unlocks';
@@ -147,6 +148,18 @@ function grantRunXp(state: GameState, amount: number, events: FieldEvent[]): voi
   }
 }
 
+/** Ripe neighbor closest to falling, or null. */
+function pickRipeNeighbor(state: GameState, tileIndex: number): number | null {
+  let best: PlotState | null = null;
+  for (const index of getOrthogonalNeighbors(tileIndex)) {
+    const plot = state.plots[index];
+    if (!plot || !plot.unlocked || plot.stage !== 'mature') continue;
+    if (!best || plot.hp < best.hp) best = plot;
+  }
+  return best ? best.index : null;
+}
+
+/** Scythe hit on a ripe plot. A player hit may also reach one neighbor (Wide Cut). */
 export function strikePlot(
   state: GameState,
   tileIndex: number,
@@ -156,6 +169,24 @@ export function strikePlot(
   rng: () => number = Math.random,
   source: ActionSource = 'player',
 ): boolean {
+  if (!strikeOnePlot(state, tileIndex, dx, dy, events, rng, source)) return false;
+  const wideCutChance = getWideCutChanceAtLevel(state.upgrades.wide_cut);
+  if (source === 'player' && wideCutChance > 0 && rng() < wideCutChance) {
+    const neighbor = pickRipeNeighbor(state, tileIndex);
+    if (neighbor !== null) strikeOnePlot(state, neighbor, dx, dy, events, rng, source);
+  }
+  return true;
+}
+
+function strikeOnePlot(
+  state: GameState,
+  tileIndex: number,
+  dx: number,
+  dy: number,
+  events: FieldEvent[],
+  rng: () => number,
+  source: ActionSource,
+): boolean {
   const plot = state.plots[tileIndex];
   if (!plot || !plot.unlocked || plot.stage !== 'mature') return false;
 
@@ -163,7 +194,8 @@ export function strikePlot(
   const ndx = mag > 0.001 ? dx / mag : 1;
   const ndy = mag > 0.001 ? dy / mag : 0;
 
-  const { damage, crit } = rollScytheStrike(state, rng, source);
+  const { damage, crit } = rollScytheStrike(state, rng, source, plot.playerHits);
+  if (source === 'player') plot.playerHits += 1;
 
   state.lifetime.strikes += 1;
   if (crit) state.lifetime.crits += 1;

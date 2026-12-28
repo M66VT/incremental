@@ -37,7 +37,7 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 | Ressource | Source | Sert à | Au Prestige |
 |---|---|---|---|
 | Blé | Champ | Établi, Farine | Perdu |
-| Pomme-Braise | Champ, dès la V.8 | **Rien à dépenser pour l’instant** ; pèse ×5 dans le volume d’Ambre | Perdue |
+| Pomme-Braise | Champ, dès la V.8 | Établi (niveaux 20 à 45) ; pèse ×5 dans le volume d’Ambre | Perdue |
 | Farine, Pain | Moulin | Améliorations du Moulin | Perdus |
 | Or | Marché (verrouillé) | Deux améliorations d’Établi (verrouillées) | Perdu |
 | Ambre | Prestige | Améliorations de Prestige | Conservé |
@@ -69,7 +69,9 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 - Récolte de base = rang de la vague dans le palier de la culture : Blé 1 en V.1, 10 en V.10 ; Pomme 0,5 en V.8–9 puis 1 en V.10.
 - Deux modes : rester sur la vague ou avancer automatiquement.
 
-### Établi (par cycle, en Blé)
+### Établi (par cycle)
+
+En Blé :
 
 | Amélioration | Niveau de cycle | Effet maximal |
 |---|---|---|
@@ -80,6 +82,17 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 | Chance de Papillon (Besace requise) | 10 | 0,5 % → 3 % |
 | Éclaboussure d’eau | 15 | 30 % |
 | Lame Dorée, Récolte du Verger | 15 et 20 | Codées, cachées jusqu’au Marché |
+
+En Pommes, visibles dès la première Pomme récoltée :
+
+| Amélioration | Niveau de cycle | Effet maximal |
+|---|---|---|
+| Gain d’XP | 20 | +100 %, multiplié par le bonus de Prestige |
+| Verger aux Papillons (Besace requise) | 25 | +2 % de chance de Papillon |
+| Fil tranchant (Coup Critique du Moulin requis) | 30 | +10 % de chance, +50 % de dégâts critiques |
+| Acharnement | 35 | +1 % de dégâts par coup déjà porté à la même cible, jusqu’à +15 %. Boss compris, Abeille exclue |
+| Taille large | 40 | 10 % de chance de toucher aussi une culture mûre voisine. Abeille exclue |
+| Élan (Combo requis) | 45 | Fenêtre de Combo de 2,4 à 3,6 s |
 
 ### Prestige (permanent, en Ambre)
 - Ambre gagné = part de vague + part de volume récolté, arrondi vers le bas. À la V.10, la vague seule en donne 35.
@@ -94,7 +107,7 @@ Les bonus de dégâts et d’arrosage de l’Établi, du Prestige et de la Bouti
 
 ### Papillons et Besace
 - Chaque **culture fauchée**, par le joueur ou par l’Abeille, peut libérer un Papillon. L’attraper donne 1 objet au hasard.
-- Chance : 0,5 % au départ, 3 % avec l’Établi, 5 % avec le Palier 2.
+- Chance : 0,5 % au départ, 3 % avec l’Établi en Blé, 5 % avec les Pommes, 7 % avec le Palier 2.
 - Un seul Papillon de passage à la fois (12 s au plus), en plus de ceux qui attendent.
 - Hors ligne, ils sont gardés sur le champ : 1 au départ, 5 avec l’Abri à Papillons. Ils apparaissent tous ensemble et ne partent pas.
 - Les objets se consomment, sans recharge. Relancer le même objet prolonge sa durée, jusqu’à 10 min :
@@ -150,7 +163,7 @@ Tout ce qui suit est tranché par le concepteur. **À éprouver** : à revoir ap
 | D-04 | 2026-12-28 | Les Papillons sont un **fil conducteur** : 0,5 % au départ, très forts en fin de jeu | Une mécanique qui grandit avec la partie | Chaque chapitre peut les renforcer ; ne pas gonfler le début |
 | D-05 | 2026-12-28 | Papillons gardés hors ligne : 1, puis 5, **uniquement par le Moulin** | Donner une valeur à l’absence et un usage au Pain | Ne pas ajouter de stock au Prestige |
 | D-06 | 2026-12-28 | Les Papillons gardés apparaissent **tous en même temps** | Pas de file d’attente au retour | L’écran doit rester lisible si le stock dépasse 5 |
-| D-07 | 2026-12-28 | Le Palier 2 du Prestige augmente la **chance** de Papillon, pas le stock | Séparer les rôles : Moulin = stock, Prestige = chance | Le total de 5 % dépend de l’ouverture du Palier 2 (D-19) |
+| D-07 | 2026-12-28 | Le Palier 2 du Prestige augmente la **chance** de Papillon, pas le stock | Séparer les rôles : Moulin = stock, Prestige = chance | Le total de 7 % dépend de l’ouverture du Palier 2 (D-19) |
 | D-08 | 2026-12-28 | Le menu reste un **hub**, qui doit pouvoir grandir | Beaucoup d’autres menus viendront | Un nouveau lieu = une tuile, une couleur, une scène |
 | D-09 | 2026-12-28 | Chances de battre un Boss en code couleur, sans texte | Style minimaliste | Vert : pouce maintenu ; orange : gestes rapides ; rouge : trop fort |
 | D-10 | 2026-12-28 | Ce qui n’est pas possédé est caché (objets à ×0) | Écran mobile limité | Les écrans verrouillés du hub gardent leur nom et la tête du Boss |
@@ -170,6 +183,9 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-24 | Les objets actifs **se consomment et agissent hors ligne**, sans pause | Le joueur choisit de les activer ou non avant de partir | Plus tard, durées presque infinies : le plafond de 10 min sautera |
 | D-25 | Une **absence de moins de 60 s compte**, sans bilan | Aucun temps perdu | Changement d’onglet, Rosée |
 | D-29 | **Rosée et Perle sont une seule monnaie**, et le resteront | Garder une monnaie unique | Le butin des Papillons (D-26) se calibre en conséquence |
+| D-33 | Établi en Pommes : XP du cycle, chance de Papillon, critiques, Acharnement, Taille large, Élan. Coûts **à éprouver** | Donner un usage aux Pommes et aider à franchir le mur de fin de cycle | Papillons à 7 % au plus avec le Palier 2 |
+| D-36 | Les nouvelles améliorations d’Établi s’ouvrent aux **multiples de 5 suivants**. La prochaine est au niveau 50 | Schéma à suivre pour toutes les futures ; il garde son utilité à l’XP | Courbe d’XP des niveaux 50 et plus |
+| D-37 | L’Acharnement compte les coups **par culture**, même entrecoupés | Une Faux large touche plusieurs cases à la fois : un compteur unique retomberait sans cesse | Remis à zéro à la replantation |
 
 ### À coder
 
@@ -178,16 +194,24 @@ Décidées le 2026-12-28.
 | N° | Décision | Conséquence pour la suite |
 |---|---|---|
 | D-19 | Le **Palier 2** du Prestige s’ouvre avec un **nouveau Boss** | `isPrestigeTierUnlocked` renvoie toujours faux pour le Palier 2 d’ici là |
-| D-20 | Les **Pommes** servent à l’Établi, comme le Blé, et au Moulin : **Pomme → Compote → Tarte** | Même chaîne que Farine → Pain. Recettes à l’arrêt par défaut (D-01) |
+| D-20 | Les **Pommes** servent aussi au Moulin : **Pomme → Compote → Tarte** | Même chaîne que Farine → Pain. Recettes à l’arrêt par défaut (D-01) |
 | D-21 | **Zone 2 = vagues 11 à 20**. Uniquement des **Pommes** de 11 à 17, puis mélange avec la **Baie** en 18, 19 et 20 | Le Blé ne vient plus que des vagues inférieures, jusqu’à l’abeille de D-34 |
 | D-22 | L’**Abeille Arroseuse** arrose seule, moins bien que le joueur. Elle s’obtient avec un nouveau Boss et progresse par XP pour l’instant | D’autres améliorations d’abeille viendront ; l’arrosage au pouce doit rester meilleur |
 | D-23 | Les **cases 6 à 25** viennent des paliers de Prestige | Chaque palier prévoit des cases |
 | D-30 | La Zone 2 est le **premier mur** : **7 Boss**, du 6 au 12. Boss 6 = Palier 2, Boss 7 = Abeille Arroseuse, Boss 8 = Marché, **Boss 12 = abeille du passé** (D-34) | Boss 9 à 11 à définir (Q-10) |
 | D-31 | De nouvelles améliorations du Moulin **mélangent les produits** : Pain + Tarte, Farine + Compote, Farine + Compote + Tarte | `MILL_UPGRADES` n’accepte qu’un seul produit par prix aujourd’hui |
 | D-32 | Nouvelles améliorations du Moulin : **vitesse de pousse** et **récolte des Géantes** | S’ajoutent à l’Abri à Papillons, qui garde ses 5 places payées en Pain (D-05) |
-| D-33 | Améliorations d’Établi payées en Pommes : **XP du cycle**, **chance de Papillon**, **critiques**. Calibrage de départ : Papillons +2 %, chance de critique +10 %, dégâts critiques +50 %. **À éprouver** | Papillons à 7 % au plus avec le Palier 2 |
 | D-35 | **Récolte du Verger** attend le Marché et garde son coût en Or | L’Or n’entre en jeu qu’avec le Marché (Boss 8) |
 | D-34 | **Boss 12**, dernier de la Zone 2 : une **abeille qui récolte dans le passé**. Elle travaille sur le champ actuel, mais rapporte les ressources des paliers inférieurs | Trois cultures (Blé, Pomme, Baie) justifient alors le mécanisme ; le Blé reste à aller chercher en Zone 1 jusque-là |
+| D-38 | Le **Palier 2** du Prestige agrandit la **zone de frappe de la Faux** | S’ajoute à la portée des niveaux 15 et 30 de la Faux |
+| D-44 | Moulin, en Compote : l’**Abeille** a jusqu’à **25 %** de chance de frapper aussi une case mûre voisine | Plafond volontairement bas au début, à relever plus tard |
+| D-45 | Moulin : **Banquet** (Farine + Compote + Tarte), jusqu’à +20 % d’Ambre à chaque Prestige | L’effet le plus fort pour le prix le plus cher |
+| D-46 | **Terre humide** : le sol reste mouillé jusqu’à 2× plus longtemps (5,5 → 11 s). À sortir avec l’Abeille Arroseuse | Niveau d’Établi suivant libre à ce moment-là (D-36) |
+| D-39 | Moulin : **Meule économe** (Farine), de 20 à 12 Blé par Farine | Compense la rareté du Blé en Zone 2 |
+| D-40 | Moulin : **Conserves** (Pain + Tarte), objets jusqu’à 25 % plus longs | Premier pas, volontairement petit, vers D-24 |
+| D-41 | Moulin : **Double fournée** (Farine + Compote), jusqu’à 20 % de chance de produire en double | Vaut pour toutes les recettes |
+| D-42 | Moulin : **Provisions** (Pain + Compote), hors ligne de 8 à 12 h | Le plafond hors ligne devient une stat, plus une constante |
+| D-43 | Les **objets restent précieux et limités**, jusqu’au moment où ils deviendront un levier pour franchir un mur | Ne pas multiplier leurs sources avant ce moment |
 
 ### Cap à long terme
 
@@ -204,6 +228,9 @@ Décidées le 2026-12-28.
 | 2026-12-28 | Onglets de lieux en bas de l’écran à la place du hub | Ne supporte pas l’ajout de nombreux menus |
 | 2026-12-28 | Grandes tuiles de 96 px dans le hub | « Beaucoup trop gros » : rester à 56 px, 4 par ligne |
 | 2026-12-28 | Agrandir boutons et textes par principe | Tailles jugées correctes ; à revoir seulement après essai sur téléphone |
+| 2026-12-29 | Dégâts réservés aux Boss (Établi en Pommes) | Effet trop unique |
+| 2026-12-29 | Dégâts de l’Abeille à l’Établi | Préférer sa portée (D-44) |
+| 2026-12-29 | Un Papillon donne parfois 2 objets (Moulin) | Les objets sont précieux (D-43) |
 | 2026-12-28 | Séparer Rosée et Perle en deux monnaies | Une seule monnaie (D-29) |
 | 2026-12-28 | Mettre les objets actifs en pause pendant l’absence | Le joueur choisit quand les activer (D-24) |
 | 2026-12-28 | Garder du Blé en minorité en Zone 2 | Que des Pommes ; l’abeille du passé viendra compenser (D-34) |

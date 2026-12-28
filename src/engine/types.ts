@@ -10,7 +10,13 @@ export type UpgradeId =
   | 'butterfly_chance'
   | 'water_splash'
   | 'blade_temper'
-  | 'orchard_harvest';
+  | 'orchard_harvest'
+  | 'apple_xp'
+  | 'apple_butterfly'
+  | 'apple_crit'
+  | 'relentless'
+  | 'wide_cut'
+  | 'combo_window';
 
 export type PrestigeUpgradeId =
   | 'extra_plot'
@@ -94,6 +100,7 @@ export interface PlotState {
   hp: number;
   maxHp: number;
   giant: boolean; // True when bloomed as a towering Giant crop (3x HP, 5x yield, 4x XP)
+  playerHits: number; // Scythe hits taken from the player since it was planted
   stubbleTimer: number; // brief freshly-cut stubble phase before auto-replant
 }
 

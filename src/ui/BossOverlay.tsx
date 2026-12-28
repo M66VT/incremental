@@ -62,6 +62,7 @@ export function BossOverlay({
   const swipeDirRef = useRef<{ dx: number; dy: number }>({ dx: 1, dy: -0.25 });
   const lastStrikeAtRef = useRef(-BOSS_HOLD_STRIKE_MS);
   const simTimeMsRef = useRef(0);
+  const hitsRef = useRef(0);
 
   const callbacksRef = useRef({ onBossDefeated });
   callbacksRef.current = { onBossDefeated };
@@ -94,6 +95,7 @@ export function BossOverlay({
     timeRef.current = boss.durationSeconds;
     phaseRef.current = 'fighting';
     simTimeMsRef.current = 0;
+    hitsRef.current = 0;
     lastStrikeAtRef.current = -BOSS_HOLD_STRIKE_MS;
     rendererRef.current?.reset(1);
     setPhase('fighting');
@@ -107,7 +109,8 @@ export function BossOverlay({
       lastStrikeAtRef.current = now;
 
       const state = stateRef.current;
-      const { damage, crit } = rollScytheStrike(state);
+      const { damage, crit } = rollScytheStrike(state, Math.random, 'player', hitsRef.current);
+      hitsRef.current += 1;
       const nextHp = Math.max(0, Number((hpRef.current - damage).toFixed(2)));
       hpRef.current = nextHp;
 

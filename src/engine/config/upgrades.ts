@@ -4,19 +4,22 @@ import type { CropId, PrestigeUpgradeId, ShopUpgradeId, UpgradeCost, UpgradeId }
 export interface UpgradeConfig {
   id: UpgradeId;
   name: string;
-  minRunLevel: number; // Unlocked progressively in clean steps of 5 (1, 5, 10, 15, 20, 25)
+  minRunLevel: number; // Clean steps of 5: each new upgrade takes the next one
   requiresSatchel?: boolean; // Hidden until Butterflies exist (Copper Fox)
+  requiresApples?: boolean; // Hidden until the first Apple is harvested
+  requiresCrit?: boolean; // Hidden until the Mill unlocks Critical Hits
+  requiresCombo?: boolean; // Hidden until Prestige unlocks the harvest Combo
   requiresMarket?: boolean; // Post-Market Bench upgrades require Boss #3 (Market) + Crop & Gold
   maxLevel: number;
   costs: UpgradeCost[];
 }
 
-function wheatCosts(count: number, base: number, ratio: number): UpgradeCost[] {
+function cropCosts(crop: CropId, count: number, base: number, ratio: number): UpgradeCost[] {
   const out: UpgradeCost[] = [];
   for (let i = 0; i < count; i++) {
     const raw = Math.round(base * Math.pow(ratio, i));
     const prev = i > 0 ? out[i - 1].amount : 0;
-    out.push({ crop: 'wheat', amount: Math.max(prev + 1, raw) });
+    out.push({ crop, amount: Math.max(prev + 1, raw) });
   }
   return out;
 }
@@ -48,6 +51,7 @@ function dualCosts(
  * Bench upgrades:
  * - 5 core Wheat upgrades unlocked at Run Levels 1, 1, 5, 10, 15
  * - Butterfly chance at Run Level 10, once the Satchel is open
+ * - 6 Apple upgrades at Run Levels 20 to 45, to push through the wall at the end of a run
  * - 2 post-Market dual-cost upgrades (Crop + Gold) unlocked after Boss #3 (Marché) at Niv. 20 & 25
  */
 export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
@@ -56,28 +60,28 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     name: 'Dégâts de Faux',
     minRunLevel: 1,
     maxLevel: 50,
-    costs: wheatCosts(50, 6, 1.22),
+    costs: cropCosts('wheat', 50, 6, 1.22),
   },
   water_power: {
     id: 'water_power',
     name: 'Puissance d’arrosage',
     minRunLevel: 1,
     maxLevel: 40,
-    costs: wheatCosts(40, 7, 1.23),
+    costs: cropCosts('wheat', 40, 7, 1.23),
   },
   harvest_yield: {
     id: 'harvest_yield',
     name: 'Quantité récoltée',
     minRunLevel: 5,
     maxLevel: 40,
-    costs: wheatCosts(40, 16, 1.25),
+    costs: cropCosts('wheat', 40, 16, 1.25),
   },
   giant_chance: {
     id: 'giant_chance',
     name: 'Culture Géante',
     minRunLevel: 10,
     maxLevel: 40, // 0% -> 10% max (+0.25% per level; works right from 1 plot!)
-    costs: wheatCosts(40, 26, 1.25),
+    costs: cropCosts('wheat', 40, 26, 1.25),
   },
   butterfly_chance: {
     id: 'butterfly_chance',
@@ -85,14 +89,14 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 10,
     requiresSatchel: true,
     maxLevel: 25, // 0.5% -> 3% per harvested crop (+0.1% per level)
-    costs: wheatCosts(25, 45, 1.3),
+    costs: cropCosts('wheat', 25, 45, 1.3),
   },
   water_splash: {
     id: 'water_splash',
     name: 'Éclaboussure d’eau',
     minRunLevel: 15,
     maxLevel: 30, // 0% -> 30% max (+1% per level; splashes orthogonal neighbor plots)
-    costs: wheatCosts(30, 38, 1.26),
+    costs: cropCosts('wheat', 30, 38, 1.26),
   },
   blade_temper: {
     id: 'blade_temper',
@@ -110,6 +114,57 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     maxLevel: 25, // +6% multiplicative harvest yield per level -> +150% (x2.5!)
     costs: dualCosts('apple', 25, 12, 1.26, 200, 1.32),
   },
+  apple_xp: {
+    id: 'apple_xp',
+    name: 'Gain d’XP',
+    minRunLevel: 20,
+    requiresApples: true,
+    maxLevel: 20, // +5% / lvl -> +100% (multiplies the Prestige bonus)
+    costs: cropCosts('apple', 20, 8, 1.25),
+  },
+  apple_butterfly: {
+    id: 'apple_butterfly',
+    name: 'Verger aux Papillons',
+    minRunLevel: 25,
+    requiresApples: true,
+    requiresSatchel: true,
+    maxLevel: 20, // +0.1% / lvl -> +2%
+    costs: cropCosts('apple', 20, 15, 1.25),
+  },
+  apple_crit: {
+    id: 'apple_crit',
+    name: 'Fil tranchant',
+    minRunLevel: 30,
+    requiresApples: true,
+    requiresCrit: true,
+    maxLevel: 10, // +1% crit chance and +5% crit damage / lvl -> +10% and +50%
+    costs: cropCosts('apple', 10, 40, 1.4),
+  },
+  relentless: {
+    id: 'relentless',
+    name: 'Acharnement',
+    minRunLevel: 35,
+    requiresApples: true,
+    maxLevel: 15, // +1% damage per hit on the same target, up to +1% / lvl -> +15%
+    costs: cropCosts('apple', 15, 50, 1.3),
+  },
+  wide_cut: {
+    id: 'wide_cut',
+    name: 'Taille large',
+    minRunLevel: 40,
+    requiresApples: true,
+    maxLevel: 10, // +1% / lvl -> 10% chance to also hit a neighbor
+    costs: cropCosts('apple', 10, 120, 1.45),
+  },
+  combo_window: {
+    id: 'combo_window',
+    name: 'Élan',
+    minRunLevel: 45,
+    requiresApples: true,
+    requiresCombo: true,
+    maxLevel: 10, // +5% / lvl -> +50% (2.4s -> 3.6s)
+    costs: cropCosts('apple', 10, 100, 1.4),
+  },
 };
 
 export const UPGRADE_ORDER: readonly UpgradeId[] = [
@@ -121,6 +176,12 @@ export const UPGRADE_ORDER: readonly UpgradeId[] = [
   'water_splash',
   'blade_temper',
   'orchard_harvest',
+  'apple_xp',
+  'apple_butterfly',
+  'apple_crit',
+  'relentless',
+  'wide_cut',
+  'combo_window',
 ];
 
 export interface PrestigeUpgradeConfig {

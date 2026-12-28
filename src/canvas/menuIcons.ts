@@ -44,6 +44,9 @@ import {
   drawStatsIcon,
 } from './icons/navigation';
 import {
+  drawAppleButterflyIcon,
+  drawAppleCritIcon,
+  drawAppleXpIcon,
   drawBladeTemperIcon,
   drawExtraPlotIcon,
   drawGiantCropIcon,
@@ -61,6 +64,9 @@ import {
   drawShopWaterIcon,
   drawWaterPowerIcon,
   drawWaterSplashIcon,
+  drawComboWindowIcon,
+  drawRelentlessIcon,
+  drawWideCutIcon,
 } from './icons/upgrades';
 
 const HUB_DRAWERS: Record<MenuIconId, () => string> = {
@@ -83,6 +89,12 @@ const UPGRADE_DRAWERS: Record<UpgradeId, () => string> = {
   water_splash: drawWaterSplashIcon,
   blade_temper: drawBladeTemperIcon,
   orchard_harvest: drawOrchardHarvestIcon,
+  apple_xp: drawAppleXpIcon,
+  apple_butterfly: drawAppleButterflyIcon,
+  apple_crit: drawAppleCritIcon,
+  relentless: drawRelentlessIcon,
+  wide_cut: drawWideCutIcon,
+  combo_window: drawComboWindowIcon,
 };
 
 const PRESTIGE_UPGRADE_DRAWERS: Record<PrestigeUpgradeId, () => string> = {

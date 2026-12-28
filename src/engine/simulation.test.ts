@@ -456,11 +456,11 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
   });
 
   it('enforces all Bench/Prestige caps, shared rollScytheStrike formula, and save round-trip & migration', () => {
-    expect(UPGRADE_ORDER.length).toBe(8);
+    expect(UPGRADE_ORDER.length).toBe(14);
     expect(PRESTIGE_UPGRADE_ORDER.length).toBe(8);
     expect(UPGRADES.scythe_damage.maxLevel).toBeGreaterThanOrEqual(50);
     for (const id of UPGRADE_ORDER) {
-      expect(UPGRADES[id].maxLevel).toBeGreaterThanOrEqual(25);
+      expect(UPGRADES[id].maxLevel).toBeGreaterThanOrEqual(10);
       expect(UPGRADES[id].maxLevel).toBeLessThanOrEqual(50);
     }
     expect(PRESTIGE_UPGRADE_ORDER[0]).toBe('extra_plot');

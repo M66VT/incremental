@@ -5,17 +5,23 @@ import {
   BOSS_FAST_STRIKES_PER_SECOND,
   CROPS,
   HARVEST_COMBO_MAX_BONUS,
+  HARVEST_COMBO_WINDOW_SECONDS,
   MILL_UPGRADES,
+  RELENTLESS_HIT_BONUS,
   UPGRADES,
   WETNESS_DECAY_PER_SECOND,
 } from '../../engine/config';
 import { formatDecimal, formatNumber, formatPercent } from '../../engine/format';
 import {
+  getAppleCritChanceAtLevel,
+  getAppleCritDamageAtLevel,
+  getAppleXpBonusPct,
   getBaseHarvestYield,
   getBaseHarvestYieldAtLevel,
   getBladeTemperBonusPct,
   getBloomSplashFraction,
   getComboStepBonusPctAtLevel,
+  getComboWindowBonusPct,
   getComboWindowSeconds,
   getCritChance,
   getCritChanceAtLevel,
@@ -30,6 +36,8 @@ import {
   getPrestigeDamageBonusPct,
   getPrestigeSplashRatioAtLevel,
   getPrestigeWaterBonusPct,
+  getPrestigeXpBonusPct,
+  getRelentlessMaxBonusAtLevel,
   getScytheDamage,
   getScytheDamageAtLevel,
   getScytheSweepRadiusPx,
@@ -40,8 +48,10 @@ import {
   getWaterSplashRatioAtLevel,
   getWaterSurge,
   getWetGrowthMultiplier,
+  getWideCutChanceAtLevel,
   getXpMultiplier,
   isBeeActive,
+  isBenchUpgradeRevealed,
   isHarvestComboUnlocked,
   isItemActive,
   isMillUnlocked,
@@ -84,23 +94,48 @@ export function getScytheStats(state: GameState): StatEntry[] {
       boosted: wide,
     },
   ];
+  if (isBenchUpgradeRevealed(state, 'relentless')) {
+    stats.push({
+      label: UPGRADES.relentless.name,
+      value: `+${formatPercent(getRelentlessMaxBonusAtLevel(upgrades.relentless))}`,
+      help: `Chaque coup sur la même cible ajoute ${formatPercent(RELENTLESS_HIT_BONUS)} de dégâts, jusqu’à ce total. Vaut aussi contre les Boss, pas pour l’Abeille.`,
+      max: `+${formatPercent(getRelentlessMaxBonusAtLevel(UPGRADES.relentless.maxLevel))}`,
+    });
+  }
+  if (isBenchUpgradeRevealed(state, 'wide_cut')) {
+    stats.push({
+      label: UPGRADES.wide_cut.name,
+      value: formatPercent(getWideCutChanceAtLevel(upgrades.wide_cut)),
+      help: 'Chance qu’un de tes coups touche aussi une culture mûre voisine.',
+      max: formatPercent(getWideCutChanceAtLevel(UPGRADES.wide_cut.maxLevel)),
+    });
+  }
   if (isMillUnlocked(state)) {
+    const critBench = isBenchUpgradeRevealed(state, 'apple_crit');
+    const critBenchMax = critBench ? UPGRADES.apple_crit.maxLevel : 0;
     stats.push(
       {
         label: 'Chance de Coup Critique',
         value: formatPercent(getCritChance(state)),
         help: 'Chance qu’un coup de Faux, ou de l’Abeille, soit critique.',
-        sources: [
-          { label: 'Moulin', value: formatPercent(getCritChance(state)) },
+        sources: lines(
+          { label: 'Moulin', value: formatPercent(getCritChanceAtLevel(millUpgrades.mill_crit)) },
+          critBench && {
+            label: 'Établi',
+            value: formatPercent(getAppleCritChanceAtLevel(upgrades.apple_crit)),
+          },
           { label: 'Critiques sur le champ', value: observed(lifetime.crits, lifetime.strikes) },
-        ],
-        max: formatPercent(getCritChanceAtLevel(MILL_UPGRADES.mill_crit.maxLevel)),
+        ),
+        max: formatPercent(
+          getCritChanceAtLevel(MILL_UPGRADES.mill_crit.maxLevel) +
+            getAppleCritChanceAtLevel(critBenchMax),
+        ),
       },
       {
         label: 'Puissance Critique',
         value: times(getCritMultiplier(state)),
         help: 'Multiplie les dégâts d’un coup critique.',
-        sources: [
+        sources: lines(
           { label: 'Base', value: times(getCritMultiplierAtLevel(0)) },
           {
             label: 'Moulin',
@@ -108,8 +143,15 @@ export function getScytheStats(state: GameState): StatEntry[] {
               getCritMultiplierAtLevel(millUpgrades.mill_crit_dmg) - getCritMultiplierAtLevel(0),
             )}`,
           },
-        ],
-        max: times(getCritMultiplierAtLevel(MILL_UPGRADES.mill_crit_dmg.maxLevel)),
+          critBench && {
+            label: 'Établi',
+            value: `+${formatDecimal(getAppleCritDamageAtLevel(upgrades.apple_crit))}`,
+          },
+        ),
+        max: times(
+          getCritMultiplierAtLevel(MILL_UPGRADES.mill_crit_dmg.maxLevel) +
+            getAppleCritDamageAtLevel(critBenchMax),
+        ),
       },
       {
         label: 'Dégâts moyens par coup',
@@ -122,7 +164,7 @@ export function getScytheStats(state: GameState): StatEntry[] {
     {
       label: 'DPS Boss, pouce maintenu',
       value: formatDecimal(getEstimatedBossDps(state)),
-      help: 'Dégâts par seconde en gardant le doigt posé, critiques compris.',
+      help: 'Dégâts par seconde en gardant le doigt posé, critiques et Acharnement compris.',
       boosted: wide,
     },
     {
@@ -248,12 +290,19 @@ export function getHarvestStats(state: GameState): StatEntry[] {
       },
     );
   }
-  if (isPrestigeUnlocked(state)) {
+  const xpBench = isBenchUpgradeRevealed(state, 'apple_xp');
+  if (isPrestigeUnlocked(state) || xpBench) {
     stats.push({
       label: 'Gain d’XP',
       value: times(getXpMultiplier(state)),
       help: 'Multiplie l’XP de chaque récolte.',
-      sources: [{ label: 'Prestige', value: times(getXpMultiplier(state)) }],
+      sources: lines(
+        isPrestigeUnlocked(state) && {
+          label: 'Prestige',
+          value: bonus(getPrestigeXpBonusPct(prestigeUpgrades.prestige_xp)),
+        },
+        xpBench && { label: 'Établi', value: bonus(getAppleXpBonusPct(upgrades.apple_xp)) },
+      ),
     });
   }
   if (isHarvestComboUnlocked(state)) {
@@ -272,6 +321,18 @@ export function getHarvestStats(state: GameState): StatEntry[] {
         value: `${formatDecimal(getComboWindowSeconds(state))} s`,
         help: 'Temps pour faucher une autre case avant que le Combo retombe.',
         boosted: isItemActive(state, 'royal_nectar'),
+        sources: lines(
+          { label: 'Base', value: `${formatDecimal(HARVEST_COMBO_WINDOW_SECONDS)} s` },
+          isBenchUpgradeRevealed(state, 'combo_window') && {
+            label: 'Établi',
+            value: bonus(getComboWindowBonusPct(upgrades.combo_window)),
+          },
+          itemLine(
+            state,
+            'royal_nectar',
+            times(ACTIVE_ITEMS.royal_nectar.comboWindowMultiplier ?? 1),
+          ),
+        ),
       },
     );
   }

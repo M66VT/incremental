@@ -89,6 +89,97 @@ export function drawOrchardHarvestIcon(): string {
   return p.toDataUrl();
 }
 
+/** Small apple in the corner: marks the Bench upgrades paid in Apples. */
+function drawAppleBadge(p: PixelPainter): void {
+  p.ellipse(18, 18, 3, 2.8, '#c42e23');
+  p.ellipse(17.6, 17.5, 2, 1.8, '#f05646');
+  p.rect(18, 14, 1, 2, '#6e4021');
+  p.px(19, 14, '#6bd44e');
+  p.px(17, 17, '#ffd9c2');
+}
+
+export function drawAppleXpIcon(): string {
+  const p = new PixelPainter(24);
+  p.ellipse(10.5, 11, 5.4, 5.4, '#8b4de8');
+  p.rect(9, 3, 3, 16, '#b785ff');
+  p.rect(3, 9, 15, 3, '#b785ff');
+  p.ellipse(10.5, 10.5, 3.2, 3.2, '#ffe066');
+  p.px(10, 9, '#ffffff');
+  drawAppleBadge(p);
+  p.outline('#261147');
+  return p.toDataUrl();
+}
+
+export function drawAppleButterflyIcon(): string {
+  const p = new PixelPainter(24);
+  p.ellipse(6, 7.5, 4, 4, '#ff8a5c');
+  p.ellipse(15, 7.5, 4, 4, '#ff8a5c');
+  p.ellipse(6, 7, 2.2, 2.2, '#ffe0c8');
+  p.ellipse(15, 7, 2.2, 2.2, '#ffe0c8');
+  p.ellipse(7.5, 14, 2.8, 2.8, '#ffe680');
+  p.ellipse(13.5, 14, 2.8, 2.8, '#ffe680');
+  p.rect(10, 6, 2, 11, '#4a2a14');
+  drawAppleBadge(p);
+  p.outline();
+  return p.toDataUrl();
+}
+
+export function drawAppleCritIcon(): string {
+  const p = new PixelPainter(24);
+  // Bare blade with a spark on its edge
+  p.line(4, 18, 15, 4, '#91a7b5');
+  p.line(5, 18, 16, 4, '#e6f3fa');
+  p.line(6, 18, 17, 4, '#b8cad6');
+  p.rect(3, 17, 4, 3, '#8c5527');
+  p.rect(8, 4, 1, 5, '#ffe066');
+  p.rect(6, 6, 5, 1, '#ffe066');
+  p.px(8, 6, '#ffffff');
+  drawAppleBadge(p);
+  p.outline('#2a2118');
+  return p.toDataUrl();
+}
+
+export function drawRelentlessIcon(): string {
+  const p = new PixelPainter(24);
+  // Three cuts, each brighter than the last
+  p.line(3, 15, 9, 5, '#a8431f');
+  p.line(4, 15, 10, 5, '#a8431f');
+  p.line(8, 16, 14, 6, '#e8781f');
+  p.line(9, 16, 15, 6, '#e8781f');
+  p.line(13, 14, 19, 4, '#ffd242');
+  p.line(14, 14, 20, 4, '#fff2a6');
+  drawAppleBadge(p);
+  p.outline('#3d1406');
+  return p.toDataUrl();
+}
+
+export function drawWideCutIcon(): string {
+  const p = new PixelPainter(24);
+  // One sweep across two plots
+  p.rect(2, 11, 8, 7, '#8c5832');
+  p.rect(11, 11, 8, 7, '#8c5832');
+  p.rect(3, 13, 6, 1, '#5e3418');
+  p.rect(12, 13, 6, 1, '#5e3418');
+  p.ellipse(10.5, 6, 8, 2.4, '#b8cad6');
+  p.ellipse(10.5, 5.2, 6.4, 1.4, '#f0f8ff');
+  drawAppleBadge(p);
+  p.outline();
+  return p.toDataUrl();
+}
+
+export function drawComboWindowIcon(): string {
+  const p = new PixelPainter(24);
+  // Combo flame inside a clock ring
+  p.ellipse(10.5, 11, 8, 8, '#e4d1af');
+  p.ellipse(10.5, 11, 6.4, 6.4, '#5a371d');
+  p.ellipse(10.5, 12.2, 3.4, 3.6, '#f07b1d');
+  p.ellipse(10.5, 13, 1.9, 2.2, '#ffd242');
+  p.rect(10, 6, 2, 3, '#ffae2b');
+  drawAppleBadge(p);
+  p.outline('#3d1406');
+  return p.toDataUrl();
+}
+
 export function drawWaterSplashIcon(): string {
   const p = new PixelPainter(24);
   p.ellipse(12, 12, 4.2, 4.2, '#35a9db');

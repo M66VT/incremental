@@ -35,6 +35,7 @@ export function getButterflyChance(state: GameState): number {
     (
       BUTTERFLY_BASE_CHANCE +
       getBenchButterflyChanceAtLevel(state.upgrades.butterfly_chance) +
+      getBenchButterflyChanceAtLevel(state.upgrades.apple_butterfly) +
       getPrestigeButterflyChanceAtLevel(state.prestigeUpgrades.prestige_butterfly)
     ).toFixed(4),
   );

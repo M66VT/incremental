@@ -3,15 +3,21 @@ import { getSpriteDataUrl } from '../canvas/sprites';
 import { BUTTERFLY_BASE_CHANCE, UPGRADE_ORDER, UPGRADES } from '../engine/config';
 import { formatDecimal } from '../engine/format';
 import {
+  getAppleCritChanceAtLevel,
+  getAppleCritDamageAtLevel,
+  getAppleXpBonusPct,
   getBaseHarvestYieldAtLevel,
   getBenchBulkQuote,
   getBenchButterflyChanceAtLevel,
   getBladeTemperBonusPct,
+  getComboWindowBonusPct,
   getGiantChanceAtLevel,
   getOrchardHarvestBonusPct,
+  getRelentlessMaxBonusAtLevel,
   getScytheDamageAtLevel,
   getWaterPowerBonusPct,
   getWaterSplashRatioAtLevel,
+  getWideCutChanceAtLevel,
   isBenchUpgradeRevealed,
   isBenchUpgradeUnlocked,
 } from '../engine/simulation';
@@ -38,6 +44,10 @@ function getUpgradeTransition(
   lvl: number,
   targetLvl: number | null,
 ): { cur: string; next: string | null } {
+  const transition = (format: (level: number) => string) => ({
+    cur: format(lvl),
+    next: targetLvl === null ? null : format(targetLvl),
+  });
   switch (id) {
     case 'scythe_damage':
       return {
@@ -87,6 +97,21 @@ function getUpgradeTransition(
         cur: `+${getOrchardHarvestBonusPct(lvl)}%`,
         next: targetLvl === null ? null : `+${getOrchardHarvestBonusPct(targetLvl)}%`,
       };
+    case 'apple_xp':
+      return transition((level) => `+${getAppleXpBonusPct(level)}%`);
+    case 'apple_butterfly':
+      return transition((level) => `+${formatDecimal(getBenchButterflyChanceAtLevel(level) * 100)}%`);
+    case 'apple_crit':
+      return transition(
+        (level) =>
+          `+${formatDecimal(getAppleCritChanceAtLevel(level) * 100)}% / +${formatDecimal(getAppleCritDamageAtLevel(level) * 100)}%`,
+      );
+    case 'relentless':
+      return transition((level) => `+${formatDecimal(getRelentlessMaxBonusAtLevel(level) * 100)}%`);
+    case 'wide_cut':
+      return transition((level) => `${formatDecimal(getWideCutChanceAtLevel(level) * 100)}%`);
+    case 'combo_window':
+      return transition((level) => `+${getComboWindowBonusPct(level)}%`);
   }
 }
 

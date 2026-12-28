@@ -9,6 +9,12 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 ## [Unreleased]
 
 ### Ajouté
+- **Améliorations d’Établi en Pommes** : six nouvelles, tous les 5 niveaux de 20 à 45, visibles dès la première Pomme récoltée et remises à zéro au Prestige.
+  - **Gain d’XP** (Niv. 20, jusqu’à +100 %) et **Verger aux Papillons** (Niv. 25, jusqu’à +2 % de chance de Papillon).
+  - **Fil tranchant** (Niv. 30, après le Coup Critique du Moulin) : jusqu’à +10 % de chance et +50 % de dégâts critiques.
+  - **Acharnement** (Niv. 35) : chaque coup sur la même cible ajoute 1 % de dégâts, jusqu’à +15 %, Boss compris.
+  - **Taille large** (Niv. 40) : jusqu’à 10 % de chance de toucher aussi une culture mûre voisine.
+  - **Élan** (Niv. 45, après le Combo du Prestige) : le Combo dure jusqu’à 3,6 s au lieu de 2,4 s.
 - **Barre d’objets rapide en bas d’écran & Écran Statistiques** :
   - Suppression du menu Besace : les 4 objets consommables sont directement accessibles en bas du champ (et en haut de l’arène Boss) sous forme d’icônes compactes.
   - Nouvel écran **Stats** (`StatsScreen.tsx`) dans le menu *Divers*, affichant en temps réel tous les pourcentages et multiplicateurs débloqués (Dégâts, Critiques, Arrosage, Éclaboussure, Récolte, Géantes, XP, Combo, Abeille, Moulin, bilan global).
