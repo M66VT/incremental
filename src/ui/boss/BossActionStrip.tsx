@@ -1,8 +1,14 @@
 import { Lock, Sparkles, Swords } from 'lucide-react';
 import { BOSSES } from '../../engine/config';
-import { getEstimatedBossDps, isBossDefeated, isBossUnlocked } from '../../engine/simulation';
+import {
+  getBossOutlook,
+  getBossRequiredDps,
+  getEstimatedBossDps,
+  isBossDefeated,
+  isBossUnlocked,
+} from '../../engine/simulation';
 import type { BossId, GameState, MenuIconId } from '../../engine/types';
-import { HOLD_STRIKE_MS, formatStat, type FightPhase } from './fight';
+import { OUTLOOK_STYLES, formatStat, type FightPhase } from './fight';
 
 /** What the victory button offers: the screen the boss unlocked, or the field when `screen` is null. */
 const VICTORY_REWARDS: Record<BossId, { screen: MenuIconId | null; label: string; tone: string }> = {
@@ -39,15 +45,7 @@ export function BossActionStrip({
   const reward = VICTORY_REWARDS[bossId];
   const bossUnlocked = isBossUnlocked(state, bossId);
   const alreadyDefeated = isBossDefeated(state, bossId);
-  const estDps = getEstimatedBossDps(state, 1000 / HOLD_STRIKE_MS);
-  const netDps = estDps - boss.regenPerSecond;
-  const dpsNeeded = boss.maxHp / boss.durationSeconds + boss.regenPerSecond;
-  const dpsColor =
-    estDps >= dpsNeeded
-      ? 'text-[#8ef59b]'
-      : netDps > 0
-        ? 'text-[#ffd866]'
-        : 'text-[#ff9c8a]';
+  const outlook = OUTLOOK_STYLES[getBossOutlook(state, bossId)];
 
   return (
     <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
@@ -56,10 +54,10 @@ export function BossActionStrip({
           <div className="ui-card px-3 py-1.5 text-[11px] font-black text-center space-y-0.5">
             <div>{boss.unlocksLabel}</div>
             <div className="text-[10px] font-extrabold tabular-nums">
-              <span className={dpsColor}>DPS ~{formatStat(estDps)}/s</span>
-              <span className="text-[var(--ui-text-muted)] mx-1.5">vs</span>
-              <span className="text-[var(--ui-text-gain)]">
-                Régén. +{formatStat(boss.regenPerSecond)}/s
+              <span className={outlook.text}>DPS ~{formatStat(getEstimatedBossDps(state))}</span>
+              <span className="text-[var(--ui-text-sub)]">
+                {' '}
+                / {formatStat(getBossRequiredDps(bossId))}
               </span>
             </div>
           </div>

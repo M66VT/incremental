@@ -3,12 +3,13 @@ import { getBossIconUrl } from '../canvas/menuIcons';
 import { BOSS_ORDER, BOSSES, MAX_WAVE_ZONE_1, getWaveConfig } from '../engine/config';
 import {
   getActiveBossId,
+  getBossOutlook,
   getCropWaveBaseYield,
-  isBossChallengeRecommended,
   isBossDefeated,
   isCurrentWaveTough,
 } from '../engine/simulation';
 import type { GameState } from '../engine/types';
+import { OUTLOOK_STYLES } from './boss/fight';
 
 interface WaveRailProps {
   state: GameState;
@@ -44,7 +45,7 @@ export function WaveRail({
   const activeBossId = getActiveBossId(state);
   const activeBoss = BOSSES[activeBossId];
   const allBossesDefeated = BOSS_ORDER.every((id) => isBossDefeated(state, id));
-  const bossRecommended = isBossChallengeRecommended(state);
+  const outlook = getBossOutlook(state, activeBossId);
   const wheatWaveYield = getCropWaveBaseYield('wheat', state.currentWave);
   const appleWaveYield = getCropWaveBaseYield('apple', state.currentWave);
   const yieldSummary =
@@ -58,10 +59,10 @@ export function WaveRail({
       <button
         type="button"
         onClick={onOpenBoss}
-        aria-label={`Affronter le Boss #${activeBoss.order} : ${activeBoss.name}`}
+        aria-label={`Affronter le Boss #${activeBoss.order} : ${activeBoss.name} (${OUTLOOK_STYLES[outlook].label})`}
         title={`Boss #${activeBoss.order} — ${activeBoss.name}`}
         className={`ui-btn absolute right-1.5 top-[58px] z-20 w-9 h-9 flex items-center justify-center ${
-          bossActive ? 'ui-btn-amber' : allBossesDefeated ? 'ui-btn-wood' : 'ui-btn-danger'
+          bossActive || allBossesDefeated ? 'ui-btn-wood' : OUTLOOK_STYLES[outlook].button
         }`}
       >
         <img
@@ -71,7 +72,7 @@ export function WaveRail({
           className="w-5 h-5 pixelated drop-shadow-[0_1px_1px_rgba(0,0,0,0.6)]"
         />
 
-        {bossRecommended && !bossActive && (
+        {outlook === 'ready' && !allBossesDefeated && !bossActive && (
           <span
             aria-label="Boss prêt"
             className={`absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#5bd446] border border-[#1a330c] ${

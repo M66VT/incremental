@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { BOSS_ORDER, BOSSES } from './config';
+import {
+  createInitialState,
+  getBossOutlook,
+  getBossRequiredDps,
+  getEstimatedBossDps,
+} from './simulation';
+
+describe('Boss outlook', () => {
+  it('requires enough damage to outpace regeneration within the timer', () => {
+    for (const id of BOSS_ORDER) {
+      const { maxHp, durationSeconds, regenPerSecond } = BOSSES[id];
+      expect(getBossRequiredDps(id)).toBeCloseTo(maxHp / durationSeconds + regenPerSecond, 1);
+    }
+  });
+
+  it('goes from outmatched to tight to ready as scythe damage grows', () => {
+    const state = createInitialState();
+    const seen = new Set<string>();
+    let previous = 0;
+    const rank = { outmatched: 0, tight: 1, ready: 2 };
+    for (let level = 0; level <= 50; level++) {
+      state.upgrades.scythe_damage = level;
+      const outlook = getBossOutlook(state, 'orchard_boar');
+      expect(rank[outlook]).toBeGreaterThanOrEqual(previous);
+      previous = rank[outlook];
+      seen.add(outlook);
+      expect(outlook === 'ready').toBe(
+        getEstimatedBossDps(state) >= getBossRequiredDps('orchard_boar'),
+      );
+    }
+    expect([...seen]).toEqual(['outmatched', 'tight', 'ready']);
+  });
+
+  it('does not call a boss ready just because the wave is reached', () => {
+    const state = createInitialState();
+    state.maxWaveUnlocked = 10;
+    expect(getBossOutlook(state, 'amber_marmot')).toBe('outmatched');
+  });
+});

@@ -99,6 +99,9 @@ export interface GameSettings {
   reducedMotion: boolean;
 }
 
+/** How the player's damage compares with what a boss requires. */
+export type BossOutlook = 'ready' | 'tight' | 'outmatched';
+
 export interface OfflineSummary {
   elapsedSeconds: number;
   simulatedSeconds: number;

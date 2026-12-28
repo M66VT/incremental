@@ -4,7 +4,7 @@ import { haptics } from '../audio/haptics';
 import { sfx } from '../audio/sfx';
 import { BossArenaRenderer } from '../canvas/BossRenderer';
 import { advanceRunLogSimTime, logBossOutcome } from '../dev/runLogger';
-import { BOSS_ORDER, BOSSES } from '../engine/config';
+import { BOSS_HOLD_STRIKE_MS, BOSS_ORDER, BOSSES } from '../engine/config';
 import {
   getScytheDamage,
   isBossDefeated,
@@ -14,7 +14,7 @@ import {
 import type { BossId, GameState, MenuIconId } from '../engine/types';
 import { BossActionStrip } from './boss/BossActionStrip';
 import { BossTabs } from './boss/BossTabs';
-import { HOLD_STRIKE_MS, formatStat, type FightPhase } from './boss/fight';
+import { formatStat, type FightPhase } from './boss/fight';
 
 interface BossOverlayProps {
   open: boolean;
@@ -60,7 +60,7 @@ export function BossOverlay({
   const pointerLocalRef = useRef<{ x: number; y: number }>({ x: 180, y: 180 });
   const lastSwipePosRef = useRef<{ x: number; y: number } | null>(null);
   const swipeDirRef = useRef<{ dx: number; dy: number }>({ dx: 1, dy: -0.25 });
-  const lastStrikeAtRef = useRef(-HOLD_STRIKE_MS);
+  const lastStrikeAtRef = useRef(-BOSS_HOLD_STRIKE_MS);
   const simTimeMsRef = useRef(0);
 
   const callbacksRef = useRef({ onBossDefeated });
@@ -94,7 +94,7 @@ export function BossOverlay({
     timeRef.current = boss.durationSeconds;
     phaseRef.current = 'fighting';
     simTimeMsRef.current = 0;
-    lastStrikeAtRef.current = -HOLD_STRIKE_MS;
+    lastStrikeAtRef.current = -BOSS_HOLD_STRIKE_MS;
     rendererRef.current?.reset(1);
     setPhase('fighting');
   }, [boss.id, boss.maxHp, boss.durationSeconds, stateRef]);
@@ -173,7 +173,7 @@ export function BossOverlay({
               pointerLocalRef.current.y,
               swipeDirRef.current.dx,
               swipeDirRef.current.dy,
-              HOLD_STRIKE_MS,
+              BOSS_HOLD_STRIKE_MS,
             );
           }
 

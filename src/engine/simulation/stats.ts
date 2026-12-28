@@ -1,5 +1,6 @@
 /** Read-only formulas: scythe, water, giant, yield, XP, combo and crit. */
 import {
+  BOSS_HOLD_STRIKE_MS,
   ACTIVE_ITEMS,
   CROPS,
   GIANT_XP_MULTIPLIER,
@@ -245,7 +246,10 @@ export function getCritMultiplier(state: GameState): number {
  * Estimates average sustained DPS while holding/swiping in the Boss Arena
  * (used by the Boss pre-fight readiness indicator so UI never hardcodes formulas).
  */
-export function getEstimatedBossDps(state: GameState, strikesPerSecond = 6): number {
+export function getEstimatedBossDps(
+  state: GameState,
+  strikesPerSecond = 1000 / BOSS_HOLD_STRIKE_MS,
+): number {
   const critChance = getCritChance(state);
   const critMult = getCritMultiplier(state);
   const expectedCritFactor = 1 + critChance * (critMult - 1);

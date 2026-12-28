@@ -10,7 +10,6 @@ export interface BossConfig {
   maxHp: number;
   regenPerSecond: number;
   durationSeconds: number;
-  recommendedWave: number;
   requiresBoss?: BossId;
   unlocksLabel: string;
   victorySummary: string;
@@ -27,7 +26,6 @@ export const BOSSES: Record<BossId, BossConfig> = {
     maxHp: 340,
     regenPerSecond: 4.5,
     durationSeconds: 25,
-    recommendedWave: 4,
     unlocksLabel: 'Débloque la Boutique de Rosée & le Mode Hors Ligne',
     victorySummary:
       'La Boutique et le Mode Hors Ligne sont débloqués — ta première Perle de Rosée t’attend !',
@@ -42,7 +40,6 @@ export const BOSSES: Record<BossId, BossConfig> = {
     maxHp: 740,
     regenPerSecond: 8,
     durationSeconds: 30,
-    recommendedWave: 6,
     requiresBoss: 'amber_marmot',
     unlocksLabel: 'Débloque le Prestige (Sanctuaire d’Ambre)',
     victorySummary: 'Le Sanctuaire d’Ambre est ouvert — tu peux récolter ton Ambre et lancer un Prestige !',
@@ -57,7 +54,6 @@ export const BOSSES: Record<BossId, BossConfig> = {
     maxHp: 1450,
     regenPerSecond: 15,
     durationSeconds: 30,
-    recommendedWave: 7,
     requiresBoss: 'orchard_boar',
     unlocksLabel: 'Débloque la Besace & les Papillons (+3 objets)',
     victorySummary:
@@ -73,7 +69,6 @@ export const BOSSES: Record<BossId, BossConfig> = {
     maxHp: 2500,
     regenPerSecond: 25,
     durationSeconds: 30,
-    recommendedWave: 8,
     requiresBoss: 'copper_fox',
     unlocksLabel: 'Débloque la Ruche (Abeille Faucheuse à XP automatique)',
     victorySummary:
@@ -89,7 +84,6 @@ export const BOSSES: Record<BossId, BossConfig> = {
     maxHp: 4600,
     regenPerSecond: 44,
     durationSeconds: 30,
-    recommendedWave: 9,
     requiresBoss: 'golden_crow',
     unlocksLabel: 'Débloque le Moulin (Farine, Pain & Coup Critique)',
     victorySummary:

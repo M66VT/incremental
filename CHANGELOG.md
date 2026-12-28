@@ -45,6 +45,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Changement de vague** : le champ repart de jeunes pousses quand on change de vague à la main, au lieu d’être déjà poussé de 20 à 75 %. L’avance automatique garde sa pousse d’avance.
 - **Le Moulin ne démarre plus tout seul** après la victoire contre le Rat-Roi : c’est au joueur de lancer la Meule.
 - **Commandes du Moulin et de la Ruche plus claires** : l’état (« En marche », « Attend : 3/20 Blé », « À l’arrêt ») est affiché à part, et le bouton annonce l’action (« Démarrer » / « Arrêter », « Envoyer » / « Rappeler »).
+- **Boss — code couleur** : le bouton du Boss et le DPS affiché avant le combat passent au vert (à ta portée), à l’orange (serré, il faut faucher vite) ou au rouge (trop fort). La pastille verte ne s’allume plus tant que tes dégâts ne suffisent pas, et le DPS est comparé au DPS nécessaire.
 
 ### Corrigé
 - **Mode Hors Ligne avec Abeille + Moulin** : les absences de plus de 30 minutes ne font plus passer le Blé en négatif et ne sous-estiment plus les récoltes. Les 8 h sont désormais simulées seconde par seconde, à l’identique du jeu en direct.

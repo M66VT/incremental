@@ -24,6 +24,8 @@ export const GIANT_HP_MULTIPLIER = 3;
 export const GIANT_YIELD_MULTIPLIER = 5;
 export const GIANT_XP_MULTIPLIER = 4;
 
+export const BOSS_HOLD_STRIKE_MS = 165; // Delay between strikes while the thumb is held down
+export const BOSS_FAST_STRIKES_PER_SECOND = 10; // Pace of a fast, sustained swipe
 export const STUBBLE_DURATION_SECONDS = 0.5;
 export const HARVEST_COMBO_WINDOW_SECONDS = 2.4;
 export const BLOOM_COMBO_WINDOW_SECONDS = 1.8;

@@ -1,9 +1,9 @@
-/** Boss victories and readiness hint. */
-import { ACTIVE_ITEM_ORDER, BOSSES, SATCHEL_STARTER_PACK } from '../config';
-import type { BossId, FieldEvent, GameState } from '../types';
+/** Boss victories and odds of winning. */
+import { ACTIVE_ITEM_ORDER, BOSSES, BOSS_FAST_STRIKES_PER_SECOND, SATCHEL_STARTER_PACK } from '../config';
+import type { BossId, BossOutlook, FieldEvent, GameState } from '../types';
 import { getItemStock } from './items';
 import { getEstimatedBossDps } from './stats';
-import { isBossDefeated, isBossUnlocked, getActiveBossId } from './unlocks';
+import { isBossUnlocked } from './unlocks';
 
 export function recordBossVictory(
   state: GameState,
@@ -38,16 +38,16 @@ export function recordBossVictory(
   return true;
 }
 
-export function isBossChallengeRecommended(state: GameState): boolean {
-  const active = getActiveBossId(state);
-  if (isBossDefeated(state, active)) return false;
-  const cfg = BOSSES[active];
-  if (active === 'amber_marmot') {
-    return state.maxWaveUnlocked >= cfg.recommendedWave || state.runLevel >= 5;
-  }
-  const dpsNeeded = cfg.maxHp / cfg.durationSeconds + cfg.regenPerSecond;
-  return (
-    state.maxWaveUnlocked >= cfg.recommendedWave ||
-    getEstimatedBossDps(state) >= dpsNeeded * 0.85
-  );
+/** Damage per second needed to beat a boss before its timer runs out. */
+export function getBossRequiredDps(bossId: BossId): number {
+  const { maxHp, durationSeconds, regenPerSecond } = BOSSES[bossId];
+  return Number((maxHp / durationSeconds + regenPerSecond).toFixed(1));
+}
+
+/** `ready`: holding the thumb is enough. `tight`: only a fast swipe can win. */
+export function getBossOutlook(state: GameState, bossId: BossId): BossOutlook {
+  const required = getBossRequiredDps(bossId);
+  if (getEstimatedBossDps(state) >= required) return 'ready';
+  if (getEstimatedBossDps(state, BOSS_FAST_STRIKES_PER_SECOND) >= required) return 'tight';
+  return 'outmatched';
 }
