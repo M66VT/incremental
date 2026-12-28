@@ -128,12 +128,7 @@ export function BossOverlay({
       else haptics.tap(!state.settings.reducedMotion);
 
       rendererRef.current?.triggerHit(
-        localX,
-        localY,
-        dx,
-        dy,
-        damage,
-        crit,
+        { x: localX, y: localY, dx, dy, damage, crit },
         state.settings.reducedMotion,
       );
 
