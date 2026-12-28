@@ -376,7 +376,7 @@ export function FieldCanvas({
       />
 
       {showHint && (
-        <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 bg-[#2e1a0e]/90 border border-[#e8a848]/70 text-[#fff4d6] text-[11px] font-extrabold px-3 py-1 rounded-full shadow-md whitespace-nowrap">
+        <div className="pointer-events-none absolute bottom-10 left-1/2 -translate-x-1/2 bg-[#2e1a0e]/90 border border-[#e8a848]/70 text-[#fff4d6] text-[11px] font-extrabold px-3 py-1 rounded-full shadow-md whitespace-nowrap">
           Glisse ou maintiens le pouce : arroser &amp; faucher
         </div>
       )}

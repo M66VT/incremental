@@ -46,12 +46,14 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Le Moulin ne démarre plus tout seul** après la victoire contre le Rat-Roi : c’est au joueur de lancer la Meule.
 - **Commandes du Moulin et de la Ruche plus claires** : l’état (« En marche », « Attend : 3/20 Blé », « À l’arrêt ») est affiché à part, et le bouton annonce l’action (« Démarrer » / « Arrêter », « Envoyer » / « Rappeler »).
 - **Boss — code couleur** : le bouton du Boss et le DPS affiché avant le combat passent au vert (à ta portée), à l’orange (serré, il faut faucher vite) ou au rouge (trop fort). La pastille verte ne s’allume plus tant que tes dégâts ne suffisent pas, et le DPS est comparé au DPS nécessaire.
+- **Champ épuré** : la barre d’objets ne montre que les objets possédés, et l’avance des vagues est un interrupteur à deux icônes (boucle = rester, double chevron = avancer).
 
 ### Corrigé
 - **Mode Hors Ligne avec Abeille + Moulin** : les absences de plus de 30 minutes ne font plus passer le Blé en négatif et ne sous-estiment plus les récoltes. Les 8 h sont désormais simulées seconde par seconde, à l’identique du jeu en direct.
 - **Ouverture hors connexion** : le jeu se lance sans réseau dès la première visite (le Service Worker précharge désormais le JS et le CSS).
 - Son d’achat joué une seule fois à l’Établi et à la Boutique, champ non redessiné sous les menus et l’arène (batterie), et écran du Marché annoncé en Zone 2 au lieu du Boss #4.
 - **Bilan hors ligne** : le Blé moulu par le Moulin est affiché en rouge à côté du Blé récolté, au lieu de disparaître du bilan.
+- La bulle d’aide du début ne passe plus sous la fiole de Rosée.
 
 ---
 

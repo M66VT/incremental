@@ -16,9 +16,15 @@ interface ActiveItemRailProps {
 
 /**
  * Compact horizontal bar of consumable items directly at thumb reach at the bottom of the Farm.
+ * Only shows items in stock or currently active.
  */
 export function ActiveItemRail({ state, onActivateItem }: ActiveItemRailProps) {
   if (!isSatchelUnlocked(state)) return null;
+
+  const ownedItems = ACTIVE_ITEM_ORDER.filter(
+    (id) => getItemStock(state, id) > 0 || isItemActive(state, id),
+  );
+  if (ownedItems.length === 0) return null;
 
   const reduced = state.settings.reducedMotion;
 
@@ -27,7 +33,7 @@ export function ActiveItemRail({ state, onActivateItem }: ActiveItemRailProps) {
       aria-label="Objets consommables"
       className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-1.5 py-1 rounded-xl bg-[#26160c]/82 border border-[#6e4526]/80 backdrop-blur-[1px] shadow-lg"
     >
-      {ACTIVE_ITEM_ORDER.map((id) => {
+      {ownedItems.map((id) => {
         const cfg = ACTIVE_ITEMS[id];
         const active = isItemActive(state, id);
         const ready = canActivateItem(state, id);
@@ -46,9 +52,7 @@ export function ActiveItemRail({ state, onActivateItem }: ActiveItemRailProps) {
             aria-label={
               active
                 ? `${cfg.name} actif (${formatCountdown(activeLeft)}), stock ×${stock}`
-                : ready
-                  ? `Utiliser ${cfg.name} (×${stock})`
-                  : `${cfg.name} (stock 0)`
+                : `Utiliser ${cfg.name} (×${stock})`
             }
             title={
               active
@@ -73,9 +77,7 @@ export function ActiveItemRail({ state, onActivateItem }: ActiveItemRailProps) {
               src={getActiveItemIconUrl(id)}
               alt=""
               aria-hidden="true"
-              className={`w-6 h-6 pixelated drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] ${
-                stock > 0 || active ? '' : 'opacity-50 grayscale-[45%]'
-              }`}
+              className="w-6 h-6 pixelated drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]"
             />
 
             <span className="text-[8.5px] font-black tabular-nums">

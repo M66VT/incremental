@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronUp, FastForward, Pause } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, ChevronsUp, Repeat } from 'lucide-react';
 import { getBossIconUrl } from '../canvas/menuIcons';
 import { BOSS_ORDER, BOSSES, MAX_WAVE_ZONE_1, getWaveConfig } from '../engine/config';
 import {
@@ -157,19 +157,26 @@ export function WaveRail({
         <button
           type="button"
           onClick={onToggleAuto}
-          aria-label={state.autoAdvanceWave ? 'Avance auto activée' : 'Mode farm fixe'}
-          title={state.autoAdvanceWave ? 'Avance auto : ON' : 'Vague fixe'}
-          className={`h-[24px] w-full flex items-center justify-center active:brightness-90 transition ${
-            state.autoAdvanceWave
-              ? 'bg-[#46822d] text-[#ecffe3]'
-              : 'bg-[#3d291a] text-[#bfa78a]'
-          }`}
+          role="switch"
+          aria-checked={state.autoAdvanceWave}
+          aria-label="Passer automatiquement à la vague suivante"
+          title={state.autoAdvanceWave ? 'Avance automatique' : 'Rester sur cette vague'}
+          className="h-[24px] w-full grid grid-cols-2 bg-[#21120a] active:brightness-90 transition"
         >
-          {state.autoAdvanceWave ? (
-            <FastForward className="w-3 h-3 stroke-[2.6]" />
-          ) : (
-            <Pause className="w-2.5 h-2.5 stroke-[2.8]" />
-          )}
+          <span
+            className={`flex items-center justify-center ${
+              state.autoAdvanceWave ? 'text-[#8a7158]' : 'bg-[#d48b20] text-[#291304]'
+            }`}
+          >
+            <Repeat className="w-3 h-3 stroke-[3]" />
+          </span>
+          <span
+            className={`flex items-center justify-center ${
+              state.autoAdvanceWave ? 'bg-[#46822d] text-[#ecffe3]' : 'text-[#8a7158]'
+            }`}
+          >
+            <ChevronsUp className="w-3.5 h-3.5 stroke-[3]" />
+          </span>
         </button>
       </aside>
     </>
