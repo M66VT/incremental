@@ -45,7 +45,7 @@ export function SettingsScreen({
             className={`px-2.5 py-1 rounded text-[10px] font-black ${
               state.settings.soundEnabled
                 ? 'bg-[#4f8c32] text-white'
-                : 'bg-black/25 text-[var(--ui-text-muted)]'
+                : 'bg-black/25 text-[var(--ui-text-main)]'
             }`}
           >
             {state.settings.soundEnabled ? 'ACTIF' : 'COUPÉ'}
@@ -59,16 +59,16 @@ export function SettingsScreen({
         >
           <span className="inline-flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#6ba8e5]" />
-            <span>Animations réduites</span>
+            <span>Animations</span>
           </span>
           <span
             className={`px-2.5 py-1 rounded text-[10px] font-black ${
               state.settings.reducedMotion
-                ? 'bg-[#4f8c32] text-white'
-                : 'bg-black/25 text-[var(--ui-text-muted)]'
+                ? 'bg-black/25 text-[var(--ui-text-main)]'
+                : 'bg-[#4f8c32] text-white'
             }`}
           >
-            {state.settings.reducedMotion ? 'ACTIF' : 'NORMAL'}
+            {state.settings.reducedMotion ? 'RÉDUITES' : 'COMPLÈTES'}
           </span>
         </button>
       </section>
@@ -137,13 +137,13 @@ export function SettingsScreen({
               }}
               className="ui-btn ui-btn-danger flex-1 min-h-[44px] text-xs"
             >
-              Confirmer Reset
+              Tout effacer
             </button>
           </div>
         )}
       </section>
 
-      <div className="text-center text-[10px] font-bold text-[#e6d5ba]">
+      <div className="text-center text-[10px] font-bold text-[var(--ui-text-sub)]">
         L’Épi d’Ambre V2 • Sauvegarde v{state.version}
       </div>
     </div>

@@ -75,7 +75,7 @@ export function UpgradeRow({
         />
 
         <div className="flex-1 min-w-0 space-y-0.5">
-          <div className="flex items-center justify-between gap-1 text-[11.5px] font-black leading-none">
+          <div className="flex items-center justify-between gap-1 text-[11.5px] font-black leading-[1.3]">
             <span className="truncate text-[var(--ui-text-main)]">{name}</span>
             {unlocked && (
               <span className="shrink-0 text-[10px] tabular-nums text-[var(--ui-text-sub)]">

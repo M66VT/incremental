@@ -30,7 +30,7 @@ const MENU_TILES: readonly MenuTileConfig[] = [
 
 const MENU_SECTIONS: readonly { id: MenuTileConfig['section']; label: string }[] = [
   { id: 'permanent', label: 'Permanent' },
-  { id: 'run', label: 'Cette run' },
+  { id: 'run', label: 'Cycle en cours' },
   { id: 'misc', label: 'Carnet' },
 ];
 

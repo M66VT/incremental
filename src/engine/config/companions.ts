@@ -23,7 +23,7 @@ export const BEES: Record<BeeId, BeeConfig> = {
     role: 'Arrosage dédié',
     description:
       'Spécialisée dans l’arrosage continu et la propagation d’éclaboussures sur plusieurs cases.',
-    unlockHint: 'Post Vague 10 (Moulin / Cidre)',
+    unlockHint: 'Après la Vague 10',
   },
 };
 

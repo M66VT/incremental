@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Lock, Swords } from 'lucide-react';
+import { Lock, Swords, Timer } from 'lucide-react';
 import { getBeeIconUrl, getMenuIconUrl } from '../canvas/menuIcons';
 import { BEE_MAX_LEVEL, BEE_ORDER, BEES } from '../engine/config';
 import { formatNumber } from '../engine/format';
@@ -148,15 +148,17 @@ export function HiveScreen({ state, onToggleBee, onGoToBoss }: HiveScreenProps) 
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-3 text-[10.5px] font-black tabular-nums">
+                  <div className="flex flex-wrap items-center gap-x-2 text-[10.5px] font-black tabular-nums whitespace-nowrap">
                     <span className="text-[#8a5209]">
-                      ⚔ {dmgPct}%
+                      <Swords aria-label="Dégâts" className="inline w-2.5 h-2.5 mr-0.5" />
+                      {dmgPct}%
                       {nextDmgPct !== null && (
                         <span className="text-[var(--ui-text-gain)]"> &gt; {nextDmgPct}%</span>
                       )}
                     </span>
                     <span className="text-[#0f6885]">
-                      ⏱ {formatSecFr(interval)}
+                      <Timer aria-label="Cadence" className="inline w-2.5 h-2.5 mr-0.5" />
+                      {formatSecFr(interval)}
                       {nextInterval !== null && (
                         <span className="text-[var(--ui-text-gain)]">
                           {' '}

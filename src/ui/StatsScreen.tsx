@@ -215,7 +215,7 @@ export function StatsScreen({ state }: StatsScreenProps) {
         {prestigeOpen && (
           <>
             <StatRow
-              label="Bonus d’XP de run"
+              label="Bonus d’XP"
               value={`+${xpBonusPct} %`}
               detail="Sanctuaire d’Ambre"
               accent="text-[#52268f]"
@@ -282,7 +282,7 @@ export function StatsScreen({ state }: StatsScreenProps) {
           label="Boss vaincus"
           value={`${state.defeatedBosses.length} / ${BOSS_ORDER.length}`}
         />
-        <StatRow label="Vague maximale (cette run)" value={`V.${state.maxWaveUnlocked}`} />
+        <StatRow label="Vague maximale (ce cycle)" value={`V.${state.maxWaveUnlocked}`} />
         <StatRow label="Prestiges effectués" value={formatNumber(state.prestigeCount)} />
         <StatRow label="Récoltes totales" value={formatNumber(state.totalReaped)} />
         <StatRow

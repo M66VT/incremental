@@ -5,7 +5,7 @@ interface InfoToggleProps {
 }
 
 /**
- * Compact "!" toggle button so screens stay zero-blabla by default
+ * Compact "?" toggle button so screens stay zero-blabla by default
  * while keeping optional explanations 1 tap away.
  */
 export function InfoToggle({ open, onToggle, label = 'Infos' }: InfoToggleProps) {
@@ -22,7 +22,7 @@ export function InfoToggle({ open, onToggle, label = 'Infos' }: InfoToggleProps)
           : 'bg-[var(--ui-well-bg)] text-[#24160d] hover:brightness-95'
       }`}
     >
-      !
+      ?
     </button>
   );
 }

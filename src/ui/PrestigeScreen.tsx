@@ -199,7 +199,7 @@ export function PrestigeScreen({
               <span className="font-black">+{formatStatDecimal(breakdown.wavePart)}</span>
             </div>
             <div className="flex items-center justify-between tabular-nums">
-              <span>• Récoltes de la run (Blé + Pommes ×5)</span>
+              <span>• Récoltes du cycle (Blé + Pommes ×5)</span>
               <span className="font-black">+{formatStatDecimal(breakdown.volumePart)}</span>
             </div>
             {breakdown.nextWaveGain !== null && (
@@ -235,7 +235,7 @@ export function PrestigeScreen({
               ?
               <br />
               <span className="text-[var(--ui-text-short)]">
-                Reset : Blé, Pommes, Or, Établi, Niveau, Vague
+                Remis à zéro : Blé, Pommes, Or, Établi, Niveau, Vague
                 {millOpen ? ', Farine, Pain (Moulin à l’arrêt)' : ''}.
               </span>
               <br />
@@ -271,7 +271,7 @@ export function PrestigeScreen({
       {/* Palier 1 Header + Bulk Buy Mode */}
       <div className="ui-card px-2.5 py-2 flex items-center justify-between gap-2">
         <span className="text-[11px] font-black uppercase tracking-wider text-[var(--ui-text-main)]">
-          ✦ Palier 1 · {state.prestigeCount} prest.
+          ✦ Palier 1 · {state.prestigeCount} Prestige{state.prestigeCount > 1 ? 's' : ''}
         </span>
         <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
       </div>

@@ -145,10 +145,8 @@ export function MillScreen({
     <div className="space-y-2.5 pt-0.5 pb-4">
       {/* Animated Pixel-Art Crafting Diorama */}
       <MillCraftStage
-        flourActive={state.millActive.flour}
         flourRunning={flourRunning}
         flourProgress={flourProg}
-        breadActive={state.millActive.bread}
         breadRunning={breadRunning}
         breadProgress={breadProg}
         speedMultiplier={speedMult}
@@ -181,7 +179,7 @@ export function MillScreen({
         <div className="inline-flex items-center gap-1 px-2 py-1 rounded-[3px] bg-[#e6d5b3] border border-[#8a6838] text-[10px] font-black text-[#8a3a08] tabular-nums">
           <Flame className="w-3.5 h-3.5 text-[#c74f12] shrink-0" />
           <span>
-            Crit {formatDecimalFr(critPct)}% · ×{formatDecimalFr(critMult)}
+            Critique {formatDecimalFr(critPct)}% · ×{formatDecimalFr(critMult)}
           </span>
         </div>
       </div>
@@ -281,7 +279,7 @@ export function MillScreen({
       <div className="ui-card px-2.5 py-1.5 flex items-center justify-between gap-2">
         <div className="inline-flex items-center gap-1.5 text-[10.5px] font-black text-[var(--ui-text-main)]">
           <Sparkles className="w-3.5 h-3.5 text-[#9c5a08] shrink-0" />
-          <span>Upgrades</span>
+          <span>Améliorations</span>
           <InfoToggle
             open={showInfo}
             onToggle={() => setShowInfo((v) => !v)}
@@ -294,7 +292,7 @@ export function MillScreen({
       {showInfo && (
         <div className="ui-well px-2.5 py-2 text-[10.5px] font-bold text-[var(--ui-text-sub)] leading-snug">
           Au Prestige, Farine &amp; Pain repartent à 0 et le Moulin s’arrête : redémarre-le quand
-          tu veux. Les upgrades du Moulin sont permanentes.
+          tu veux. Les améliorations du Moulin sont permanentes.
         </div>
       )}
 
