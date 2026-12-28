@@ -1945,15 +1945,14 @@ function computeXpDelta(
   return Math.max(0, Math.round(total));
 }
 
-const OFFLINE_EXACT_BUDGET_SECONDS = 1800; // 30 min exact 1s simulation
-const OFFLINE_SAMPLE_WINDOW_SECONDS = 120; // 2 min wave sample for long absences
-
 /**
  * Full Offline Mode simulation:
  * - Unlocks as soon as the player unlocks the Dew Vial / Shop (Boss #1).
  * - Triggers once disconnected for at least OFFLINE_MIN_SECONDS (60s), capped at OFFLINE_MAX_SECONDS (8h).
  * - Stacks Dew Pearls up to getMaxPearlCharges(state), recharges Satchel active items,
- *   matures plots naturally, and runs the Bee companion (watering, reaping, XP, waves) if unlocked.
+ *   matures plots naturally, and runs the Bee companion (reaping, XP, waves) if unlocked.
+ * - Steps every second exactly (8h stays well under a second): never extrapolate from a sample,
+ *   since Mill consumption and Bee level-ups make sampled rates wrong.
  */
 export function simulateOfflineProgress(
   state: GameState,
@@ -1996,152 +1995,9 @@ export function simulateOfflineProgress(
     stepMillCrafting(state, simulatedSeconds);
   } else {
     const scratch: FieldEvent[] = [];
-    const exactSec = Math.min(simulatedSeconds, OFFLINE_EXACT_BUDGET_SECONDS);
-    for (let t = 0; t < exactSec; t++) {
+    for (let t = 0; t < simulatedSeconds; t++) {
       scratch.length = 0;
       stepPlotsAndBee(state, 1, scratch, rng);
-    }
-
-    let remaining = simulatedSeconds - exactSec;
-    let guard = 0;
-    while (remaining > 0 && guard < 30) {
-      guard += 1;
-      const sampleSec = Math.min(remaining, OFFLINE_SAMPLE_WINDOW_SECONDS);
-      const waveBefore = state.currentWave;
-      const maxWaveBefore = state.maxWaveUnlocked;
-      const reapedBefore = state.totalReaped;
-      const wheatBefore = state.crops.wheat;
-      const appleBefore = state.crops.apple;
-      const lvlBefore = state.runLevel;
-      const xpBefore = state.runXp;
-
-      for (let t = 0; t < sampleSec; t++) {
-        scratch.length = 0;
-        stepPlotsAndBee(state, 1, scratch, rng);
-      }
-      remaining -= sampleSec;
-      if (remaining <= 0) break;
-
-      if (state.currentWave !== waveBefore || state.maxWaveUnlocked !== maxWaveBefore) {
-        continue;
-      }
-
-      const sampleReaped = state.totalReaped - reapedBefore;
-      const sampleWheat = state.crops.wheat - wheatBefore;
-      const sampleApple = state.crops.apple - appleBefore;
-      const sampleXp = computeXpDelta(lvlBefore, xpBefore, state.runLevel, state.runXp);
-
-      let reapsPerSec: number;
-      let wheatPerReap: number;
-      let applePerReap: number;
-      let xpPerReap: number;
-
-      if (sampleReaped > 0) {
-        reapsPerSec = sampleReaped / sampleSec;
-        wheatPerReap = sampleWheat / sampleReaped;
-        applePerReap = sampleApple / sampleReaped;
-        xpPerReap = sampleXp / sampleReaped;
-      } else {
-        const wCfg = getWaveConfig(state.currentWave);
-        const appleFrac = wCfg.appleChance;
-        const wheatFrac = 1 - appleFrac;
-        const giantChance = getGiantChance(state);
-        const giantHpFactor = 1 + giantChance * (GIANT_HP_MULTIPLIER - 1);
-        const avgHp =
-          wCfg.baseHp * (wheatFrac + appleFrac * CROPS.apple.hpMultiplier) * giantHpFactor;
-        const avgGrowth =
-          wheatFrac * CROPS.wheat.growthSeconds + appleFrac * CROPS.apple.growthSeconds;
-        const beeDmg = Math.max(0.1, getBeeDamage(state));
-        const beeInt = getBeeActionInterval(state) ?? BEE_BASE_INTERVAL_SECONDS;
-        const hitsNeeded = Math.ceil(avgHp / beeDmg);
-        const cycleSec = Math.max(
-          avgGrowth / Math.max(1, getUnlockedPlotCount(state)),
-          hitsNeeded * beeInt + STUBBLE_DURATION_SECONDS,
-        );
-        reapsPerSec = 1 / Math.max(1, cycleSec);
-        const giantYieldFactor = 1 + giantChance * (GIANT_YIELD_MULTIPLIER - 1);
-        wheatPerReap =
-          wheatFrac * getExpectedHarvestYield(state, 'wheat', 1, false) * giantYieldFactor;
-        applePerReap =
-          appleFrac * getExpectedHarvestYield(state, 'apple', 1, false) * giantYieldFactor;
-        const giantXpFactor = 1 + giantChance * (GIANT_XP_MULTIPLIER - 1);
-        xpPerReap =
-          (wheatFrac * getHarvestXp(state, 'wheat', false) +
-            appleFrac * getHarvestXp(state, 'apple', false)) *
-          giantXpFactor;
-      }
-
-      const canAdvance =
-        state.currentWave === state.maxWaveUnlocked &&
-        state.maxWaveUnlocked < MAX_WAVE_ZONE_1 &&
-        state.autoAdvanceWave;
-
-      let reapsToApply = 0;
-      let willUnlockNextWave = false;
-
-      if (canAdvance) {
-        const wCfg = getWaveConfig(state.maxWaveUnlocked);
-        const reapsNeeded = Math.max(1, wCfg.quota - state.waveProgress);
-        const secsNeeded = reapsNeeded / Math.max(1e-6, reapsPerSec);
-        if (secsNeeded <= remaining) {
-          reapsToApply = reapsNeeded;
-          remaining -= secsNeeded;
-          willUnlockNextWave = true;
-        } else {
-          reapsToApply = Math.floor(remaining * reapsPerSec);
-          remaining = 0;
-        }
-      } else {
-        reapsToApply = Math.floor(remaining * reapsPerSec);
-        remaining = 0;
-      }
-
-      if (reapsToApply > 0) {
-        const addWheat = Math.round(reapsToApply * wheatPerReap);
-        const addApple = Math.round(reapsToApply * applePerReap);
-        const addXp = Math.round(reapsToApply * xpPerReap);
-
-        state.crops.wheat += addWheat;
-        state.runCropsHarvested.wheat += addWheat;
-        state.totalCrops.wheat += addWheat;
-
-        state.crops.apple += addApple;
-        state.runCropsHarvested.apple += addApple;
-        state.totalCrops.apple += addApple;
-
-        state.totalReaped += reapsToApply;
-        scratch.length = 0;
-        grantRunXp(state, addXp, scratch);
-        if (reapsPerSec > 0) {
-          const batchSec = reapsToApply / reapsPerSec;
-          stepMillCrafting(state, batchSec);
-          const beeInt = getBeeActionInterval(state);
-          if (beeInt && beeInt > 0) {
-            grantBeeXp(state, 'reaper', Math.floor(batchSec / beeInt));
-          }
-        }
-
-        if (willUnlockNextWave) {
-          state.waveProgress = 0;
-          state.maxWaveUnlocked = Math.min(MAX_WAVE_ZONE_1, state.maxWaveUnlocked + 1);
-          state.currentWave = state.maxWaveUnlocked;
-          state.plots = populateWavePlots(state, state.currentWave, rng, false);
-        } else if (
-          state.currentWave === state.maxWaveUnlocked &&
-          state.maxWaveUnlocked < MAX_WAVE_ZONE_1
-        ) {
-          const wCfg = getWaveConfig(state.maxWaveUnlocked);
-          state.waveProgress += reapsToApply;
-          if (wCfg.quota > 0 && state.waveProgress >= wCfg.quota) {
-            state.waveProgress = 0;
-            state.maxWaveUnlocked = Math.min(MAX_WAVE_ZONE_1, state.maxWaveUnlocked + 1);
-            if (state.autoAdvanceWave) {
-              state.currentWave = state.maxWaveUnlocked;
-              state.plots = populateWavePlots(state, state.currentWave, rng, false);
-            }
-          }
-        }
-      }
     }
   }
 

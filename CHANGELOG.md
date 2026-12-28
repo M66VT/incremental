@@ -41,6 +41,9 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Équilibrage & réétalement V.1–V.10** : Boss #2 (Sanglier-Braise), Boss #3 (Renard de Cuivre) et Boss #4 (Corbeau Doré / Marché) réétalés sur V.6 / V.7 / V.8 ; *Lame Dorée* abaissée à Niv. 15 et *Récolte du Verger* à Niv. 20 (avec libellés explicites `Dégâts +…%` / `Récolte +…%`), coûts des cases supplémentaires (`extra_plot`) ramenés à `[4, 12, 32, 85]` Ambre, `prestige_damage` monté à +20 %/niv, `shop_damage` ajusté à +20 %/niv, et quotas/PV V.5–V.10 lissés.
 - **Sauvegarde v214** : migration transparente de `itemCharges` vers `itemStock` et initialisation des 2 Contrats du Marché.
 
+### Corrigé
+- **Mode Hors Ligne avec Abeille + Moulin** : les absences de plus de 30 minutes ne font plus passer le Blé en négatif et ne sous-estiment plus les récoltes. Les 8 h sont désormais simulées seconde par seconde, à l’identique du jeu en direct.
+
 ---
 
 ## [0.2.0] - 2026-12-26
