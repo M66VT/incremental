@@ -51,6 +51,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Mode Hors Ligne avec Abeille + Moulin** : les absences de plus de 30 minutes ne font plus passer le Blé en négatif et ne sous-estiment plus les récoltes. Les 8 h sont désormais simulées seconde par seconde, à l’identique du jeu en direct.
 - **Ouverture hors connexion** : le jeu se lance sans réseau dès la première visite (le Service Worker précharge désormais le JS et le CSS).
 - Son d’achat joué une seule fois à l’Établi et à la Boutique, champ non redessiné sous les menus et l’arène (batterie), et écran du Marché annoncé en Zone 2 au lieu du Boss #4.
+- **Bilan hors ligne** : le Blé moulu par le Moulin est affiché en rouge à côté du Blé récolté, au lieu de disparaître du bilan.
 
 ---
 

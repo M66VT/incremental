@@ -106,7 +106,9 @@ export interface OfflineSummary {
   elapsedSeconds: number;
   simulatedSeconds: number;
   wasCapped: boolean;
+  /** Harvested while away, before the Mill used any of it. */
   cropsGained: Record<CropId, number>;
+  wheatMilled: number;
   reapedCount: number;
   xpGained: number;
   levelsGained: number;

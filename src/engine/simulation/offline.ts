@@ -100,7 +100,7 @@ export function simulateOfflineProgress(
   const wasCapped = rawElapsed > OFFLINE_MAX_SECONDS;
 
   const startWheat = state.crops.wheat;
-  const startApple = state.crops.apple;
+  const startHarvested = { ...state.totalCrops };
   const startFlour = state.millGoods.flour;
   const startBread = state.millGoods.bread;
   const startReaped = state.totalReaped;
@@ -134,14 +134,17 @@ export function simulateOfflineProgress(
     }
   }
 
+  const wheatHarvested = state.totalCrops.wheat - startHarvested.wheat;
+
   return {
     elapsedSeconds: rawElapsed,
     simulatedSeconds,
     wasCapped,
     cropsGained: {
-      wheat: Math.max(0, state.crops.wheat - startWheat),
-      apple: Math.max(0, state.crops.apple - startApple),
+      wheat: wheatHarvested,
+      apple: state.totalCrops.apple - startHarvested.apple,
     },
+    wheatMilled: Math.max(0, startWheat + wheatHarvested - state.crops.wheat),
     reapedCount: Math.max(0, state.totalReaped - startReaped),
     xpGained: computeXpDelta(startLevel, startXp, state.runLevel, state.runXp),
     levelsGained: Math.max(0, state.runLevel - startLevel),

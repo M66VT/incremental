@@ -34,6 +34,11 @@ describe('Long offline sessions with Bee + Mill', () => {
         const offline = createBeeAndMillState(offlineRng, wheat, flourActive);
         const summary = simulateOfflineProgress(offline, OFFLINE_MAX_SECONDS, offlineRng);
 
+        expect(summary).not.toBeNull();
+        if (!summary) return;
+        expect(offline.crops.wheat).toBe(wheat + summary.cropsGained.wheat - summary.wheatMilled);
+        expect(summary.wheatMilled > 0).toBe(flourActive);
+
         const liveRng = createRng(7);
         const live = createBeeAndMillState(liveRng, wheat, flourActive);
         for (let t = 0; t < OFFLINE_MAX_SECONDS; t++) stepSimulation(live, 1, [], liveRng);

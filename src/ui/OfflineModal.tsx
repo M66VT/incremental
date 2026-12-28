@@ -1,5 +1,5 @@
 import { Clock, MoonStar, Sparkles, Sprout, TrendingUp } from 'lucide-react';
-import { getBeeIconUrl, getMillGoodIconUrl, getPearlIconUrl } from '../canvas/menuIcons';
+import { getBeeIconUrl, getMenuIconUrl, getMillGoodIconUrl, getPearlIconUrl } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
 import { BASE_PEARL_CHARGES, OFFLINE_MAX_SECONDS, SHOP_UPGRADES } from '../engine/config';
 import { formatDuration, formatNumber } from '../engine/format';
@@ -26,6 +26,7 @@ export function OfflineModal({
   const canUpgradeVial = summary.maxPearlCharges < maxPossiblePearls;
   const hasCropsOrXp =
     summary.cropsGained.wheat > 0 ||
+    summary.wheatMilled > 0 ||
     summary.cropsGained.apple > 0 ||
     summary.millGoodsCrafted.flour > 0 ||
     summary.millGoodsCrafted.bread > 0 ||
@@ -116,7 +117,7 @@ export function OfflineModal({
           {/* Harvest & Progression Gains (Bee Active) */}
           {hasCropsOrXp && (
             <div className="grid grid-cols-2 gap-2">
-              {summary.cropsGained.wheat > 0 && (
+              {(summary.cropsGained.wheat > 0 || summary.wheatMilled > 0) && (
                 <div className="ui-well p-2 flex items-center gap-2">
                   <img
                     src={getSpriteDataUrl('wheat')}
@@ -129,6 +130,19 @@ export function OfflineModal({
                     <div className="text-xs font-black text-[var(--ui-text-gain)] tabular-nums truncate">
                       +{formatNumber(summary.cropsGained.wheat)}
                     </div>
+                    {summary.wheatMilled > 0 && (
+                      <div
+                        title="Blé moulu par la Meule"
+                        className="flex items-center gap-1 text-[10px] font-black text-[var(--ui-text-short)] tabular-nums"
+                      >
+                        <span>−{formatNumber(summary.wheatMilled)}</span>
+                        <img
+                          src={getMenuIconUrl('mill')}
+                          alt="moulu"
+                          className="w-3.5 h-3.5 pixelated shrink-0"
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
