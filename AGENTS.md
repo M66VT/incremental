@@ -30,6 +30,7 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 | Sim flow | `src/engine/simulation/{state,field,tick,offline,prestige,bosses}.ts` | Initial state and wave navigation; watering/striking/reaping; `stepSimulation`; `simulateOfflineProgress`; Amber and Prestige; boss victories. |
 | Persistence | `src/engine/save.ts` | `SAVE_VERSION = 216` (in `config/constants.ts`), accepts v200+, clamps every field, backs up unreadable saves. |
 | Formatters | `src/engine/format.ts` | `formatNumber`, `formatDuration`, `formatCountdown`. |
+| Game design | `docs/GAME_DESIGN.md` | Mechanics in place, decision log, rejected ideas, open questions. |
 | Tests | `src/engine/{simulation,bosses,offline,save}.test.ts` | Core mechanics, offline vs. live equivalence, save safety. |
 | Field canvas | `src/canvas/{FieldRenderer,backdrop}.ts`, `src/canvas/field/{layout,plots,meadowProps,landmarks,companions}.ts` | Render order and hit tests; scenery; grid geometry, plots, wild meadow, tappable landmarks, bee and butterfly. |
 | Field effects | `src/canvas/effects.ts`, `src/canvas/effects/{pools,growth,harvest,callouts,draw,spawnTypes}.ts`, `src/canvas/vfx.ts` | Event dispatch and physics; capped pools; one spawner per event kind; drawing. `vfx.ts` holds particle/ring/text primitives shared with the boss arena. |
@@ -58,8 +59,9 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 4. **Type safety**: Avoid ID casts (`as CropId`), prefer discriminated unions, clean up every `setTimeout`/`setInterval`/event listener on unmount.
 5. **Offline = live**: `simulateOfflineProgress` steps the same functions as live play. Never extrapolate from a sample.
 6. **Keep modules lean**: Split any new file exceeding ~350–400 lines by domain responsibility; remove dead code immediately.
-7. **Language convention**:
-   - User replies, UI strings, and `CHANGELOG.md` / `README.md`: **French** (consistent typography: `’`, `%` spacing).
+7. **Respect design decisions**: read `docs/GAME_DESIGN.md` §5–§7 before proposing or changing a mechanic. Never reopen a validated decision or re-propose a rejected idea unless the user asks; ask before coding an open question. Log every new decision there, with its reason.
+8. **Language convention**:
+   - User replies, UI strings, and `CHANGELOG.md` / `README.md` / `docs/`: **French** (consistent typography: `’`, `%` spacing).
    - Code identifiers, types, file names, JSDoc, and Git commit messages: **English**.
 
 ## 5. Git, Versioning & Changelog Workflow
@@ -76,5 +78,5 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 1. `npm test && npm run build` passes with **0 errors and 0 skipped/failing tests**.
 2. Added/updated unit tests for any engine logic, formula, or save migration change.
 3. No dead code, unused exports, console logs, or formula drift between engine and UI.
-4. `CHANGELOG.md` (and `AGENTS.md` file map if structure changed) updated when applicable.
+4. `CHANGELOG.md` (and `AGENTS.md` file map if structure changed) updated when applicable; `docs/GAME_DESIGN.md` updated whenever a mechanic or a design decision changes.
 5. Clean atomic commit created for each feature/fix when committing work.

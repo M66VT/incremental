@@ -1,0 +1,228 @@
+# Game design — L’Épi d’Ambre (V2)
+
+Référence des mécaniques **en place** et registre des **décisions**. À lire avant de proposer ou de modifier une mécanique.
+
+- **§1 à §4** : ce que fait le jeu aujourd’hui, vérifié dans le code le 2026-12-28.
+- **§5** : ce qui est tranché. On n’y revient que si le joueur-concepteur le demande.
+- **§6** : ce qui a été refusé. Ne pas le reproposer.
+- **§7** : ce qui n’est pas tranché. Ne pas le coder sans décision.
+
+Les valeurs ci-dessous sont des repères (départ → maximum). Les coûts et les courbes exacts vivent dans `src/engine/config/` : en cas d’écart, le code dit ce que fait le jeu, et ce document est à corriger.
+
+---
+
+## 1. Boucle de jeu
+
+1. **Arroser** les cultures au pouce pour accélérer leur pousse.
+2. **Faucher** les cultures mûres : elles ont des PV, la Faux des dégâts.
+3. Dépenser le Blé à l’**Établi**, monter de vague, battre un **Boss** qui ouvre un nouveau système.
+4. Quand la progression ralentit, faire un **Prestige** : le cycle repart de zéro contre de l’Ambre, qui achète du permanent.
+
+### Ordre de déblocage
+
+Les Boss s’enchaînent dans l’ordre, **sans condition de vague**. Seuls les dégâts comptent.
+
+| Boss | DPS nécessaire | Ouvre |
+|---|---|---|
+| 1. Marmotte d’Ambre | 18,1 | Boutique de Rosée, mode hors ligne |
+| 2. Sanglier-Braise | 32,7 | Prestige (Palier 1) |
+| 3. Renard de Cuivre | 63,3 | Besace (2 Lames Élargies, 1 Sablier Solaire offerts), Papillons |
+| 4. Corbeau Doré | 108,3 | Ruche (Abeille Faucheuse) |
+| 5. Rat-Roi du Grenier | 197,3 | Moulin |
+
+DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après un Prestige ; le réaffronter ne rapporte rien.
+
+## 2. Monnaies et ressources
+
+| Ressource | Source | Sert à | Au Prestige |
+|---|---|---|---|
+| Blé | Champ | Établi, Farine | Perdu |
+| Pomme-Braise | Champ, dès la V.8 | **Rien à dépenser pour l’instant** ; pèse ×5 dans le volume d’Ambre | Perdue |
+| Farine, Pain | Moulin | Améliorations du Moulin | Perdus |
+| Or | Marché (verrouillé) | Deux améliorations d’Établi (verrouillées) | Perdu |
+| Ambre | Prestige | Améliorations de Prestige | Conservé |
+| Perles de Rosée | Fiole, 1 toutes les 2 min | Boutique | Conservées |
+
+### Ce que le Prestige remet à zéro
+
+| Perdu | Conservé |
+|---|---|
+| Vague, niveau et XP du cycle | Boss vaincus, donc les systèmes ouverts |
+| Niveaux d’Établi | Améliorations de Prestige, de Boutique et du Moulin |
+| Blé, Pommes, Farine, Pain, Or | Ambre, Perles, fiole |
+| Meule et Four : arrêtés | Niveau et XP de l’Abeille |
+| Papillon de passage | Objets de la Besace (et leur durée en cours), Papillons gardés |
+
+## 3. Systèmes
+
+### Champ
+- Grille 5×5, **1 case au départ, 5 au maximum** aujourd’hui (Prestige). Les 20 autres existent dans la grille, mais rien ne les ouvre.
+- Pousse naturelle : Blé 11,5 s, Pomme 15,5 s. Le sol mouillé accélère aussi la pousse.
+- **Replantation d’un bloc** : une case fauchée reste vide jusqu’à ce que toutes les cases ouvertes le soient.
+- **Culture Géante** : tirée à la maturité. PV ×3, récolte ×5, XP ×4. Chance : 0 % → 10 % (Établi) + 20 % (Prestige) = 30 %, et +25 % avec la Rosée d’Abondance.
+- **Éclaboussure** : une part de l’arrosage touche les cases voisines, 0 % → 30 % (Établi), +20 % prévus au Palier 2. Elle permet aussi les éclosions en chaîne.
+- **Combo de récolte** (Prestige) : faucher une case *différente* de la précédente en moins de 2,4 s. Jusqu’à +100 % de récolte. Actif seulement : l’Abeille n’y contribue pas.
+
+### Vagues (Zone 1)
+- 10 vagues : Val Doré (1–7), Lisière du Verger (8–9), Porte du Verger (10, **fin du contenu actuel**).
+- La vague suivante s’ouvre après un quota de récoltes faites sur la plus haute vague ouverte.
+- Récolte de base = rang de la vague dans le palier de la culture : Blé 1 en V.1, 10 en V.10 ; Pomme 0,5 en V.8–9 puis 1 en V.10.
+- Deux modes : rester sur la vague ou avancer automatiquement.
+
+### Établi (par cycle, en Blé)
+
+| Amélioration | Niveau de cycle | Effet maximal |
+|---|---|---|
+| Dégâts de Faux | 1 | 1 → 49 dégâts ; portée du pouce accrue aux niv. 15 et 30 |
+| Puissance d’arrosage | 1 | +200 % |
+| Quantité récoltée | 5 | +160 % |
+| Culture Géante | 10 | +10 % |
+| Chance de Papillon (Besace requise) | 10 | 0,5 % → 3 % |
+| Éclaboussure d’eau | 15 | 30 % |
+| Lame Dorée, Récolte du Verger | 15 et 20 | Codées, cachées jusqu’au Marché |
+
+### Prestige (permanent, en Ambre)
+- Ambre gagné = part de vague + part de volume récolté, arrondi vers le bas. À la V.10, la vague seule en donne 35.
+- **Palier 1** : cases (+4), Combo (exige 1 case achetée), dégâts (+200 %), arrosage (+150 %), XP (+100 %), Géantes (+20 %).
+- **Palier 2, pas encore ouvert** : Éclaboussure (+20 %) et Chance de Papillon (+2 %).
+
+### Boutique de Rosée (permanente, en Perles)
+- Dégâts +200 %, arrosage +250 %, Réserve de Rosée 1 → 5 charges.
+- La fiole pleine cesse de produire : il faut revenir la récolter. Tout acheter demande 501 Perles.
+
+Les bonus de dégâts et d’arrosage de l’Établi, du Prestige et de la Boutique **se multiplient entre eux**.
+
+### Papillons et Besace
+- Chaque **culture fauchée**, par le joueur ou par l’Abeille, peut libérer un Papillon. L’attraper donne 1 objet au hasard.
+- Chance : 0,5 % au départ, 3 % avec l’Établi, 5 % avec le Palier 2.
+- Un seul Papillon de passage à la fois (12 s au plus), en plus de ceux qui attendent.
+- Hors ligne, ils sont gardés sur le champ : 1 au départ, 5 avec l’Abri à Papillons. Ils apparaissent tous ensemble et ne partent pas.
+- Les objets se consomment, sans recharge. Relancer le même objet prolonge sa durée, jusqu’à 10 min :
+
+| Objet | Durée | Effet |
+|---|---|---|
+| Lame Élargie | 15 s | Portée ×2,2, dégâts +50 % (Boss compris) |
+| Sablier Solaire | 20 s | Pousse et arrosage ×3 |
+| Rosée d’Abondance | 25 s | +25 % de chance de Géante |
+| Nectar Royal | 30 s | Abeille ×2, fenêtre de Combo ×2,5 ; arrosage +50 % si l’Abeille est inactive |
+
+### Ruche
+- **Abeille Faucheuse** : fauche seule, n’arrose jamais. +1 XP par coup, jusqu’au niveau 20.
+- Dégâts : 50 % → 202 % de la Faux ; un coup toutes les 2,4 s → 0,5 s. Elle profite des critiques.
+- **Abeille Arroseuse** : seulement annoncée à l’écran, sans effet ni déblocage.
+
+### Moulin
+- Meule : 20 Blé → 1 Farine en 6 s. Four : 3 Farines → 1 Pain en 10 s.
+- Améliorations permanentes : Coup Critique 0 % → 25 % (Farine), Puissance Critique ×2 → ×3,5 (Pain), Vitesse ×1 → ×2,6 (Farine), Abri à Papillons 1 → 5 (Pain).
+- Les critiques valent sur le champ et contre les Boss.
+
+### Hors ligne
+- Toute absence compte, jusqu’à 8 h, une fois le Boss 1 vaincu. Le bilan s’affiche à partir de 60 s.
+- **Avec l’Abeille active**, le champ est simulé comme en direct : récoltes, XP, vagues, Moulin et Papillons.
+- **Sans elle**, les cultures en place mûrissent sans être fauchées ; Moulin et Rosée avancent.
+- Les objets actifs se consomment et agissent jusqu’à leur fin, comme en direct.
+
+### Marché (codé, verrouillé)
+Vente directe contre Or, et 2 contrats donnant 50 % de la valeur en Or et 1 objet. Reporté à la Zone 2.
+
+## 4. Principes à respecter
+
+1. **Le choix du joueur prime** : rien ne dépense ses ressources sans qu’il l’ait lancé (D-01).
+2. **Actif et passif se complètent** : l’Abeille travaille seule, mais le Combo, les Papillons et la Rosée récompensent la présence.
+3. **Un Boss, un système** : chaque victoire ouvre quelque chose de nouveau.
+4. **Hors ligne = en direct** : mêmes règles et mêmes fonctions, jamais d’extrapolation.
+5. **Interface minimaliste** : couleur et icône avant le texte, et on cache ce que le joueur ne possède pas.
+6. **Obelisk Miner** est la référence d’inspiration (statistiques détaillées, Boutique permanente, objets).
+
+---
+
+## 5. Registre des décisions
+
+Tout ce qui suit est tranché par le concepteur. **À éprouver** : à revoir après des parties réelles. **À coder** : décidé, mais pas encore dans le jeu.
+
+### En place
+
+| N° | Date | Décision | Pourquoi | Conséquence pour la suite |
+|---|---|---|---|---|
+| D-01 | 2026-12-28 | La Meule et le Four s’arrêtent au Prestige et sont à l’arrêt au déblocage | L’Établi et le choix du joueur priment sur le Blé | Tout nouveau consommateur automatique démarre à l’arrêt |
+| D-02 | 2026-12-28 | Changer de vague à la main replante de jeunes pousses. **À éprouver** | L’ancien champ poussé de 20 à 75 % contournait la replantation d’un bloc | Si le rythme en souffre : `REPLANT_GROWTH_FRACTION`. L’avance automatique garde sa pousse d’avance |
+| D-03 | 2026-12-28 | La chance de Papillon se compte par **culture fauchée**, jamais par vague | Plus lisible ; 45 % par vague était trop élevé | Toute stat ou tout bonus de Papillon s’exprime par culture |
+| D-04 | 2026-12-28 | Les Papillons sont un **fil conducteur** : 0,5 % au départ, très forts en fin de jeu | Une mécanique qui grandit avec la partie | Chaque chapitre peut les renforcer ; ne pas gonfler le début |
+| D-05 | 2026-12-28 | Papillons gardés hors ligne : 1, puis 5, **uniquement par le Moulin** | Donner une valeur à l’absence et un usage au Pain | Ne pas ajouter de stock au Prestige |
+| D-06 | 2026-12-28 | Les Papillons gardés apparaissent **tous en même temps** | Pas de file d’attente au retour | L’écran doit rester lisible si le stock dépasse 5 |
+| D-07 | 2026-12-28 | Le Palier 2 du Prestige augmente la **chance** de Papillon, pas le stock | Séparer les rôles : Moulin = stock, Prestige = chance | Le total de 5 % dépend de l’ouverture du Palier 2 (D-19) |
+| D-08 | 2026-12-28 | Le menu reste un **hub**, qui doit pouvoir grandir | Beaucoup d’autres menus viendront | Un nouveau lieu = une tuile, une couleur, une scène |
+| D-09 | 2026-12-28 | Chances de battre un Boss en code couleur, sans texte | Style minimaliste | Vert : pouce maintenu ; orange : gestes rapides ; rouge : trop fort |
+| D-10 | 2026-12-28 | Ce qui n’est pas possédé est caché (objets à ×0) | Écran mobile limité | Les écrans verrouillés du hub gardent leur nom et la tête du Boss |
+| D-11 | 2026-12-28 | Statistiques aussi détaillées que dans Obelisk Miner | Le joueur doit comprendre ses chances | Tout nouveau bonus a sa ligne dans `src/ui/stats/` |
+
+Choix déjà présents dans le code, confirmés le 2026-12-28 :
+
+| N° | Décision | Pourquoi | Impact si on change |
+|---|---|---|---|
+| D-12 | Replantation d’un bloc, quand toutes les cases sont fauchées | Empêche de camper sur une seule case | Combo, Abeille, valeur des cases |
+| D-13 | Objets consommables, sans recharge, conservés au Prestige | Inspiré d’Obelisk Miner | Rythme des Papillons |
+| D-14 | Abeille à XP permanente, non améliorable en Perles, **pour l’instant** | Inspiré d’Obelisk Miner | Hors ligne, équilibrage des cycles |
+| D-15 | Améliorations du Moulin permanentes ; Farine et Pain perdus au Prestige | Non consigné | Prix des améliorations du Moulin |
+| D-16 | Le Marché attend la Zone 2 ; la Ruche a pris sa place au Boss 4 | Introduire les abeilles plus tôt | Usage de l’Or |
+| D-17 | Chaque culture repart à 1 par récolte à son palier, puis augmente à chaque vague. Les **bonus généraux de récolte s’appliquent à toutes** (Géantes, plus tard parcelles dorées) | Chaque culture a sa propre échelle | Valeur de toute future culture |
+| D-18 | Les Perles sont une monnaie **« pay to fast »** : vendues un jour, mais tout reste gagnable en jouant. Tout est gratuit au départ | L’argent fait gagner du temps, jamais du contenu exclusif | Tout gain de Perles pèse sur le modèle économique |
+| D-24 | Les objets actifs **se consomment et agissent hors ligne**, sans pause | Le joueur choisit de les activer ou non avant de partir | Plus tard, durées presque infinies : le plafond de 10 min sautera |
+| D-25 | Une **absence de moins de 60 s compte**, sans bilan | Aucun temps perdu | Changement d’onglet, Rosée |
+| D-29 | **Rosée et Perle sont une seule monnaie**, et le resteront | Garder une monnaie unique | Le butin des Papillons (D-26) se calibre en conséquence |
+
+### À coder
+
+Décidées le 2026-12-28.
+
+| N° | Décision | Conséquence pour la suite |
+|---|---|---|
+| D-19 | Le **Palier 2** du Prestige s’ouvre avec un **nouveau Boss** | `isPrestigeTierUnlocked` renvoie toujours faux pour le Palier 2 d’ici là |
+| D-20 | Les **Pommes** servent à l’Établi, comme le Blé, et au Moulin : **Pomme → Compote → Tarte** | Même chaîne que Farine → Pain. Recettes à l’arrêt par défaut (D-01) |
+| D-21 | **Zone 2 = vagues 11 à 20**. Uniquement des **Pommes** de 11 à 17, puis mélange avec la **Baie** en 18, 19 et 20 | Le Blé ne vient plus que des vagues inférieures, jusqu’à l’abeille de D-34 |
+| D-22 | L’**Abeille Arroseuse** arrose seule, moins bien que le joueur. Elle s’obtient avec un nouveau Boss et progresse par XP pour l’instant | D’autres améliorations d’abeille viendront ; l’arrosage au pouce doit rester meilleur |
+| D-23 | Les **cases 6 à 25** viennent des paliers de Prestige | Chaque palier prévoit des cases |
+| D-30 | La Zone 2 est le **premier mur** : **7 Boss**, du 6 au 12. Boss 6 = Palier 2, Boss 7 = Abeille Arroseuse, Boss 8 = Marché, **Boss 12 = abeille du passé** (D-34) | Boss 9 à 11 à définir (Q-10) |
+| D-31 | De nouvelles améliorations du Moulin **mélangent les produits** : Pain + Tarte, Farine + Compote, Farine + Compote + Tarte | `MILL_UPGRADES` n’accepte qu’un seul produit par prix aujourd’hui |
+| D-32 | Nouvelles améliorations du Moulin : **vitesse de pousse** et **récolte des Géantes** | S’ajoutent à l’Abri à Papillons, qui garde ses 5 places payées en Pain (D-05) |
+| D-33 | Améliorations d’Établi payées en Pommes : **XP du cycle**, **chance de Papillon**, **critiques**. Calibrage de départ : Papillons +2 %, chance de critique +10 %, dégâts critiques +50 %. **À éprouver** | Papillons à 7 % au plus avec le Palier 2 |
+| D-35 | **Récolte du Verger** attend le Marché et garde son coût en Or | L’Or n’entre en jeu qu’avec le Marché (Boss 8) |
+| D-34 | **Boss 12**, dernier de la Zone 2 : une **abeille qui récolte dans le passé**. Elle travaille sur le champ actuel, mais rapporte les ressources des paliers inférieurs | Trois cultures (Blé, Pomme, Baie) justifient alors le mécanisme ; le Blé reste à aller chercher en Zone 1 jusque-là |
+
+### Cap à long terme
+
+| N° | Quand | Décision | À surveiller |
+|---|---|---|---|
+| D-26 | Vers la V.50 | Papillons à **10 à 15 %** par culture ; ils donnent des **Perles de Rosée**, des objets et des buffs | Butin à calibrer le moment venu : c’est aussi la monnaie vendue (D-18, D-29) |
+| D-27 | V.80 et plus | **Papillons Dorés** (butin ×5) et **essaims** | Lisibilité de l’écran, butin cumulé |
+| D-28 | Plus tard | **Parcelles dorées**, comme bonus général de récolte | Effet et source non définis |
+
+## 6. Idées refusées
+
+| Date | Idée | Raison |
+|---|---|---|
+| 2026-12-28 | Onglets de lieux en bas de l’écran à la place du hub | Ne supporte pas l’ajout de nombreux menus |
+| 2026-12-28 | Grandes tuiles de 96 px dans le hub | « Beaucoup trop gros » : rester à 56 px, 4 par ligne |
+| 2026-12-28 | Agrandir boutons et textes par principe | Tailles jugées correctes ; à revoir seulement après essai sur téléphone |
+| 2026-12-28 | Séparer Rosée et Perle en deux monnaies | Une seule monnaie (D-29) |
+| 2026-12-28 | Mettre les objets actifs en pause pendant l’absence | Le joueur choisit quand les activer (D-24) |
+| 2026-12-28 | Garder du Blé en minorité en Zone 2 | Que des Pommes ; l’abeille du passé viendra compenser (D-34) |
+| 2026-12-28 | Partager le stock de Papillons entre Moulin et Prestige | Le stock va jusqu’à 5 au Moulin seul (D-05) |
+
+## 7. Questions ouvertes
+
+| N° | Question | Pourquoi elle compte |
+|---|---|---|
+| Q-10 | Qu’ouvrent les **Boss 9, 10 et 11** ? | Chaque Boss ouvre un système (§4) |
+
+`ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.
+
+---
+
+## 8. Tenir ce document à jour
+
+- **Mécanique modifiée** : corriger §1 à §3 dans le même commit que le code.
+- **Décision prise** : ajouter une ligne en §5 (numéro suivant, date, raison) et retirer la question de §7.
+- **Décision renversée** : ne pas l’effacer. Noter « Remplacée par D-xx » et ajouter la nouvelle.
+- **Idée refusée** : une ligne en §6, avec la raison.
+- **Raison inconnue** : écrire « non consigné », ne pas l’inventer.

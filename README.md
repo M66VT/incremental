@@ -31,7 +31,8 @@ npm run preview  # Prévisualisation du build production
 
 ```text
 ├── docs/
-│   └── ARCHITECTURE.md   # Couches, boucle de jeu, hors ligne, sauvegarde
+│   ├── ARCHITECTURE.md   # Couches, boucle de jeu, hors ligne, sauvegarde
+│   └── GAME_DESIGN.md    # Mécaniques, décisions prises, questions ouvertes
 ├── public/               # PWA (sw.js, manifest.webmanifest, icônes)
 ├── src/
 │   ├── engine/           # Moteur pur (config, simulation, sauvegarde, formats, tests)
