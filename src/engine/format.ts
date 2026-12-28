@@ -1,5 +1,5 @@
 /**
- * Display formatters for compact numbers (k..Oc + scientific), micro-stat decimals, and durations.
+ * Display formatters for compact numbers (k..Oc + scientific) and durations.
  */
 const SUFFIXES = ['', 'k', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc'] as const;
 
@@ -17,19 +17,6 @@ export function formatNumber(value: number): string {
   const formatted =
     scaled >= 100 ? scaled.toFixed(0) : scaled >= 10 ? scaled.toFixed(1) : scaled.toFixed(2);
   return `${sign}${formatted}${SUFFIXES[tier]}`;
-}
-
-/**
- * Crisp decimal formatter for linear micro-stats (e.g. 1.00 -> 1.02 -> 2.00 -> 14.5 -> 1.25k)
- * so every +2% upgrade visibly increments the stat!
- */
-export function formatDecimal(value: number): string {
-  if (!Number.isFinite(value)) return '0';
-  const abs = Math.abs(value);
-  if (abs >= 1000) return formatNumber(value);
-  if (abs >= 100) return String(Math.round(value));
-  if (abs >= 10) return value.toFixed(1);
-  return value.toFixed(2);
 }
 
 export function formatDuration(seconds: number): string {

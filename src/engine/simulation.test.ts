@@ -29,7 +29,6 @@ import {
 import { deserializeState, serializeState } from './save';
 import {
   activateItem,
-  applyOfflineNaturalGrowth,
   buyMillUpgrade,
   buyMillUpgradeBulk,
   buyPrestigeUpgrade,
@@ -561,8 +560,8 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     center.stage = 'stubble';
     center.stubbleTimer = 0.5;
     const wheatBefore = state.crops.wheat;
-    const bloomed = applyOfflineNaturalGrowth(state, 30, () => 0.5);
-    expect(bloomed).toBe(1);
+    const report = simulateOfflineProgress(state, 60, () => 0.5);
+    expect(report?.plotsBloomed).toBe(1);
     expect(center.stage).toBe('mature');
     expect(state.crops.wheat).toBe(wheatBefore); // strictly NO auto-harvest!
   });
@@ -661,7 +660,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     stepSimulation(state, 60, readyEv, () => 0.5);
     expect(state.pearlCharges).toBe(1);
     expect(readyEv.some((e) => e.kind === 'pearl_ready' && e.charges === 1)).toBe(true);
-    applyOfflineNaturalGrowth(state, 3600, () => 0.5);
+    simulateOfflineProgress(state, 3600, () => 0.5);
     expect(state.pearlCharges).toBe(1); // strictly capped at 1 before upgrading capacity!
 
     // Claim 2nd Pearl -> 2 Pearls total -> buy Lv.1 shop_damage (+20% permanent!)
@@ -681,7 +680,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     stepSimulation(state, 180, [], () => 0.5); // 1 charge + 60s toward 2nd -> 1.5 / 5 = 0.3
     expect(state.pearlCharges).toBe(1);
     expect(getPearlTubeFillFraction(state)).toBeCloseTo(0.3, 4);
-    applyOfflineNaturalGrowth(state, 3600, () => 0.5);
+    simulateOfflineProgress(state, 3600, () => 0.5);
     expect(state.pearlCharges).toBe(5);
     expect(getPearlSecondsUntilNext(state)).toBe(0);
     expect(getPearlProgressFraction(state)).toBe(1);
@@ -877,7 +876,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     stepSimulation(state, ACTIVE_ITEMS.wide_scythe.durationSeconds * 2 + 0.5, [], () => 0.5);
     expect(isItemActive(state, 'wide_scythe')).toBe(false);
     expect(getScytheSweepRadiusPx(state, 50)).toBeCloseTo(baseRadius, 4);
-    applyOfflineNaturalGrowth(state, 120, () => 0.5);
+    simulateOfflineProgress(state, 120, () => 0.5);
     expect(getItemStock(state, 'wide_scythe')).toBe(0);
 
     // Verify the other 3 Tier 1 consumable items (Sablier Solaire, Rosée d'Abondance, Nectar Royal)

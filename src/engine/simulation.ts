@@ -474,10 +474,6 @@ export function getItemStock(state: GameState, id: ActiveItemId): number {
   return Math.max(0, Math.floor(state.itemStock[id] ?? 0));
 }
 
-export function getTotalItemStock(state: GameState): number {
-  return ACTIVE_ITEM_ORDER.reduce((sum, id) => sum + getItemStock(state, id), 0);
-}
-
 export function canActivateItem(state: GameState, id: ActiveItemId): boolean {
   if (!isSatchelUnlocked(state)) return false;
   return getItemStock(state, id) >= 1;
@@ -1913,25 +1909,6 @@ function applyNaturalPlotGrowth(
   return newlyBloomed;
 }
 
-/**
- * Light offline natural growth upon returning to the game (no auto-harvesting):
- * Finishes stubble replants and grows crops naturally up to maturity so your field
- * greets you freshly bloomed and ready to reap!
- */
-export function applyOfflineNaturalGrowth(
-  state: GameState,
-  elapsedSeconds: number,
-  rng: () => number = Math.random,
-): number {
-  const clamped = Math.max(0, Math.min(3600, elapsedSeconds));
-  if (clamped < 1) return 0;
-
-  advancePearlTimer(state, clamped);
-  advanceActiveItems(state, clamped, [], true);
-
-  return applyNaturalPlotGrowth(state, clamped, rng);
-}
-
 function computeXpDelta(
   startLevel: number,
   startXp: number,
@@ -1949,7 +1926,7 @@ function computeXpDelta(
  * Full Offline Mode simulation:
  * - Unlocks as soon as the player unlocks the Dew Vial / Shop (Boss #1).
  * - Triggers once disconnected for at least OFFLINE_MIN_SECONDS (60s), capped at OFFLINE_MAX_SECONDS (8h).
- * - Stacks Dew Pearls up to getMaxPearlCharges(state), recharges Satchel active items,
+ * - Stacks Dew Pearls up to getMaxPearlCharges(state), decays Satchel active items,
  *   matures plots naturally, and runs the Bee companion (reaping, XP, waves) if unlocked.
  * - Steps every second exactly (8h stays well under a second): never extrapolate from a sample,
  *   since Mill consumption and Bee level-ups make sampled rates wrong.
@@ -2246,8 +2223,4 @@ export function isBossChallengeRecommended(state: GameState): boolean {
     state.maxWaveUnlocked >= cfg.recommendedWave ||
     getEstimatedBossDps(state) >= dpsNeeded * 0.85
   );
-}
-
-export function getUpgradeIds(): readonly UpgradeId[] {
-  return UPGRADE_ORDER;
 }
