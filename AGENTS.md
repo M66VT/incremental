@@ -23,31 +23,36 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 
 | Domain | Path | Responsibility |
 |---|---|---|
-| Types | `src/engine/types.ts` | Canonical `GameState`, `CurrentRunState`, `AllRunState`, `CostItem` (discriminated union), `MenuScreenId`, `MenuIconId`, `VisualEvent`. |
-| Config barrel | `src/engine/config.ts` | Re-exports all public config (do not import `./config/costCurves` outside `config/`). |
-| Config modules | `src/engine/config/{constants,obelisk,seasons,waves,resources,upgradesRun,upgradesWorkshop,upgradesMeta}.ts` | Scalar constants, `OBELISK_TIERS`, `CALENDAR_SEASONS`/`YEAR_UPGRADES`/`ASCENSION_RANKS`, `WAVE_MILESTONES`/`FIELDS`/`getWaveStats`, `CROPS`/`GOODS`/`FAIRS`/`COMPANIONS`/`TOOLS`, and all upgrade tables. |
-| Sim barrel | `src/engine/simulation.ts` | Public simulation API imported by UI/Canvas/tests. |
-| Sim DAG (L0→L6) | `src/engine/simulation/` | **L0** `resources.ts` (`isCropId`, costs, XP, cards) → **L1** `modifiers.ts` (weather, obelisk, ranks, seasons, unlocks) → **L2** `stats.ts` (scythe, yield, speed, chances, bees, zone) → **L3** `market.ts` → **L4** `state.ts` → **L5** `waves.ts`, `tools.ts`, `mill.ts`, `obelisk.ts`, `upgrades.ts`, `prestige.ts` → **L6** `tick.ts`, `offline.ts`. |
-| Persistence | `src/engine/save.ts` | `SAVE_VERSION = 11`, migrations `v4→v11`, clamping all 6 upgrade maps. |
-| Formatters | `src/engine/format.ts` | `formatNumber`, `formatDecimal`, `formatDuration`. |
-| Tests | `src/engine/{simulation,save,balance}.test.ts` | Core mechanics, save migrations/offline edge cases, wave/endgame balance. |
-| Canvas | `src/canvas/` | `pixelPainter.ts` (shared painter), `FarmRenderer.ts` + `farm/{types,biomes,drawPrimitives,layout,effects,backdrop,landmarks,plotGrid,atmosphere}.ts`, `sprites.ts` + `sprites/*`, `menuIcons.ts` + `icons/*`. |
-| Audio | `src/audio/{sfx,haptics}.ts` | Procedural Web Audio SFX (throttled, auto-disconnected) & mobile vibrate. |
-| App shell | `src/App.tsx`, `src/ui/hooks/*`, `src/ui/{MenuOverlay,MenuScreenRouter,menuConfig,menuBadges,TopHud,WaveRail,BottomDock,FarmCanvas,OfflineModal,OnboardingGuide,InfoTip}.tsx` | State ref + 10Hz sim / 5Hz passive UI sync + lazy-loaded screen router. |
-| Shared UI | `src/ui/shared/` | `UpgradeStrip`, `CostItemList`, `resourceMeta`, `SubTabBar`, `SectionDivider`, `StickyActionBar`, `ConfirmActionPanel`, `ProgressBar`, `useBuyPop`. |
-| Screens | `src/ui/tabs/` | 12 lazy screens + subfolders `mill/`, `market/`, `obelisk/`, `seasons/`, `heritage/`. |
-| PWA | `public/{sw.js,manifest.webmanifest,icon.svg}` | Stale-while-revalidate SW + manifest. |
+| Types | `src/engine/types.ts` | Flat `GameState`, ID unions, `FieldEvent`, `OfflineSummary`, `MenuScreenId`, `MenuIconId`. |
+| Config | `src/engine/config.ts` | All constants and tables: `CROPS`, `ZONE_1_WAVES`, `UPGRADES` (Bench), `PRESTIGE_UPGRADES`, `SHOP_UPGRADES`, `BEES`, `ACTIVE_ITEMS`, `MILL_GOODS`, `MILL_UPGRADES`, `BOSSES`. |
+| Simulation | `src/engine/simulation.ts` | Whole engine in one file (~2,200 lines, split pending: search by function name, never read it whole). Order: stats → bees/butterfly → unlocks → satchel → mill → market → amber → plots/waves → tick (`stepSimulation`) → purchases → offline (`simulateOfflineProgress`) → bosses/prestige → shop. |
+| Persistence | `src/engine/save.ts` | `SAVE_VERSION = 216` (in `config.ts`), accepts v200+, clamps every field, backs up unreadable saves. |
+| Formatters | `src/engine/format.ts` | `formatNumber`, `formatDuration`, `formatCountdown`. |
+| Tests | `src/engine/{simulation,offline,save}.test.ts` | Core mechanics, offline vs. live equivalence, save safety. |
+| Field canvas | `src/canvas/{FieldRenderer,backdrop,effects}.ts` | 5×5 field, scenery and landmarks, capped VFX pools. |
+| Boss canvas | `src/canvas/{BossRenderer,bossSprites}.ts` | Boss arena and boss sprites. |
+| Sprites & icons | `src/canvas/{pixelPainter,sprites,menuIcons}.ts`, `src/canvas/sprites/*` | Shared painter, cached crop/landmark sprites, menu and upgrade icons. |
+| Audio | `src/audio/{sfx,haptics}.ts` | Procedural Web Audio SFX and mobile vibration. |
+| App shell | `src/App.tsx` | State ref, action handlers, 3s auto-save, offline resume, HUD, dock and screen routing. |
+| Game loop | `src/ui/FieldCanvas.tsx` | `requestAnimationFrame` loop: simulation step, touch input, event flush (sound, haptics, VFX), ~7Hz UI sync. |
+| Boss fight | `src/ui/BossOverlay.tsx` | Boss arena loop and fight state. |
+| Screens | `src/ui/{Bench,Prestige,Shop,Hive,Market,Mill,Stats,Settings}Screen.tsx` | Menu screens, opened through `MenuOverlay.tsx`. Market is locked until Zone 2 (`isMarketUnlocked`). |
+| Other UI | `src/ui/{WaveRail,ActiveItemRail,DewVialButton,MillCraftStage,OfflineModal,SaveTransferSection,BuyModeToggle}.tsx` | Field controls, mill diorama, offline recap, save export/import. |
+| Shared UI | `src/ui/shared/{UpgradeRow,InfoToggle}.tsx`, `src/ui/hooks/{useHoldRepeat,usePreventMobileZoom}.ts` | Reusable upgrade row, help toggle, hold-to-buy, zoom lock. |
+| Dev tools | `src/dev/runLogger.ts`, `src/ui/DevRefModal.tsx`, `vite.config.ts` | Run logs (`.dev-logs/`), reference uploads (`.dev-refs/`), time scaling. Dev builds only. |
+| PWA | `public/{sw.js,manifest.webmanifest,icon.svg}` | Service worker; `vite.config.ts` injects hashed assets and the cache name at build time. |
 
 ## 4. Architecture & Code Quality Invariants
 1. **Strict layer boundaries**:
    - `src/engine/` is pure TypeScript: **0 imports** from React, `src/ui/`, `src/canvas/`, or `src/audio/`.
-   - `src/engine/simulation/*` MUST preserve the strict **L0 → L6 DAG** (0 circular imports).
+   - `src/engine/` MUST have 0 circular imports.
    - `src/canvas/` MUST NOT import from `src/ui/` (shared types live in `src/engine/types.ts`).
-2. **Single source of truth for formulas**: Never hardcode gameplay numbers/percentages in UI (e.g., Dew %, Herbarium speed %, Obelisk/Amber bonuses). Always read from `engine/config` or a selector in `engine/simulation`.
-3. **Reuse shared primitives**: New upgrade screens MUST use `src/ui/shared/UpgradeStrip`, `CostItemList`, `SubTabBar`, `useBuyPop`, etc. Never copy-paste card markup or timeout helpers.
-4. **Type safety**: No `as CropId`/`as GoodId` casts (use `isCropId`), keep `CostItem` discriminated, clean up every `setTimeout`/`setInterval`/event listener on unmount.
-5. **Keep modules lean**: Split any new file exceeding ~350–400 lines by domain responsibility; remove dead code immediately.
-6. **Language convention**:
+2. **Single source of truth for formulas**: Never hardcode gameplay numbers/percentages in UI (e.g., damage, crit, giant or splash %). Always read from `engine/config` or a selector in `engine/simulation`.
+3. **Reuse shared primitives**: New upgrade screens MUST use `src/ui/shared/UpgradeRow`, `BuyModeToggle` and `useHoldRepeat`. Never copy-paste card markup or timeout helpers.
+4. **Type safety**: Avoid ID casts (`as CropId`), prefer discriminated unions, clean up every `setTimeout`/`setInterval`/event listener on unmount.
+5. **Offline = live**: `simulateOfflineProgress` steps the same functions as live play. Never extrapolate from a sample.
+6. **Keep modules lean**: Split any new file exceeding ~350–400 lines by domain responsibility; remove dead code immediately.
+7. **Language convention**:
    - User replies, UI strings, and `CHANGELOG.md` / `README.md`: **French** (consistent typography: `’`, `%` spacing).
    - Code identifiers, types, file names, JSDoc, and Git commit messages: **English**.
 
@@ -58,7 +63,7 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
   - `PATCH`: bug fixes, balance tweaks, internal cleanups.
   - `MINOR`: new gameplay feature, UI screen, or major architectural milestone.
   - `MAJOR`: breaking save format or core redesign.
-- **Release checklist**: Update `package.json` version, bump `CACHE_NAME` in `public/sw.js` if assets/SW changed, move entries in `CHANGELOG.md` from `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`, commit `chore(release): bump version to X.Y.Z`, and create annotated tag `vX.Y.Z`.
+- **Release checklist**: Update `package.json` version, move entries in `CHANGELOG.md` from `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`, commit `chore(release): bump version to X.Y.Z`, and create annotated tag `vX.Y.Z`.
 - **Keep docs fresh**: Update `CHANGELOG.md` (`[Unreleased]`) for every user-facing feature/fix, and update the Codebase Map above whenever adding, moving, or removing files.
 
 ## 6. Definition of Done (Before Finishing Any Task)

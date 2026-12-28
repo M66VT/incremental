@@ -2,6 +2,9 @@
 
 Ce document suit les améliorations réalisées, l’architecture en place et les prochaines évolutions Game Design / Qualité.
 
+
+> **Note :** ce document date de la V1. Il cite des systèmes et des fichiers absents de la V2 (Obélisques, Saisons, Herbier…) et reste utile comme réserve d’idées. L’état réel du code est décrit dans `AGENTS.md`.
+
 ---
 
 ## 1. Correctifs & améliorations livrés

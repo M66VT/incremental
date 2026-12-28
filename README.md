@@ -4,15 +4,11 @@ Jeu incrémental de moisson **Néo-Pixel Art mobile-first** (PWA hors-ligne), d�
 
 ## Fonctionnalités clés
 
-- **Grille de moisson 4×4 interactive** : arrosage, fauchage au clic/glissé, zones d’action extensibles (1 case → Croix → 3×3 → 4×4), coups critiques, critiques astraux et Faux en Chaîne.
-- **100 vagues & 6 biomes** : du *Val Doré* (Épi de Soleil) au *Jardin des Constellations* (Lys Astral), avec vagues abondantes (×2) et Sanctuaire V.100 (×5).
-- **Systèmes de progression croisés** :
-  - **Établi** (améliorations de saison) & **Atelier permanent** du Moulin.
-  - **Moulin** (7 produits transformés, files d’attente, `autoLoop`).
-  - **Marché dynamique** (cours boostés en rotation, contrats normaux/dorés, livraison auto).
-  - **Obélisques** (10 boss progressifs débloquant les systèmes majeurs et bonus permanents).
-  - **Foires & Compagnons** (Reine des Abeilles, Chien de Berger, Renard du Moulin, Chouette de Nuit).
-  - **Ambre Solaire**, **Ascension & Almanach**, **Cycle des 4 Saisons & Nouvelle Année** (Anneaux d’Année), **Herbier** (cartes de maîtrise).
+- **Champ tactile 5×5** : arroser puis faucher au pouce, de 1 à 5 cases débloquées, combos et Cultures Géantes.
+- **Zone 1, 10 vagues** : du *Val Doré* (Épi de Soleil) à la *Porte du Verger* (Pomme-Braise).
+- **5 boss**, qui débloquent chacun un système : Boutique de Rosée et mode hors ligne, Prestige, Besace, Ruche, Moulin.
+- **Progression** : Établi (par run), Prestige (Ambre), Boutique (Perles de Rosée), Abeille Faucheuse et améliorations du Moulin (permanents).
+- **Marché** : codé, mais verrouillé jusqu’à la Zone 2.
 - **Rendu & audio 100 % procéduraux** : sprites pixel-art générés sur canvas offscreen, synthèse audio Web Audio API, vibrations mobiles (`navigator.vibrate`), et simulation hors-ligne complète.
 
 ## Stack technique
@@ -35,25 +31,14 @@ npm run preview  # Prévisualisation du build production
 
 ```text
 ├── docs/
-│   └── ARCHITECTURE.md   # Architecture détaillée, DAG moteur, rendu & conventions
+│   └── ARCHITECTURE.md   # Couches, boucle de jeu, hors ligne, sauvegarde
 ├── public/               # PWA (sw.js, manifest.webmanifest, icônes)
 ├── src/
-│   ├── engine/           # Moteur pur (0 dépendance React/DOM)
-│   │   ├── config/       # Constantes, courbes, vagues, ressources, upgrades
-│   │   ├── simulation/   # Simulation découpée en DAG strict L0 → L6
-│   │   ├── types.ts      # Modèle de données canonique (GameState, VisualEvent…)
-│   │   ├── save.ts       # Sérialisation, migrations v4 → v11 et validation
-│   │   └── format.ts     # Formatage nombres (k..Oc + sci), décimaux, durées
-│   ├── canvas/           # Rendu Canvas 2D procédural
-│   │   ├── farm/         # Couches de rendu (backdrop caché, landmarks, grille, VFX…)
-│   │   ├── sprites/      # Sprites pixel-art (cultures, créatures, bâtiments)
-│   │   ├── icons/        # Icônes pixel-art des menus et améliorations
-│   │   └── pixelPainter.ts
+│   ├── engine/           # Moteur pur (config, simulation, sauvegarde, formats, tests)
+│   ├── canvas/           # Rendu Canvas 2D : champ, arène de boss, sprites, icônes
 │   ├── audio/            # Synthétiseur Web Audio (sfx.ts) & haptique (haptics.ts)
-│   └── ui/               # Interface React mobile-first
-│       ├── shared/       # Primitives réutilisables (UpgradeStrip, SubTabBar…)
-│       ├── hooks/        # Boucle de simulation, raccourcis clavier, toast, zoom lock
-│       └── tabs/         # 12 écrans lazy-loadés et leurs sous-vues
+│   ├── dev/              # Journal de partie (mode développement uniquement)
+│   └── ui/               # Interface React mobile-first (écrans, shared/, hooks/)
 ├── AGENTS.md             # Guide unifié (source de vérité unique pour Claude & Gemini)
 ├── CLAUDE.md             # Point d'entrée Claude Code (importe AGENTS.md)
 ├── GEMINI.md             # Point d'entrée Gemini / Antigravity (importe AGENTS.md)
@@ -61,7 +46,7 @@ npm run preview  # Prévisualisation du build production
 └── ROADMAP.md            # Suivi technique et pistes Game Design
 ```
 
-Pour le détail des modules, du graphe de dépendances et des règles de contribution, consulter [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+La carte des modules est dans [AGENTS.md](AGENTS.md) ; pour le fonctionnement interne, consulter [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Conventions, Versioning & Agents IA
 
