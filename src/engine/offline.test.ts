@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_ORDER, OFFLINE_MAX_SECONDS } from './config';
-import { createInitialState, simulateOfflineProgress, stepSimulation } from './simulation';
+import {
+  createInitialState,
+  maybeSpawnButterfly,
+  simulateOfflineProgress,
+  stepSimulation,
+} from './simulation';
 import type { GameState } from './types';
 
 /** Deterministic LCG so the offline run and its reference consume identical rolls. */
@@ -54,4 +59,53 @@ describe('Long offline sessions with Bee + Mill', () => {
       });
     }
   }
+});
+
+describe('Active items while away', () => {
+  function reapedWhileAway(itemSeconds: number, awaySeconds: number) {
+    const rng = createRng(7);
+    const state = createBeeAndMillState(rng, 0, false);
+    state.itemActiveTimers.sun_hourglass = itemSeconds;
+    state.itemActiveTimers.wide_scythe = itemSeconds;
+    simulateOfflineProgress(state, awaySeconds, rng);
+    return { state, reaped: state.totalReaped };
+  }
+
+  it('work until they run out, even when that happens before the player is back', () => {
+    const without = reapedWhileAway(0, 3600);
+    const short = reapedWhileAway(300, 3600);
+    const long = reapedWhileAway(600, 3600);
+    expect(short.reaped).toBeGreaterThan(without.reaped);
+    expect(long.reaped).toBeGreaterThan(short.reaped);
+    expect(short.state.itemActiveTimers.sun_hourglass).toBe(0);
+    expect(reapedWhileAway(600, 120).state.itemActiveTimers.sun_hourglass).toBe(480);
+  });
+
+  it('speed up growth without the Bee too', () => {
+    const grow = (itemSeconds: number) => {
+      const state = createInitialState(() => 0.5);
+      state.defeatedBosses = ['amber_marmot'];
+      state.plots[12].stage = 'growing';
+      state.plots[12].growth = 0;
+      state.itemActiveTimers.sun_hourglass = itemSeconds;
+      simulateOfflineProgress(state, 3, () => 0.5);
+      return state.plots[12].growth;
+    };
+    expect(grow(0)).toBeCloseTo(3);
+    expect(grow(2)).toBeCloseTo(7); // 2s at x3, then 1s at normal speed
+  });
+});
+
+describe('Absences under a minute', () => {
+  it('count without a recap, and leave the passing Butterfly in flight', () => {
+    const rng = createRng(7);
+    const state = createBeeAndMillState(rng, 0, false);
+    expect(maybeSpawnButterfly(state, [], () => 0)).toBe(true);
+    const before = { ...state.butterflies[0] };
+    expect(simulateOfflineProgress(state, 45, rng)).toBeNull();
+    expect(state.totalReaped).toBeGreaterThan(0);
+    expect(state.pearlTimer).toBe(45);
+    expect(state.lifetime.offlineSeconds).toBe(45);
+    expect(state.butterflies).toEqual([before]);
+  });
 });

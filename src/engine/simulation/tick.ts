@@ -132,6 +132,20 @@ export function stepPlotsAndBee(
   stepMillCrafting(state, dt, events);
 }
 
+export function stepComboTimers(state: GameState, dt: number): void {
+  if (state.harvestComboTimer > 0) {
+    state.harvestComboTimer = Math.max(0, state.harvestComboTimer - dt);
+    if (state.harvestComboTimer <= 0) {
+      state.harvestCombo = 0;
+      state.lastReapedTile = null;
+    }
+  }
+  if (state.bloomComboTimer > 0) {
+    state.bloomComboTimer = Math.max(0, state.bloomComboTimer - dt);
+    if (state.bloomComboTimer <= 0) state.bloomCombo = 0;
+  }
+}
+
 export function stepSimulation(
   state: GameState,
   dt: number,
@@ -144,18 +158,7 @@ export function stepSimulation(
   advancePearlTimer(state, dt, events);
   advanceActiveItems(state, dt, events, true);
 
-  if (state.harvestComboTimer > 0) {
-    state.harvestComboTimer = Math.max(0, state.harvestComboTimer - dt);
-    if (state.harvestComboTimer <= 0) {
-      state.harvestCombo = 0;
-      state.lastReapedTile = null;
-    }
-  }
-  if (state.bloomComboTimer > 0) {
-    state.bloomComboTimer = Math.max(0, state.bloomComboTimer - dt);
-    if (state.bloomComboTimer <= 0) state.bloomCombo = 0;
-  }
-
+  stepComboTimers(state, dt);
   stepPlotsAndBee(state, dt, events, rng);
   stepButterflies(state, dt);
 

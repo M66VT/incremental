@@ -34,10 +34,12 @@ flowchart LR
 
 ## 3. Mode hors ligne
 
-`simulateOfflineProgress` s’applique au chargement ou au retour sur l’onglet, après 60 s d’absence et dans la limite de 8 h (débloqué par le Boss #1).
+`simulateOfflineProgress` s’applique au chargement ou au retour sur l’onglet, dans la limite de 8 h (débloqué par le Boss #1). En dessous de 60 s d’absence, le temps compte aussi, mais sans récapitulatif.
 
-- **Abeille active** : chaque seconde est simulée avec les mêmes fonctions que le jeu en direct. Ne pas extrapoler à partir d’un échantillon : la consommation du Moulin et les niveaux de l’Abeille faussent le résultat. `offline.test.ts` vérifie l’égalité avec le direct.
-- **Sans Abeille** : les cultures mûrissent et le Moulin tourne, sans récolte.
+Chaque seconde est simulée avec les mêmes fonctions que le jeu en direct, avec ou sans Abeille, et les objets actifs agissent jusqu’à leur fin.
+
+- Ne pas extrapoler à partir d’un échantillon : la consommation du Moulin et les niveaux de l’Abeille faussent le résultat. `offline.test.ts` vérifie l’égalité avec le direct.
+- Sans Abeille, rien n’est fauché : les cultures en place mûrissent et le Moulin tourne.
 
 ## 4. Prestige
 

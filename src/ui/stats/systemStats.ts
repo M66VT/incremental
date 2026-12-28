@@ -13,7 +13,7 @@ import {
   MILL_GOODS,
   MILL_UPGRADES,
   OFFLINE_MAX_SECONDS,
-  OFFLINE_MIN_SECONDS,
+  OFFLINE_REPORT_MIN_SECONDS,
   PEARL_AMOUNT_PER_CHARGE,
   PEARL_INTERVAL_SECONDS,
   PRESTIGE_UPGRADES,
@@ -299,7 +299,7 @@ export function getRecordStats(state: GameState): StatEntry[] {
       value: formatDuration(offlineSeconds),
       help: 'Absences pendant lesquelles la ferme a travaillé.',
       sources: [
-        { label: 'À partir de', value: formatDuration(OFFLINE_MIN_SECONDS) },
+        { label: 'Bilan à partir de', value: formatDuration(OFFLINE_REPORT_MIN_SECONDS) },
         { label: 'Au plus par absence', value: formatDuration(OFFLINE_MAX_SECONDS) },
       ],
     });

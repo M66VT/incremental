@@ -31,7 +31,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
   - **Rosée d’Abondance** (25 s) : +25 % de chance de Culture Géante.
   - **Nectar Royal** (30 s) : vitesse de l’Abeille ×2 et fenêtre de Combo ×2,5 (+50 % arrosage sans Abeille).
   - Vaincre **Le Renard de Cuivre** (Boss #3) offre un pack de départ (`2× Lame Élargie` et `1× Sablier Solaire`).
-- **Mode Hors Ligne** : débloqué dès l’accès à la goutte de rosée (Boss #1 — La Marmotte d’Ambre) et déclenché à partir de **1 minute** d’absence (`OFFLINE_MIN_SECONDS = 60`, plafonné à 8 h).
+- **Mode Hors Ligne** : débloqué dès l’accès à la goutte de rosée (Boss #1 — La Marmotte d’Ambre) avec un bilan à partir de **1 minute** d’absence (`OFFLINE_REPORT_MIN_SECONDS = 60`, plafonné à 8 h).
   - Empile automatiquement les **Perles de Rosée** dans la fiole jusqu’à sa capacité actuelle (1 à 5 charges via *Réserve de Rosée*).
   - Simule l’**Abeille Butineuse** hors ligne (arrosage, récoltes Blé/Pommes, XP, montée de niveaux et progression des vagues) et fait mûrir les cultures naturellement.
   - Nouvelle modale récapitulative **Mode Hors Ligne** (`OfflineModal.tsx`) avec récolte directe de la Rosée empilée ou retour au champ, et raccourcis de simulation hors ligne dans les outils Dev.
@@ -66,6 +66,8 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 ### Corrigé
 - **Achat accidentel** : faire défiler une liste avec le doigt posé sur un bouton n’achète plus rien. L’achat part au relâchement, et le maintien achète toujours en série.
 - **Mode Hors Ligne avec Abeille + Moulin** : les absences de plus de 30 minutes ne font plus passer le Blé en négatif et ne sous-estiment plus les récoltes. Les 8 h sont désormais simulées seconde par seconde, à l’identique du jeu en direct.
+- **Objets actifs hors ligne** : un objet qui se termine pendant l’absence agit désormais jusqu’à sa fin, au lieu d’être consommé sans effet.
+- **Absences de moins d’une minute** : elles comptent aussi (pousse, Abeille, Moulin, Rosée), sans afficher de bilan.
 - **Ouverture hors connexion** : le jeu se lance sans réseau dès la première visite (le Service Worker précharge désormais le JS et le CSS).
 - Son d’achat joué une seule fois à l’Établi et à la Boutique, champ non redessiné sous les menus et l’arène (batterie), et écran du Marché annoncé en Zone 2 au lieu du Boss #4.
 - **Bilan hors ligne** : le Blé moulu par le Moulin est affiché en rouge à côté du Blé récolté, au lieu de disparaître du bilan.

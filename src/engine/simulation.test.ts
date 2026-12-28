@@ -14,7 +14,7 @@ import {
   MILL_GOODS,
   MILL_UPGRADES,
   OFFLINE_MAX_SECONDS,
-  OFFLINE_MIN_SECONDS,
+  OFFLINE_REPORT_MIN_SECONDS,
   PEARL_INTERVAL_SECONDS,
   PRESTIGE_UPGRADE_ORDER,
   PRESTIGE_UPGRADES,
@@ -947,7 +947,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(isHiveUnlocked(state)).toBe(true);
   });
 
-  it('unlocks Offline Mode with Dew (Boss #1), triggers only after 60s, stacks Dew Pearls up to vial capacity, and simulates Bee + long sessions cleanly', () => {
+  it('unlocks Offline Mode with Dew (Boss #1), shows a recap only after 60s, stacks Dew Pearls up to vial capacity, and simulates Bee + long sessions cleanly', () => {
     const state = createInitialState(() => 0.5);
     state.plots[12].stage = 'growing';
     state.plots[12].growth = 0;
@@ -963,11 +963,13 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(isOfflineModeUnlocked(state)).toBe(true);
     expect(claimPearls(state)).toBe(1); // reset vial to 0/1
 
-    // Below 1 minute (59s): offline mode does NOT calculate
-    expect(OFFLINE_MIN_SECONDS).toBe(60);
+    // Below 1 minute (59s): time counts, but no recap is shown
+    expect(OFFLINE_REPORT_MIN_SECONDS).toBe(60);
     expect(simulateOfflineProgress(state, 59, () => 0.5)).toBeNull();
-    expect(state.pearlTimer).toBe(0);
-    expect(state.pearlCharges).toBe(0);
+    expect(state.pearlTimer).toBe(59);
+    expect(state.plots[12].stage).toBe('mature');
+    state.plots[12].stage = 'growing';
+    state.plots[12].growth = 0;
 
     // At exactly 60s with 70s already on pearlTimer -> crosses 120s and stacks +1 Pearl (with 10s left if cap > 1, or 0 if capped at 1)
     state.pearlTimer = 70;
