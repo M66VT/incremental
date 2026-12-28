@@ -14,6 +14,7 @@ import {
   getWaterSurge,
   getWaterSplashRatio,
   getGiantChance,
+  getBeeSweepChanceAtLevel,
   getBloomSplashFraction,
   getComboWindowSeconds,
   getExpectedHarvestYield,
@@ -159,7 +160,7 @@ function pickRipeNeighbor(state: GameState, tileIndex: number): number | null {
   return best ? best.index : null;
 }
 
-/** Scythe hit on a ripe plot. A player hit may also reach one neighbor (Wide Cut). */
+/** Scythe hit on a ripe plot, which may also reach one neighbor (Bench for the player, Mill for the Bee). */
 export function strikePlot(
   state: GameState,
   tileIndex: number,
@@ -170,8 +171,11 @@ export function strikePlot(
   source: ActionSource = 'player',
 ): boolean {
   if (!strikeOnePlot(state, tileIndex, dx, dy, events, rng, source)) return false;
-  const wideCutChance = getWideCutChanceAtLevel(state.upgrades.wide_cut);
-  if (source === 'player' && wideCutChance > 0 && rng() < wideCutChance) {
+  const sweepChance =
+    source === 'bee'
+      ? getBeeSweepChanceAtLevel(state.millUpgrades.mill_bee)
+      : getWideCutChanceAtLevel(state.upgrades.wide_cut);
+  if (sweepChance > 0 && rng() < sweepChance) {
     const neighbor = pickRipeNeighbor(state, tileIndex);
     if (neighbor !== null) strikeOnePlot(state, neighbor, dx, dy, events, rng, source);
   }

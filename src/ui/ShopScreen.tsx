@@ -141,12 +141,11 @@ export function ShopScreen({
               key={id}
               name={cfg.name}
               iconUrl={getShopUpgradeIconUrl(id)}
-              costIconUrl={pearlIcon}
               level={lvl}
               maxLevel={cfg.maxLevel}
               curStat={stat.cur}
               nextStat={stat.next}
-              cost={quote.totalCost}
+              costs={[{ iconUrl: pearlIcon, amount: quote.totalCost }]}
               buyCount={quote.count}
               affordable={quote.canAfford}
               costProgress={state.pearls / Math.max(1, quote.totalCost)}

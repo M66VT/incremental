@@ -1,12 +1,14 @@
 /** Pending Amber, Prestige upgrades and the Prestige reset. */
 import {
   MAX_WAVE_ZONE_1,
+  MILL_GOOD_ORDER,
   PRESTIGE_UPGRADE_ORDER,
   PRESTIGE_UPGRADES,
   UPGRADE_ORDER,
 } from '../config';
 import type { BuyMode, FieldEvent, GameState, PrestigeUpgradeId } from '../types';
 import { ensureMarketContracts } from './market';
+import { getMillAmberBonusPct, stopMillStations } from './mill';
 import { rollWaveCrop, createPlotForWave, populateWavePlots } from './state';
 import {
   getUnlockedSet,
@@ -19,6 +21,7 @@ export interface PendingAmberBreakdown {
   total: number;
   wavePart: number;
   volumePart: number;
+  banquetPct: number; // Mill bonus on the sum of both parts
   nextWaveGain: number | null;
 }
 
@@ -30,25 +33,28 @@ export function getPendingAmberBreakdown(state: GameState): PendingAmberBreakdow
   const volumePart = runVolume > 0 ? Math.pow(runVolume, 0.38) * 0.25 : 0;
   const wavePart =
     state.maxWaveUnlocked >= 2 ? Math.pow(state.maxWaveUnlocked - 1, 2.1) * 0.35 : 0;
-  const total = Math.max(0, Math.floor(wavePart + volumePart));
+  const banquetPct = getMillAmberBonusPct(state.millUpgrades.mill_amber);
+  const toAmber = (raw: number) => Math.max(0, Math.floor(raw * (1 + banquetPct / 100)));
+  const total = toAmber(wavePart + volumePart);
 
   let nextWaveGain: number | null = null;
   if (state.maxWaveUnlocked < MAX_WAVE_ZONE_1) {
     const nextWavePart = Math.pow(state.maxWaveUnlocked, 2.1) * 0.35;
-    nextWaveGain = Math.max(0, Math.floor(nextWavePart + volumePart) - total);
+    nextWaveGain = Math.max(0, toAmber(nextWavePart + volumePart) - total);
   }
 
   return {
     total,
     wavePart: Number(wavePart.toFixed(1)),
     volumePart: Number(volumePart.toFixed(1)),
+    banquetPct,
     nextWaveGain,
   };
 }
 
 /**
  * Pending Amber accumulates right from Wave 1 (combining highest wave pushed + run harvest volume),
- * and becomes claimable as soon as Boss #1 (La Marmotte d'Ambre) is defeated!
+ * and becomes claimable once Boss #2 (Le Sanglier-Braise) opens Prestige.
  */
 export function getPendingAmber(state: GameState): number {
   return getPendingAmberBreakdown(state).total;
@@ -175,7 +181,7 @@ export function buyPrestigeUpgradeBulk(
  * Executes a Prestige reset:
  * - Awards pending Amber (already accumulating since Wave 1)
  * - Resets Run Level & XP to 1, Bench upgrades to 0, Crops & Mill goods to 0, Wave to 1
- * - Pauses both Mill stations
+ * - Stops every Mill station
  * - Keeps Amber, Prestige upgrades (including permanent field plots!), and defeated Bosses
  */
 export function performPrestige(
@@ -211,9 +217,8 @@ export function performPrestige(
   state.contractsCompletedRun = 0;
   // Reset crafted Mill goods & progress on Prestige, while keeping permanent millUpgrades!
   // Stations stay paused so Wheat goes to the Bench first, until the player restarts them.
-  state.millActive = { flour: false, bread: false };
-  state.millGoods = { flour: 0, bread: 0 };
-  state.millProgress = { flour: 0, bread: 0 };
+  stopMillStations(state);
+  for (const id of MILL_GOOD_ORDER) state.millGoods[id] = 0;
 
   for (const id of UPGRADE_ORDER) {
     state.upgrades[id] = 0;

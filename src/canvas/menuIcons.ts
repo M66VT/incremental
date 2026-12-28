@@ -10,6 +10,18 @@ import type {
   UpgradeId,
 } from '../engine/types';
 import {
+  drawCompoteIcon,
+  drawMillAmberIcon,
+  drawMillBeeIcon,
+  drawMillDoubleIcon,
+  drawMillGiantIcon,
+  drawMillGrowthIcon,
+  drawMillItemsIcon,
+  drawMillOfflineIcon,
+  drawMillSavingIcon,
+  drawTartIcon,
+} from './icons/mill';
+import {
   drawBossIcon,
   drawCopperFoxIcon,
   drawGoldenCrowIcon,
@@ -130,6 +142,8 @@ const BOSS_ICON_DRAWERS: Record<BossId, () => string> = {
 const MILL_GOOD_DRAWERS: Record<MillGoodId, () => string> = {
   flour: drawFlourIcon,
   bread: drawBreadIcon,
+  compote: drawCompoteIcon,
+  tart: drawTartIcon,
 };
 
 const MILL_UPGRADE_DRAWERS: Record<MillUpgradeId, () => string> = {
@@ -137,6 +151,14 @@ const MILL_UPGRADE_DRAWERS: Record<MillUpgradeId, () => string> = {
   mill_crit_dmg: drawMillCritDmgIcon,
   mill_speed: drawMillSpeedIcon,
   mill_butterfly: drawButterflyIcon,
+  mill_saving: drawMillSavingIcon,
+  mill_growth: drawMillGrowthIcon,
+  mill_bee: drawMillBeeIcon,
+  mill_giant: drawMillGiantIcon,
+  mill_offline: drawMillOfflineIcon,
+  mill_items: drawMillItemsIcon,
+  mill_double: drawMillDoubleIcon,
+  mill_amber: drawMillAmberIcon,
 };
 
 const ACTIVE_ITEM_DRAWERS: Record<ActiveItemId, () => string> = {

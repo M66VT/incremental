@@ -6,7 +6,7 @@ import {
   getPearlIconUrl,
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
-import { BASE_PEARL_CHARGES, OFFLINE_MAX_SECONDS, SHOP_UPGRADES } from '../engine/config';
+import { BASE_PEARL_CHARGES, CROP_ORDER, CROPS, MILL_GOOD_ORDER, MILL_GOODS, SHOP_UPGRADES } from '../engine/config';
 import { formatDuration, formatNumber } from '../engine/format';
 import type { OfflineSummary } from '../engine/types';
 import { Clock, Moon, Sparkles, Sprout, TrendingUp } from './shared/icons';
@@ -31,11 +31,8 @@ export function OfflineModal({
   const vialFull = summary.pearlChargesAfter >= summary.maxPearlCharges;
   const canUpgradeVial = summary.maxPearlCharges < maxPossiblePearls;
   const hasCropsOrXp =
-    summary.cropsGained.wheat > 0 ||
-    summary.wheatMilled > 0 ||
-    summary.cropsGained.apple > 0 ||
-    summary.millGoodsCrafted.flour > 0 ||
-    summary.millGoodsCrafted.bread > 0 ||
+    CROP_ORDER.some((id) => summary.cropsGained[id] > 0 || summary.cropsMilled[id] > 0) ||
+    MILL_GOOD_ORDER.some((id) => summary.millGoodsCrafted[id] > 0) ||
     summary.xpGained > 0 ||
     summary.wavesUnlocked > 0 ||
     summary.butterfliesWaiting > 0;
@@ -65,7 +62,7 @@ export function OfflineModal({
                 <span>
                   {formatDuration(summary.elapsedSeconds)}
                   {summary.wasCapped
-                    ? ` (max ${formatDuration(OFFLINE_MAX_SECONDS)})`
+                    ? ` (max ${formatDuration(summary.simulatedSeconds)})`
                     : ''}
                 </span>
               </div>
@@ -124,86 +121,58 @@ export function OfflineModal({
           {/* Harvest & Progression Gains (Bee Active) */}
           {hasCropsOrXp && (
             <div className="grid grid-cols-2 gap-2">
-              {(summary.cropsGained.wheat > 0 || summary.wheatMilled > 0) && (
-                <div className="ui-well p-2 flex items-center gap-2">
+              {CROP_ORDER.filter(
+                (id) => summary.cropsGained[id] > 0 || summary.cropsMilled[id] > 0,
+              ).map((id) => (
+                <div key={id} className="ui-well p-2 flex items-center gap-2">
                   <img
-                    src={getSpriteDataUrl('wheat')}
+                    src={getSpriteDataUrl(id)}
                     alt=""
                     aria-hidden="true"
                     className="w-6 h-6 pixelated shrink-0"
                   />
                   <div className="min-w-0">
-                    <div className="text-[9.5px] font-bold text-[var(--ui-text-sub)]">Blé</div>
-                    <div className="text-xs font-black text-[var(--ui-text-gain)] tabular-nums truncate">
-                      +{formatNumber(summary.cropsGained.wheat)}
+                    <div className="text-[9.5px] font-bold text-[var(--ui-text-sub)]">
+                      {CROPS[id].shortName}
                     </div>
-                    {summary.wheatMilled > 0 && (
+                    <div className="text-xs font-black text-[var(--ui-text-gain)] tabular-nums truncate">
+                      +{formatNumber(summary.cropsGained[id])}
+                    </div>
+                    {summary.cropsMilled[id] > 0 && (
                       <div
-                        title="Blé moulu par la Meule"
+                        title="Utilisé par le Moulin"
                         className="flex items-center gap-1 text-[10px] font-black text-[var(--ui-text-short)] tabular-nums"
                       >
-                        <span>−{formatNumber(summary.wheatMilled)}</span>
+                        <span>−{formatNumber(summary.cropsMilled[id])}</span>
                         <img
                           src={getMenuIconUrl('mill')}
-                          alt="moulu"
+                          alt="utilisé par le Moulin"
                           className="w-3.5 h-3.5 pixelated shrink-0"
                         />
                       </div>
                     )}
                   </div>
                 </div>
-              )}
+              ))}
 
-              {summary.cropsGained.apple > 0 && (
-                <div className="ui-well p-2 flex items-center gap-2">
+              {MILL_GOOD_ORDER.filter((id) => summary.millGoodsCrafted[id] > 0).map((id) => (
+                <div key={id} className="ui-well p-2 flex items-center gap-2">
                   <img
-                    src={getSpriteDataUrl('apple')}
+                    src={getMillGoodIconUrl(id)}
                     alt=""
                     aria-hidden="true"
                     className="w-6 h-6 pixelated shrink-0"
                   />
                   <div className="min-w-0">
-                    <div className="text-[9.5px] font-bold text-[var(--ui-text-sub)]">Pommes</div>
-                    <div className="text-xs font-black text-[#8f251b] tabular-nums truncate">
-                      +{formatNumber(summary.cropsGained.apple)}
+                    <div className="text-[9.5px] font-bold text-[var(--ui-text-sub)]">
+                      {MILL_GOODS[id].shortName}
                     </div>
-                  </div>
-                </div>
-              )}
-
-              {summary.millGoodsCrafted.flour > 0 && (
-                <div className="ui-well p-2 flex items-center gap-2">
-                  <img
-                    src={getMillGoodIconUrl('flour')}
-                    alt=""
-                    aria-hidden="true"
-                    className="w-6 h-6 pixelated shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <div className="text-[9.5px] font-bold text-[var(--ui-text-sub)]">Farine</div>
                     <div className="text-xs font-black text-[#7a3c06] tabular-nums truncate">
-                      +{formatNumber(summary.millGoodsCrafted.flour)}
+                      +{formatNumber(summary.millGoodsCrafted[id])}
                     </div>
                   </div>
                 </div>
-              )}
-
-              {summary.millGoodsCrafted.bread > 0 && (
-                <div className="ui-well p-2 flex items-center gap-2">
-                  <img
-                    src={getMillGoodIconUrl('bread')}
-                    alt=""
-                    aria-hidden="true"
-                    className="w-6 h-6 pixelated shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <div className="text-[9.5px] font-bold text-[var(--ui-text-sub)]">Pain</div>
-                    <div className="text-xs font-black text-[#7a3c06] tabular-nums truncate">
-                      +{formatNumber(summary.millGoodsCrafted.bread)}
-                    </div>
-                  </div>
-                </div>
-              )}
+              ))}
 
               {summary.xpGained > 0 && (
                 <div className="ui-well p-2 flex items-center gap-2">

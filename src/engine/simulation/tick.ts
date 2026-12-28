@@ -129,7 +129,7 @@ export function stepPlotsAndBee(
   }
 
   stepBeeCompanion(state, dt, events, rng);
-  stepMillCrafting(state, dt, events);
+  stepMillCrafting(state, dt, events, rng);
 }
 
 export function stepComboTimers(state: GameState, dt: number): void {

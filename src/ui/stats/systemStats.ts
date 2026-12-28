@@ -9,10 +9,8 @@ import {
   BUTTERFLY_BASE_STOCK,
   BUTTERFLY_DURATION_SECONDS,
   ITEM_MAX_STACKED_DURATION_SECONDS,
-  MILL_GOOD_ORDER,
   MILL_GOODS,
   MILL_UPGRADES,
-  OFFLINE_MAX_SECONDS,
   OFFLINE_REPORT_MIN_SECONDS,
   PEARL_AMOUNT_PER_CHARGE,
   PEARL_INTERVAL_SECONDS,
@@ -39,7 +37,16 @@ import {
   getMillRecipeDurationSeconds,
   getMillSpeedMultiplier,
   getMillSpeedMultiplierAtLevel,
+  getBeeSweepChanceAtLevel,
+  getItemDurationSeconds,
+  getMillAmberBonusPct,
+  getMillDoubleChanceAtLevel,
+  getMillRecipeInputAmount,
+  getOfflineMaxSeconds,
   getPendingAmberBreakdown,
+  getRevealedMillGoods,
+  getWheatPerFlourAtLevel,
+  isMillUpgradeUnlocked,
   getPrestigeButterflyChanceAtLevel,
   getWaitingButterflyCount,
   isBossDefeated,
@@ -102,7 +109,7 @@ export function getButterflyStats(state: GameState): StatEntry[] {
       help: 'L’objet porté est tiré au hasard, à chances égales.',
       sources: ACTIVE_ITEM_ORDER.map((id) => ({
         label: ACTIVE_ITEMS[id].name,
-        value: `${ACTIVE_ITEMS[id].durationSeconds} s d’effet`,
+        value: `${formatDecimal(getItemDurationSeconds(state, id))} s d’effet`,
       })),
     },
     {
@@ -191,6 +198,17 @@ export function getBeeStats(state: GameState): StatEntry[] {
       value: formatDecimal(getBeeDps(state)),
       help: 'Dégâts par seconde sur le champ, critiques compris.',
     },
+    ...(isMillUpgradeUnlocked(state, 'mill_bee')
+      ? [
+          {
+            label: 'Coup sur une voisine',
+            value: formatPercent(getBeeSweepChanceAtLevel(state.millUpgrades.mill_bee)),
+            help: 'Chance que l’Abeille touche aussi une culture mûre voisine. Non comptée dans le DPS.',
+            sources: [{ label: MILL_UPGRADES.mill_bee.name, value: 'Moulin' }],
+            max: formatPercent(getBeeSweepChanceAtLevel(MILL_UPGRADES.mill_bee.maxLevel)),
+          },
+        ]
+      : []),
   ];
 }
 
@@ -237,6 +255,14 @@ export function getPrestigeStats(state: GameState): StatEntry[] {
       sources: [
         { label: `Vague ${state.maxWaveUnlocked} atteinte`, value: `+${formatDecimal(pending.wavePart)}` },
         { label: 'Récoltes du cycle', value: `+${formatDecimal(pending.volumePart)}` },
+        ...(isMillUpgradeUnlocked(state, 'mill_amber')
+          ? [
+              {
+                label: `${MILL_UPGRADES.mill_amber.name} (max +${getMillAmberBonusPct(MILL_UPGRADES.mill_amber.maxLevel)} %)`,
+                value: `+${pending.banquetPct} %`,
+              },
+            ]
+          : []),
         ...(pending.nextWaveGain !== null
           ? [
               {
@@ -266,18 +292,36 @@ export function getMillStats(state: GameState): StatEntry[] {
     {
       label: 'Vitesse du Moulin',
       value: `×${formatDecimal(speed)}`,
-      help: 'Accélère la Meule et le Four.',
+      help: 'Accélère tous les postes.',
       sources: [{ label: MILL_UPGRADES.mill_speed.name, value: `×${formatDecimal(speed)}` }],
       max: `×${formatDecimal(getMillSpeedMultiplierAtLevel(MILL_UPGRADES.mill_speed.maxLevel))}`,
     },
-    ...MILL_GOOD_ORDER.flatMap((id): StatEntry[] => {
-      const { shortName, description } = MILL_GOODS[id];
+    {
+      label: 'Blé par Farine',
+      value: formatNumber(getMillRecipeInputAmount(state, 'flour')),
+      help: 'Blé utilisé pour chaque Farine.',
+      sources: [{ label: MILL_UPGRADES.mill_saving.name, value: `−${state.millUpgrades.mill_saving}` }],
+      max: formatNumber(getWheatPerFlourAtLevel(MILL_UPGRADES.mill_saving.maxLevel)),
+    },
+    ...(isMillUpgradeUnlocked(state, 'mill_double')
+      ? [
+          {
+            label: 'Production doublée',
+            value: formatPercent(getMillDoubleChanceAtLevel(state.millUpgrades.mill_double)),
+            help: 'Chance de fabriquer deux produits au lieu d’un, tous postes compris.',
+            sources: [{ label: MILL_UPGRADES.mill_double.name, value: 'Moulin' }],
+            max: formatPercent(getMillDoubleChanceAtLevel(MILL_UPGRADES.mill_double.maxLevel)),
+          },
+        ]
+      : []),
+    ...getRevealedMillGoods(state).flatMap((id): StatEntry[] => {
+      const { shortName } = MILL_GOODS[id];
       const seconds = getMillRecipeDurationSeconds(state, id);
       return [
         {
           label: `${shortName} par minute`,
           value: formatDecimal(60 / seconds),
-          help: description,
+          help: 'Poste en marche, hors production doublée.',
           sources: [{ label: 'Temps par unité', value: `${formatDecimal(seconds)} s` }],
         },
         {
@@ -306,7 +350,7 @@ export function getRecordStats(state: GameState): StatEntry[] {
       help: 'Absences pendant lesquelles la ferme a travaillé.',
       sources: [
         { label: 'Bilan à partir de', value: formatDuration(OFFLINE_REPORT_MIN_SECONDS) },
-        { label: 'Au plus par absence', value: formatDuration(OFFLINE_MAX_SECONDS) },
+        { label: 'Au plus par absence', value: formatDuration(getOfflineMaxSeconds(state)) },
       ],
     });
   }

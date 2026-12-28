@@ -1,6 +1,12 @@
 /** Offline progress, stepping the same functions as live play. */
-import { OFFLINE_MAX_SECONDS, OFFLINE_REPORT_MIN_SECONDS } from '../config';
-import type { FieldEvent, GameState, OfflineSummary } from '../types';
+import {
+  CROP_ORDER,
+  MILL_GOOD_ORDER,
+  MILL_OFFLINE_STEP_SECONDS,
+  OFFLINE_MAX_SECONDS,
+  OFFLINE_REPORT_MIN_SECONDS,
+} from '../config';
+import type { CropId, FieldEvent, GameState, MillGoodId, OfflineSummary } from '../types';
 import { isBeeActive } from './bees';
 import {
   advanceActiveItems,
@@ -26,12 +32,21 @@ function computeXpDelta(
   return Math.max(0, Math.round(total));
 }
 
+export function getOfflineMaxSecondsAtLevel(level: number): number {
+  return OFFLINE_MAX_SECONDS + Math.max(0, Math.floor(level)) * MILL_OFFLINE_STEP_SECONDS;
+}
+
+/** Longest absence that counts: 8h, up to 12h with the Mill. */
+export function getOfflineMaxSeconds(state: GameState): number {
+  return getOfflineMaxSecondsAtLevel(state.millUpgrades.mill_offline);
+}
+
 /**
- * Catches up on the time spent away, capped at OFFLINE_MAX_SECONDS (8h):
+ * Catches up on the time spent away, capped at `getOfflineMaxSeconds`:
  * - Unlocked with the Dew Vial / Shop (Boss #1).
  * - Returns the recap to show, or `null` when there is none: mode locked, or absence shorter than
  *   OFFLINE_REPORT_MIN_SECONDS (which still counts).
- * - Steps every second exactly (8h stays well under a second): never extrapolate from a sample,
+ * - Steps every second exactly (12h stays well under a second): never extrapolate from a sample,
  *   since Mill consumption, Bee level-ups and expiring items make sampled rates wrong.
  */
 export function simulateOfflineProgress(
@@ -42,17 +57,17 @@ export function simulateOfflineProgress(
   if (!isOfflineModeUnlocked(state)) return null;
   if (!Number.isFinite(elapsedSeconds) || elapsedSeconds < 1) return null;
 
+  const maxSeconds = getOfflineMaxSeconds(state);
   const rawElapsed = Math.floor(elapsedSeconds);
-  const simulatedSeconds = Math.min(OFFLINE_MAX_SECONDS, rawElapsed);
+  const simulatedSeconds = Math.min(maxSeconds, rawElapsed);
   const showsReport = rawElapsed >= OFFLINE_REPORT_MIN_SECONDS;
-  const wasCapped = rawElapsed > OFFLINE_MAX_SECONDS;
+  const wasCapped = rawElapsed > maxSeconds;
 
   state.lifetime.offlineSeconds += simulatedSeconds;
 
-  const startWheat = state.crops.wheat;
+  const startCrops = { ...state.crops };
   const startHarvested = { ...state.totalCrops };
-  const startFlour = state.millGoods.flour;
-  const startBread = state.millGoods.bread;
+  const startGoods = { ...state.millGoods };
   const startReaped = state.totalReaped;
   const startLevel = state.runLevel;
   const startXp = state.runXp;
@@ -86,17 +101,23 @@ export function simulateOfflineProgress(
   // Only the kept ones can be caught: the others must not lower the catch rate
   state.lifetime.butterfliesSeen = butterfliesSeen + butterfliesWaiting - keptAtStart;
 
-  const wheatHarvested = state.totalCrops.wheat - startHarvested.wheat;
+  const cropsGained = {} as Record<CropId, number>;
+  const cropsMilled = {} as Record<CropId, number>;
+  for (const id of CROP_ORDER) {
+    cropsGained[id] = state.totalCrops[id] - startHarvested[id];
+    cropsMilled[id] = Math.max(0, startCrops[id] + cropsGained[id] - state.crops[id]);
+  }
+  const millGoodsCrafted = {} as Record<MillGoodId, number>;
+  for (const id of MILL_GOOD_ORDER) {
+    millGoodsCrafted[id] = Math.max(0, state.millGoods[id] - startGoods[id]);
+  }
 
   return {
     elapsedSeconds: rawElapsed,
     simulatedSeconds,
     wasCapped,
-    cropsGained: {
-      wheat: wheatHarvested,
-      apple: state.totalCrops.apple - startHarvested.apple,
-    },
-    wheatMilled: Math.max(0, startWheat + wheatHarvested - state.crops.wheat),
+    cropsGained,
+    cropsMilled,
     reapedCount: Math.max(0, state.totalReaped - startReaped),
     xpGained: computeXpDelta(startLevel, startXp, state.runLevel, state.runXp),
     levelsGained: Math.max(0, state.runLevel - startLevel),
@@ -108,10 +129,7 @@ export function simulateOfflineProgress(
     pearlsStacked,
     pearlChargesAfter: state.pearlCharges,
     maxPearlCharges,
-    millGoodsCrafted: {
-      flour: Math.max(0, state.millGoods.flour - startFlour),
-      bread: Math.max(0, state.millGoods.bread - startBread),
-    },
+    millGoodsCrafted,
     plotsBloomed,
     butterfliesWaiting,
     beeActive,

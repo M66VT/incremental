@@ -7,7 +7,6 @@ import {
 import { getSpriteDataUrl } from '../canvas/sprites';
 import {
   CROPS,
-  MILL_GOOD_ORDER,
   MILL_GOODS,
   MILL_UPGRADE_ORDER,
   MILL_UPGRADES,
@@ -15,12 +14,23 @@ import {
 import { formatNumber } from '../engine/format';
 import {
   getActiveBossId,
+  getBeeSweepChanceAtLevel,
   getCritChanceAtLevel,
   getCritMultiplierAtLevel,
+  getGiantYieldMultiplierAtLevel,
+  getMillAmberBonusPct,
   getMillBulkQuote,
+  getMillDoubleChanceAtLevel,
+  getMillGrowthBonusPct,
+  getMillItemDurationBonusPct,
   getMillRecipeDurationSeconds,
+  getMillRecipeInputAmount,
+  getMillRecipeStock,
   getMillSpeedMultiplier,
   getMillSpeedMultiplierAtLevel,
+  getOfflineMaxSecondsAtLevel,
+  getRevealedMillGoods,
+  getWheatPerFlourAtLevel,
   hasMillRecipeInput,
   isBossUnlocked,
   isMillUnlocked,
@@ -49,34 +59,33 @@ function formatDecimalFr(n: number): string {
   return Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
 }
 
-function getMillTransition(
-  id: MillUpgradeId,
-  lvl: number,
-  targetLvl: number | null,
-): { cur: string; next: string | null } {
+function formatMillStat(id: MillUpgradeId, level: number): string {
+  const pct = (value: number) => `${formatDecimalFr(Number(value.toFixed(1)))}%`;
   switch (id) {
-    case 'mill_crit': {
-      const curPct = Number((getCritChanceAtLevel(lvl) * 100).toFixed(1));
-      const nextPct =
-        targetLvl === null ? null : Number((getCritChanceAtLevel(targetLvl) * 100).toFixed(1));
-      return {
-        cur: `${formatDecimalFr(curPct)}%`,
-        next: nextPct === null ? null : `${formatDecimalFr(nextPct)}%`,
-      };
-    }
+    case 'mill_crit':
+      return pct(getCritChanceAtLevel(level) * 100);
     case 'mill_crit_dmg':
-      return {
-        cur: `×${formatDecimalFr(getCritMultiplierAtLevel(lvl))}`,
-        next: targetLvl === null ? null : `×${formatDecimalFr(getCritMultiplierAtLevel(targetLvl))}`,
-      };
+      return `×${formatDecimalFr(getCritMultiplierAtLevel(level))}`;
     case 'mill_butterfly':
-      return { cur: `+${lvl}`, next: targetLvl === null ? null : `+${targetLvl}` };
+      return `+${level}`;
     case 'mill_speed':
-      return {
-        cur: `×${formatDecimalFr(getMillSpeedMultiplierAtLevel(lvl))}`,
-        next:
-          targetLvl === null ? null : `×${formatDecimalFr(getMillSpeedMultiplierAtLevel(targetLvl))}`,
-      };
+      return `×${formatDecimalFr(getMillSpeedMultiplierAtLevel(level))}`;
+    case 'mill_saving':
+      return `${getWheatPerFlourAtLevel(level)} ${CROPS.wheat.shortName}`;
+    case 'mill_growth':
+      return `+${pct(getMillGrowthBonusPct(level))}`;
+    case 'mill_bee':
+      return pct(getBeeSweepChanceAtLevel(level) * 100);
+    case 'mill_giant':
+      return `×${formatDecimalFr(getGiantYieldMultiplierAtLevel(level))}`;
+    case 'mill_offline':
+      return `${formatDecimalFr(getOfflineMaxSecondsAtLevel(level) / 3600)} h`;
+    case 'mill_items':
+      return `+${pct(getMillItemDurationBonusPct(level))}`;
+    case 'mill_double':
+      return pct(getMillDoubleChanceAtLevel(level) * 100);
+    case 'mill_amber':
+      return `+${pct(getMillAmberBonusPct(level))}`;
   }
 }
 
@@ -131,45 +140,39 @@ export function MillScreen({
   }
 
   const speedMult = getMillSpeedMultiplier(state);
-  const flourCycle = getMillRecipeDurationSeconds(state, 'flour');
-  const breadCycle = getMillRecipeDurationSeconds(state, 'bread');
-  const flourRunning = state.millActive.flour && hasMillRecipeInput(state, 'flour');
-  const breadRunning = state.millActive.bread && hasMillRecipeInput(state, 'bread');
-  const flourProg = flourRunning ? Math.min(1, state.millProgress.flour / Math.max(0.1, flourCycle)) : 0;
-  const breadProg = breadRunning ? Math.min(1, state.millProgress.bread / Math.max(0.1, breadCycle)) : 0;
+  const goods = getRevealedMillGoods(state);
+  const stations = goods.map((id) => {
+    const running = state.millActive[id] && hasMillRecipeInput(state, id);
+    const progress = running
+      ? Math.min(1, state.millProgress[id] / Math.max(0.1, getMillRecipeDurationSeconds(state, id)))
+      : 0;
+    return { id, running, progress };
+  });
 
   return (
     <div className="space-y-2.5 pt-0.5 pb-4">
       {/* Animated Pixel-Art Crafting Diorama */}
       <MillCraftStage
-        flourRunning={flourRunning}
-        flourProgress={flourProg}
-        breadRunning={breadRunning}
-        breadProgress={breadProg}
+        stations={stations}
         speedMultiplier={speedMult}
         reducedMotion={state.settings.reducedMotion}
       />
 
-      {!state.millActive.flour && !state.millActive.bread && (
+      {goods.every((id) => !state.millActive[id]) && (
         <div className="ui-well px-2.5 py-2 text-[10.5px] font-bold text-[var(--ui-text-main)] leading-snug">
-          Le Moulin est à l’arrêt : ton Blé reste disponible pour l’Établi. Démarre la Meule quand tu
-          veux le moudre.
+          Le Moulin est à l’arrêt : tes récoltes restent disponibles pour l’Établi. Démarre un poste
+          quand tu veux.
         </div>
       )}
 
-      {/* Crafting Stations (Flour & Bread) */}
+      {/* Crafting stations */}
       <div className="grid grid-cols-2 gap-2">
-        {MILL_GOOD_ORDER.map((id) => {
+        {stations.map(({ id, running, progress }) => {
           const cfg = MILL_GOODS[id];
           const active = state.millActive[id];
-          const hasInput = hasMillRecipeInput(state, id);
-          const running = active && hasInput;
           const cycleSec = getMillRecipeDurationSeconds(state, id);
-          const progress = running ? Math.min(1, state.millProgress[id] / Math.max(0.1, cycleSec)) : 0;
-          const inputHave =
-            cfg.inputKind === 'crop'
-              ? Math.floor(state.crops[cfg.inputId as CropId])
-              : Math.floor(state.millGoods[cfg.inputId as MillGoodId]);
+          const inputHave = getMillRecipeStock(state, id);
+          const inputAmount = getMillRecipeInputAmount(state, id);
           const inputIcon =
             cfg.inputKind === 'crop'
               ? getSpriteDataUrl(cfg.inputId as CropId)
@@ -194,7 +197,7 @@ export function MillScreen({
               <div className="flex items-center justify-center gap-1.5 py-0.5 text-[10.5px] font-black tabular-nums">
                 <span className="inline-flex items-center gap-0.5 text-[var(--ui-text-main)]">
                   <img src={inputIcon} alt="" aria-hidden="true" className="w-4 h-4 pixelated" />
-                  <span>{cfg.inputAmount}</span>
+                  <span>{inputAmount}</span>
                 </span>
                 <ArrowRight className="w-3 h-3 text-[var(--ui-text-sub)]" />
                 <span className="inline-flex items-center gap-0.5 text-[#8a5209]">
@@ -223,7 +226,7 @@ export function MillScreen({
                   running
                     ? 'En marche'
                     : active
-                      ? `Attend : ${formatNumber(inputHave)}/${cfg.inputAmount} ${inputName}`
+                      ? `Attend : ${formatNumber(inputHave)}/${inputAmount} ${inputName}`
                       : 'À l’arrêt'
                 }
               />
@@ -256,7 +259,7 @@ export function MillScreen({
 
       {showInfo && (
         <div className="ui-well px-2.5 py-2 text-[10.5px] font-bold text-[var(--ui-text-sub)] leading-snug">
-          Au Prestige, Farine &amp; Pain repartent à 0 et le Moulin s’arrête : redémarre-le quand
+          Au Prestige, les produits repartent à 0 et le Moulin s’arrête : redémarre-le quand
           tu veux. Les améliorations du Moulin sont permanentes.
         </div>
       )}
@@ -270,22 +273,25 @@ export function MillScreen({
           const targetLvl = quote.maxed
             ? null
             : Math.min(cfg.maxLevel, lvl + Math.max(1, quote.count));
-          const stat = getMillTransition(id, lvl, targetLvl);
 
           return (
             <UpgradeRow
               key={id}
               name={cfg.name}
               iconUrl={getMillUpgradeIconUrl(id)}
-              costIconUrl={getMillGoodIconUrl(cfg.costGood)}
               level={lvl}
               maxLevel={cfg.maxLevel}
-              curStat={stat.cur}
-              nextStat={stat.next}
-              cost={quote.totalCost}
+              curStat={formatMillStat(id, lvl)}
+              nextStat={targetLvl === null ? null : formatMillStat(id, targetLvl)}
+              costs={quote.price.map(({ good, amount }) => ({
+                iconUrl: getMillGoodIconUrl(good),
+                amount,
+              }))}
               buyCount={quote.count}
               affordable={quote.canAfford}
-              costProgress={state.millGoods[cfg.costGood] / Math.max(1, quote.totalCost)}
+              costProgress={Math.min(
+                ...quote.price.map(({ good, amount }) => state.millGoods[good] / Math.max(1, amount)),
+              )}
               maxed={quote.maxed}
               popSeq={getPopSeq(popped, id)}
               onBuy={() => onBuyMillUpgrade(id, buyMode)}

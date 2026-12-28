@@ -12,15 +12,22 @@ interface WalletPillsProps {
 /** Resources used by the open menu screen. A purchase shows its cost leaving the matching pill. */
 export function WalletPills({ screen, state, spent }: WalletPillsProps) {
   const ids = SCREEN_WALLET[screen].filter((id) => WALLET[id].visible(state));
+  const stacked = ids.length > 3; // Two short rows leave room for the title on narrow phones
   return (
-    <div className="flex items-center gap-1 shrink-0">
+    <div
+      className={
+        stacked ? 'grid grid-cols-2 gap-0.5 shrink-0' : 'flex items-center gap-1 shrink-0'
+      }
+    >
       {ids.map((id) => {
         const cost = spent?.value[id];
         return (
           <span
             key={id}
             title={WALLET[id].label}
-            className="ui-wallet-pill relative inline-flex items-center gap-1 px-1.5 h-6 text-[11px] font-black tabular-nums"
+            className={`ui-wallet-pill relative inline-flex items-center gap-1 px-1.5 text-[11px] font-black tabular-nums ${
+              stacked ? 'h-[18px]' : 'h-6'
+            }`}
           >
             <img
               src={WALLET[id].icon()}

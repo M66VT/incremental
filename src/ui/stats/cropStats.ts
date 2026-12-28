@@ -5,6 +5,7 @@ import {
   GIANT_HP_MULTIPLIER,
   GIANT_XP_MULTIPLIER,
   GIANT_YIELD_MULTIPLIER,
+  MILL_UPGRADES,
   PLOT_COUNT,
   PRESTIGE_UPGRADES,
   UPGRADES,
@@ -15,7 +16,9 @@ import {
   getExpectedHarvestYield,
   getGiantChance,
   getGiantChanceAtLevel,
+  getGiantYieldMultiplierAtLevel,
   getHarvestXp,
+  isMillUpgradeUnlocked,
   getPrestigeGiantChanceAtLevel,
   getScytheDamage,
   getUnlockedPlotCount,
@@ -61,12 +64,29 @@ export function getGiantStats(state: GameState): StatEntry[] {
     },
     {
       label: 'Récolte d’une Géante',
-      value: times(GIANT_YIELD_MULTIPLIER),
+      value: times(getGiantYieldMultiplierAtLevel(state.millUpgrades.mill_giant)),
       help: 'Par rapport à une culture normale.',
-      sources: getVisibleCrops(state).map((crop) => ({
-        label: `${CROPS[crop].shortName}, Vague ${state.currentWave}`,
-        value: formatDecimal(getExpectedHarvestYield(state, crop, 1, true)),
-      })),
+      sources: [
+        { label: 'Base', value: times(GIANT_YIELD_MULTIPLIER) },
+        ...(isMillUpgradeUnlocked(state, 'mill_giant')
+          ? [
+              {
+                label: MILL_UPGRADES.mill_giant.name,
+                value: `+${formatDecimal(
+                  getGiantYieldMultiplierAtLevel(state.millUpgrades.mill_giant) -
+                    GIANT_YIELD_MULTIPLIER,
+                )}`,
+              },
+            ]
+          : []),
+        ...getVisibleCrops(state).map((crop) => ({
+          label: `${CROPS[crop].shortName}, Vague ${state.currentWave}`,
+          value: formatDecimal(getExpectedHarvestYield(state, crop, 1, true)),
+        })),
+      ],
+      max: isMillUpgradeUnlocked(state, 'mill_giant')
+        ? times(getGiantYieldMultiplierAtLevel(MILL_UPGRADES.mill_giant.maxLevel))
+        : undefined,
     },
     {
       label: 'XP d’une Géante',

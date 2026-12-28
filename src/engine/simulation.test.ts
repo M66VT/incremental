@@ -1071,7 +1071,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(getActiveBossId(state)).toBe('granary_rat_king');
     expect(recordBossVictory(state, 'granary_rat_king')).toBe(true);
     expect(isMillUnlocked(state)).toBe(true);
-    expect(state.millActive).toEqual({ flour: false, bread: false }); // The player starts it
+    expect(Object.values(state.millActive)).not.toContain(true); // The player starts it
     expect(toggleMillRecipe(state, 'flour')).toBe(true);
 
     // Mill 200 wheat -> 10 Flour (at 6s per flour -> 60s)
@@ -1133,7 +1133,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(getCritChance(state)).toBe(0.25);
 
     // Prestige pauses the Mill: Wheat stays available for the Bench until the player restarts it
-    expect(state.millActive).toEqual({ flour: false, bread: false });
+    expect(Object.values(state.millActive)).not.toContain(true);
     state.crops.wheat = 100;
     stepMillCrafting(state, 60);
     expect(state.crops.wheat).toBe(100);

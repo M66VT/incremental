@@ -34,7 +34,7 @@ flowchart LR
 
 ## 3. Mode hors ligne
 
-`simulateOfflineProgress` s’applique au chargement ou au retour sur l’onglet, dans la limite de 8 h (débloqué par le Boss #1). En dessous de 60 s d’absence, le temps compte aussi, mais sans récapitulatif.
+`simulateOfflineProgress` s’applique au chargement ou au retour sur l’onglet, dans la limite de 8 h (12 h avec les Provisions du Moulin) (débloqué par le Boss #1). En dessous de 60 s d’absence, le temps compte aussi, mais sans récapitulatif.
 
 Chaque seconde est simulée avec les mêmes fonctions que le jeu en direct, avec ou sans Abeille, et les objets actifs agissent jusqu’à leur fin.
 
@@ -43,7 +43,7 @@ Chaque seconde est simulée avec les mêmes fonctions que le jeu en direct, avec
 
 ## 4. Prestige
 
-`performPrestige` remet à zéro la run (vague, niveau, cultures, Or, Établi, Farine et Pain) et arrête le Moulin, afin que le Blé aille d’abord à l’Établi. Le Moulin est aussi à l’arrêt quand on le débloque : c’est toujours le joueur qui le démarre.
+`performPrestige` remet à zéro la run (vague, niveau, cultures, Or, Établi, produits du Moulin) et arrête le Moulin, afin que le Blé aille d’abord à l’Établi. Le Moulin est aussi à l’arrêt quand on le débloque : c’est toujours le joueur qui le démarre.
 
 ## 5. Sauvegarde
 

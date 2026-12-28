@@ -162,14 +162,16 @@ export function BenchScreen({
               key={id}
               name={cfg.name}
               iconUrl={getUpgradeIconUrl(id)}
-              costIconUrl={getSpriteDataUrl(quote.crop)}
-              secondaryCost={quote.totalGoldCost}
-              secondaryCostIconUrl={quote.totalGoldCost > 0 ? goldIcon : undefined}
               level={lvl}
               maxLevel={cfg.maxLevel}
               curStat={stat.cur}
               nextStat={stat.next}
-              cost={quote.totalCost}
+              costs={[
+                { iconUrl: getSpriteDataUrl(quote.crop), amount: quote.totalCost },
+                ...(quote.totalGoldCost > 0
+                  ? [{ iconUrl: goldIcon, amount: quote.totalGoldCost }]
+                  : []),
+              ]}
               buyCount={quote.count}
               affordable={quote.canAfford}
               costProgress={Math.min(

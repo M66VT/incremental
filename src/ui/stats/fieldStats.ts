@@ -32,6 +32,7 @@ import {
   getExpectedHarvestYield,
   getGrowthSpeedMultiplier,
   getHarvestXp,
+  getMillGrowthBonusPct,
   getOrchardHarvestBonusPct,
   getPrestigeDamageBonusPct,
   getPrestigeSplashRatioAtLevel,
@@ -55,6 +56,7 @@ import {
   isHarvestComboUnlocked,
   isItemActive,
   isMillUnlocked,
+  isMillUpgradeUnlocked,
   isPrestigeUnlocked,
   isShopUnlocked,
 } from '../../engine/simulation';
@@ -252,6 +254,15 @@ export function getWaterStats(state: GameState): StatEntry[] {
       value: `${formatDecimal(CROPS[crop].growthSeconds / speed)} s`,
       help: 'Temps pour mûrir sans arrosage.',
       boosted: sunny,
+      sources: lines(
+        { label: 'Base', value: `${formatDecimal(CROPS[crop].growthSeconds)} s` },
+        isMillUpgradeUnlocked(state, 'mill_growth') && {
+          label: `${MILL_UPGRADES.mill_growth.name} : vitesse`,
+          value: `${bonus(getMillGrowthBonusPct(state.millUpgrades.mill_growth))} (max ${bonus(
+            getMillGrowthBonusPct(MILL_UPGRADES.mill_growth.maxLevel),
+          )})`,
+        },
+      ),
     });
   }
   return stats;

@@ -3,6 +3,7 @@ import { ACTIVE_ITEM_ORDER, ACTIVE_ITEMS } from '../engine/config';
 import { formatCountdown } from '../engine/format';
 import {
   canActivateItem,
+  getItemDurationSeconds,
   getItemStock,
   isItemActive,
   isSatchelUnlocked,
@@ -40,7 +41,7 @@ export function ActiveItemRail({ state, onActivateItem }: ActiveItemRailProps) {
         const stock = getItemStock(state, id);
         const activeLeft = Math.ceil(state.itemActiveTimers[id]);
         const progress = active
-          ? Math.max(0, Math.min(1, state.itemActiveTimers[id] / cfg.durationSeconds))
+          ? Math.max(0, Math.min(1, state.itemActiveTimers[id] / getItemDurationSeconds(state, id)))
           : 0;
 
         return (

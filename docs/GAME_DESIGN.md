@@ -38,7 +38,7 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 |---|---|---|---|
 | Blé | Champ | Établi, Farine | Perdu |
 | Pomme-Braise | Champ, dès la V.8 | Établi (niveaux 20 à 45) ; pèse ×5 dans le volume d’Ambre | Perdue |
-| Farine, Pain | Moulin | Améliorations du Moulin | Perdus |
+| Farine, Pain, Compote, Tarte | Moulin | Améliorations du Moulin | Perdus |
 | Or | Marché (verrouillé) | Deux améliorations d’Établi (verrouillées) | Perdu |
 | Ambre | Prestige | Améliorations de Prestige | Conservé |
 | Perles de Rosée | Fiole, 1 toutes les 2 min | Boutique | Conservées |
@@ -125,12 +125,30 @@ Les bonus de dégâts et d’arrosage de l’Établi, du Prestige et de la Bouti
 - **Abeille Arroseuse** : seulement annoncée à l’écran, sans effet ni déblocage.
 
 ### Moulin
-- Meule : 20 Blé → 1 Farine en 6 s. Four : 3 Farines → 1 Pain en 10 s.
-- Améliorations permanentes : Coup Critique 0 % → 25 % (Farine), Puissance Critique ×2 → ×3,5 (Pain), Vitesse ×1 → ×2,6 (Farine), Abri à Papillons 1 → 5 (Pain).
+- Quatre postes, tous à l’arrêt par défaut : Meule (20 Blé → 1 Farine, 6 s), Four (3 Farines → 1 Pain, 10 s), Chaudron (4 Pommes → 1 Compote, 8 s), Four à Tartes (3 Compotes → 1 Tarte, 12 s).
+- Compote, Tarte et leurs améliorations restent cachées jusqu’à la première Pomme récoltée.
+
+Améliorations permanentes :
+
+| Amélioration | Prix | Effet maximal |
+|---|---|---|
+| Coup Critique | Farine | 25 % de chance |
+| Puissance Critique | Pain | ×2 → ×3,5 |
+| Vitesse de Meule | Farine | ×2,6 sur tous les postes |
+| Meule économe | Farine | 20 → 12 Blé par Farine |
+| Abri à Papillons | Pain | 1 → 5 Papillons gardés |
+| Terreau riche | Compote | +50 % de vitesse de pousse, arrosage compris |
+| Long dard | Compote | 25 % de chance que l’Abeille touche aussi une culture mûre voisine |
+| Géantes généreuses | Tarte | Récolte d’une Géante ×5 → ×7,5 |
+| Provisions | Pain, Compote | Hors ligne 8 → 12 h |
+| Conserves | Pain, Tarte | Objets +25 % plus longs |
+| Double fournée | Farine, Compote | 20 % de chance de fabriquer deux produits |
+| Banquet | Farine, Compote, Tarte | +20 % d’Ambre au Prestige |
+
 - Les critiques valent sur le champ et contre les Boss.
 
 ### Hors ligne
-- Toute absence compte, jusqu’à 8 h, une fois le Boss 1 vaincu. Le bilan s’affiche à partir de 60 s.
+- Toute absence compte, jusqu’à 8 h (12 h avec les Provisions), une fois le Boss 1 vaincu. Le bilan s’affiche à partir de 60 s.
 - **Avec l’Abeille active**, le champ est simulé comme en direct : récoltes, XP, vagues, Moulin et Papillons.
 - **Sans elle**, les cultures en place mûrissent sans être fauchées ; Moulin et Rosée avancent.
 - Les objets actifs se consomment et agissent jusqu’à leur fin, comme en direct.
@@ -176,7 +194,7 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-12 | Replantation d’un bloc, quand toutes les cases sont fauchées | Empêche de camper sur une seule case | Combo, Abeille, valeur des cases |
 | D-13 | Objets consommables, sans recharge, conservés au Prestige | Inspiré d’Obelisk Miner | Rythme des Papillons |
 | D-14 | Abeille à XP permanente, non améliorable en Perles, **pour l’instant** | Inspiré d’Obelisk Miner | Hors ligne, équilibrage des cycles |
-| D-15 | Améliorations du Moulin permanentes ; Farine et Pain perdus au Prestige | Non consigné | Prix des améliorations du Moulin |
+| D-15 | Améliorations du Moulin permanentes ; produits perdus au Prestige | Non consigné | Prix des améliorations du Moulin |
 | D-16 | Le Marché attend la Zone 2 ; la Ruche a pris sa place au Boss 4 | Introduire les abeilles plus tôt | Usage de l’Or |
 | D-17 | Chaque culture repart à 1 par récolte à son palier, puis augmente à chaque vague. Les **bonus généraux de récolte s’appliquent à toutes** (Géantes, plus tard parcelles dorées) | Chaque culture a sa propre échelle | Valeur de toute future culture |
 | D-18 | Les Perles sont une monnaie **« pay to fast »** : vendues un jour, mais tout reste gagnable en jouant. Tout est gratuit au départ | L’argent fait gagner du temps, jamais du contenu exclusif | Tout gain de Perles pèse sur le modèle économique |
@@ -186,6 +204,15 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-33 | Établi en Pommes : XP du cycle, chance de Papillon, critiques, Acharnement, Taille large, Élan. Coûts **à éprouver** | Donner un usage aux Pommes et aider à franchir le mur de fin de cycle | Papillons à 7 % au plus avec le Palier 2 |
 | D-36 | Les nouvelles améliorations d’Établi s’ouvrent aux **multiples de 5 suivants**. La prochaine est au niveau 50 | Schéma à suivre pour toutes les futures ; il garde son utilité à l’XP | Courbe d’XP des niveaux 50 et plus |
 | D-37 | L’Acharnement compte les coups **par culture**, même entrecoupés | Une Faux large touche plusieurs cases à la fois : un compteur unique retomberait sans cesse | Remis à zéro à la replantation |
+| D-20 | Les **Pommes** servent aussi au Moulin : **Pomme → Compote → Tarte** | Même chaîne que Farine → Pain | Recettes à l’arrêt par défaut (D-01) |
+| D-31 | Des améliorations du Moulin **mélangent les produits** dans leur prix. Coûts **à éprouver** | Garder Farine et Pain utiles après l’arrivée des Pommes | Un futur produit peut entrer dans ces prix |
+| D-32 | Moulin : vitesse de pousse et récolte des Géantes | Usage direct de la Compote et de la Tarte. Les maximums (+50 %, ×7,5) sont un calibrage, **à éprouver** | S’ajoutent à l’Abri à Papillons (D-05) |
+| D-39 | Moulin : Meule économe, de 20 à 12 Blé par Farine | Compense la rareté du Blé en Zone 2 | |
+| D-40 | Moulin : Conserves, objets jusqu’à 25 % plus longs | Premier pas, volontairement petit | Va vers D-24 |
+| D-41 | Moulin : Double fournée, jusqu’à 20 % | Vaut pour toutes les recettes | |
+| D-42 | Moulin : Provisions, hors ligne de 8 à 12 h | Récompenser les longues absences | Le plafond hors ligne est une stat, plus une constante |
+| D-44 | Moulin : l’Abeille touche parfois une case voisine, **25 %** au plus | Agrandir sa portée plutôt que ses dégâts | Plafond volontairement bas au début, à relever plus tard |
+| D-45 | Moulin : Banquet, jusqu’à +20 % d’Ambre | L’effet le plus fort pour le prix le plus cher | S’applique au total, vague et récoltes |
 
 ### À coder
 
@@ -194,23 +221,14 @@ Décidées le 2026-12-28.
 | N° | Décision | Conséquence pour la suite |
 |---|---|---|
 | D-19 | Le **Palier 2** du Prestige s’ouvre avec un **nouveau Boss** | `isPrestigeTierUnlocked` renvoie toujours faux pour le Palier 2 d’ici là |
-| D-20 | Les **Pommes** servent aussi au Moulin : **Pomme → Compote → Tarte** | Même chaîne que Farine → Pain. Recettes à l’arrêt par défaut (D-01) |
 | D-21 | **Zone 2 = vagues 11 à 20**. Uniquement des **Pommes** de 11 à 17, puis mélange avec la **Baie** en 18, 19 et 20 | Le Blé ne vient plus que des vagues inférieures, jusqu’à l’abeille de D-34 |
 | D-22 | L’**Abeille Arroseuse** arrose seule, moins bien que le joueur. Elle s’obtient avec un nouveau Boss et progresse par XP pour l’instant | D’autres améliorations d’abeille viendront ; l’arrosage au pouce doit rester meilleur |
 | D-23 | Les **cases 6 à 25** viennent des paliers de Prestige | Chaque palier prévoit des cases |
 | D-30 | La Zone 2 est le **premier mur** : **7 Boss**, du 6 au 12. Boss 6 = Palier 2, Boss 7 = Abeille Arroseuse, Boss 8 = Marché, **Boss 12 = abeille du passé** (D-34) | Boss 9 à 11 à définir (Q-10) |
-| D-31 | De nouvelles améliorations du Moulin **mélangent les produits** : Pain + Tarte, Farine + Compote, Farine + Compote + Tarte | `MILL_UPGRADES` n’accepte qu’un seul produit par prix aujourd’hui |
-| D-32 | Nouvelles améliorations du Moulin : **vitesse de pousse** et **récolte des Géantes** | S’ajoutent à l’Abri à Papillons, qui garde ses 5 places payées en Pain (D-05) |
 | D-35 | **Récolte du Verger** attend le Marché et garde son coût en Or | L’Or n’entre en jeu qu’avec le Marché (Boss 8) |
 | D-34 | **Boss 12**, dernier de la Zone 2 : une **abeille qui récolte dans le passé**. Elle travaille sur le champ actuel, mais rapporte les ressources des paliers inférieurs | Trois cultures (Blé, Pomme, Baie) justifient alors le mécanisme ; le Blé reste à aller chercher en Zone 1 jusque-là |
 | D-38 | Le **Palier 2** du Prestige agrandit la **zone de frappe de la Faux** | S’ajoute à la portée des niveaux 15 et 30 de la Faux |
-| D-44 | Moulin, en Compote : l’**Abeille** a jusqu’à **25 %** de chance de frapper aussi une case mûre voisine | Plafond volontairement bas au début, à relever plus tard |
-| D-45 | Moulin : **Banquet** (Farine + Compote + Tarte), jusqu’à +20 % d’Ambre à chaque Prestige | L’effet le plus fort pour le prix le plus cher |
 | D-46 | **Terre humide** : le sol reste mouillé jusqu’à 2× plus longtemps (5,5 → 11 s). À sortir avec l’Abeille Arroseuse | Niveau d’Établi suivant libre à ce moment-là (D-36) |
-| D-39 | Moulin : **Meule économe** (Farine), de 20 à 12 Blé par Farine | Compense la rareté du Blé en Zone 2 |
-| D-40 | Moulin : **Conserves** (Pain + Tarte), objets jusqu’à 25 % plus longs | Premier pas, volontairement petit, vers D-24 |
-| D-41 | Moulin : **Double fournée** (Farine + Compote), jusqu’à 20 % de chance de produire en double | Vaut pour toutes les recettes |
-| D-42 | Moulin : **Provisions** (Pain + Compote), hors ligne de 8 à 12 h | Le plafond hors ligne devient une stat, plus une constante |
 | D-43 | Les **objets restent précieux et limités**, jusqu’au moment où ils deviendront un levier pour franchir un mur | Ne pas multiplier leurs sources avant ce moment |
 
 ### Cap à long terme

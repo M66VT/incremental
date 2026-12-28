@@ -1,5 +1,12 @@
 /** Mill crafting and permanent Mill upgrades. */
-import { MILL_GOOD_ORDER, MILL_GOODS, MILL_UPGRADE_ORDER, MILL_UPGRADES } from '../config';
+import {
+  MILL_AMBER_STEP_PCT,
+  MILL_DOUBLE_STEP,
+  MILL_GOOD_ORDER,
+  MILL_GOODS,
+  MILL_UPGRADE_ORDER,
+  MILL_UPGRADES,
+} from '../config';
 import type { BuyMode, CropId, FieldEvent, GameState, MillGoodId, MillUpgradeId } from '../types';
 import { isMillUnlocked } from './unlocks';
 
@@ -12,16 +19,51 @@ export function getMillSpeedMultiplier(state: GameState): number {
   return getMillSpeedMultiplierAtLevel(state.millUpgrades.mill_speed);
 }
 
+/** Chance that a batch gives two goods instead of one. */
+export function getMillDoubleChanceAtLevel(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * MILL_DOUBLE_STEP).toFixed(4));
+}
+
+export function getMillAmberBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * MILL_AMBER_STEP_PCT;
+}
+
 export function getMillRecipeDurationSeconds(state: GameState, id: MillGoodId): number {
   return Number((MILL_GOODS[id].craftSeconds / getMillSpeedMultiplier(state)).toFixed(2));
 }
 
-export function hasMillRecipeInput(state: GameState, id: MillGoodId): boolean {
+/** Wheat needed for one Flour. */
+export function getWheatPerFlourAtLevel(level: number): number {
+  return MILL_GOODS.flour.inputAmount - Math.max(0, Math.floor(level));
+}
+
+export function getMillRecipeInputAmount(state: GameState, id: MillGoodId): number {
+  return id === 'flour'
+    ? getWheatPerFlourAtLevel(state.millUpgrades.mill_saving)
+    : MILL_GOODS[id].inputAmount;
+}
+
+/** Whole units the player owns of what this recipe consumes. */
+export function getMillRecipeStock(state: GameState, id: MillGoodId): number {
   const cfg = MILL_GOODS[id];
-  if (cfg.inputKind === 'crop') {
-    return Math.floor(state.crops[cfg.inputId as CropId]) >= cfg.inputAmount;
-  }
-  return Math.floor(state.millGoods[cfg.inputId as MillGoodId]) >= cfg.inputAmount;
+  return Math.floor(
+    cfg.inputKind === 'crop'
+      ? state.crops[cfg.inputId as CropId]
+      : state.millGoods[cfg.inputId as MillGoodId],
+  );
+}
+
+export function hasMillRecipeInput(state: GameState, id: MillGoodId): boolean {
+  return getMillRecipeStock(state, id) >= getMillRecipeInputAmount(state, id);
+}
+
+/** Apple recipes stay hidden until the first Apple is harvested. */
+export function isMillGoodRevealed(state: GameState, id: MillGoodId): boolean {
+  return id === 'flour' || id === 'bread' || state.totalCrops.apple > 0;
+}
+
+export function getRevealedMillGoods(state: GameState): MillGoodId[] {
+  return MILL_GOOD_ORDER.filter((id) => isMillGoodRevealed(state, id));
 }
 
 export function toggleMillRecipe(state: GameState, id: MillGoodId): boolean {
@@ -33,15 +75,25 @@ export function toggleMillRecipe(state: GameState, id: MillGoodId): boolean {
   return state.millActive[id];
 }
 
+/** Milling eats crops, so every station waits for the player to start it. */
+export function stopMillStations(state: GameState): void {
+  for (const id of MILL_GOOD_ORDER) {
+    state.millActive[id] = false;
+    state.millProgress[id] = 0;
+  }
+}
+
 export function stepMillCrafting(
   state: GameState,
   dt: number,
   events: FieldEvent[] = [],
+  rng: () => number = Math.random,
 ): Record<MillGoodId, number> {
-  const crafted: Record<MillGoodId, number> = { flour: 0, bread: 0 };
+  const crafted: Record<MillGoodId, number> = { flour: 0, bread: 0, compote: 0, tart: 0 };
   if (dt <= 0 || !isMillUnlocked(state)) return crafted;
 
   const speed = getMillSpeedMultiplier(state);
+  const doubleChance = getMillDoubleChanceAtLevel(state.millUpgrades.mill_double);
 
   for (const id of MILL_GOOD_ORDER) {
     if (!state.millActive[id]) {
@@ -50,6 +102,7 @@ export function stepMillCrafting(
     }
 
     const cfg = MILL_GOODS[id];
+    const inputAmount = getMillRecipeInputAmount(state, id);
     const cycleSec = cfg.craftSeconds / speed;
     if (!hasMillRecipeInput(state, id)) {
       state.millProgress[id] = 0;
@@ -61,13 +114,14 @@ export function stepMillCrafting(
     while (state.millProgress[id] >= cycleSec && hasMillRecipeInput(state, id)) {
       state.millProgress[id] -= cycleSec;
       if (cfg.inputKind === 'crop') {
-        state.crops[cfg.inputId as CropId] -= cfg.inputAmount;
+        state.crops[cfg.inputId as CropId] -= inputAmount;
       } else {
-        state.millGoods[cfg.inputId as MillGoodId] -= cfg.inputAmount;
+        state.millGoods[cfg.inputId as MillGoodId] -= inputAmount;
       }
-      state.millGoods[id] += 1;
-      state.totalMillGoods[id] += 1;
-      produced += 1;
+      const amount = doubleChance > 0 && rng() < doubleChance ? 2 : 1;
+      state.millGoods[id] += amount;
+      state.totalMillGoods[id] += amount;
+      produced += amount;
     }
 
     if (!hasMillRecipeInput(state, id)) {
@@ -83,25 +137,37 @@ export function stepMillCrafting(
   return crafted;
 }
 
+export interface MillPrice {
+  good: MillGoodId;
+  amount: number;
+}
+
+/** Total price of `count` levels starting after `level`, one entry per good. */
+function getMillPrice(id: MillUpgradeId, level: number, count: number): MillPrice[] {
+  const { costs } = MILL_UPGRADES[id];
+  return MILL_GOOD_ORDER.flatMap((good) => {
+    const perLevel = costs[good];
+    if (!perLevel) return [];
+    const amount = perLevel.slice(level, level + count).reduce((sum, n) => sum + n, 0);
+    return [{ good, amount }];
+  });
+}
+
+function canPay(state: GameState, price: MillPrice[]): boolean {
+  return price.every(({ good, amount }) => state.millGoods[good] >= amount);
+}
+
 export function isMillUpgradeUnlocked(state: GameState, id: MillUpgradeId): boolean {
   if (!isMillUnlocked(state)) return false;
   const cfg = MILL_UPGRADES[id];
   if (cfg.requiresCrit && state.millUpgrades.mill_crit < 1) return false;
-  return true;
-}
-
-export function getMillUpgradeCost(state: GameState, id: MillUpgradeId): number | null {
-  const cfg = MILL_UPGRADES[id];
-  const lvl = state.millUpgrades[id];
-  if (lvl >= cfg.maxLevel) return null;
-  return cfg.costs[lvl];
+  return MILL_GOOD_ORDER.every((good) => !cfg.costs[good] || isMillGoodRevealed(state, good));
 }
 
 export function canBuyMillUpgrade(state: GameState, id: MillUpgradeId): boolean {
-  if (!isMillUpgradeUnlocked(state, id)) return false;
-  const cost = getMillUpgradeCost(state, id);
-  if (cost === null) return false;
-  return state.millGoods[MILL_UPGRADES[id].costGood] >= cost;
+  const level = state.millUpgrades[id];
+  if (!isMillUpgradeUnlocked(state, id) || level >= MILL_UPGRADES[id].maxLevel) return false;
+  return canPay(state, getMillPrice(id, level, 1));
 }
 
 export function buyMillUpgrade(
@@ -110,51 +176,41 @@ export function buyMillUpgrade(
   events: FieldEvent[] = [],
 ): boolean {
   if (!canBuyMillUpgrade(state, id)) return false;
-  const cfg = MILL_UPGRADES[id];
-  const cost = getMillUpgradeCost(state, id);
-  if (cost === null) return false;
-  state.millGoods[cfg.costGood] -= cost;
+  for (const { good, amount } of getMillPrice(id, state.millUpgrades[id], 1)) {
+    state.millGoods[good] -= amount;
+  }
   state.millUpgrades[id] += 1;
   events.push({ kind: 'mill_upgrade', id, level: state.millUpgrades[id] });
   return true;
+}
+
+export interface BulkMillQuote {
+  count: number;
+  price: MillPrice[];
+  canAfford: boolean;
+  maxed: boolean;
 }
 
 export function getMillBulkQuote(
   state: GameState,
   id: MillUpgradeId,
   mode: BuyMode,
-): { count: number; totalCost: number; canAfford: boolean; maxed: boolean } {
-  const cfg = MILL_UPGRADES[id];
-  const lvl = state.millUpgrades[id];
-  if (lvl >= cfg.maxLevel) {
-    return { count: 0, totalCost: 0, canAfford: false, maxed: true };
-  }
-  const available = state.millGoods[cfg.costGood];
-  if (!isMillUpgradeUnlocked(state, id)) {
-    return { count: 1, totalCost: cfg.costs[lvl], canAfford: false, maxed: false };
-  }
+): BulkMillQuote {
+  const level = state.millUpgrades[id];
+  const remaining = MILL_UPGRADES[id].maxLevel - level;
+  if (remaining <= 0) return { count: 0, price: [], canAfford: false, maxed: true };
+
+  let count = Math.min(remaining, mode === '5' ? 5 : 1);
   if (mode === 'max') {
-    let count = 0;
-    let totalCost = 0;
-    while (lvl + count < cfg.maxLevel) {
-      const next = cfg.costs[lvl + count];
-      if (totalCost + next > available) break;
-      totalCost += next;
-      count += 1;
-    }
-    if (count === 0) {
-      return { count: 1, totalCost: cfg.costs[lvl], canAfford: false, maxed: false };
-    }
-    return { count, totalCost, canAfford: true, maxed: false };
+    while (count < remaining && canPay(state, getMillPrice(id, level, count + 1))) count += 1;
   }
-  const want = mode === '5' ? 5 : 1;
-  const maxRem = cfg.maxLevel - lvl;
-  const count = Math.min(want, maxRem);
-  let totalCost = 0;
-  for (let i = 0; i < count; i++) {
-    totalCost += cfg.costs[lvl + i];
-  }
-  return { count, totalCost, canAfford: available >= totalCost, maxed: false };
+  const price = getMillPrice(id, level, count);
+  return {
+    count,
+    price,
+    canAfford: isMillUpgradeUnlocked(state, id) && canPay(state, price),
+    maxed: false,
+  };
 }
 
 export function buyMillUpgradeBulk(

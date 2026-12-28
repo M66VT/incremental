@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getAmberIconUrl, getPrestigeUpgradeIconUrl } from '../canvas/menuIcons';
-import { PRESTIGE_TIER_1_ORDER, PRESTIGE_UPGRADE_ORDER, PRESTIGE_UPGRADES } from '../engine/config';
+import { MILL_UPGRADES, PRESTIGE_TIER_1_ORDER, PRESTIGE_UPGRADE_ORDER, PRESTIGE_UPGRADES } from '../engine/config';
 import { formatDecimal, formatNumber } from '../engine/format';
 import {
   canPrestige,
@@ -202,6 +202,12 @@ export function PrestigeScreen({
               <span>• Récoltes du cycle (Blé + Pommes ×5)</span>
               <span className="font-black">+{formatStatDecimal(breakdown.volumePart)}</span>
             </div>
+            {breakdown.banquetPct > 0 && (
+              <div className="flex items-center justify-between tabular-nums">
+                <span>• {MILL_UPGRADES.mill_amber.name} (Moulin)</span>
+                <span className="font-black">+{breakdown.banquetPct} %</span>
+              </div>
+            )}
             {breakdown.nextWaveGain !== null && (
               <div className="pt-0.5 text-[10px] font-extrabold text-[var(--ui-text-gain)]">
                 Atteindre la Vague {state.maxWaveUnlocked + 1} rapportera +
@@ -236,7 +242,7 @@ export function PrestigeScreen({
               <br />
               <span className="text-[var(--ui-text-short)]">
                 Remis à zéro : Blé, Pommes, Or, Établi, Niveau, Vague
-                {millOpen ? ', Farine, Pain (Moulin à l’arrêt)' : ''}.
+                {millOpen ? ', produits du Moulin (à l’arrêt)' : ''}.
               </span>
               <br />
               <span className="text-[var(--ui-text-gain)]">
@@ -292,12 +298,11 @@ export function PrestigeScreen({
               key={id}
               name={cfg.name}
               iconUrl={getPrestigeUpgradeIconUrl(id)}
-              costIconUrl={amberIcon}
               level={lvl}
               maxLevel={cfg.maxLevel}
               curStat={stat.cur}
               nextStat={stat.next}
-              cost={quote.totalCost}
+              costs={[{ iconUrl: amberIcon, amount: quote.totalCost }]}
               buyCount={quote.count}
               affordable={quote.canAfford}
               costProgress={state.amber / Math.max(1, quote.totalCost)}

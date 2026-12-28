@@ -1,5 +1,5 @@
 export type CropId = 'wheat' | 'apple';
-export type MillGoodId = 'flour' | 'bread';
+export type MillGoodId = 'flour' | 'bread' | 'compote' | 'tart';
 export type PlotStage = 'growing' | 'mature' | 'stubble';
 
 export type UpgradeId =
@@ -50,7 +50,19 @@ export interface ButterflyState {
   waiting: boolean;
 }
 
-export type MillUpgradeId = 'mill_crit' | 'mill_crit_dmg' | 'mill_speed' | 'mill_butterfly';
+export type MillUpgradeId =
+  | 'mill_crit'
+  | 'mill_crit_dmg'
+  | 'mill_speed'
+  | 'mill_butterfly'
+  | 'mill_saving'
+  | 'mill_growth'
+  | 'mill_bee'
+  | 'mill_giant'
+  | 'mill_offline'
+  | 'mill_items'
+  | 'mill_double'
+  | 'mill_amber';
 
 export type BossId =
   | 'amber_marmot'
@@ -119,7 +131,7 @@ export interface OfflineSummary {
   wasCapped: boolean;
   /** Harvested while away, before the Mill used any of it. */
   cropsGained: Record<CropId, number>;
-  wheatMilled: number;
+  cropsMilled: Record<CropId, number>;
   reapedCount: number;
   xpGained: number;
   levelsGained: number;

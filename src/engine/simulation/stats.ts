@@ -12,6 +12,9 @@ import {
   GIANT_YIELD_MULTIPLIER,
   HARVEST_COMBO_MAX_BONUS,
   HARVEST_COMBO_WINDOW_SECONDS,
+  MILL_BEE_SWEEP_STEP,
+  MILL_GIANT_YIELD_STEP,
+  MILL_GROWTH_STEP_PCT,
   RELENTLESS_HIT_BONUS,
   TRANSITION_CROP_WAVE_YIELD,
   WIDE_CUT_STEP,
@@ -79,11 +82,16 @@ export function getShopWaterBonusPct(level: number): number {
   return Math.max(0, Math.floor(level)) * 25;
 }
 
+export function getMillGrowthBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * MILL_GROWTH_STEP_PCT;
+}
+
 /** Speeds up natural growth and watering alike. */
 export function getGrowthSpeedMultiplier(state: GameState): number {
-  return isItemActive(state, 'sun_hourglass')
+  const itemMult = isItemActive(state, 'sun_hourglass')
     ? (ACTIVE_ITEMS.sun_hourglass.growthMultiplier ?? 1)
     : 1;
+  return itemMult * (1 + getMillGrowthBonusPct(state.millUpgrades.mill_growth) / 100);
 }
 
 export function getWaterSurge(state: GameState): number {
@@ -181,6 +189,10 @@ export function getCropWaveBaseYield(crop: CropId, wave: number): number {
   return safeWave - startWave + 1;
 }
 
+export function getGiantYieldMultiplierAtLevel(level: number): number {
+  return GIANT_YIELD_MULTIPLIER + Math.max(0, Math.floor(level)) * MILL_GIANT_YIELD_STEP;
+}
+
 export function getExpectedHarvestYield(
   state: GameState,
   crop: CropId,
@@ -190,7 +202,7 @@ export function getExpectedHarvestYield(
   const waveBase = getCropWaveBaseYield(crop, state.currentWave);
   const benchMult = getBaseHarvestYield(state);
   const comboMult = getComboYieldMultiplier(combo, state.prestigeUpgrades.prestige_combo);
-  const giantMult = giant ? GIANT_YIELD_MULTIPLIER : 1;
+  const giantMult = giant ? getGiantYieldMultiplierAtLevel(state.millUpgrades.mill_giant) : 1;
   return Number((waveBase * benchMult * comboMult * giantMult).toFixed(4));
 }
 
@@ -323,6 +335,11 @@ export function getRelentlessBonus(state: GameState, priorHits: number): number 
 /** Chance that a player hit also strikes a ripe neighbor. */
 export function getWideCutChanceAtLevel(level: number): number {
   return Number((Math.max(0, Math.floor(level)) * WIDE_CUT_STEP).toFixed(4));
+}
+
+/** Chance that a hit of the Reaper Bee also strikes a ripe neighbor. */
+export function getBeeSweepChanceAtLevel(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * MILL_BEE_SWEEP_STEP).toFixed(4));
 }
 
 /** Average damage multiplier once critical hits are counted. */

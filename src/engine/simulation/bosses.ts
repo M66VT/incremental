@@ -2,6 +2,7 @@
 import { ACTIVE_ITEM_ORDER, BOSSES, BOSS_FAST_STRIKES_PER_SECOND, SATCHEL_STARTER_PACK } from '../config';
 import type { BossId, BossOutlook, FieldEvent, GameState } from '../types';
 import { getItemStock } from './items';
+import { stopMillStations } from './mill';
 import { getEstimatedBossDps } from './stats';
 import { isBossUnlocked } from './unlocks';
 
@@ -32,7 +33,7 @@ export function recordBossVictory(
     state.bees.reaper.deployed = true;
   } else if (bossId === 'granary_rat_king') {
     // Unlock the Mill stopped: milling eats Wheat, so starting it is always the player's choice
-    state.millActive = { flour: false, bread: false };
+    stopMillStations(state);
   }
   events.push({ kind: 'boss_defeat', bossId });
   return true;

@@ -31,12 +31,12 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 | Persistence | `src/engine/save.ts` | `SAVE_VERSION = 216` (in `config/constants.ts`), accepts v200+, clamps every field, backs up unreadable saves. |
 | Formatters | `src/engine/format.ts` | `formatNumber`, `formatDuration`, `formatCountdown`. |
 | Game design | `docs/GAME_DESIGN.md` | Mechanics in place, decision log, rejected ideas, open questions. |
-| Tests | `src/engine/{simulation,apples,bosses,lifetime,offline,save}.test.ts` | Core mechanics, offline vs. live equivalence, save safety. |
+| Tests | `src/engine/{simulation,apples,bosses,lifetime,mill,offline,save}.test.ts` | Core mechanics, offline vs. live equivalence, save safety. |
 | Field canvas | `src/canvas/{FieldRenderer,backdrop}.ts`, `src/canvas/field/{layout,plots,meadowProps,landmarks,companions}.ts` | Render order and hit tests; scenery; grid geometry, plots, wild meadow, tappable landmarks, bee and butterfly. |
 | Field effects | `src/canvas/effects.ts`, `src/canvas/effects/{pools,growth,harvest,callouts,draw,spawnTypes}.ts`, `src/canvas/vfx.ts` | Event dispatch and physics; capped pools; one spawner per event kind; drawing. `vfx.ts` holds particle/ring/text primitives shared with the boss arena. |
 | Boss canvas | `src/canvas/{BossRenderer,bossSprites}.ts`, `src/canvas/boss/{scenery,vfx,hud}.ts` | Arena physics and render order; boss sprites; clearing, effects, HP and timer bars. |
-| Sprites & icons | `src/canvas/{pixelPainter,sprites,menuIcons}.ts`, `src/canvas/sprites/*`, `src/canvas/icons/{navigation,bosses,upgrades,items}.ts` | Shared painter, cached crop/landmark sprites, icon lookup and cache, icon drawings. |
-| Menu scenes | `src/canvas/placeScenes.ts`, `src/ui/shared/PlaceScene.tsx` | Animated banner of each menu screen. Place colours live in `src/index.css` (`data-place`). |
+| Sprites & icons | `src/canvas/{pixelPainter,sprites,menuIcons}.ts`, `src/canvas/sprites/*`, `src/canvas/icons/{navigation,bosses,upgrades,items,mill}.ts` | Shared painter, cached crop/landmark sprites, icon lookup and cache, icon drawings. |
+| Menu scenes | `src/canvas/{placeScenes,millStations}.ts`, `src/ui/shared/PlaceScene.tsx` | Animated banner of each menu screen; Mill stations. Place colours live in `src/index.css` (`data-place`). |
 | Audio | `src/audio/{sfx,haptics}.ts` | Procedural Web Audio SFX and mobile vibration. |
 | App shell | `src/App.tsx`, `src/ui/{ResourceHud,BottomDock,MenuScreens}.tsx` | State ref, boot, overlays and save import/reset; resource pills and XP gauge; dock; menu screen wiring. |
 | App hooks | `src/ui/hooks/{useGameActions,useAutoSave,useHudPulses,usePopped}.ts`, `src/ui/wallet.ts` | Player actions (state change + save + feedback); 3s auto-save and offline resume; HUD and purchase animations; resources shown per screen. |

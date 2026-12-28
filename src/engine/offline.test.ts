@@ -26,7 +26,7 @@ function createBeeAndMillState(rng: () => number, wheat: number, flourActive: bo
   state.currentWave = 6;
   state.autoAdvanceWave = false;
   state.millUpgrades.mill_speed = 8;
-  state.millActive = { flour: flourActive, bread: flourActive };
+  state.millActive = { flour: flourActive, bread: flourActive, compote: flourActive, tart: flourActive };
   state.crops.wheat = wheat;
   return state;
 }
@@ -41,8 +41,8 @@ describe('Long offline sessions with Bee + Mill', () => {
 
         expect(summary).not.toBeNull();
         if (!summary) return;
-        expect(offline.crops.wheat).toBe(wheat + summary.cropsGained.wheat - summary.wheatMilled);
-        expect(summary.wheatMilled > 0).toBe(flourActive);
+        expect(offline.crops.wheat).toBe(wheat + summary.cropsGained.wheat - summary.cropsMilled.wheat);
+        expect(summary.cropsMilled.wheat > 0).toBe(flourActive);
 
         const liveRng = createRng(7);
         const live = createBeeAndMillState(liveRng, wheat, flourActive);

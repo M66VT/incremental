@@ -3,17 +3,20 @@ import { formatNumber } from '../../engine/format';
 import { PressController } from '../hooks/pressController';
 import { Lock } from './icons';
 
+export interface UpgradePrice {
+  iconUrl: string;
+  amount: number;
+}
+
 interface UpgradeRowProps {
   name: string;
   iconUrl: string;
-  costIconUrl: string;
-  secondaryCost?: number;
-  secondaryCostIconUrl?: string;
   level: number;
   maxLevel: number;
   curStat: string;
   nextStat: string | null;
-  cost: number;
+  /** One entry per resource it takes. */
+  costs: readonly UpgradePrice[];
   buyCount: number;
   affordable: boolean;
   /** 0..1: how much of the price the player already owns. */
@@ -30,14 +33,11 @@ interface UpgradeRowProps {
 export function UpgradeRow({
   name,
   iconUrl,
-  costIconUrl,
-  secondaryCost = 0,
-  secondaryCostIconUrl,
   level,
   maxLevel,
   curStat,
   nextStat,
-  cost,
+  costs,
   buyCount,
   affordable,
   costProgress,
@@ -73,7 +73,7 @@ export function UpgradeRow({
     );
   }
 
-  const hasSecondaryCost = secondaryCost > 0 && Boolean(secondaryCostIconUrl);
+  const mixed = costs.length > 1;
   const masteryPct = maxLevel > 0 ? Math.min(100, Math.round((level / maxLevel) * 100)) : 100;
 
   return (
@@ -147,7 +147,7 @@ export function UpgradeRow({
             }}
             aria-label={`Acheter ${name}`}
             className={`ui-btn relative overflow-hidden w-[82px] ${
-              hasSecondaryCost ? 'min-h-[44px] py-1' : 'h-10'
+              mixed ? 'min-h-[44px] py-1' : 'h-10'
             } shrink-0 px-1.5 text-[10.5px] flex flex-col items-center justify-center leading-tight ${
               affordable ? 'ui-btn-buy' : 'ui-btn-muted'
             } ${
@@ -161,25 +161,17 @@ export function UpgradeRow({
                 style={{ width: `${Math.floor(Math.max(0, Math.min(1, costProgress)) * 100)}%` }}
               />
             )}
-            <span className="relative inline-flex items-center gap-1 tabular-nums">
-              <img src={costIconUrl} alt="" aria-hidden="true" className="w-3.5 h-3.5 pixelated" />
-              <span>{formatNumber(cost)}</span>
-            </span>
-            {hasSecondaryCost && (
-              <span
-                className={`relative inline-flex items-center gap-1 tabular-nums ${
-                  affordable ? 'text-[#ffe680]' : ''
-                }`}
-              >
+            {costs.map(({ iconUrl: costIcon, amount }) => (
+              <span key={costIcon} className="relative inline-flex items-center gap-1 tabular-nums">
                 <img
-                  src={secondaryCostIconUrl}
+                  src={costIcon}
                   alt=""
                   aria-hidden="true"
-                  className="w-3 h-3 pixelated"
+                  className={`${mixed ? 'w-3 h-3' : 'w-3.5 h-3.5'} pixelated`}
                 />
-                <span>{formatNumber(secondaryCost)}</span>
+                <span>{formatNumber(amount)}</span>
               </span>
-            )}
+            ))}
             {buyCount > 1 && <span className="relative text-[9px] opacity-90">+{buyCount}</span>}
           </button>
         )}

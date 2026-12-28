@@ -8,6 +8,7 @@ import {
   BUTTERFLY_DURATION_SECONDS,
   BUTTERFLY_PRESTIGE_STEP,
   ITEM_MAX_STACKED_DURATION_SECONDS,
+  MILL_ITEM_DURATION_STEP_PCT,
 } from '../config';
 import type { ActiveItemId, ButterflyState, FieldEvent, GameState } from '../types';
 import { isSatchelUnlocked } from './unlocks';
@@ -146,6 +147,16 @@ export function getItemStock(state: GameState, id: ActiveItemId): number {
   return Math.max(0, Math.floor(state.itemStock[id] ?? 0));
 }
 
+export function getMillItemDurationBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * MILL_ITEM_DURATION_STEP_PCT;
+}
+
+/** Effect time given by one use. */
+export function getItemDurationSeconds(state: GameState, id: ActiveItemId): number {
+  const mult = 1 + getMillItemDurationBonusPct(state.millUpgrades.mill_items) / 100;
+  return Number((ACTIVE_ITEMS[id].durationSeconds * mult).toFixed(2));
+}
+
 export function canActivateItem(state: GameState, id: ActiveItemId): boolean {
   if (!isSatchelUnlocked(state)) return false;
   return getItemStock(state, id) >= 1;
@@ -157,18 +168,18 @@ export function activateItem(
   events: FieldEvent[] = [],
 ): boolean {
   if (!canActivateItem(state, id)) return false;
-  const cfg = ACTIVE_ITEMS[id];
+  const duration = getItemDurationSeconds(state, id);
   state.itemStock[id] = Math.max(0, getItemStock(state, id) - 1);
   const nextRemaining = Math.min(
     ITEM_MAX_STACKED_DURATION_SECONDS,
-    (state.itemActiveTimers[id] ?? 0) + cfg.durationSeconds,
+    (state.itemActiveTimers[id] ?? 0) + duration,
   );
   state.itemActiveTimers[id] = nextRemaining;
   state.lifetime.itemsUsed += 1;
   events.push({
     kind: 'item_activate',
     id,
-    duration: cfg.durationSeconds,
+    duration,
     totalRemaining: nextRemaining,
   });
   return true;

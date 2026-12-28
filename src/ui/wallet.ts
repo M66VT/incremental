@@ -5,7 +5,12 @@ import {
   getPearlIconUrl,
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
-import { isMarketUnlocked, isPrestigeUnlocked, isShopUnlocked } from '../engine/simulation';
+import {
+  isMarketUnlocked,
+  isMillGoodRevealed,
+  isPrestigeUnlocked,
+  isShopUnlocked,
+} from '../engine/simulation';
 import type { CropId, GameState, MenuScreenId, MillGoodId } from '../engine/types';
 
 export type WalletId = CropId | MillGoodId | 'gold' | 'amber' | 'pearls';
@@ -62,6 +67,18 @@ export const WALLET: Record<WalletId, WalletEntry> = {
     amount: (s) => s.millGoods.bread,
     visible: always,
   },
+  compote: {
+    label: 'Compote',
+    icon: () => getMillGoodIconUrl('compote'),
+    amount: (s) => s.millGoods.compote,
+    visible: (s) => isMillGoodRevealed(s, 'compote'),
+  },
+  tart: {
+    label: 'Tarte',
+    icon: () => getMillGoodIconUrl('tart'),
+    amount: (s) => s.millGoods.tart,
+    visible: (s) => isMillGoodRevealed(s, 'tart'),
+  },
 };
 
 const WALLET_IDS = Object.keys(WALLET) as WalletId[];
@@ -74,7 +91,7 @@ export const SCREEN_WALLET: Record<MenuScreenId, readonly WalletId[]> = {
   shop: ['pearls'],
   hive: [],
   market: ['wheat', 'apple', 'gold'],
-  mill: ['wheat', 'flour', 'bread'],
+  mill: ['flour', 'bread', 'compote', 'tart'], // Crops are shown on the stations
   stats: [],
   settings: [],
 };
