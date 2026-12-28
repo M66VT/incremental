@@ -1,28 +1,22 @@
-import { ArrowLeft, Lock, X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { getMenuIconUrl } from '../canvas/menuIcons';
-import {
-  isHiveUnlocked,
-  isMarketUnlocked,
-  isMillUnlocked,
-  isPrestigeUnlocked,
-  isShopUnlocked,
-} from '../engine/simulation';
+import { getBossIconUrl, getMenuIconUrl } from '../canvas/menuIcons';
+import { BOSSES } from '../engine/config';
+import { getScreenLockBoss, isMarketUnlocked } from '../engine/simulation';
 import type { GameState, MenuIconId, MenuScreenId } from '../engine/types';
 
 interface MenuTileConfig {
   id: MenuIconId;
   label: string;
   section: 'permanent' | 'run' | 'misc';
-  lockHint?: string;
 }
 
 const MENU_TILES: readonly MenuTileConfig[] = [
-  { id: 'shop', label: 'Boutique', section: 'permanent', lockHint: 'Boss 1' },
-  { id: 'prestige', label: 'Prestige', section: 'permanent', lockHint: 'Boss 2' },
-  { id: 'hive', label: 'Ruche', section: 'permanent', lockHint: 'Boss 4' },
-  { id: 'market', label: 'Marché', section: 'permanent', lockHint: 'Zone 2' },
-  { id: 'mill', label: 'Moulin', section: 'permanent', lockHint: 'Boss 5' },
+  { id: 'shop', label: 'Boutique', section: 'permanent' },
+  { id: 'prestige', label: 'Prestige', section: 'permanent' },
+  { id: 'hive', label: 'Ruche', section: 'permanent' },
+  { id: 'market', label: 'Marché', section: 'permanent' },
+  { id: 'mill', label: 'Moulin', section: 'permanent' },
   { id: 'bench', label: 'Établi', section: 'run' },
   { id: 'stats', label: 'Stats', section: 'misc' },
   { id: 'settings', label: 'Options', section: 'misc' },
@@ -71,11 +65,7 @@ export function MenuOverlay({
 }: MenuOverlayProps) {
   if (!open) return null;
   const reduced = state.settings.reducedMotion;
-  const prestigeOpen = isPrestigeUnlocked(state);
-  const shopOpen = isShopUnlocked(state);
-  const hiveOpen = isHiveUnlocked(state);
   const marketOpen = isMarketUnlocked(state);
-  const millOpen = isMillUnlocked(state);
 
   if (screen === 'hub') {
     return (
@@ -123,17 +113,17 @@ export function MenuOverlay({
                 <div className="grid grid-cols-4 gap-x-2.5 gap-y-3.5">
                   {tiles.map((tile, idx) => {
                     const hasBadge = Boolean(badges[tile.id]);
-                    const locked =
-                      (tile.id === 'prestige' && !prestigeOpen) ||
-                      (tile.id === 'shop' && !shopOpen) ||
-                      (tile.id === 'hive' && !hiveOpen) ||
-                      (tile.id === 'market' && !marketOpen) ||
-                      (tile.id === 'mill' && !millOpen);
+                    const lockBoss = getScreenLockBoss(state, tile.id);
                     return (
                       <button
                         key={tile.id}
                         type="button"
                         onClick={() => onNavigate(tile.id)}
+                        aria-label={
+                          lockBoss
+                            ? `${tile.label}, à débloquer : vaincre ${BOSSES[lockBoss].name}`
+                            : undefined
+                        }
                         style={reduced ? undefined : { animationDelay: `${idx * 22}ms` }}
                         className={`group flex flex-col items-center gap-1.5 focus:outline-none ${
                           reduced ? '' : 'animate-tile-pop'
@@ -141,8 +131,8 @@ export function MenuOverlay({
                       >
                         <span
                           className={`relative w-[56px] h-[56px] rounded-[3px] border-2 border-[#24160d] shadow-[0_3px_0_#24160d] flex items-center justify-center transition-all duration-75 group-active:translate-y-[2px] group-active:shadow-[0_1px_0_#24160d] ${
-                            locked
-                              ? 'bg-[#c2ab84] opacity-75'
+                            lockBoss
+                              ? 'bg-[#c2ab84]'
                               : hasBadge
                                 ? 'bg-[var(--ui-card-bg-afford)]'
                                 : 'bg-[var(--ui-card-bg)]'
@@ -152,11 +142,16 @@ export function MenuOverlay({
                             src={getMenuIconUrl(tile.id)}
                             alt=""
                             aria-hidden="true"
-                            className={`w-8 h-8 pixelated ${locked ? 'grayscale opacity-65' : ''}`}
+                            className={`w-8 h-8 pixelated ${lockBoss ? 'grayscale opacity-65' : ''}`}
                           />
-                          {locked && (
-                            <span className="absolute -bottom-1.5 -right-1.5 w-4 h-4 rounded-[2px] bg-[#24160d] text-[#f2e5cb] flex items-center justify-center">
-                              <Lock className="w-2.5 h-2.5" />
+                          {lockBoss && (
+                            <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-[2px] bg-[#24160d] flex items-center justify-center">
+                              <img
+                                src={getBossIconUrl(lockBoss)}
+                                alt=""
+                                aria-hidden="true"
+                                className="w-5 h-5 pixelated"
+                              />
                             </span>
                           )}
                           {hasBadge && (
@@ -168,15 +163,9 @@ export function MenuOverlay({
                             />
                           )}
                         </span>
-                        {locked && tile.lockHint ? (
-                          <span className="px-1.5 py-0.5 rounded-[2px] bg-[#24160d] text-[9px] font-black leading-none text-[#f2e5cb]">
-                            {tile.lockHint}
-                          </span>
-                        ) : (
-                          <span className="text-[11px] font-black tracking-tight leading-none text-[#24160d]">
-                            {tile.label}
-                          </span>
-                        )}
+                        <span className="text-[11px] font-black tracking-tight leading-none text-[#24160d]">
+                          {tile.label}
+                        </span>
                       </button>
                     );
                   })}

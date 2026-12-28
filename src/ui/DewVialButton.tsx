@@ -1,5 +1,9 @@
-import { Lock } from 'lucide-react';
-import { getDewVialIconUrl, getMenuIconUrl, getPearlIconUrl } from '../canvas/menuIcons';
+import {
+  getBossIconUrl,
+  getDewVialIconUrl,
+  getMenuIconUrl,
+  getPearlIconUrl,
+} from '../canvas/menuIcons';
 import { formatCountdown, formatNumber } from '../engine/format';
 import {
   getClaimablePearls,
@@ -7,6 +11,7 @@ import {
   getPearlSecondsUntilNext,
   getPearlTubeFillFraction,
   isShopUnlocked,
+  SCREEN_UNLOCK_BOSS,
 } from '../engine/simulation';
 import type { GameState } from '../engine/types';
 
@@ -79,12 +84,17 @@ export function DewVialButton({
             className={`w-[20px] h-[20px] pixelated ${unlocked ? '' : 'opacity-60 grayscale'}`}
           />
           {!unlocked && (
-            <Lock className="w-2.5 h-2.5 text-[#ffd466] absolute -bottom-0.5 -right-1" />
+            <img
+              src={getBossIconUrl(SCREEN_UNLOCK_BOSS.shop)}
+              alt=""
+              aria-hidden="true"
+              className="absolute -bottom-1 -right-2 w-4 h-4 pixelated"
+            />
           )}
         </span>
         <span className="text-[9px] font-black tabular-nums mt-0.5">
           {!unlocked
-            ? 'Boss'
+            ? 'Boutique'
             : ready
               ? `+${formatNumber(claimable)}`
               : formatCountdown(secondsLeft)}
@@ -134,11 +144,6 @@ export function DewVialButton({
               ready ? 'scale-[1.04]' : 'group-hover:scale-[1.03]'
             }`}
           />
-          {!unlocked && (
-            <span className="absolute top-3.5 right-0 w-4 h-4 rounded-full bg-[#24160e] border border-[#d99b38] flex items-center justify-center text-[#ffd466] shadow-sm">
-              <Lock className="w-2.5 h-2.5" />
-            </span>
-          )}
         </span>
 
         {/* Crisp Dock-Flush Counter / Harvest Plaque */}
@@ -154,7 +159,12 @@ export function DewVialButton({
           }`}
         >
           {!unlocked ? (
-            <span className="text-[9px] font-black tracking-tight">Boss 1</span>
+            <img
+              src={getBossIconUrl(SCREEN_UNLOCK_BOSS.shop)}
+              alt=""
+              aria-hidden="true"
+              className="w-4 h-4 pixelated"
+            />
           ) : ready ? (
             <span className="text-[11px] font-black">+{formatNumber(claimable)}</span>
           ) : (

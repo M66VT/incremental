@@ -1,6 +1,21 @@
 /** Boss-gated feature unlocks and field size. */
 import { BOSS_ORDER, BOSSES, FIELD_TIERS, PLOT_COUNT, PRESTIGE_UPGRADES } from '../config';
-import type { BossId, GameState, PrestigeUpgradeId } from '../types';
+import type { BossId, GameState, MenuIconId, PrestigeUpgradeId } from '../types';
+
+/** Boss that opens each gated menu screen. Screens left out are not gated by a Boss. */
+export const SCREEN_UNLOCK_BOSS = {
+  shop: 'amber_marmot',
+  prestige: 'orchard_boar',
+  hive: 'golden_crow',
+  mill: 'granary_rat_king',
+} as const satisfies Partial<Record<MenuIconId, BossId>>;
+
+/** Boss still to beat before this screen opens, or `null` when no Boss blocks it. */
+export function getScreenLockBoss(state: GameState, screen: MenuIconId): BossId | null {
+  const gates: Partial<Record<MenuIconId, BossId>> = SCREEN_UNLOCK_BOSS;
+  const bossId = gates[screen];
+  return bossId && !isBossDefeated(state, bossId) ? bossId : null;
+}
 
 export function getUnlockedSet(extraPlotCount: number): Set<number> {
   const clamped = Math.max(0, Math.min(FIELD_TIERS.length - 1, Math.floor(extraPlotCount)));
@@ -12,7 +27,7 @@ export function getUnlockedPlotCount(state: GameState): number {
 }
 
 export function isHiveUnlocked(state: GameState): boolean {
-  return isBossDefeated(state, 'golden_crow');
+  return isBossDefeated(state, SCREEN_UNLOCK_BOSS.hive);
 }
 
 export function isHarvestComboUnlocked(state: GameState): boolean {
@@ -41,7 +56,7 @@ export function getActiveBossId(state: GameState): BossId {
 }
 
 export function isPrestigeUnlocked(state: GameState): boolean {
-  return isBossDefeated(state, 'orchard_boar');
+  return isBossDefeated(state, SCREEN_UNLOCK_BOSS.prestige);
 }
 
 export function isPrestigeTierUnlocked(state: GameState, tier: 1 | 2): boolean {
@@ -58,7 +73,7 @@ export function isPrestigeUpgradeUnlocked(state: GameState, id: PrestigeUpgradeI
 }
 
 export function isShopUnlocked(state: GameState): boolean {
-  return isBossDefeated(state, 'amber_marmot');
+  return isBossDefeated(state, SCREEN_UNLOCK_BOSS.shop);
 }
 
 export function isOfflineModeUnlocked(state: GameState): boolean {
@@ -75,5 +90,5 @@ export function isMarketUnlocked(_state: GameState): boolean {
 }
 
 export function isMillUnlocked(state: GameState): boolean {
-  return isBossDefeated(state, 'granary_rat_king');
+  return isBossDefeated(state, SCREEN_UNLOCK_BOSS.mill);
 }

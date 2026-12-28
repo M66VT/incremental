@@ -5,6 +5,7 @@ import {
   getBossOutlook,
   getBossRequiredDps,
   getEstimatedBossDps,
+  getScreenLockBoss,
 } from './simulation';
 
 describe('Boss outlook', () => {
@@ -37,5 +38,18 @@ describe('Boss outlook', () => {
     const state = createInitialState();
     state.maxWaveUnlocked = 10;
     expect(getBossOutlook(state, 'amber_marmot')).toBe('outmatched');
+  });
+});
+
+describe('menu screens locked behind a Boss', () => {
+  it('names the Boss to beat until it is defeated', () => {
+    const state = createInitialState();
+    expect(getScreenLockBoss(state, 'shop')).toBe('amber_marmot');
+    expect(getScreenLockBoss(state, 'mill')).toBe('granary_rat_king');
+    expect(getScreenLockBoss(state, 'stats')).toBeNull();
+
+    state.defeatedBosses = ['amber_marmot'];
+    expect(getScreenLockBoss(state, 'shop')).toBeNull();
+    expect(getScreenLockBoss(state, 'prestige')).toBe('orchard_boar');
   });
 });
