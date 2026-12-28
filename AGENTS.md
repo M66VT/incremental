@@ -25,7 +25,9 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 |---|---|---|
 | Types | `src/engine/types.ts` | Flat `GameState`, ID unions, `FieldEvent`, `OfflineSummary`, `MenuScreenId`, `MenuIconId`. |
 | Config | `src/engine/config.ts` | All constants and tables: `CROPS`, `ZONE_1_WAVES`, `UPGRADES` (Bench), `PRESTIGE_UPGRADES`, `SHOP_UPGRADES`, `BEES`, `ACTIVE_ITEMS`, `MILL_GOODS`, `MILL_UPGRADES`, `BOSSES`. |
-| Simulation | `src/engine/simulation.ts` | Whole engine in one file (~2,200 lines, split pending: search by function name, never read it whole). Order: stats → bees/butterfly → unlocks → satchel → mill → market → amber → plots/waves → tick (`stepSimulation`) → purchases → offline (`simulateOfflineProgress`) → bosses/prestige → shop. |
+| Sim barrel | `src/engine/simulation.ts` | Public simulation API imported by UI, canvas, save and tests. |
+| Sim rules | `src/engine/simulation/{unlocks,stats,items,bees,mill,market,pearls,bench}.ts` | Boss-gated unlocks; damage/water/yield/XP/crit formulas; Satchel and Butterfly; Hive; Mill; Market; Dew Pearls and Shop; Bench purchases. |
+| Sim flow | `src/engine/simulation/{state,field,tick,offline,prestige,bosses}.ts` | Initial state and wave navigation; watering/striking/reaping; `stepSimulation`; `simulateOfflineProgress`; Amber and Prestige; boss victories. |
 | Persistence | `src/engine/save.ts` | `SAVE_VERSION = 216` (in `config.ts`), accepts v200+, clamps every field, backs up unreadable saves. |
 | Formatters | `src/engine/format.ts` | `formatNumber`, `formatDuration`, `formatCountdown`. |
 | Tests | `src/engine/{simulation,offline,save}.test.ts` | Core mechanics, offline vs. live equivalence, save safety. |
@@ -45,7 +47,7 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 ## 4. Architecture & Code Quality Invariants
 1. **Strict layer boundaries**:
    - `src/engine/` is pure TypeScript: **0 imports** from React, `src/ui/`, `src/canvas/`, or `src/audio/`.
-   - `src/engine/` MUST have 0 circular imports.
+   - `src/engine/` MUST have 0 circular imports. Order: `unlocks` → `items`, `bench`, `mill`, `pearls`, `state` → `bees`, `market` → `stats`, `prestige` → `field`, `bosses` → `tick` → `offline`. Inside `simulation/`, import sibling modules directly, never the barrel.
    - `src/canvas/` MUST NOT import from `src/ui/` (shared types live in `src/engine/types.ts`).
 2. **Single source of truth for formulas**: Never hardcode gameplay numbers/percentages in UI (e.g., damage, crit, giant or splash %). Always read from `engine/config` or a selector in `engine/simulation`.
 3. **Reuse shared primitives**: New upgrade screens MUST use `src/ui/shared/UpgradeRow`, `BuyModeToggle` and `useHoldRepeat`; start/stop controls MUST use `RunControl` (status and action shown separately). Never copy-paste card markup or timeout helpers.

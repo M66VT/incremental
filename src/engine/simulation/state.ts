@@ -1,0 +1,190 @@
+/** Plot factories, initial state and wave navigation. */
+import { CROPS, PLOT_COUNT, REPLANT_GROWTH_FRACTION, SAVE_VERSION, getWaveConfig } from '../config';
+import type { CropId, GameState, PlotState } from '../types';
+import { getUnlockedSet, getUnlockedPlotCount } from './unlocks';
+
+export function rollWaveCrop(wave: number, rng: () => number): CropId {
+  const cfg = getWaveConfig(wave);
+  if (cfg.appleChance > 0 && rng() < cfg.appleChance) {
+    return 'apple';
+  }
+  return 'wheat';
+}
+
+export function createPlotForWave(
+  index: number,
+  unlocked: boolean,
+  wave: number,
+  crop: CropId,
+  initialGrowthFrac: number,
+): PlotState {
+  const wCfg = getWaveConfig(wave);
+  const cCfg = CROPS[crop];
+  const maxHp = Math.max(1, Math.round(wCfg.baseHp * cCfg.hpMultiplier));
+  const maxGrowth = cCfg.growthSeconds;
+  const growth = unlocked ? Math.min(maxGrowth, maxGrowth * initialGrowthFrac) : 0;
+  const isMature = unlocked && growth >= maxGrowth;
+
+  return {
+    index,
+    unlocked,
+    crop,
+    stage: isMature ? 'mature' : 'growing',
+    growth,
+    maxGrowth,
+    wetness: 0,
+    hp: maxHp,
+    maxHp,
+    giant: false,
+    stubbleTimer: 0,
+  };
+}
+
+export function populateWavePlots(
+  state: GameState,
+  wave: number,
+  rng: () => number,
+  rollGrowthFraction: () => number,
+): PlotState[] {
+  const unlockedCount = getUnlockedPlotCount(state);
+  const unlockedSet = getUnlockedSet(unlockedCount - 1);
+  const wCfg = getWaveConfig(wave);
+
+  const unlockedList = Array.from(unlockedSet);
+  const guaranteedAppleIdx =
+    wCfg.appleChance > 0 ? unlockedList[Math.floor(rng() * unlockedList.length)] : -1;
+
+  const plots: PlotState[] = [];
+  for (let i = 0; i < PLOT_COUNT; i++) {
+    const unlocked = unlockedSet.has(i);
+    const crop: CropId =
+      !unlocked
+        ? 'wheat'
+        : i === guaranteedAppleIdx
+          ? 'apple'
+          : rollWaveCrop(wave, rng);
+    const frac = unlocked ? rollGrowthFraction() : 0;
+    plots.push(createPlotForWave(i, unlocked, wave, crop, frac));
+  }
+  return plots;
+}
+
+export function createInitialState(rng: () => number = Math.random): GameState {
+  const state: GameState = {
+    version: SAVE_VERSION,
+    currentWave: 1,
+    maxWaveUnlocked: 1,
+    waveProgress: 0,
+    autoAdvanceWave: true,
+    crops: { wheat: 0, apple: 0 },
+    runCropsHarvested: { wheat: 0, apple: 0 },
+    totalCrops: { wheat: 0, apple: 0 },
+    gold: 0,
+    totalGold: 0,
+    totalReaped: 0,
+    bestCombo: 0,
+    harvestCombo: 0,
+    harvestComboTimer: 0,
+    lastReapedTile: null,
+    bloomCombo: 0,
+    bloomComboTimer: 0,
+    runLevel: 1,
+    runXp: 0,
+    amber: 0,
+    totalAmber: 0,
+    prestigeCount: 0,
+    pearls: 0,
+    totalPearls: 0,
+    pearlCharges: 0,
+    pearlTimer: 0,
+    beeTimer: 0,
+    beeTargetTile: null,
+    bees: {
+      reaper: { unlocked: false, level: 1, xp: 0, deployed: false },
+      waterer: { unlocked: false, level: 1, xp: 0, deployed: false },
+    },
+    butterfly: null,
+    itemStock: {
+      wide_scythe: 0,
+      sun_hourglass: 0,
+      giant_dew: 0,
+      royal_nectar: 0,
+    },
+    itemActiveTimers: {
+      wide_scythe: 0,
+      sun_hourglass: 0,
+      giant_dew: 0,
+      royal_nectar: 0,
+    },
+    marketContracts: [],
+    contractsCompletedRun: 0,
+    contractsCompletedTotal: 0,
+    nextContractId: 1,
+    millGoods: { flour: 0, bread: 0 },
+    totalMillGoods: { flour: 0, bread: 0 },
+    millActive: { flour: false, bread: false },
+    millProgress: { flour: 0, bread: 0 },
+    defeatedBosses: [],
+    upgrades: {
+      scythe_damage: 0,
+      water_power: 0,
+      harvest_yield: 0,
+      giant_chance: 0,
+      water_splash: 0,
+      blade_temper: 0,
+      orchard_harvest: 0,
+    },
+    prestigeUpgrades: {
+      extra_plot: 0,
+      prestige_combo: 0,
+      prestige_damage: 0,
+      prestige_water: 0,
+      prestige_xp: 0,
+      prestige_giant: 0,
+      prestige_splash: 0,
+    },
+    shopUpgrades: {
+      shop_damage: 0,
+      shop_water: 0,
+      shop_capacity: 0,
+    },
+    millUpgrades: {
+      mill_crit: 0,
+      mill_crit_dmg: 0,
+      mill_speed: 0,
+    },
+    plots: [],
+    settings: {
+      soundEnabled: true,
+      reducedMotion: false,
+    },
+    lastSavedAt: Date.now(),
+  };
+
+  state.plots = populateWavePlots(state, 1, rng, () => 1);
+  return state;
+}
+
+export function goToWave(
+  state: GameState,
+  targetWave: number,
+  rng: () => number = Math.random,
+): boolean {
+  const clamped = Math.max(1, Math.min(state.maxWaveUnlocked, Math.floor(targetWave)));
+  if (clamped === state.currentWave) return false;
+
+  if (clamped < state.currentWave) {
+    state.autoAdvanceWave = false;
+  } else if (clamped === state.maxWaveUnlocked) {
+    state.autoAdvanceWave = true;
+  }
+
+  state.currentWave = clamped;
+  // Replant from scratch: hopping between waves must not be faster than clearing the field
+  state.plots = populateWavePlots(state, clamped, rng, () => REPLANT_GROWTH_FRACTION);
+  return true;
+}
+
+export function toggleAutoAdvanceWave(state: GameState): void {
+  state.autoAdvanceWave = !state.autoAdvanceWave;
+}

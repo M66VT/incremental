@@ -1,0 +1,288 @@
+/** Player and bee actions on plots: watering, blooming, striking and reaping. */
+import {
+  ACTIVE_ITEMS,
+  BLOOM_COMBO_WINDOW_SECONDS,
+  GIANT_HP_MULTIPLIER,
+  GRID_SIZE,
+  HARVEST_COMBO_WINDOW_SECONDS,
+  MAX_WAVE_ZONE_1,
+  STUBBLE_DURATION_SECONDS,
+  getWaveConfig,
+} from '../config';
+import type { ActionSource, FieldEvent, GameState, PlotState } from '../types';
+import { maybeSpawnButterfly, isItemActive } from './items';
+import { populateWavePlots } from './state';
+import {
+  getWaterSurge,
+  getWaterSplashRatio,
+  getGiantChance,
+  getBloomSplashFraction,
+  getExpectedHarvestYield,
+  getXpForNextLevel,
+  getHarvestXp,
+  rollScytheStrike,
+} from './stats';
+import { isHarvestComboUnlocked } from './unlocks';
+
+export function getOrthogonalNeighbors(index: number): number[] {
+  const col = index % GRID_SIZE;
+  const row = Math.floor(index / GRID_SIZE);
+  const out: number[] = [];
+  if (col > 0) out.push(index - 1);
+  if (col < GRID_SIZE - 1) out.push(index + 1);
+  if (row > 0) out.push(index - GRID_SIZE);
+  if (row < GRID_SIZE - 1) out.push(index + GRID_SIZE);
+  return out;
+}
+
+export function advanceGrowth(
+  state: GameState,
+  plot: PlotState,
+  amount: number,
+  fromPlayerWater: boolean,
+  events: FieldEvent[],
+  rng: () => number,
+  splashDepth = 0,
+): void {
+  if (!plot.unlocked || plot.stage !== 'growing') return;
+  plot.growth = Math.min(plot.maxGrowth, plot.growth + amount);
+
+  if (plot.growth >= plot.maxGrowth) {
+    plot.stage = 'mature';
+    plot.growth = plot.maxGrowth;
+
+    const giantChance = getGiantChance(state);
+    const isGiant = giantChance > 0 && rng() < giantChance;
+    plot.giant = isGiant;
+    if (isGiant) {
+      plot.maxHp = Math.max(1, Math.round(plot.maxHp * GIANT_HP_MULTIPLIER));
+      plot.hp = plot.maxHp;
+    }
+
+    state.bloomCombo += 1;
+    state.bloomComboTimer = BLOOM_COMBO_WINDOW_SECONDS;
+
+    const splashedNeighbors: number[] = [];
+    const splashFrac = getBloomSplashFraction(state);
+    if (splashFrac > 0 && (fromPlayerWater || plot.wetness > 0.25) && splashDepth < 2) {
+      for (const nIdx of getOrthogonalNeighbors(plot.index)) {
+        const neighbor = state.plots[nIdx];
+        if (!neighbor || !neighbor.unlocked || neighbor.stage !== 'growing') continue;
+        neighbor.wetness = Math.min(1, neighbor.wetness + 0.65);
+        splashedNeighbors.push(nIdx);
+        advanceGrowth(
+          state,
+          neighbor,
+          neighbor.maxGrowth * splashFrac,
+          false,
+          events,
+          rng,
+          splashDepth + 1,
+        );
+      }
+    }
+
+    events.push({
+      kind: 'bloom',
+      tileIndex: plot.index,
+      crop: plot.crop,
+      giant: isGiant,
+      combo: state.bloomCombo,
+      splashedNeighbors,
+    });
+  }
+}
+
+export function waterPlot(
+  state: GameState,
+  tileIndex: number,
+  events: FieldEvent[] = [],
+  rng: () => number = Math.random,
+  source: ActionSource = 'player',
+): boolean {
+  const plot = state.plots[tileIndex];
+  if (!plot || !plot.unlocked || plot.stage !== 'growing') return false;
+
+  plot.wetness = 1;
+  events.push({
+    kind: 'water',
+    tileIndex,
+    splash: false,
+    combo: state.bloomCombo,
+    source,
+  });
+
+  const surge = getWaterSurge(state);
+  advanceGrowth(state, plot, surge, true, events, rng, 0);
+
+  const splashRatio = getWaterSplashRatio(state);
+  if (splashRatio > 0) {
+    const splashPower = surge * splashRatio;
+    for (const nIdx of getOrthogonalNeighbors(tileIndex)) {
+      const neighbor = state.plots[nIdx];
+      if (!neighbor || !neighbor.unlocked || neighbor.stage !== 'growing') continue;
+      neighbor.wetness = Math.min(1, neighbor.wetness + 0.5);
+      events.push({
+        kind: 'water',
+        tileIndex: nIdx,
+        splash: true,
+        combo: state.bloomCombo,
+        source,
+      });
+      advanceGrowth(state, neighbor, splashPower, false, events, rng, 1);
+    }
+  }
+
+  return true;
+}
+
+function grantRunXp(state: GameState, amount: number, events: FieldEvent[]): void {
+  if (amount <= 0) return;
+  state.runXp += amount;
+  let need = getXpForNextLevel(state.runLevel);
+  while (state.runXp >= need) {
+    state.runXp -= need;
+    state.runLevel += 1;
+    events.push({ kind: 'level_up', level: state.runLevel });
+    need = getXpForNextLevel(state.runLevel);
+  }
+}
+
+export function strikePlot(
+  state: GameState,
+  tileIndex: number,
+  dx = 1,
+  dy = 0,
+  events: FieldEvent[] = [],
+  rng: () => number = Math.random,
+  source: ActionSource = 'player',
+): boolean {
+  const plot = state.plots[tileIndex];
+  if (!plot || !plot.unlocked || plot.stage !== 'mature') return false;
+
+  const mag = Math.hypot(dx, dy);
+  const ndx = mag > 0.001 ? dx / mag : 1;
+  const ndy = mag > 0.001 ? dy / mag : 0;
+
+  const { damage, crit } = rollScytheStrike(state, rng, source);
+
+  plot.hp = Math.max(0, Number((plot.hp - damage).toFixed(2)));
+  const hpRatio = plot.maxHp > 0 ? plot.hp / plot.maxHp : 0;
+
+  events.push({
+    kind: 'hit',
+    tileIndex,
+    crop: plot.crop,
+    giant: plot.giant,
+    damage,
+    crit,
+    dx: ndx,
+    dy: ndy,
+    hpRatio,
+    combo: Math.max(1, state.harvestCombo),
+    source,
+  });
+
+  if (plot.hp <= 0) {
+    let activeComboForYield = 1;
+    if (source === 'player') {
+      if (isHarvestComboUnlocked(state)) {
+        if (
+          state.lastReapedTile !== null &&
+          state.lastReapedTile !== tileIndex &&
+          state.harvestComboTimer > 0
+        ) {
+          state.harvestCombo += 1;
+        } else {
+          state.harvestCombo = 1;
+        }
+        state.lastReapedTile = tileIndex;
+        const comboWindowMult = isItemActive(state, 'royal_nectar')
+          ? (ACTIVE_ITEMS.royal_nectar.comboWindowMultiplier ?? 1)
+          : 1;
+        state.harvestComboTimer = HARVEST_COMBO_WINDOW_SECONDS * comboWindowMult;
+        if (state.harvestCombo > state.bestCombo) {
+          state.bestCombo = state.harvestCombo;
+        }
+        activeComboForYield = state.harvestCombo;
+      } else {
+        state.harvestCombo = 0;
+        state.harvestComboTimer = 0;
+        state.lastReapedTile = null;
+      }
+    }
+
+    const wasGiant = plot.giant;
+    const rawAmount = getExpectedHarvestYield(state, plot.crop, activeComboForYield, wasGiant);
+    const whole = Math.floor(rawAmount);
+    const frac = rawAmount - whole;
+    const amount = Math.max(1, whole + (frac > 0 && rng() < frac ? 1 : 0));
+
+    state.crops[plot.crop] += amount;
+    state.runCropsHarvested[plot.crop] += amount;
+    state.totalCrops[plot.crop] += amount;
+    state.totalReaped += 1;
+
+    const xpGained = getHarvestXp(state, plot.crop, wasGiant);
+    grantRunXp(state, xpGained, events);
+
+    plot.stage = 'stubble';
+    plot.giant = false;
+    plot.stubbleTimer = STUBBLE_DURATION_SECONDS;
+
+    events.push({
+      kind: 'reap',
+      tileIndex,
+      crop: plot.crop,
+      giant: wasGiant,
+      amount,
+      xpGained,
+      crit,
+      dx: ndx,
+      dy: ndy,
+      combo: source === 'player' ? state.harvestCombo : 1,
+      source,
+    });
+
+    if (
+      state.currentWave === state.maxWaveUnlocked &&
+      state.maxWaveUnlocked < MAX_WAVE_ZONE_1
+    ) {
+      const wCfg = getWaveConfig(state.maxWaveUnlocked);
+      state.waveProgress += 1;
+      if (wCfg.quota > 0 && state.waveProgress >= wCfg.quota) {
+        state.waveProgress = 0;
+        state.maxWaveUnlocked = Math.min(MAX_WAVE_ZONE_1, state.maxWaveUnlocked + 1);
+        events.push({ kind: 'wave_unlock', wave: state.maxWaveUnlocked });
+        maybeSpawnButterfly(state, events, rng);
+
+        if (state.autoAdvanceWave) {
+          state.currentWave = state.maxWaveUnlocked;
+          state.plots = populateWavePlots(state, state.currentWave, rng, () => 0.2 + rng() * 0.55);
+        }
+      }
+    }
+  }
+
+  return true;
+}
+
+export function interactPlot(
+  state: GameState,
+  tileIndex: number,
+  dx = 1,
+  dy = 0,
+  events: FieldEvent[] = [],
+  rng: () => number = Math.random,
+  source: ActionSource = 'player',
+): boolean {
+  const plot = state.plots[tileIndex];
+  if (!plot || !plot.unlocked) return false;
+  if (plot.stage === 'growing') {
+    return waterPlot(state, tileIndex, events, rng, source);
+  }
+  if (plot.stage === 'mature') {
+    return strikePlot(state, tileIndex, dx, dy, events, rng, source);
+  }
+  return false;
+}

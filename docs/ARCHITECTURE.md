@@ -14,6 +14,12 @@ flowchart TD
 
 - `src/engine/` n’importe ni React, ni l’UI, ni le canvas, ni l’audio. Seul `save.ts` accède à `localStorage`.
 - Les formules vivent dans le moteur ; l’UI les lit via des sélecteurs.
+- `src/engine/simulation.ts` ré-exporte l’API publique des modules de `src/engine/simulation/`, qui dépendent les uns des autres sans cycle :
+
+```mermaid
+flowchart LR
+  A["unlocks"] --> B["items · bench · mill · pearls · state"] --> C["bees · market"] --> D["stats · prestige"] --> E["field · bosses"] --> F["tick"] --> G["offline"]
+```
 
 ## 2. Boucle de jeu
 
@@ -35,7 +41,7 @@ flowchart TD
 
 ## 4. Prestige
 
-`performPrestige` remet à zéro la run (vague, niveau, cultures, Or, Établi, Farine et Pain) et met le Moulin en pause, afin que le Blé aille d’abord à l’Établi. Le joueur relance les stations quand il le souhaite.
+`performPrestige` remet à zéro la run (vague, niveau, cultures, Or, Établi, Farine et Pain) et arrête le Moulin, afin que le Blé aille d’abord à l’Établi. Le Moulin est aussi à l’arrêt quand on le débloque : c’est toujours le joueur qui le démarre.
 
 ## 5. Sauvegarde
 
@@ -50,7 +56,7 @@ flowchart TD
 ## 7. Ajouter une amélioration
 
 1. Ajouter l’ID dans `types.ts`, puis la config et la liste `*_ORDER` dans `config.ts`.
-2. L’initialiser à `0` dans `createInitialState` (`save.ts` la validera automatiquement).
-3. Appliquer l’effet dans `simulation.ts`, avec un sélecteur pour l’UI.
+2. L’initialiser à `0` dans `createInitialState` (`simulation/state.ts` ; `save.ts` la validera automatiquement).
+3. Appliquer l’effet dans le module concerné de `simulation/` (souvent `stats.ts`), avec un sélecteur pour l’UI.
 4. Ajouter l’icône dans `menuIcons.ts` et la ligne dans l’écran concerné avec `UpgradeRow`.
 5. Ajouter un test.
