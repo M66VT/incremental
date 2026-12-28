@@ -42,6 +42,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Équilibrage & réétalement V.1–V.10** : Boss #2 (Sanglier-Braise), Boss #3 (Renard de Cuivre) et Boss #4 (Corbeau Doré / Marché) réétalés sur V.6 / V.7 / V.8 ; *Lame Dorée* abaissée à Niv. 15 et *Récolte du Verger* à Niv. 20 (avec libellés explicites `Dégâts +…%` / `Récolte +…%`), coûts des cases supplémentaires (`extra_plot`) ramenés à `[4, 12, 32, 85]` Ambre, `prestige_damage` monté à +20 %/niv, `shop_damage` ajusté à +20 %/niv, et quotas/PV V.5–V.10 lissés.
 - **Sauvegarde v214** : migration transparente de `itemCharges` vers `itemStock` et initialisation des 2 Contrats du Marché.
 - **Moulin en pause au Prestige** : la Meule et le Four s’arrêtent à chaque Prestige pour laisser le Blé à l’Établi ; c’est au joueur de les relancer. La confirmation de Prestige indique aussi la perte de la Farine et du Pain.
+- **Changement de vague** : le champ repart de jeunes pousses quand on change de vague à la main, au lieu d’être déjà poussé de 20 à 75 %. L’avance automatique garde sa pousse d’avance.
 
 ### Corrigé
 - **Mode Hors Ligne avec Abeille + Moulin** : les absences de plus de 30 minutes ne font plus passer le Blé en négatif et ne sous-estiment plus les récoltes. Les 8 h sont désormais simulées seconde par seconde, à l’identique du jeu en direct.

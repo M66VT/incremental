@@ -39,6 +39,7 @@ export const GIANT_XP_MULTIPLIER = 4;
 export const STUBBLE_DURATION_SECONDS = 0.5;
 export const HARVEST_COMBO_WINDOW_SECONDS = 2.4;
 export const BLOOM_COMBO_WINDOW_SECONDS = 1.8;
+export const REPLANT_GROWTH_FRACTION = 0.04; // Fresh sprouts after a replant or a manual wave change
 export const WETNESS_DECAY_PER_SECOND = 0.18; // ~5.5s damp soil lasts the full regrowth cycle!
 
 export interface CropConfig {

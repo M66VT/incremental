@@ -36,6 +36,7 @@ import {
   PLOT_COUNT,
   PRESTIGE_UPGRADE_ORDER,
   PRESTIGE_UPGRADES,
+  REPLANT_GROWTH_FRACTION,
   SATCHEL_STARTER_PACK,
   SAVE_VERSION,
   SHOP_UPGRADE_ORDER,
@@ -996,7 +997,7 @@ function populateWavePlots(
   state: GameState,
   wave: number,
   rng: () => number,
-  starterMix = false,
+  rollGrowthFraction: () => number,
 ): PlotState[] {
   const unlockedCount = getUnlockedPlotCount(state);
   const unlockedSet = getUnlockedSet(unlockedCount - 1);
@@ -1015,11 +1016,7 @@ function populateWavePlots(
         : i === guaranteedAppleIdx
           ? 'apple'
           : rollWaveCrop(wave, rng);
-    const frac = !unlocked
-      ? 0
-      : starterMix
-        ? 1
-        : 0.2 + rng() * 0.55;
+    const frac = unlocked ? rollGrowthFraction() : 0;
     plots.push(createPlotForWave(i, unlocked, wave, crop, frac));
   }
   return plots;
@@ -1117,7 +1114,7 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     lastSavedAt: Date.now(),
   };
 
-  state.plots = populateWavePlots(state, 1, rng, true);
+  state.plots = populateWavePlots(state, 1, rng, () => 1);
   return state;
 }
 
@@ -1136,7 +1133,8 @@ export function goToWave(
   }
 
   state.currentWave = clamped;
-  state.plots = populateWavePlots(state, clamped, rng, false);
+  // Replant from scratch: hopping between waves must not be faster than clearing the field
+  state.plots = populateWavePlots(state, clamped, rng, () => REPLANT_GROWTH_FRACTION);
   return true;
 }
 
@@ -1367,7 +1365,7 @@ export function strikePlot(
 
         if (state.autoAdvanceWave) {
           state.currentWave = state.maxWaveUnlocked;
-          state.plots = populateWavePlots(state, state.currentWave, rng, false);
+          state.plots = populateWavePlots(state, state.currentWave, rng, () => 0.2 + rng() * 0.55);
         }
       }
     }
@@ -1552,7 +1550,7 @@ function stepPlotsAndBee(
       for (const plot of state.plots) {
         if (!plot.unlocked) continue;
         const nextCrop = rollWaveCrop(state.currentWave, rng);
-        const fresh = createPlotForWave(plot.index, true, state.currentWave, nextCrop, 0.04);
+        const fresh = createPlotForWave(plot.index, true, state.currentWave, nextCrop, REPLANT_GROWTH_FRACTION);
         fresh.wetness = plot.wetness * 0.6;
         Object.assign(plot, fresh);
         events.push({ kind: 'replant', tileIndex: plot.index });
@@ -1877,7 +1875,7 @@ function applyNaturalPlotGrowth(
       if (remaining >= plot.stubbleTimer) {
         remaining -= plot.stubbleTimer;
         const nextCrop = rollWaveCrop(state.currentWave, rng);
-        const fresh = createPlotForWave(plot.index, true, state.currentWave, nextCrop, 0.04);
+        const fresh = createPlotForWave(plot.index, true, state.currentWave, nextCrop, REPLANT_GROWTH_FRACTION);
         Object.assign(plot, fresh);
       } else {
         plot.stubbleTimer -= remaining;
@@ -2092,7 +2090,7 @@ export function performPrestige(
     ensureMarketContracts(state, rng);
   }
 
-  state.plots = populateWavePlots(state, 1, rng, true);
+  state.plots = populateWavePlots(state, 1, rng, () => 1);
   events.push({ kind: 'prestige', amberEarned: earned, prestigeCount: state.prestigeCount });
   return earned;
 }

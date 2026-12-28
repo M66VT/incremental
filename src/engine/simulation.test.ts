@@ -18,6 +18,7 @@ import {
   PEARL_INTERVAL_SECONDS,
   PRESTIGE_UPGRADE_ORDER,
   PRESTIGE_UPGRADES,
+  REPLANT_GROWTH_FRACTION,
   SATCHEL_STARTER_PACK,
   SHOP_UPGRADE_ORDER,
   SHOP_UPGRADES,
@@ -402,6 +403,11 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(state.crops.wheat - wheatBeforeW2).toBe(2);
 
     expect(goToWave(state, 1, () => 0.5)).toBe(true);
+    // Manual wave changes replant from scratch (no growth skipped by hopping between waves)
+    for (const plot of state.plots.filter((p) => p.unlocked)) {
+      expect(plot.stage).toBe('growing');
+      expect(plot.growth / plot.maxGrowth).toBeCloseTo(REPLANT_GROWTH_FRACTION, 4);
+    }
     expect(state.autoAdvanceWave).toBe(false);
     toggleAutoAdvanceWave(state);
     expect(state.autoAdvanceWave).toBe(true);
