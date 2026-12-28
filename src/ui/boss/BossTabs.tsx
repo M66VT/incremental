@@ -44,7 +44,7 @@ export function BossTabs({ bossIds, selectedId, state, onSelect }: BossTabsProps
                 #{cfg.order} {cfg.shortName}
               </span>
             )}
-            {beaten ? (
+            {beaten && !active ? (
               <Trophy className="w-2.5 h-2.5 text-[#8ef59b] shrink-0" />
             ) : !unlocked ? (
               <Lock className="w-2.5 h-2.5 text-[#ffd466] shrink-0" />
