@@ -210,11 +210,11 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     ]);
     expect(BOSSES.amber_marmot.maxHp).toBe(650);
     expect(BOSSES.amber_marmot.regenPerSecond).toBeGreaterThan(0);
-    // Scythe level 4 wins with the thumb held down, level 3 needs a fast swipe
+    // Scythe level 6 wins with the thumb held down, level 5 needs a fast swipe
     const early = createInitialState(() => 0.5);
-    early.upgrades.scythe_damage = 3;
+    early.upgrades.scythe_damage = 5;
     expect(getBossOutlook(early, 'amber_marmot')).toBe('tight');
-    early.upgrades.scythe_damage = 4;
+    early.upgrades.scythe_damage = 6;
     expect(getBossOutlook(early, 'amber_marmot')).toBe('ready');
     expect(BOSSES.orchard_boar.maxHp).toBe(2250);
     expect(BOSSES.orchard_boar.regenPerSecond).toBe(24.5);
@@ -331,11 +331,11 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(waterPlot(state, 12, [], () => 0.5)).toBe(true);
     expect(right.growth).toBe(0);
 
-    // Unlock Bench splash at Lv.15 -> 15% neighbor splash activates
+    // Unlock Bench splash at Lv.15 -> 10% neighbor splash activates
     state.runLevel = 15;
     state.crops.wheat = 5_000;
     for (let i = 0; i < 5; i++) expect(buyUpgrade(state, 'water_splash')).toBe(true);
-    expect(getWaterSplashRatio(state)).toBeCloseTo(0.15, 4);
+    expect(getWaterSplashRatio(state)).toBeCloseTo(0.1, 4);
 
     const events: FieldEvent[] = [];
     expect(waterPlot(state, 12, events, () => 0.5)).toBe(true);
@@ -430,7 +430,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(state.autoAdvanceWave).toBe(true);
 
     state.maxWaveUnlocked = 10;
-    state.upgrades.harvest_yield = 10; // x2.6 harvest_yield multiplier
+    state.upgrades.harvest_yield = 15; // x2.65 harvest_yield multiplier
     goToWave(state, 8, () => 0.5);
     const unlocked = state.plots.filter((p) => p.unlocked);
     const applePlot = unlocked.find((p) => p.crop === 'apple');
@@ -439,8 +439,8 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(wheatPlot).toBeDefined();
     expect(applePlot!.maxHp).toBe(wheatPlot!.maxHp * CROPS.apple.hpMultiplier);
 
-    // On V.8 (transition 0.5) with x2.6 harvest_yield -> 1.3 Apples; V.10 (1.0) -> 2.6 Apples
-    expect(getExpectedHarvestYield(state, 'apple')).toBeCloseTo(1.3);
+    // On V.8 (transition 0.5) with x2.65 harvest_yield -> 1.325 Apples; V.10 (1.0) -> 2.65 Apples
+    expect(getExpectedHarvestYield(state, 'apple')).toBeCloseTo(1.325);
     applePlot!.stage = 'mature';
     applePlot!.hp = 1;
     applePlot!.giant = false;
@@ -449,7 +449,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(state.crops.apple).toBe(1);
 
     goToWave(state, 10, () => 0.5);
-    expect(getExpectedHarvestYield(state, 'apple')).toBeCloseTo(2.6);
+    expect(getExpectedHarvestYield(state, 'apple')).toBeCloseTo(2.65);
     const v10Apple = state.plots.find((p) => p.unlocked && p.crop === 'apple')!;
     v10Apple.stage = 'mature';
     v10Apple.hp = 1;
@@ -476,8 +476,9 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(UPGRADE_ORDER.length).toBe(16);
     expect(PRESTIGE_UPGRADE_ORDER.length).toBe(10);
     for (const id of WHEAT_UPGRADES) {
-      expect(UPGRADES[id].maxLevel).toBe(10);
-      expect(UPGRADES[id].costs).toHaveLength(10);
+      const levels = id === 'butterfly_chance' ? 10 : 15;
+      expect(UPGRADES[id].maxLevel).toBe(levels);
+      expect(UPGRADES[id].costs).toHaveLength(levels);
     }
     for (const id of UPGRADE_ORDER) {
       expect(UPGRADES[id].maxLevel).toBeGreaterThanOrEqual(10);
@@ -490,14 +491,14 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
       expect(PRESTIGE_UPGRADES[id].maxLevel).toBe(isPlots ? 4 : 10);
     }
     expect(getScytheDamageAtLevel(0)).toBe(1);
-    expect(getScytheDamageAtLevel(1)).toBe(2); // The very first purchase already doubles the damage
+    expect(getScytheDamageAtLevel(1)).toBe(1.5); // The very first purchase is felt at once
     expect(getScytheDamageAtLevel(UPGRADES.scythe_damage.maxLevel)).toBe(23);
     expect(getScytheDamageAtLevel(99)).toBe(23);
-    expect(getWaterPowerBonusPct(10)).toBe(200);
-    expect(getBaseHarvestYieldAtLevel(10)).toBe(2.6);
-    expect(getWaterSplashRatioAtLevel(10)).toBeCloseTo(0.3, 4);
+    expect(getWaterPowerBonusPct(15)).toBe(210);
+    expect(getBaseHarvestYieldAtLevel(15)).toBe(2.65);
+    expect(getWaterSplashRatioAtLevel(15)).toBeCloseTo(0.3, 4);
     expect(getPrestigeSplashRatioAtLevel(10)).toBeCloseTo(0.2, 4);
-    expect(getGiantChanceAtLevel(10)).toBeCloseTo(0.1, 4);
+    expect(getGiantChanceAtLevel(15)).toBeCloseTo(0.105, 4);
     expect(getPrestigeGiantChanceAtLevel(10)).toBeCloseTo(0.2, 4);
     expect(getXpForNextLevel(1)).toBeGreaterThan(0);
 
@@ -527,7 +528,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
 
   it('supports x1/x5/Max bulk purchases, Amber breakdown, estimated Boss DPS, and light offline natural growth', () => {
     const state = createInitialState(() => 0.5);
-    state.crops.wheat = 277; // Exact price of the first five Scythe levels
+    state.crops.wheat = 114; // Exact price of the first five Scythe levels
 
     // Bench x5 and Max bulk quotes & purchases
     const q5 = getBenchBulkQuote(state, 'scythe_damage', '5');
@@ -538,7 +539,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
 
     state.crops.wheat = 1_000_000;
     const qMax = getBenchBulkQuote(state, 'scythe_damage', 'max');
-    expect(qMax.count).toBe(5); // Levels 6 to 10
+    expect(qMax.count).toBe(10); // Levels 6 to 15
     expect(buyUpgradeBulk(state, 'scythe_damage', 'max')).toBe(qMax.count);
 
     // Amber breakdown works while Prestige remains sealed until Boss #2
@@ -579,7 +580,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(state.crops.wheat).toBe(wheatBefore); // strictly NO auto-harvest!
   });
 
-  it('unlocks Giant Crops (10% Bench @ Lv.10 + 20% Prestige = 30% max) with 3x HP, 5x yield, 4x XP and +1 wave progress', () => {
+  it('unlocks Giant Crops (10.5% Bench + 20% Prestige = 30.5% max) with 3x HP, 5x yield, 4x XP and +1 wave progress', () => {
     const state = createInitialState(() => 0.5);
     expect(getGiantChance(state)).toBe(0);
     expect(isBenchUpgradeUnlocked(state, 'giant_chance')).toBe(false);
@@ -589,10 +590,10 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     state.runLevel = 10;
     expect(isBenchUpgradeUnlocked(state, 'giant_chance')).toBe(true);
 
-    // Max both Bench (10%) and Prestige (20% @ Lv.10) -> exact 30% combined cap!
-    state.upgrades.giant_chance = 10;
+    // Max both Bench (10.5%) and Prestige (20% @ Lv.10) -> exact 30.5% combined cap!
+    state.upgrades.giant_chance = 15;
     state.prestigeUpgrades.prestige_giant = 10;
-    expect(getGiantChance(state)).toBeCloseTo(0.3, 4);
+    expect(getGiantChance(state)).toBeCloseTo(0.305, 4);
 
     // Bloom center plot with deterministic RNG < 0.30 -> becomes Giant (3x HP)!
     const plot = state.plots[12];
@@ -709,7 +710,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(getScytheDamage(state)).toBe(3);
 
     // Multiplicative stacking with Bench & Prestige
-    state.upgrades.scythe_damage = 3; // bench = 4
+    state.upgrades.scythe_damage = 4; // bench = 4
     state.prestigeUpgrades.prestige_damage = 10; // +200% -> x3
     // 4 * 3 * 3 = 36
     expect(getScytheDamage(state)).toBe(36);

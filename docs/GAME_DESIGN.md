@@ -77,14 +77,14 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 
 ### Établi (par cycle)
 
-En Blé, **10 niveaux** chacune (sauf la Lame Dorée, 25) :
+En Blé, **15 niveaux** chacune (sauf la Chance de Papillon, 10, et la Lame Dorée, 25) :
 
 | Amélioration | Niveau de cycle | Effet maximal |
 |---|---|---|
-| Dégâts de Faux | 1 | 1 → 23 dégâts ; portée du pouce accrue aux niv. 5 et 10 |
-| Puissance d’arrosage | 1 | +200 % |
-| Quantité récoltée | 5 | +160 % |
-| Culture Géante | 10 | +10 % |
+| Dégâts de Faux | 1 | 1 → 23 dégâts ; portée du pouce accrue aux niv. 8 et 15 |
+| Puissance d’arrosage | 1 | +210 % |
+| Quantité récoltée | 5 | +165 % |
+| Culture Géante | 10 | +10,5 % |
 | Chance de Papillon (Besace requise) | 10 | 0,5 % → 3 % |
 | Éclaboussure d’eau | 15 | 30 % |
 | Lame Dorée (Marché requis, Blé et Or) | 15 | +200 % de dégâts |
@@ -249,12 +249,13 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-57 | Le hub sépare **Ce cycle** (Établi) et **Permanent** (Prestige, Boutique, Ruche, Moulin, Marché) | Voir d’un coup d’œil ce que le Prestige remet à zéro | Tout nouveau lieu se range dans l’une des deux sections |
 | D-58 | Barre du bas sur **une seule rangée** : Établi et Menu en petits boutons fixes, objets au centre, fiole à droite. Dans un menu ou face à un Boss, le centre devient **Champ** | Les grands boutons prenaient trop de place, et « Menu » changeait de rôle une fois ouvert | Un bouton du bas ne change jamais de place ni de sens |
 | D-59 | Pas de pastille verte sur le **Marché** | Il y a presque toujours quelque chose à vendre : elle ne s’éteignait jamais | Une pastille signale une action rare, pas un état permanent |
-| D-60 | Améliorations d’Établi en Blé ramenées à **10 niveaux**, avec les mêmes maximums sauf la Faux (49 → 23). Premiers niveaux presque offerts, puis prix de plus en plus raides. Prix **à éprouver** | Sur 25 à 50 niveaux, un achat ne se sentait pas et rien n’atteignait son maximum. Obelisk Miner fait de même, sauf pour sa pioche | L’outil fabriqué prendra le relais du plafond de la Faux (D-63) |
+| D-60 | **Nombre de niveaux remplacé par D-67.** Améliorations d’Établi en Blé ramenées à **10 niveaux**, avec les mêmes maximums sauf la Faux (49 → 23). Premiers niveaux presque offerts, puis prix de plus en plus raides. Prix **à éprouver** | Sur 25 à 50 niveaux, un achat ne se sentait pas et rien n’atteignait son maximum. Obelisk Miner fait de même, sauf pour sa pioche | L’outil fabriqué prendra le relais du plafond de la Faux (D-63) |
 | D-61 | PV et régénération des **Boss 1 à 8 relevés**, surtout les 2 à 5 (×2,6 à ×3,5). **À éprouver** | Les systèmes s’ouvraient trop vite pour être découverts un par un | Le Boss 2 ouvre le Prestige : il doit tomber quand le premier cycle s’essouffle, pas après. Les Boss 1 à 5 restent des tutoriels (D-49) |
 | D-62 | Le **Moulin en Blé ne se finit pas en avançant** : 36 Blé par Farine au lieu de 20, et derniers niveaux plus chers. Prix **à éprouver** | Sinon le Blé perd tout intérêt une fois aux Pommes | Même principe pour chaque culture : ses améliorations permanentes ne doivent pas être finies quand la suivante arrive |
 | D-64 | Le **Moulin est un fil conducteur**, comme le Workshop d’Obelisk Miner : ses prix **croisent les cultures**. Le **Chausson** (1 Pain + 1 Compote) paie les derniers niveaux de Coup Critique, Puissance Critique, Vitesse, Meule économe et Abri à Papillons ; la Compote paie ceux d’avant. Quantités **à éprouver** | Une seule nuit d’Abeille au Blé finissait presque ces améliorations. En simulation, elle s’arrête maintenant vers la moitié, quel que soit le nombre de nuits | Chaque culture apporte son produit et un produit croisé avec les précédentes (Baie : Q-21) ; chaque nouveauté redemande des anciens produits, minage compris (D-63). Rester au Blé ne suffit plus pour finir. Quantités de Chaussons ×4 avec D-65 |
 | D-65 | L’**Abeille part faible et finit forte** : 20 → 200 % de dégâts et 4 → 0,5 s (Faucheuse), 20 → 80 % et 5 → 1 s (Arroseuse), en **10 niveaux**. La **Pomme se vend 100 Or** (Baie 400, Blé 1) ; Ruche recalée, Or de Lame Dorée et Récolte du Verger ×5. Valeurs **à éprouver** | Avant les Pommes, le joueur porte la partie ; ensuite l’Abeille prend le relais. À 4 Or, une nuit au Blé de la V.7 rapportait environ 17 fois plus qu’une nuit aux Pommes de la V.11 | Aucune vague ne lui est interdite : rester en V.8 finit le Moulin aussi vite, mais coûte environ une semaine sur la V.12 (simulation). À surveiller : Moulin lent entre J4 et J10, mur vers la V.13 |
-| D-66 | Le **Boss 1 tombe dès la Faux niveau 4**, pouce maintenu (650 PV, régénération 8). Faux niveaux 5 et 6 à 120 et 300 Blé au lieu de 160 et 350 | Partie réelle : creux au début de la V.4. La Faux 4 manquait le Boss de peu (36 dégâts/s pour 40), et la 5 demandait plusieurs minutes d’attente | Une récompense ou un achat fort toutes les 2 à 3 minutes au début. À surveiller : l’écart entre Boss 1 et Boss 2 |
+| D-66 | Le **Boss 1 tombe dès la Faux niveau 4** (niveau 6 depuis D-67, pour le même prix total), pouce maintenu (650 PV, régénération 8) | Partie réelle : creux au début de la V.4. La Faux 4 manquait le Boss de peu (36 dégâts/s pour 40), et la 5 demandait plusieurs minutes d’attente | Une récompense ou un achat fort toutes les 2 à 3 minutes au début. À surveiller : l’écart entre Boss 1 et Boss 2 |
+| D-67 | Faux, Arrosage, Récolte, Géante et Éclaboussure passent à **15 niveaux** : mêmes maximums ou presque, pas plus petits, premiers niveaux peu chers. Prix **à éprouver** | Partie réelle : ennui après le Boss 1. À 10 niveaux, environ deux fois moins d’achats entre 5 et 20 minutes que dans l’ancienne version | Un seul réglage à la fois : les Boss 2 à 5 seront allégés dans un patch séparé, après essai |
 
 ### À coder
 

@@ -40,13 +40,13 @@ describe('stat tabs', () => {
   it('breaks the giant chance down by source, active item included', () => {
     const state = lateGame();
     const giant = () => getStatTab(state, 'giant').stats[0];
-    expect(giant().value).toBe('5 %');
-    expect(giant().sources?.map((s) => s.value)).toEqual(['1 %', '4 %']);
-    expect(giant().max).toBe('30 %');
+    expect(giant().value).toBe('4,7 %');
+    expect(giant().sources?.map((s) => s.value)).toEqual(['0,7 %', '4 %']);
+    expect(giant().max).toBe('30,5 %');
 
     state.itemStock.giant_dew = 1;
     activateItem(state, 'giant_dew');
-    expect(giant().value).toBe('30 %');
+    expect(giant().value).toBe('29,7 %');
     expect(giant().boosted).toBe(true);
     expect(giant().sources).toHaveLength(3);
   });

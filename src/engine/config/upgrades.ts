@@ -48,12 +48,14 @@ function dualCosts(
   return out;
 }
 
-/** First levels are nearly free, then the price more or less doubles each time. */
-const SCYTHE_COSTS: readonly number[] = [5, 12, 30, 70, 120, 300, 750, 1600, 3200, 6000];
+/** Eight cheap levels keep the start lively, then the price climbs fast. */
+const SCYTHE_COSTS: readonly number[] = [
+  4, 6, 10, 22, 32, 45, 60, 90, 180, 380, 700, 1200, 1900, 2900, 4500,
+];
 
 /**
  * Bench upgrades:
- * - 5 core Wheat upgrades of 10 levels, each one clearly felt, unlocked at Run Levels 1, 1, 5, 10, 15
+ * - 5 core Wheat upgrades of 15 levels, small and frequent at first, unlocked at Run Levels 1, 1, 5, 10, 15
  * - Butterfly chance at Run Level 10, once the Satchel is open
  * - 6 Apple upgrades at Run Levels 20 to 45, to push through the wall at the end of a run
  * - 2 dual-cost upgrades (Crop + Gold) at Run Levels 15 and 20, once the Market is open
@@ -64,29 +66,29 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     id: 'scythe_damage',
     name: 'Dégâts de Faux',
     minRunLevel: 1,
-    maxLevel: 10, // 1 -> 23 damage; the thumb reaches further at levels 5 and 10
+    maxLevel: 15, // 1 -> 23 damage; the thumb reaches further at levels 8 and 15
     costs: SCYTHE_COSTS.map((amount) => ({ crop: 'wheat', amount })),
   },
   water_power: {
     id: 'water_power',
     name: 'Puissance d’arrosage',
     minRunLevel: 1,
-    maxLevel: 10, // +20% / lvl -> +200%
-    costs: cropCosts('wheat', 10, 15, 1.4),
+    maxLevel: 15, // +14% / lvl -> +210%
+    costs: cropCosts('wheat', 15, 9, 1.27),
   },
   harvest_yield: {
     id: 'harvest_yield',
     name: 'Quantité récoltée',
     minRunLevel: 5,
-    maxLevel: 10, // +16% / lvl -> +160%
-    costs: cropCosts('wheat', 10, 30, 1.5),
+    maxLevel: 15, // +11% / lvl -> +165%
+    costs: cropCosts('wheat', 15, 18, 1.33),
   },
   giant_chance: {
     id: 'giant_chance',
     name: 'Culture Géante',
     minRunLevel: 10,
-    maxLevel: 10, // +1% / lvl -> +10% (works right from 1 plot!)
-    costs: cropCosts('wheat', 10, 50, 1.6),
+    maxLevel: 15, // +0.7% / lvl -> +10.5% (works right from 1 plot!)
+    costs: cropCosts('wheat', 15, 28, 1.4),
   },
   butterfly_chance: {
     id: 'butterfly_chance',
@@ -100,8 +102,8 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     id: 'water_splash',
     name: 'Éclaboussure d’eau',
     minRunLevel: 15,
-    maxLevel: 10, // +3% / lvl -> 30% (splashes orthogonal neighbor plots)
-    costs: cropCosts('wheat', 10, 60, 1.6),
+    maxLevel: 15, // +2% / lvl -> 30% (splashes orthogonal neighbor plots)
+    costs: cropCosts('wheat', 15, 34, 1.4),
   },
   blade_temper: {
     id: 'blade_temper',

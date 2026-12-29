@@ -23,7 +23,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
     name: 'La Marmotte d’Ambre',
     shortName: 'Marmotte',
     subtitle: 'Gardienne du Val Doré',
-    maxHp: 650, // Scythe level 4 is enough with the thumb held down
+    maxHp: 650, // Scythe level 6 is enough with the thumb held down
     regenPerSecond: 8,
     durationSeconds: 25,
     unlocksLabel: 'Débloque la Boutique de Rosée & le Mode Hors Ligne',
