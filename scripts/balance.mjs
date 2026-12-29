@@ -97,6 +97,7 @@ try {
   if (values.save) {
     const slug = values.save
       .normalize('NFD')
+      .replace(/\p{M}/gu, '')
       .replace(/[^a-zA-Z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
       .toLowerCase();
