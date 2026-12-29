@@ -24,14 +24,14 @@ Les Boss s’enchaînent dans l’ordre, **sans condition de vague**. Seuls les 
 
 | Boss | DPS nécessaire | Ouvre |
 |---|---|---|
-| 1. Marmotte d’Ambre | 18,1 | Boutique de Rosée, mode hors ligne |
-| 2. Sanglier-Braise | 32,7 | Prestige (Palier 1) |
-| 3. Renard de Cuivre | 63,3 | Besace (2 Lames Élargies, 1 Sablier Solaire offerts), Papillons |
-| 4. Corbeau Doré | 108,3 | Ruche (Abeille Faucheuse) |
-| 5. Rat-Roi du Grenier | 197,3 | Moulin |
-| 6. Hérisson des Ronces | 355 | Prestige, Palier 2 |
-| 7. Crapaud de Rosée | 639 | Ruche : Abeille Arroseuse |
-| 8. Blaireau Colporteur | 1 150 | Marché, et avec lui l’Or |
+| 1. Marmotte d’Ambre | 40 | Boutique de Rosée, mode hors ligne |
+| 2. Sanglier-Braise | 99,5 | Prestige (Palier 1) |
+| 3. Renard de Cuivre | 218,7 | Besace (2 Lames Élargies, 1 Sablier Solaire offerts), Papillons |
+| 4. Corbeau Doré | 351 | Ruche (Abeille Faucheuse) |
+| 5. Rat-Roi du Grenier | 519,3 | Moulin |
+| 6. Hérisson des Ronces | 718,7 | Prestige, Palier 2 |
+| 7. Crapaud de Rosée | 950,7 | Ruche : Abeille Arroseuse |
+| 8. Blaireau Colporteur | 1 249,7 | Marché, et avec lui l’Or |
 
 DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après un Prestige ; le réaffronter ne rapporte rien.
 
@@ -250,6 +250,7 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-58 | Barre du bas sur **une seule rangée** : Établi et Menu en petits boutons fixes, objets au centre, fiole à droite. Dans un menu ou face à un Boss, le centre devient **Champ** | Les grands boutons prenaient trop de place, et « Menu » changeait de rôle une fois ouvert | Un bouton du bas ne change jamais de place ni de sens |
 | D-59 | Pas de pastille verte sur le **Marché** | Il y a presque toujours quelque chose à vendre : elle ne s’éteignait jamais | Une pastille signale une action rare, pas un état permanent |
 | D-60 | Améliorations d’Établi en Blé ramenées à **10 niveaux**, avec les mêmes maximums sauf la Faux (49 → 23). Premiers niveaux presque offerts, puis prix de plus en plus raides. Prix **à éprouver** | Sur 25 à 50 niveaux, un achat ne se sentait pas et rien n’atteignait son maximum. Obelisk Miner fait de même, sauf pour sa pioche | L’outil fabriqué prendra le relais du plafond de la Faux (D-63) |
+| D-61 | PV et régénération des **Boss 1 à 8 relevés**, surtout les 2 à 5 (×2,6 à ×3,5). **À éprouver** | Les systèmes s’ouvraient trop vite pour être découverts un par un | Le Boss 2 ouvre le Prestige : il doit tomber quand le premier cycle s’essouffle, pas après. Les Boss 1 à 5 restent des tutoriels (D-49) |
 
 ### À coder
 

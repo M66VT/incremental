@@ -207,14 +207,14 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
       'pond_toad',
       'merchant_badger',
     ]);
-    expect(BOSSES.amber_marmot.maxHp).toBe(340);
+    expect(BOSSES.amber_marmot.maxHp).toBe(750);
     expect(BOSSES.amber_marmot.regenPerSecond).toBeGreaterThan(0);
-    expect(BOSSES.orchard_boar.maxHp).toBe(740);
-    expect(BOSSES.orchard_boar.regenPerSecond).toBe(8);
-    expect(BOSSES.copper_fox.maxHp).toBe(1450);
-    expect(BOSSES.copper_fox.regenPerSecond).toBe(15);
-    expect(BOSSES.golden_crow.maxHp).toBe(2500);
-    expect(BOSSES.golden_crow.regenPerSecond).toBe(25);
+    expect(BOSSES.orchard_boar.maxHp).toBe(2250);
+    expect(BOSSES.orchard_boar.regenPerSecond).toBe(24.5);
+    expect(BOSSES.copper_fox.maxHp).toBe(5000);
+    expect(BOSSES.copper_fox.regenPerSecond).toBe(52);
+    expect(BOSSES.golden_crow.maxHp).toBe(8100);
+    expect(BOSSES.golden_crow.regenPerSecond).toBe(81);
     expect(getActiveBossId(state)).toBe('amber_marmot');
     expect(isBossUnlocked(state, 'amber_marmot')).toBe(true);
     expect(isBossUnlocked(state, 'orchard_boar')).toBe(false);
