@@ -1,5 +1,5 @@
 import type { FieldEvent } from '../engine/types';
-import { spawnLevelUp, spawnPrestige, spawnWaveUnlock } from './effects/callouts';
+import { spawnBarrelClaim, spawnLevelUp, spawnPrestige, spawnWaveUnlock } from './effects/callouts';
 import { drawEffects } from './effects/draw';
 import { spawnBloom, spawnUnlockPlots, spawnWater, springReplant } from './effects/growth';
 import { spawnHit, spawnReap } from './effects/harvest';
@@ -65,6 +65,9 @@ export class TactileEffects {
           break;
         case 'prestige':
           spawnPrestige(this.pools, ev, view);
+          break;
+        case 'barrel_claim':
+          spawnBarrelClaim(this.pools, ev, view);
           break;
         case 'replant':
           springReplant(this.pools, ev);

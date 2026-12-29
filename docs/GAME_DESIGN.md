@@ -45,7 +45,7 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 | Farine, Pain, Compote, Tarte | Moulin | Améliorations du Moulin | Perdus |
 | Or | Marché, dès le Boss 8 | Abeilles (Ruche), Lame Dorée et Récolte du Verger (Établi) | Perdu |
 | Ambre | Prestige | Améliorations de Prestige | Conservé |
-| Perles de Rosée | Fiole, 1 toutes les 2 min | Boutique | Conservées |
+| Perles de Rosée | Fiole, 1 toutes les 2 min ; Tonneau, 8 en 4 h | Boutique | Conservées |
 
 ### Ce que le Prestige remet à zéro
 
@@ -110,6 +110,7 @@ En Pommes, visibles dès la première Pomme récoltée :
 
 ### Boutique de Rosée (permanente, en Perles)
 - Dégâts +200 %, arrosage +250 %, Réserve de Rosée 1 → 5 charges.
+- **Tonneau de Rosée** (à l’essai, D-89) : sur le champ, 1 Perle toutes les 30 min, 8 au plus, plein en 4 h, même hors ligne.
 - La fiole pleine cesse de produire : il faut revenir la récolter. Tout acheter demande 501 Perles.
 
 Les bonus de dégâts et d’arrosage de l’Établi, du Prestige et de la Boutique **se multiplient entre eux**.
@@ -275,6 +276,7 @@ Décidées le 2026-12-28.
 | D-86 | Les **nombres deviennent gigantesques** en fin de jeu (tridécillions et au-delà), c’est un but assumé (2026-12-29) | L’explosion des chiffres fait partie du plaisir d’un incrémental | Gains et prix doivent croître par multiplication d’une vague à l’autre ; prévoir l’affichage au-delà des suffixes actuels |
 | D-87 | **Aucun saut d’échelle** : une amélioration, une vague ou une mécanique ne fait jamais franchir d’un coup un palier de grandeur (100, 1000, 100 000, 1 million…). Le joueur les traverse un par un (2026-12-29) | Chaque palier doit être vécu : c’est toute la subtilité de l’équilibrage | Une Géante dorée à ×50 reste un coup de chance sur un plant ; c’est le **revenu moyen** qui se surveille |
 | D-88 | **Affichage** repris d’Obelisk Miner : en entier jusqu’aux millions (1000, 100 000, 1 000 000), puis 1,23b (10⁹), t, q, qi, sx, sp, oc, no, dc, udc, ddc, tdc… jusqu’à nvdc (10⁶⁰). Toujours arrondi vers le bas (2026-12-29) | Familier aux joueurs du genre ; voir les millions défiler fait partie du plaisir | Au-delà de 10⁶³ : 1,50e63 |
+| D-89 | **À l’essai.** Un **Tonneau de Rosée** sur le champ, dès le Boss 1 : 8 Perles en 4 h. On peut le vider à tout moment (2026-12-29) | Revenir après 4 h ne donnait pas plus de Perles qu’après 10 min | Nombre de Perles à revoir après 2 ou 3 jours de jeu : « trop d’attente pour trop peu » ou Boutique finie trop vite (D-18) |
 | D-63 | **Ouverture déplacée par D-84.** Le **minage** s’ouvre au **Boss 9** et sert à **fabriquer des outils** permanents : de meilleures Faux et de meilleurs Arrosoirs, puis de nouveaux automatismes. L’outil fixe la **base** des dégâts, l’Établi la multiplie. Piste : chaque Faux double la base | En simulation, une Faux ×2 fait gagner environ une vague en Zone 2. Ne pas doubler les améliorations d’Abeille en Or (D-47) |
 | D-43 | Les **objets restent précieux et limités**, jusqu’au moment où ils deviendront un levier pour franchir un mur | Ne pas multiplier leurs sources avant ce moment |
 

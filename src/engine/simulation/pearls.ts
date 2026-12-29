@@ -1,5 +1,7 @@
 /** Dew Pearls and the Dew Shop. */
 import {
+  BARREL_FILL_SECONDS,
+  BARREL_MAX_PEARLS,
   BASE_PEARL_CHARGES,
   PEARL_AMOUNT_PER_CHARGE,
   PEARL_INTERVAL_SECONDS,
@@ -82,6 +84,38 @@ export function claimPearls(state: GameState, events: FieldEvent[] = []): number
   state.pearls += amount;
   state.totalPearls += amount;
   events.push({ kind: 'pearl_claim', amount });
+  return amount;
+}
+
+const BARREL_SECONDS_PER_PEARL = BARREL_FILL_SECONDS / BARREL_MAX_PEARLS;
+
+export function advanceBarrel(state: GameState, dt: number): void {
+  if (dt <= 0 || !isShopUnlocked(state)) return;
+  state.barrelTimer = Math.min(BARREL_FILL_SECONDS, state.barrelTimer + dt);
+}
+
+export function getBarrelPearls(state: GameState): number {
+  if (!isShopUnlocked(state)) return 0;
+  // The tiny margin absorbs the rounding of many small steps
+  return Math.floor(state.barrelTimer / BARREL_SECONDS_PER_PEARL + 1e-6);
+}
+
+export function getBarrelFillFraction(state: GameState): number {
+  return isShopUnlocked(state) ? state.barrelTimer / BARREL_FILL_SECONDS : 0;
+}
+
+export function isBarrelFull(state: GameState): boolean {
+  return getBarrelPearls(state) >= BARREL_MAX_PEARLS;
+}
+
+/** Can be emptied at any time: the Pearl being formed is kept. */
+export function claimBarrel(state: GameState, events: FieldEvent[] = []): number {
+  const amount = getBarrelPearls(state);
+  if (amount <= 0) return 0;
+  state.barrelTimer = Math.max(0, state.barrelTimer - amount * BARREL_SECONDS_PER_PEARL);
+  state.pearls += amount;
+  state.totalPearls += amount;
+  events.push({ kind: 'barrel_claim', amount });
   return amount;
 }
 

@@ -10,6 +10,7 @@ import {
   createInitialState,
   getActiveBossId,
   hasAnyHiveAction,
+  getBarrelPearls,
   hasAnyMillAction,
   hasAnyPrestigeAction,
   hasAnyShopAction,
@@ -174,7 +175,8 @@ export function App() {
   };
 
   const handleClaimOfflinePearlsAndClose = () => {
-    actions.claimPearls();
+    if (stateRef.current.pearlCharges > 0) actions.claimPearls();
+    if (getBarrelPearls(stateRef.current) > 0) actions.claimBarrel();
     setOfflineSummary(null);
   };
 
@@ -239,6 +241,7 @@ export function App() {
             onXpPulse={triggerXpPulse}
             onSyncUi={syncUi}
             onOpenScreen={openMenuAt}
+            onClaimBarrel={actions.claimBarrel}
           />
 
           {!bossOpen && (

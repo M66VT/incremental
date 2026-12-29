@@ -5,6 +5,7 @@ export type EventOf<K extends FieldEvent['kind']> = Extract<FieldEvent, { kind: 
 
 export interface SpawnView {
   getCenter: (idx: number) => { cx: number; cy: number };
+  barrel: { cx: number; cy: number };
   tileSize: number;
   reduced: boolean;
   pointerPos: { x: number; y: number } | null;

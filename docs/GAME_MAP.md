@@ -52,7 +52,7 @@ Le détail des zones C à E n’est qu’une direction : on le décide en y arri
 ## Ordre de travail
 
 Un ajout à la fois, en version courte, joué 2 ou 3 jours avant le suivant. On garde, on refait ou on jette.
-1. **Le rendez-vous de 4 h** : une réserve de Rosée lente, à côté de la fiole, pleine en 4 h environ. Butin modeste, car les Perles seront vendues (D-18).
+1. **Le rendez-vous de 4 h** : le Tonneau de Rosée, sur le champ, plein en 4 h (D-89, **à l’essai**). Butin modeste, car les Perles seront vendues (D-18).
 2. **Le tour en un coup d’œil** : voir sur le champ ce qui est prêt, sans ouvrir de menu.
 3. **Les Papillons à Perles** (Boss 9) : un petit plus à ramasser, pas un levier avant la V.40 à 50.
 4. **Les 10 premiers Défis** (Boss 10), puis les 10 premières Cartes (Boss 11).

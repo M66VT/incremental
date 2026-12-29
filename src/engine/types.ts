@@ -143,6 +143,7 @@ export interface OfflineSummary {
   pearlsStacked: number;
   pearlChargesAfter: number;
   maxPearlCharges: number;
+  barrelPearlsAfter: number;
   millGoodsCrafted: Record<MillGoodId, number>;
   plotsBloomed: number;
   butterfliesWaiting: number;
@@ -190,6 +191,7 @@ export interface GameState {
   totalPearls: number;
   pearlCharges: number; // ready-to-claim periodic pearls (capped)
   pearlTimer: number; // seconds elapsed toward the next pearl charge
+  barrelTimer: number; // seconds of dew kept in the Barrel (capped at BARREL_FILL_SECONDS)
   beeTimer: number; // seconds elapsed toward the next Reaper Bee action
   beeTargetTile: number | null; // current plot targeted by the Reaper Bee
   watererTimer: number;
@@ -267,6 +269,7 @@ export type FieldEvent =
   | { kind: 'mill_craft'; good: MillGoodId; amount: number }
   | { kind: 'pearl_ready'; charges: number }
   | { kind: 'pearl_claim'; amount: number }
+  | { kind: 'barrel_claim'; amount: number }
   | { kind: 'item_activate'; id: ActiveItemId; duration: number; totalRemaining: number }
   | { kind: 'sell'; crop: CropId; sold: number; goldEarned: number }
   | { kind: 'prestige'; amberEarned: number; prestigeCount: number }

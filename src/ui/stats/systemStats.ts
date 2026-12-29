@@ -15,6 +15,8 @@ import {
   OFFLINE_REPORT_MIN_SECONDS,
   PEARL_AMOUNT_PER_CHARGE,
   PEARL_INTERVAL_SECONDS,
+  BARREL_FILL_SECONDS,
+  BARREL_MAX_PEARLS,
   PRESTIGE_UPGRADES,
   SHOP_UPGRADES,
   UPGRADES,
@@ -34,6 +36,7 @@ import {
   getButterflyChance,
   getButterflyStockCapacity,
   getEstimatedBossDps,
+  getBarrelPearls,
   getMaxPearlCharges,
   getMaxPearlChargesAtLevel,
   getMillRecipeDurationSeconds,
@@ -266,6 +269,15 @@ export function getDewStats(state: GameState): StatEntry[] {
         { label: 'Pleine en', value: formatDuration(charges * PEARL_INTERVAL_SECONDS) },
       ],
       max: formatNumber(getMaxPearlChargesAtLevel(SHOP_UPGRADES.shop_capacity.maxLevel)),
+    },
+    {
+      label: 'Tonneau de Rosée',
+      value: `${getBarrelPearls(state)}/${BARREL_MAX_PEARLS}`,
+      help: 'Sur le champ, près du chemin. Il se remplit lentement, même hors ligne.',
+      sources: [
+        { label: 'Plein en', value: formatDuration(BARREL_FILL_SECONDS) },
+        { label: 'Une Perle toutes les', value: formatDuration(BARREL_FILL_SECONDS / BARREL_MAX_PEARLS) },
+      ],
     },
     {
       label: 'Perles récoltées',

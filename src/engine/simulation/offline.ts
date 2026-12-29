@@ -14,7 +14,7 @@ import {
   keepPassingButterfly,
   spreadWaitingButterflies,
 } from './items';
-import { advancePearlTimer, getMaxPearlCharges } from './pearls';
+import { advanceBarrel, advancePearlTimer, getBarrelPearls, getMaxPearlCharges } from './pearls';
 import { getXpForNextLevel } from './stats';
 import { stepComboTimers, stepPlotsAndBee } from './tick';
 import { isOfflineModeUnlocked } from './unlocks';
@@ -76,6 +76,7 @@ export function simulateOfflineProgress(
 
   stepComboTimers(state, simulatedSeconds);
   const pearlsStacked = advancePearlTimer(state, simulatedSeconds);
+  advanceBarrel(state, simulatedSeconds);
 
   const beeActive = isBeeActive(state);
   const butterfliesSeen = state.lifetime.butterfliesSeen;
@@ -129,6 +130,7 @@ export function simulateOfflineProgress(
     pearlsStacked,
     pearlChargesAfter: state.pearlCharges,
     maxPearlCharges,
+    barrelPearlsAfter: getBarrelPearls(state),
     millGoodsCrafted,
     plotsBloomed,
     butterfliesWaiting,

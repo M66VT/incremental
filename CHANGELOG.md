@@ -9,6 +9,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 ## [Unreleased]
 
 ### Ajouté
+- **Tonneau de Rosée** : posé sur le champ dès la Boutique ouverte, il se remplit en 4 h, même hors ligne, et donne jusqu’à 8 Perles. Un appui suffit pour le vider.
 - **Nombres plus lisibles** : écrits en entier jusqu’aux millions (1 000 000), puis 1,23b, 1,23t, 1,23q, 1,23qi et ainsi de suite. Toujours arrondis vers le bas.
 - **Établi plus court** : les améliorations en Blé passent de 25 à 50 niveaux à 15 (10 pour la Chance de Papillon), avec des premiers niveaux rapides à obtenir.
 - **Boss plus résistants**, surtout à partir du 6 : chaque système a le temps d’être découvert avant le suivant, sans bloquer le premier Prestige.

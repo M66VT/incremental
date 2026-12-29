@@ -10,6 +10,7 @@ import {
   buyPrestigeUpgradeBulk,
   buyShopUpgradeBulk,
   buyUpgradeBulk,
+  claimBarrel,
   claimPearls,
   goToWave,
   performPrestige,
@@ -131,6 +132,16 @@ export function useGameActions(
       }
       commit('milestone', 'pearlClaim');
       return true;
+    },
+
+    claimBarrel() {
+      const state = stateRef.current;
+      if (claimBarrel(state, pendingEventsRef.current) <= 0) {
+        sfx.denied(state.settings.soundEnabled);
+        haptics.tap(state.settings.hapticsEnabled);
+        return;
+      }
+      commit('milestone', 'pearlClaim');
     },
 
     sellCrop(crop: CropId, quantity: number) {
