@@ -19,6 +19,7 @@ const VICTORY_REWARDS: Record<BossId, { screen: MenuIconId | null; label: string
   granary_rat_king: { screen: 'mill', label: 'Ouvrir le Moulin', tone: 'ui-btn-amber' },
   bramble_hedgehog: { screen: 'prestige', label: 'Voir le Palier 2', tone: 'ui-btn-amber' },
   pond_toad: { screen: 'hive', label: 'Voir la Ruche', tone: 'ui-btn-amber' },
+  merchant_badger: { screen: 'market', label: 'Ouvrir le Marché', tone: 'ui-btn-amber' },
 };
 
 interface BossActionStripProps {

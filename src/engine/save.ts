@@ -6,7 +6,6 @@ import {
   BOSS_ORDER,
   CROP_ORDER,
   ITEM_MAX_STACKED_DURATION_SECONDS,
-  MARKET_CONTRACT_GOLD_RATIO,
   MARKET_CONTRACT_SLOTS,
   MAX_WAVE,
   MILL_GOOD_ORDER,
@@ -28,9 +27,10 @@ import {
   ensureMarketContracts,
   getButterflyStockCapacity,
   getExtraPlotCount,
-  getMarketSellValue,
+  getContractGoldReward,
   getMaxPearlChargesAtLevel,
   getUnlockedSet,
+  isMarketUnlocked,
 } from './simulation';
 import type {
   ActiveItemId,
@@ -210,12 +210,7 @@ export function deserializeState(raw: string): GameState | null {
           : 'wide_scythe';
         const goldReward = Math.max(
           1,
-          Math.floor(
-            finiteOr(
-              c.goldReward,
-              Math.round(getMarketSellValue(crop, quantity) * MARKET_CONTRACT_GOLD_RATIO),
-            ),
-          ),
+          Math.floor(finiteOr(c.goldReward, getContractGoldReward(crop, quantity))),
         );
         const id = Math.max(1, Math.floor(finiteOr(c.id, marketContracts.length + 1)));
         marketContracts.push({ id, crop, quantity, rewardItem, goldReward });
@@ -341,9 +336,7 @@ export function deserializeState(raw: string): GameState | null {
         }));
     }
 
-    if (restored.defeatedBosses.includes('golden_crow')) {
-      ensureMarketContracts(restored);
-    }
+    if (isMarketUnlocked(restored)) ensureMarketContracts(restored);
 
     return restored;
   } catch {

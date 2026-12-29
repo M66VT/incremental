@@ -96,6 +96,7 @@ const BOSS_SKIES: Partial<Record<BossId, SkyColors>> = {
   orchard_boar: ['#5e3c6b', '#c96f53', '#ffd485'],
   copper_fox: ['#2e6b5e', '#7cb88c', '#f7d894'],
   golden_crow: ['#2a2a54', '#6e4e7d', '#f5be67'],
+  merchant_badger: ['#3d4f8a', '#c98a6a', '#ffdf9a'],
   pond_toad: ['#1f5673', '#5ba8a0', '#d8f0c0'],
   bramble_hedgehog: ['#4a2f63', '#a3628f', '#f7c9a0'],
 };

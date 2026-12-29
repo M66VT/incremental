@@ -31,6 +31,7 @@ Les Boss s’enchaînent dans l’ordre, **sans condition de vague**. Seuls les 
 | 5. Rat-Roi du Grenier | 197,3 | Moulin |
 | 6. Hérisson des Ronces | 355 | Prestige, Palier 2 |
 | 7. Crapaud de Rosée | 639 | Ruche : Abeille Arroseuse |
+| 8. Blaireau Colporteur | 1 150 | Marché, et avec lui l’Or |
 
 DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après un Prestige ; le réaffronter ne rapporte rien.
 
@@ -42,7 +43,7 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 | Pomme-Braise | Champ, dès la V.8 | Établi (niveaux 20 à 45) ; pèse ×5 dans le volume d’Ambre | Perdue |
 | Baie de Rosée | Champ, dès la V.18 | Vente au Marché (Q-21) ; pèse ×25 dans le volume d’Ambre | Perdue |
 | Farine, Pain, Compote, Tarte | Moulin | Améliorations du Moulin | Perdus |
-| Or | Marché (verrouillé) | Abeille (Ruche), deux améliorations d’Établi (verrouillées) | Perdu |
+| Or | Marché, dès le Boss 8 | Abeilles (Ruche), Lame Dorée et Récolte du Verger (Établi) | Perdu |
 | Ambre | Prestige | Améliorations de Prestige | Conservé |
 | Perles de Rosée | Fiole, 1 toutes les 2 min | Boutique | Conservées |
 
@@ -86,18 +87,20 @@ En Blé :
 | Culture Géante | 10 | +10 % |
 | Chance de Papillon (Besace requise) | 10 | 0,5 % → 3 % |
 | Éclaboussure d’eau | 15 | 30 % |
-| Lame Dorée, Récolte du Verger | 15 et 20 | Codées, cachées jusqu’au Marché |
+| Lame Dorée (Marché requis, Blé et Or) | 15 | +200 % de dégâts |
 
 En Pommes, visibles dès la première Pomme récoltée :
 
 | Amélioration | Niveau de cycle | Effet maximal |
 |---|---|---|
+| Récolte du Verger (Marché requis, Pommes et Or) | 20 | +150 % de récolte |
 | Gain d’XP | 20 | +100 %, multiplié par le bonus de Prestige |
 | Verger aux Papillons (Besace requise) | 25 | +2 % de chance de Papillon |
 | Fil tranchant (Coup Critique du Moulin requis) | 30 | +10 % de chance, +50 % de dégâts critiques |
 | Acharnement | 35 | +1 % de dégâts par coup déjà porté à la même cible, jusqu’à +15 %. Boss compris, Abeille exclue |
 | Taille large | 40 | 10 % de chance de toucher aussi une culture mûre voisine. Abeille exclue |
 | Élan (Combo requis) | 45 | Fenêtre de Combo de 2,4 à 3,6 s |
+| Sens du commerce (Marché requis) | 50 | +50 % d’Or à la vente directe |
 | Terre humide (Abeille Arroseuse requise) | 55 | Sol mouillé de 5,5 à 11 s |
 
 ### Prestige (permanent, en Ambre)
@@ -128,7 +131,7 @@ Les bonus de dégâts et d’arrosage de l’Établi, du Prestige et de la Bouti
 ### Ruche
 - **Abeille Faucheuse** : fauche seule, n’arrose jamais. Au départ : 50 % des dégâts de la Faux, un coup toutes les 2,4 s. Elle profite des critiques.
 - **Abeille Arroseuse** (Boss 7) : arrose seule la case la plus sèche. Au départ : 40 % de l’arrosage du joueur, toutes les 3 s. Elle mouille le sol et profite de l’Éclaboussure. Le Nectar Royal l’accélère aussi.
-- **Améliorations** (permanentes, en Or, verrouillées jusqu’au Marché), 19 niveaux chacune :
+- **Améliorations** (permanentes, en Or, dès l’ouverture du Marché), 19 niveaux chacune :
 
 | Amélioration | Effet maximal | Prix en Or |
 |---|---|---|
@@ -168,8 +171,8 @@ Améliorations permanentes :
 - **Sans elle**, les cultures en place mûrissent sans être fauchées ; Moulin et Rosée avancent.
 - Les objets actifs se consomment et agissent jusqu’à leur fin, comme en direct.
 
-### Marché (codé, verrouillé)
-Vente directe contre Or (Blé 1, Pomme 4, Baie 16), et 2 contrats donnant 50 % de la valeur en Or et 1 objet. Reporté à la Zone 2.
+### Marché
+Vente directe contre Or (Blé 1, Pomme 4, Baie 16), et 2 contrats donnant 50 % de la valeur en Or et 1 objet. Ouvert par le Boss 8.
 
 ## 4. Principes à respecter
 
@@ -228,7 +231,7 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-42 | Moulin : Provisions, hors ligne de 8 à 12 h | Récompenser les longues absences | Le plafond hors ligne est une stat, plus une constante |
 | D-44 | Moulin : l’Abeille touche parfois une case voisine, **25 %** au plus | Agrandir sa portée plutôt que ses dégâts | Plafond volontairement bas au début, à relever plus tard |
 | D-45 | Moulin : Banquet, jusqu’à +20 % d’Ambre | L’effet le plus fort pour le prix le plus cher | S’applique au total, vague et récoltes |
-| D-47 | L’Abeille progresse par des **améliorations permanentes en Or**, après le Marché. Son XP est bloquée. Prix **à recaler** quand la Zone 2 existera | Par XP, elle finissait en une seule absence de 2 à 4 h et le hors ligne donnait jusqu’à 85 % des Pommes. L’Or crée un choix : garder ou vendre ses récoltes | Moulin, hors ligne, usage de l’Or |
+| D-47 | L’Abeille progresse par des **améliorations permanentes en Or**, après le Marché. Son XP est bloquée. Prix **à recaler** après des parties réelles | Par XP, elle finissait en une seule absence de 2 à 4 h et le hors ligne donnait jusqu’à 85 % des Pommes. L’Or crée un choix : garder ou vendre ses récoltes | Moulin, hors ligne, usage de l’Or |
 | D-48 | Sauvegardes d’avant la version 217 **remises à zéro** | Jeu en développement, accord de l’utilisateur | Une copie de secours reste téléchargeable |
 | D-49 | Les **Boss 1 à 5 sont des tutoriels** : ils peuvent tomber en 1 ou 2 jours | Le joueur apprend qu’un Boss battu ouvre des mécaniques | Le premier vrai mur est la Zone 2 (D-30) |
 | D-50 | À terme, le **hors ligne fera environ 80 % du jeu**. La bascule commence avec les vagues 11 à 20 | Choix assumé : une part hors ligne élevée n’est pas un défaut d’équilibrage | Nuance le principe « actif et passif se complètent » (§4) |
@@ -239,6 +242,8 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-54 | Le **Palier 2 donne 4 cases**, de 5 à 9 (D-23). Nombre et prix **à éprouver** | Former un carré 3×3 net | 16 cases restent pour les paliers suivants |
 | D-22 | L’**Abeille Arroseuse** (Boss 7) arrose seule, **toujours moins bien que le joueur** : 78 % au plus. Elle progresse en Or comme la Faucheuse. Valeurs et prix **à éprouver** | L’arrosage au pouce doit rester meilleur ; ses améliorations absorbent l’Or en trop (D-51) | D’autres améliorations d’abeille viendront |
 | D-46 | **Terre humide**, Établi niveau **55** : le sol reste mouillé jusqu’à 2× plus longtemps | Sort avec l’Abeille Arroseuse | Le niveau 50 est réservé à l’Or (D-52) |
+| D-35 | **Lame Dorée** et **Récolte du Verger** s’ouvrent avec le Marché et gardent leur coût en Or | L’Or n’entre en jeu qu’avec le Marché (Boss 8) | Fortes dépenses d’Or à chaque cycle |
+| D-52 | **Sens du commerce**, Établi niveau **50**, payé en Pommes : jusqu’à +50 % d’Or à la vente directe, pas sur les Contrats. Valeurs **à éprouver** | Investir avant de mieux vendre, et absorber les Pommes en trop | Fait remonter l’Or : à suivre avec D-51 |
 | D-53 | Le haut du champ n’affiche que les **cultures de la vague en cours**. Les menus montrent tout | Six ressources ne tiennent pas sur un petit écran (D-10) | Jamais plus de deux cultures par vague |
 
 ### À coder
@@ -248,10 +253,8 @@ Décidées le 2026-12-28.
 | N° | Décision | Conséquence pour la suite |
 |---|---|---|
 | D-23 | Les **cases 10 à 25** viennent des prochains paliers de Prestige | Chaque palier prévoit des cases |
-| D-30 | La Zone 2 est le **premier mur** : **7 Boss**, du 6 au 12. Boss 6 = Palier 2, Boss 7 = Abeille Arroseuse, Boss 8 = Marché, **Boss 12 = abeille du passé** (D-34) | Boss 9 à 11 à définir (Q-10) |
-| D-35 | **Récolte du Verger** attend le Marché et garde son coût en Or | L’Or n’entre en jeu qu’avec le Marché (Boss 8) |
+| D-30 | La Zone 2 est le **premier mur** : **7 Boss**, du 6 au 12. Les Boss 6, 7 et 8 sont en place ; **Boss 12 = abeille du passé** (D-34) | Boss 9 à 11 à définir (Q-10) |
 | D-34 | **Boss 12**, dernier de la Zone 2 : une **abeille qui récolte dans le passé**. Elle travaille sur le champ actuel, mais rapporte les ressources des paliers inférieurs | Trois cultures (Blé, Pomme, Baie) justifient alors le mécanisme ; le Blé reste à aller chercher en Zone 1 jusque-là |
-| D-52 | Établi : une amélioration qui augmente l’**Or gagné à la vente**. Visible après le Marché, au prochain niveau libre (50, D-36) | Niveaux et prix à calibrer avec le Marché. Payée en Pommes, elle absorbe aussi le surplus |
 | D-43 | Les **objets restent précieux et limités**, jusqu’au moment où ils deviendront un levier pour franchir un mur | Ne pas multiplier leurs sources avant ce moment |
 
 ### Cap à long terme

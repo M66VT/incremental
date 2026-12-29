@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { BEE_UPGRADE_ORDER, BEE_UPGRADES, BOSS_ORDER } from './config';
 import { deserializeState, serializeState } from './save';
 import {
@@ -19,15 +19,7 @@ import {
   performPrestige,
 } from './simulation';
 import { pickWatererTarget } from './simulation/tick';
-import * as unlocks from './simulation/unlocks';
 import type { FieldEvent, GameState } from './types';
-
-// The Market opens in Zone 2: these tests open it by hand
-let marketOpen = true;
-vi.mock('./simulation/unlocks', async (load) => ({
-  ...(await load<typeof unlocks>()),
-  isMarketUnlocked: () => marketOpen,
-}));
 
 function hiveState(gold: number): GameState {
   const state = createInitialState(() => 0.5);
@@ -51,10 +43,10 @@ describe('Reaper Bee upgrades', () => {
 
   it('stay closed until the Market opens', () => {
     const state = hiveState(1_000_000);
-    marketOpen = false;
+    state.defeatedBosses = BOSS_ORDER.filter((id) => id !== 'merchant_badger');
     expect(hasAnyHiveAction(state)).toBe(false);
     expect(buyBeeUpgradeBulk(state, 'bee_damage', 'max')).toBe(0);
-    marketOpen = true;
+    recordBossVictory(state, 'merchant_badger');
     expect(hasAnyHiveAction(state)).toBe(true);
   });
 

@@ -30,7 +30,7 @@ export function BossTabs({ bossIds, selectedId, state, onSelect }: BossTabsProps
             aria-label={cfg.name}
             aria-pressed={active}
             className={`ui-btn relative min-w-0 h-7 px-1.5 text-[10px] flex items-center justify-center gap-1 ${
-              active ? 'ui-btn-amber flex-[3.2]' : 'ui-btn-wood opacity-85 flex-1'
+              active ? 'ui-btn-amber flex-[4.4]' : 'ui-btn-wood opacity-85 flex-1'
             }`}
           >
             <img

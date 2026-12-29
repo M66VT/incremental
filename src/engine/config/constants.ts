@@ -22,6 +22,7 @@ export const WATERER_BASE_INTERVAL_SECONDS = 3;
 export const WATERER_BASE_POWER_PCT = 40; // Of the player's watering: the thumb always stays better
 export const WATERER_POWER_STEP_PCT = 2;
 export const MARKET_CONTRACT_SLOTS = 2;
+export const SALE_GOLD_STEP_PCT = 5; // On direct sales, not on contracts
 export const MARKET_CONTRACT_GOLD_RATIO = 0.5;
 export const ITEM_MAX_STACKED_DURATION_SECONDS = 600; // Cap stacked duration at 10 minutes
 export const PEARL_INTERVAL_SECONDS = 120; // 1 Perle de Rosée every 2 minutes

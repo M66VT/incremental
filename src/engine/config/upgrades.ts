@@ -10,7 +10,7 @@ export interface UpgradeConfig {
   requiresCrit?: boolean; // Hidden until the Mill unlocks Critical Hits
   requiresCombo?: boolean; // Hidden until Prestige unlocks the harvest Combo
   requiresWaterer?: boolean; // Hidden until the Waterer Bee joins the Hive (Dew Toad)
-  requiresMarket?: boolean; // Post-Market Bench upgrades require Boss #3 (Market) + Crop & Gold
+  requiresMarket?: boolean; // Hidden until the Market opens (Merchant Badger)
   maxLevel: number;
   costs: UpgradeCost[];
 }
@@ -53,7 +53,8 @@ function dualCosts(
  * - 5 core Wheat upgrades unlocked at Run Levels 1, 1, 5, 10, 15
  * - Butterfly chance at Run Level 10, once the Satchel is open
  * - 6 Apple upgrades at Run Levels 20 to 45, to push through the wall at the end of a run
- * - 2 post-Market dual-cost upgrades (Crop + Gold) unlocked after Boss #3 (Marché) at Niv. 20 & 25
+ * - 2 dual-cost upgrades (Crop + Gold) at Run Levels 15 and 20, once the Market is open
+ * - Later Apple upgrades at Run Levels 50 and 55
  */
 export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   scythe_damage: {
@@ -166,10 +167,18 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     maxLevel: 10, // +5% / lvl -> +50% (2.4s -> 3.6s)
     costs: cropCosts('apple', 10, 100, 1.4),
   },
+  sale_gold: {
+    id: 'sale_gold',
+    name: 'Sens du commerce',
+    minRunLevel: 50,
+    requiresMarket: true,
+    maxLevel: 10, // +5% / lvl -> +50% Gold on direct sales
+    costs: cropCosts('apple', 10, 200, 1.4),
+  },
   damp_soil: {
     id: 'damp_soil',
     name: 'Terre humide',
-    minRunLevel: 55, // Level 50 is kept for the Market
+    minRunLevel: 55,
     requiresWaterer: true,
     maxLevel: 10, // +10% / lvl -> soil stays damp twice as long (5.5s -> 11s)
     costs: cropCosts('apple', 10, 150, 1.45),
@@ -191,6 +200,7 @@ export const UPGRADE_ORDER: readonly UpgradeId[] = [
   'relentless',
   'wide_cut',
   'combo_window',
+  'sale_gold',
   'damp_soil',
 ];
 

@@ -26,6 +26,7 @@ import {
   drawBossIcon,
   drawBrambleHedgehogIcon,
   drawPondToadIcon,
+  drawMerchantBadgerIcon,
   drawCopperFoxIcon,
   drawGoldenCrowIcon,
   drawGranaryRatKingIcon,
@@ -86,6 +87,7 @@ import {
   drawWaterSplashIcon,
   drawComboWindowIcon,
   drawDampSoilIcon,
+  drawSaleGoldIcon,
   drawRelentlessIcon,
   drawWideCutIcon,
 } from './icons/upgrades';
@@ -117,6 +119,7 @@ const UPGRADE_DRAWERS: Record<UpgradeId, () => string> = {
   wide_cut: drawWideCutIcon,
   combo_window: drawComboWindowIcon,
   damp_soil: drawDampSoilIcon,
+  sale_gold: drawSaleGoldIcon,
 };
 
 const PRESTIGE_UPGRADE_DRAWERS: Record<PrestigeUpgradeId, () => string> = {
@@ -158,6 +161,7 @@ const BOSS_ICON_DRAWERS: Record<BossId, () => string> = {
   granary_rat_king: drawGranaryRatKingIcon,
   bramble_hedgehog: drawBrambleHedgehogIcon,
   pond_toad: drawPondToadIcon,
+  merchant_badger: drawMerchantBadgerIcon,
 };
 
 const MILL_GOOD_DRAWERS: Record<MillGoodId, () => string> = {

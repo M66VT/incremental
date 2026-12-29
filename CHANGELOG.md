@@ -9,12 +9,14 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 ## [Unreleased]
 
 ### Ajouté
+- **Boss 8, le Blaireau Colporteur**, ouvre le **Marché** : vends tes récoltes contre de l’Or, remplis des Contrats, améliore tes Abeilles.
+- **Établi** : **Lame Dorée** et **Récolte du Verger** (en Or) s’ouvrent avec le Marché, ainsi que **Sens du commerce** (Niv. 50, jusqu’à +50 % d’Or à la vente).
 - **Boss 7, le Crapaud de Rosée**, amène l’**Abeille Arroseuse** : elle arrose seule la case la plus sèche, en jeu comme hors ligne. Elle s’améliore à la Ruche, en Or.
 - **Terre humide** (Établi, Niv. 55) : le sol reste mouillé jusqu’à deux fois plus longtemps.
 - **Boss 6, le Hérisson des Ronces**, ouvre le **Palier 2 du Prestige** : quatre cases de plus (carré 3×3), une Faux jusqu’à 50 % plus large, plus d’Éclaboussure et de Papillons.
 - **Zone 2, vagues 11 à 20** : le Grand Verger ne donne que des Pommes, puis la **Baie de Rosée** arrive aux vagues 18 à 20. C’est le premier vrai mur du jeu.
 - **Ruche en deux onglets** :
-  - **Améliorations** : Dégâts (50 → 202 % de la Faux) et Cadence (2,4 → 0,5 s) de l’Abeille Faucheuse, permanentes et payées en Or. Elles s’ouvriront avec le Marché.
+  - **Améliorations** : Dégâts (50 → 202 % de la Faux) et Cadence (2,4 → 0,5 s) de l’Abeille Faucheuse, permanentes et payées en Or. Elles s’ouvrent avec le Marché.
   - **XP** : verrouillé pour l’instant. L’Abeille ne gagne plus d’XP et garde sa force de départ.
 - **Compote et Tarte au Moulin** : deux nouveaux postes, le Chaudron (4 Pommes → 1 Compote) et le Four à Tartes (3 Compotes → 1 Tarte), visibles dès la première Pomme récoltée.
 - **Huit améliorations permanentes du Moulin**, dont quatre au prix mélangeant plusieurs produits :

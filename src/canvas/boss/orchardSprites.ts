@@ -139,3 +139,70 @@ export function drawPondToadPainter(pose: BossPose): PixelPainter {
   p.outline('#12291f');
   return p;
 }
+
+export function drawMerchantBadgerPainter(pose: BossPose): PixelPainter {
+  const p = new PixelPainter(32);
+
+  // Bulging peddler's pack with a rolled blanket on top
+  p.ellipse(8.5, 18, 6, 7, '#6e4320');
+  p.ellipse(8.2, 17.4, 4.8, 5.8, '#97602f');
+  p.rect(3, 9, 11, 3, '#b03a2e');
+  p.rect(3, 9, 11, 1, '#e06a50');
+  p.rect(5, 9, 1, 3, '#f5ebd6');
+  p.rect(10, 9, 1, 3, '#f5ebd6');
+  p.rect(6, 17, 4, 4, '#6e4320');
+  p.px(8, 18, '#ffd859');
+
+  // Stout grey body in a green waistcoat
+  p.ellipse(18, 21.5, 7.8, 6.6, '#55565f');
+  p.ellipse(17.8, 20.6, 6.6, 5.4, '#7b7d88');
+  p.ellipse(18.5, 22, 5, 4.8, '#2f6b45');
+  p.ellipse(18.5, 21, 4, 3.6, '#46935f');
+  p.rect(18, 18, 2, 7, '#e8e2d0');
+  p.px(18, 20, '#ffd859');
+  p.px(18, 23, '#ffd859');
+
+  // White head with two dark bands
+  const headY = pose === 'nibble' ? 13 : 12;
+  p.ellipse(13.4, headY - 4, 2, 2, '#3a3b42');
+  p.ellipse(23.6, headY - 4, 2, 2, '#3a3b42');
+  p.px(13, headY - 4, '#f5ebd6');
+  p.px(24, headY - 4, '#f5ebd6');
+  p.ellipse(18.5, headY, 6.4, 5, '#d8d6cf');
+  p.ellipse(18.5, headY - 0.6, 5.4, 4, '#f7f4ea');
+  p.ellipse(15, headY - 0.4, 1.7, 4, '#33343b');
+  p.ellipse(22, headY - 0.4, 1.7, 4, '#33343b');
+  p.ellipse(18.5, headY + 2.6, 2.8, 1.8, '#f7f4ea');
+  p.rect(17, Math.round(headY + 2), 3, 2, '#1f1a1f');
+  p.px(17, Math.round(headY + 2), '#7b7d88');
+
+  const eyeY = Math.round(headY - 1);
+  for (const x of [14, 21]) {
+    if (pose === 'panic') {
+      p.rect(x, eyeY - 1, 3, 3, '#ffffff');
+      p.px(x + 1, eyeY, '#1f1a1f');
+    } else if (pose === 'nibble') {
+      p.rect(x, eyeY, 2, 1, '#ffd859');
+    } else {
+      p.rect(x, eyeY, 2, 2, '#ffd859');
+      p.px(x, eyeY, '#ffffff');
+    }
+  }
+  if (pose === 'panic') {
+    p.rect(26, eyeY - 1, 2, 3, '#63dcff');
+    p.px(26, eyeY - 1, '#e3fbff');
+  }
+
+  // Coin held up, bitten to check it
+  const coinY = pose === 'nibble' ? 16.5 : pose === 'panic' ? 24 : 19;
+  const coinX = pose === 'nibble' ? 21.5 : 26.5;
+  p.ellipse(coinX - 1.4, coinY + 2, 1.9, 1.6, '#55565f');
+  p.ellipse(coinX, coinY, 2.6, 2.6, '#c77f12');
+  p.ellipse(coinX - 0.2, coinY - 0.2, 1.8, 1.8, '#ffe066');
+  p.px(coinX - 1, coinY - 1, '#ffffff');
+
+  p.ellipse(14, 27.4, 2.8, 1.4, '#33343b');
+  p.ellipse(22, 27.4, 2.8, 1.4, '#33343b');
+  p.outline('#1b181f');
+  return p;
+}

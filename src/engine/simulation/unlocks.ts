@@ -9,6 +9,7 @@ export const SCREEN_UNLOCK_BOSS = {
   prestige: 'orchard_boar',
   hive: 'golden_crow',
   mill: 'granary_rat_king',
+  market: 'merchant_badger',
 } as const satisfies Partial<Record<MenuIconId, BossId>>;
 
 /** Boss still to beat before this screen opens, or `null` when no Boss blocks it. */
@@ -105,9 +106,8 @@ export function isSatchelUnlocked(state: GameState): boolean {
   return isBossDefeated(state, 'copper_fox');
 }
 
-export function isMarketUnlocked(_state: GameState): boolean {
-  // Opens with a Zone 2 Boss
-  return false;
+export function isMarketUnlocked(state: GameState): boolean {
+  return isBossDefeated(state, SCREEN_UNLOCK_BOSS.market);
 }
 
 export function isMillUnlocked(state: GameState): boolean {

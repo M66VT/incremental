@@ -8,7 +8,7 @@ Jeu incrémental de moisson **Néo-Pixel Art mobile-first** (PWA hors-ligne), d�
 - **Zone 1, 10 vagues** : du *Val Doré* (Épi de Soleil) à la *Porte du Verger* (Pomme-Braise).
 - **5 boss**, qui débloquent chacun un système : Boutique de Rosée et mode hors ligne, Prestige, Besace, Ruche, Moulin.
 - **Progression** : Établi (par run), Prestige (Ambre), Boutique (Perles de Rosée), Abeille Faucheuse et améliorations du Moulin (permanents).
-- **Marché** : codé, mais verrouillé jusqu’à la Zone 2.
+- **Marché** : ventes contre de l’Or et Contrats, dès le Boss 8.
 - **Rendu & audio 100 % procéduraux** : sprites pixel-art générés sur canvas offscreen, synthèse audio Web Audio API, vibrations mobiles (`navigator.vibrate`), et simulation hors-ligne complète.
 
 ## Stack technique

@@ -120,6 +120,21 @@ export const BOSSES: Record<BossId, BossConfig> = {
       'L’Abeille Arroseuse rejoint la Ruche — elle arrose le champ toute seule, même en ton absence !',
     fleeMessage: 'Le Crapaud de Rosée a plongé au fond de la mare !',
   },
+  merchant_badger: {
+    id: 'merchant_badger',
+    order: 8,
+    name: 'Le Blaireau Colporteur',
+    shortName: 'Blaireau',
+    subtitle: 'Racketteur du Marché',
+    maxHp: 26700,
+    regenPerSecond: 260,
+    durationSeconds: 30,
+    requiresBoss: 'pond_toad',
+    unlocksLabel: 'Débloque le Marché (Or & Contrats)',
+    victorySummary:
+      'Le Marché est ouvert — vends tes récoltes contre de l’Or et améliore tes Abeilles à la Ruche !',
+    fleeMessage: 'Le Blaireau Colporteur a remballé son étal !',
+  },
 };
 
 export const BOSS_ORDER: readonly BossId[] = [
@@ -130,4 +145,5 @@ export const BOSS_ORDER: readonly BossId[] = [
   'granary_rat_king',
   'bramble_hedgehog',
   'pond_toad',
+  'merchant_badger',
 ];

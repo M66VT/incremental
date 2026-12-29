@@ -158,3 +158,21 @@ export function drawPondToadIcon(): string {
   p.outline('#12291f');
   return p.toDataUrl();
 }
+
+export function drawMerchantBadgerIcon(): string {
+  const p = new PixelPainter(24);
+  p.ellipse(6, 7, 2.2, 2.2, '#3a3b42');
+  p.ellipse(18, 7, 2.2, 2.2, '#3a3b42');
+  p.ellipse(12, 12.5, 7, 6, '#d8d6cf');
+  p.ellipse(12, 11.8, 6, 5, '#f7f4ea');
+  p.ellipse(8, 11.5, 1.9, 4.6, '#33343b');
+  p.ellipse(16, 11.5, 1.9, 4.6, '#33343b');
+  p.rect(7, 11, 2, 2, '#ffd859');
+  p.rect(15, 11, 2, 2, '#ffd859');
+  p.rect(11, 15, 3, 2, '#1f1a1f');
+  // Gold coin
+  p.ellipse(18, 18, 2.8, 2.8, '#c77f12');
+  p.ellipse(17.8, 17.8, 1.8, 1.8, '#ffe066');
+  p.outline('#1b181f');
+  return p.toDataUrl();
+}

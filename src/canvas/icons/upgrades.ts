@@ -379,3 +379,18 @@ export function drawDampSoilIcon(): string {
   p.outline('#26130a');
   return p.toDataUrl();
 }
+
+export function drawSaleGoldIcon(): string {
+  const p = new PixelPainter(24);
+  // Rising pile of coins
+  for (const [x, y] of [[6, 17], [6, 14], [12, 15], [12, 12], [12, 9]]) {
+    p.ellipse(x, y, 3.4, 1.9, '#b8720f');
+    p.ellipse(x, y - 0.8, 3, 1.4, '#ffd859');
+    p.px(x - 1, y - 1, '#fff6c2');
+  }
+  p.rect(17, 5, 2, 6, '#5bd446');
+  p.rect(15, 7, 6, 1, '#5bd446');
+  drawAppleBadge(p);
+  p.outline('#2a170f');
+  return p.toDataUrl();
+}

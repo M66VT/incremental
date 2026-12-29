@@ -12,6 +12,7 @@ import {
   getBladeTemperBonusPct,
   getComboWindowBonusPct,
   getDampSoilBonusPct,
+  getSaleGoldBonusPct,
   getGiantChanceAtLevel,
   getOrchardHarvestBonusPct,
   getRelentlessMaxBonusAtLevel,
@@ -113,6 +114,8 @@ function getUpgradeTransition(
       return transition((level) => `${formatDecimal(getWideCutChanceAtLevel(level) * 100)}%`);
     case 'combo_window':
       return transition((level) => `+${getComboWindowBonusPct(level)}%`);
+    case 'sale_gold':
+      return transition((level) => `+${getSaleGoldBonusPct(level)}%`);
     case 'damp_soil':
       return transition((level) => `+${getDampSoilBonusPct(level)}%`);
   }

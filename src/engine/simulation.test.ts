@@ -194,6 +194,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
       'granary_rat_king',
       'bramble_hedgehog',
       'pond_toad',
+      'merchant_badger',
     ]);
     expect(BOSSES.amber_marmot.maxHp).toBe(340);
     expect(BOSSES.amber_marmot.regenPerSecond).toBeGreaterThan(0);
@@ -454,7 +455,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
   });
 
   it('enforces all Bench/Prestige caps, shared rollScytheStrike formula, and save round-trip & migration', () => {
-    expect(UPGRADE_ORDER.length).toBe(15);
+    expect(UPGRADE_ORDER.length).toBe(16);
     expect(PRESTIGE_UPGRADE_ORDER.length).toBe(10);
     expect(UPGRADES.scythe_damage.maxLevel).toBeGreaterThanOrEqual(50);
     for (const id of UPGRADE_ORDER) {
@@ -775,7 +776,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(isBeeActive(state)).toBe(true);
   });
 
-  it('unlocks Satchel on Boss #3 (Le Renard de Cuivre) with Wide Scythe range+damage buff, and Market on Boss #4 (Le Corbeau Doré)', () => {
+  it('unlocks Satchel on Boss #3 (Le Renard de Cuivre) with Wide Scythe range+damage buff, while the Market stays closed', () => {
     const state = createInitialState(() => 0.5);
     state.runLevel = 25;
     state.crops.wheat = 1000;
@@ -864,7 +865,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(getActiveBossId(state)).toBe('golden_crow');
     expect(recordBossVictory(state, 'golden_crow', [], () => 0.25)).toBe(true);
     expect(isHiveUnlocked(state)).toBe(true);
-    expect(isMarketUnlocked(state)).toBe(false); // deferred to Zone 2
+    expect(isMarketUnlocked(state)).toBe(false);
     const beeFastInterval = getBeeActionInterval(state);
     expect(beeFastInterval).toBeCloseTo(getBeeActionIntervalAtLevel(0) / 2, 2);
 

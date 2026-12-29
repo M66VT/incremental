@@ -151,6 +151,7 @@ export function createInitialState(rng: () => number = Math.random): GameState {
       wide_cut: 0,
       combo_window: 0,
       damp_soil: 0,
+      sale_gold: 0,
     },
     prestigeUpgrades: {
       extra_plot: 0,

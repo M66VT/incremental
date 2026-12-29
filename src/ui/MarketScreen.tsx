@@ -1,24 +1,28 @@
-import { getActiveItemIconUrl, getGoldIconUrl } from '../canvas/menuIcons';
+import { getActiveItemIconUrl, getGoldIconUrl, getMenuIconUrl } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
-import { ACTIVE_ITEMS, CROP_ORDER, CROPS } from '../engine/config';
-import { formatNumber } from '../engine/format';
+import { ACTIVE_ITEMS, CROP_ORDER, CROPS, MARKET_CONTRACT_GOLD_RATIO } from '../engine/config';
+import { formatDecimal, formatNumber } from '../engine/format';
 import {
+  SCREEN_UNLOCK_BOSS,
   canFulfillMarketContract,
   getCropSellPrice,
   getItemStock,
   getMarketSellValue,
+  getSaleGoldBonusPct,
   getTotalMarketSellValue,
   isCropRevealed,
   isMarketUnlocked,
 } from '../engine/simulation';
-import type { CropId, GameState } from '../engine/types';
-import { Check, Coins, Lock, Scroll } from './shared/icons';
+import type { BossId, CropId, GameState } from '../engine/types';
+import { LockedScreen } from './shared/LockedScreen';
+import { Check, Coins, Scroll } from './shared/icons';
 
 interface MarketScreenProps {
   state: GameState;
   onFulfillContract: (contractId: number) => void;
   onSellCrop: (crop: CropId, quantity: number) => void;
   onSellAll: () => void;
+  onGoToBoss: (bossId: BossId) => void;
 }
 
 export function MarketScreen({
@@ -26,32 +30,19 @@ export function MarketScreen({
   onFulfillContract,
   onSellCrop,
   onSellAll,
+  onGoToBoss,
 }: MarketScreenProps) {
   const goldIcon = getGoldIconUrl();
-  const unlocked = isMarketUnlocked(state);
 
-  if (!unlocked) {
+  if (!isMarketUnlocked(state)) {
     return (
-      <div className="space-y-3 pt-1 pb-4">
-        <div className="ui-card p-4 text-center space-y-3">
-          <div className="ui-well w-14 h-14 mx-auto flex items-center justify-center">
-            <img
-              src={goldIcon}
-              alt=""
-              aria-hidden="true"
-              className="w-9 h-9 pixelated opacity-80"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <h3 className="text-sm font-black text-[var(--ui-text-main)]">Marché</h3>
-            <div className="inline-flex items-center gap-1 text-xs font-black text-[#9c5a08]">
-              <Lock className="w-3.5 h-3.5" />
-              <span>Bientôt · Zone 2</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <LockedScreen
+        state={state}
+        title="Marché"
+        iconUrl={getMenuIconUrl('market')}
+        boss={SCREEN_UNLOCK_BOSS.market}
+        onGoToBoss={onGoToBoss}
+      />
     );
   }
 
@@ -94,7 +85,7 @@ export function MarketScreen({
             <span>Contrats</span>
           </div>
           <span className="text-[10px] font-bold text-[var(--place-ink)]">
-            50 % Or + 1 objet
+            {Math.round(MARKET_CONTRACT_GOLD_RATIO * 100)} % Or + 1 objet
           </span>
         </div>
 
@@ -206,7 +197,7 @@ export function MarketScreen({
             <Coins className="w-3.5 h-3.5" />
             <span>Vente directe</span>
           </div>
-          <span className="text-[10px] font-bold text-[var(--place-ink)]">100 % Or</span>
+          <span className="text-[10px] font-bold text-[var(--place-ink)]">{100 + getSaleGoldBonusPct(state.upgrades.sale_gold)} % Or</span>
         </div>
 
         <button
@@ -227,7 +218,7 @@ export function MarketScreen({
           {visibleCrops.map((crop) => {
             const cfg = CROPS[crop];
             const stock = state.crops[crop];
-            const unitPrice = getCropSellPrice(crop);
+            const unitPrice = getCropSellPrice(state, crop);
             const q25 = Math.max(1, Math.floor(stock * 0.25));
             const q50 = Math.max(1, Math.floor(stock * 0.5));
             const hasStock = stock > 0;
@@ -249,7 +240,7 @@ export function MarketScreen({
                         {cfg.name}
                       </div>
                       <div className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[var(--ui-text-sub)] tabular-nums">
-                        <span>1 = {formatNumber(unitPrice)}</span>
+                        <span>1 = {formatDecimal(unitPrice)}</span>
                         <img
                           src={goldIcon}
                           alt=""
@@ -265,7 +256,7 @@ export function MarketScreen({
                       {formatNumber(stock)}
                     </div>
                     <div className="text-[10px] font-bold text-[#8a5209]">
-                      = {formatNumber(getMarketSellValue(crop, stock))} Or
+                      = {formatNumber(getMarketSellValue(state, crop, stock))} Or
                     </div>
                   </div>
                 </div>
@@ -282,7 +273,7 @@ export function MarketScreen({
                     <span>25 %</span>
                     {hasStock && (
                       <span className="text-[9px] text-[#ffe680] tabular-nums">
-                        +{formatNumber(getMarketSellValue(crop, q25))}
+                        +{formatNumber(getMarketSellValue(state, crop, q25))}
                       </span>
                     )}
                   </button>
@@ -298,7 +289,7 @@ export function MarketScreen({
                     <span>50 %</span>
                     {hasStock && (
                       <span className="text-[9px] text-[#ffe680] tabular-nums">
-                        +{formatNumber(getMarketSellValue(crop, q50))}
+                        +{formatNumber(getMarketSellValue(state, crop, q50))}
                       </span>
                     )}
                   </button>
@@ -314,7 +305,7 @@ export function MarketScreen({
                     <span>Tout</span>
                     {hasStock && (
                       <span className="text-[9px] tabular-nums">
-                        +{formatNumber(getMarketSellValue(crop, stock))}
+                        +{formatNumber(getMarketSellValue(state, crop, stock))}
                       </span>
                     )}
                   </button>

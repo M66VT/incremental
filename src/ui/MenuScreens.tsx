@@ -90,6 +90,7 @@ export function MenuScreens({
         onFulfillContract={actions.fulfillContract}
         onSellCrop={actions.sellCrop}
         onSellAll={actions.sellAllCrops}
+        onGoToBoss={onGoToBoss}
       />
     );
   }

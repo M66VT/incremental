@@ -56,6 +56,8 @@ import {
   isBenchUpgradeRevealed,
   isHiveUnlocked,
   isItemActive,
+  isMarketUnlocked,
+  getSaleGoldBonusPct,
   isMillUnlocked,
   isOfflineModeUnlocked,
   isPrestigeUpgradeUnlocked,
@@ -404,6 +406,17 @@ export function getRecordStats(state: GameState): StatEntry[] {
       value: formatNumber(state.totalReaped),
       help: 'Depuis le début de la partie, Abeille comprise.',
     },
+    ...(isMarketUnlocked(state)
+      ? [
+          {
+            label: 'Bonus de vente',
+            value: `+${getSaleGoldBonusPct(state.upgrades.sale_gold)} %`,
+            help: 'Or gagné en plus à chaque vente directe au Marché. Les Contrats n’en profitent pas.',
+            sources: [{ label: UPGRADES.sale_gold.name, value: 'Établi' }],
+            max: `+${getSaleGoldBonusPct(UPGRADES.sale_gold.maxLevel)} %`,
+          },
+        ]
+      : []),
     ...getVisibleCrops(state).map((crop) => ({
       label: `Récolte totale : ${CROPS[crop].shortName}`,
       value: formatNumber(state.totalCrops[crop]),

@@ -1,28 +1,40 @@
-/** Crop selling and village contracts (locked until Zone 2). */
+/** Crop selling and village contracts. */
 import {
   ACTIVE_ITEM_ORDER,
   CROP_ORDER,
   CROPS,
   MARKET_CONTRACT_GOLD_RATIO,
   MARKET_CONTRACT_SLOTS,
+  SALE_GOLD_STEP_PCT,
 } from '../config';
 import type { ActiveItemId, CropId, FieldEvent, GameState, MarketContract } from '../types';
 import { getItemStock } from './items';
 import { isCropRevealed, isMarketUnlocked } from './unlocks';
 
-export function getCropSellPrice(crop: CropId): number {
-  return CROPS[crop].sellPrice;
+export function getSaleGoldBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * SALE_GOLD_STEP_PCT;
 }
 
-export function getMarketSellValue(crop: CropId, quantity: number): number {
+/** Gold for one unit in a direct sale, Bench bonus included. */
+export function getCropSellPrice(state: GameState, crop: CropId): number {
+  return CROPS[crop].sellPrice * (1 + getSaleGoldBonusPct(state.upgrades.sale_gold) / 100);
+}
+
+export function getMarketSellValue(state: GameState, crop: CropId, quantity: number): number {
   const qty = Math.max(0, Math.floor(quantity));
-  return qty * getCropSellPrice(crop);
+  // The tiny margin keeps float rounding from eating one Gold
+  return Math.floor(qty * getCropSellPrice(state, crop) + 1e-6);
+}
+
+/** Contracts pay a fixed part of the base price: their real reward is the item. */
+export function getContractGoldReward(crop: CropId, quantity: number): number {
+  return Math.max(1, Math.round(quantity * CROPS[crop].sellPrice * MARKET_CONTRACT_GOLD_RATIO));
 }
 
 export function getTotalMarketSellValue(state: GameState): number {
   let total = 0;
   for (const crop of CROP_ORDER) {
-    total += getMarketSellValue(crop, state.crops[crop]);
+    total += getMarketSellValue(state, crop, state.crops[crop]);
   }
   return total;
 }
@@ -46,10 +58,7 @@ function generateMarketContract(
     ? ACTIVE_ITEM_ORDER.filter((id) => id !== excludeItem)
     : ACTIVE_ITEM_ORDER;
   const rewardItem = pool[Math.floor(rng() * pool.length)] ?? ACTIVE_ITEM_ORDER[0];
-  const goldReward = Math.max(
-    1,
-    Math.round(getMarketSellValue(crop, quantity) * MARKET_CONTRACT_GOLD_RATIO),
-  );
+  const goldReward = getContractGoldReward(crop, quantity);
 
   const id = state.nextContractId;
   state.nextContractId += 1;
@@ -129,7 +138,7 @@ export function sellCrop(
   const sold = Math.min(available, Math.max(0, Math.floor(quantity)));
   if (sold <= 0) return 0;
 
-  const goldEarned = getMarketSellValue(crop, sold);
+  const goldEarned = getMarketSellValue(state, crop, sold);
   state.crops[crop] -= sold;
   state.gold += goldEarned;
   state.totalGold += goldEarned;

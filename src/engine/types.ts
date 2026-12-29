@@ -17,7 +17,8 @@ export type UpgradeId =
   | 'relentless'
   | 'wide_cut'
   | 'combo_window'
-  | 'damp_soil';
+  | 'damp_soil'
+  | 'sale_gold';
 
 export type PrestigeUpgradeId =
   | 'extra_plot'
@@ -75,7 +76,8 @@ export type BossId =
   | 'golden_crow'
   | 'granary_rat_king'
   | 'bramble_hedgehog'
-  | 'pond_toad';
+  | 'pond_toad'
+  | 'merchant_badger';
 
 export type ActiveItemId = 'wide_scythe' | 'sun_hourglass' | 'giant_dew' | 'royal_nectar';
 

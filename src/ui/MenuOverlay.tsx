@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { getBossIconUrl, getMenuIconUrl } from '../canvas/menuIcons';
 import { BOSSES } from '../engine/config';
-import { getScreenLockBoss, isMarketUnlocked } from '../engine/simulation';
+import { getScreenLockBoss } from '../engine/simulation';
 import type { GameState, MenuIconId, MenuScreenId } from '../engine/types';
 import type { Popped } from './hooks/usePopped';
 import { WalletPills } from './shared/WalletPills';
@@ -166,17 +166,15 @@ export function MenuOverlay({
                   </h3>
                 )}
                 <div className="grid grid-cols-4 gap-x-2.5 gap-y-3.5">
-                  {section.screens
-                    .filter((id) => id !== 'market' || isMarketUnlocked(state))
-                    .map((id) => (
-                      <HubTile
-                        key={id}
-                        id={id}
-                        state={state}
-                        hasBadge={Boolean(badges[id])}
-                        onOpen={() => onNavigate(id)}
-                      />
-                    ))}
+                  {section.screens.map((id) => (
+                    <HubTile
+                      key={id}
+                      id={id}
+                      state={state}
+                      hasBadge={Boolean(badges[id])}
+                      onOpen={() => onNavigate(id)}
+                    />
+                  ))}
                 </div>
               </div>
             ))}

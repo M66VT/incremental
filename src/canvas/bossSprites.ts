@@ -1,5 +1,10 @@
 import type { BossId } from '../engine/types';
-import { drawBrambleHedgehogPainter, drawPondToadPainter, type BossPose } from './boss/orchardSprites';
+import {
+  drawBrambleHedgehogPainter,
+  drawMerchantBadgerPainter,
+  drawPondToadPainter,
+  type BossPose,
+} from './boss/orchardSprites';
 import { PixelPainter } from './pixelPainter';
 
 export type { BossPose };
@@ -418,6 +423,7 @@ const BOSS_PAINTERS: Record<BossId, (pose: BossPose) => PixelPainter> = {
   granary_rat_king: drawGranaryRatKingPainter,
   bramble_hedgehog: drawBrambleHedgehogPainter,
   pond_toad: drawPondToadPainter,
+  merchant_badger: drawMerchantBadgerPainter,
 };
 
 const canvasCache = new Map<string, HTMLCanvasElement>();

@@ -9,18 +9,18 @@ import {
 import { BEE_ORDER, BEE_UPGRADE_ORDER, BEE_UPGRADES, BEES, BOSSES } from '../engine/config';
 import { formatDecimal } from '../engine/format';
 import {
+  SCREEN_UNLOCK_BOSS,
   areBeeUpgradesUnlocked,
-  getActiveBossId,
   getBeeActionIntervalAtLevel,
   getBeeBulkQuote,
   getBeeDamagePctAtLevel,
   getWatererPowerPctAtLevel,
-  isBossUnlocked,
   isHiveUnlocked,
 } from '../engine/simulation';
 import type { BeeId, BeeUpgradeId, BossId, BuyMode, GameState } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
 import { getPopSeq, type Popped } from './hooks/usePopped';
+import { LockedScreen } from './shared/LockedScreen';
 import { PlaceScene } from './shared/PlaceScene';
 import { RunStatusLabel, RunToggleButton } from './shared/RunControl';
 import { UpgradeRow } from './shared/UpgradeRow';
@@ -64,10 +64,11 @@ const BEE_CARD_STATS: Record<
   waterer: { power: 'waterer_power', speed: 'waterer_speed', Icon: Droplet, label: 'Arrosage' },
 };
 
-function LockedPlaque({ label }: { label: string }) {
+function LockedPlaque({ label, iconUrl }: { label: string; iconUrl?: string }) {
   return (
     <div className="ui-row-locked px-3 py-2 text-[11px] font-black flex items-center gap-1.5">
       <Lock className="w-3.5 h-3.5" aria-label="Verrouillé" />
+      {iconUrl && <img src={iconUrl} alt="" aria-hidden="true" className="w-4 h-4 pixelated" />}
       <span>{label}</span>
     </div>
   );
@@ -83,43 +84,16 @@ export function HiveScreen({
   onGoToBoss,
 }: HiveScreenProps) {
   const [tab, setTab] = useState<HiveTabId>('upgrades');
-  const unlocked = isHiveUnlocked(state);
-  const hiveIcon = getMenuIconUrl('hive');
 
-  if (!unlocked) {
-    const crowUnlocked = isBossUnlocked(state, 'golden_crow');
-    const nextBoss = crowUnlocked ? 'golden_crow' : getActiveBossId(state);
-
+  if (!isHiveUnlocked(state)) {
     return (
-      <div className="space-y-3 pt-1 pb-4">
-        <div className="ui-card p-4 text-center space-y-3">
-          <div className="ui-well w-14 h-14 mx-auto flex items-center justify-center">
-            <img
-              src={hiveIcon}
-              alt=""
-              aria-hidden="true"
-              className="w-9 h-9 pixelated opacity-80"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <h3 className="text-sm font-black text-[var(--ui-text-main)]">Ruche</h3>
-            <div className="inline-flex items-center gap-1 text-xs font-black text-[#9c5a08]">
-              <Lock className="w-3.5 h-3.5" />
-              <span>Boss #4 · Corbeau Doré</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onGoToBoss(nextBoss)}
-            className="ui-btn ui-btn-danger w-full min-h-[42px] text-xs flex items-center justify-center gap-1.5"
-          >
-            <Swords className="w-4 h-4" />
-            <span>Affronter</span>
-          </button>
-        </div>
-      </div>
+      <LockedScreen
+        state={state}
+        title="Ruche"
+        iconUrl={getMenuIconUrl('hive')}
+        boss={SCREEN_UNLOCK_BOSS.hive}
+        onGoToBoss={onGoToBoss}
+      />
     );
   }
 
@@ -239,7 +213,12 @@ export function HiveScreen({
       </div>
 
       {tab === 'xp' && <LockedPlaque label="Bientôt" />}
-      {tab === 'upgrades' && !upgradesOpen && <LockedPlaque label="Marché · Zone 2" />}
+      {tab === 'upgrades' && !upgradesOpen && (
+        <LockedPlaque
+          label={`Marché · ${BOSSES[SCREEN_UNLOCK_BOSS.market].shortName}`}
+          iconUrl={getBossIconUrl(SCREEN_UNLOCK_BOSS.market)}
+        />
+      )}
       {tab === 'upgrades' && upgradesOpen && (
         <>
           <div className="ui-toolbar flex items-center justify-end">
