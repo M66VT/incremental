@@ -24,6 +24,7 @@ import {
 } from './icons/mill';
 import {
   drawBossIcon,
+  drawBrambleHedgehogIcon,
   drawCopperFoxIcon,
   drawGoldenCrowIcon,
   drawGranaryRatKingIcon,
@@ -68,6 +69,7 @@ import {
   drawHarvestYieldIcon,
   drawOrchardHarvestIcon,
   drawPrestigeComboIcon,
+  drawPrestigeSweepIcon,
   drawPrestigeDamageIcon,
   drawPrestigeWaterIcon,
   drawPrestigeXpIcon,
@@ -121,6 +123,8 @@ const PRESTIGE_UPGRADE_DRAWERS: Record<PrestigeUpgradeId, () => string> = {
   prestige_giant: drawGiantCropIcon,
   prestige_butterfly: drawButterflyIcon,
   prestige_splash: drawWaterSplashIcon,
+  extra_plot_2: drawExtraPlotIcon,
+  prestige_sweep: drawPrestigeSweepIcon,
 };
 
 const SHOP_UPGRADE_DRAWERS: Record<ShopUpgradeId, () => string> = {
@@ -145,6 +149,7 @@ const BOSS_ICON_DRAWERS: Record<BossId, () => string> = {
   copper_fox: drawCopperFoxIcon,
   golden_crow: drawGoldenCrowIcon,
   granary_rat_king: drawGranaryRatKingIcon,
+  bramble_hedgehog: drawBrambleHedgehogIcon,
 };
 
 const MILL_GOOD_DRAWERS: Record<MillGoodId, () => string> = {

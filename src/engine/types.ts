@@ -26,7 +26,9 @@ export type PrestigeUpgradeId =
   | 'prestige_xp'
   | 'prestige_giant'
   | 'prestige_butterfly'
-  | 'prestige_splash';
+  | 'prestige_splash'
+  | 'extra_plot_2'
+  | 'prestige_sweep';
 
 export type ShopUpgradeId = 'shop_damage' | 'shop_water' | 'shop_capacity';
 
@@ -70,7 +72,8 @@ export type BossId =
   | 'orchard_boar'
   | 'copper_fox'
   | 'golden_crow'
-  | 'granary_rat_king';
+  | 'granary_rat_king'
+  | 'bramble_hedgehog';
 
 export type ActiveItemId = 'wide_scythe' | 'sun_hourglass' | 'giant_dew' | 'royal_nectar';
 

@@ -90,6 +90,15 @@ function drawPixelTree(
   }
 }
 
+type SkyColors = readonly [top: string, middle: string, bottom: string];
+const DEFAULT_SKY: SkyColors = ['#4f92c9', '#a8d6c2', '#fae3ae'];
+const BOSS_SKIES: Partial<Record<BossId, SkyColors>> = {
+  orchard_boar: ['#5e3c6b', '#c96f53', '#ffd485'],
+  copper_fox: ['#2e6b5e', '#7cb88c', '#f7d894'],
+  golden_crow: ['#2a2a54', '#6e4e7d', '#f5be67'],
+  bramble_hedgehog: ['#4a2f63', '#a3628f', '#f7c9a0'],
+};
+
 interface BossSceneryView {
   width: number;
   height: number;
@@ -105,25 +114,12 @@ export function drawBossScenery(ctx: CanvasRenderingContext2D, view: BossScenery
   const { width, height, elapsed, bossCx, bossCy, bossSize, bossId, reduced } = view;
   const horizonY = Math.floor(height * 0.36);
 
-  // 1. Warm Golden-Hour Sky (autumn sunset for Boar, twilight gold-indigo for Golden Crow!)
+  // 1. Sky, with its own mood for some bosses
   const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 12);
-  if (bossId === 'golden_crow') {
-    skyGrad.addColorStop(0, '#2a2a54');
-    skyGrad.addColorStop(0.55, '#6e4e7d');
-    skyGrad.addColorStop(1, '#f5be67');
-  } else if (bossId === 'copper_fox') {
-    skyGrad.addColorStop(0, '#2e6b5e');
-    skyGrad.addColorStop(0.55, '#7cb88c');
-    skyGrad.addColorStop(1, '#f7d894');
-  } else if (bossId === 'orchard_boar') {
-    skyGrad.addColorStop(0, '#5e3c6b');
-    skyGrad.addColorStop(0.55, '#c96f53');
-    skyGrad.addColorStop(1, '#ffd485');
-  } else {
-    skyGrad.addColorStop(0, '#4f92c9');
-    skyGrad.addColorStop(0.58, '#a8d6c2');
-    skyGrad.addColorStop(1, '#fae3ae');
-  }
+  const [top, middle, bottom] = BOSS_SKIES[bossId] ?? DEFAULT_SKY;
+  skyGrad.addColorStop(0, top);
+  skyGrad.addColorStop(0.56, middle);
+  skyGrad.addColorStop(1, bottom);
   ctx.fillStyle = skyGrad;
   ctx.fillRect(-12, -12, width + 24, horizonY + 24);
 

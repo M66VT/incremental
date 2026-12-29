@@ -158,6 +158,8 @@ export function createInitialState(rng: () => number = Math.random): GameState {
       prestige_giant: 0,
       prestige_butterfly: 0,
       prestige_splash: 0,
+      extra_plot_2: 0,
+      prestige_sweep: 0,
     },
     shopUpgrades: {
       shop_damage: 0,

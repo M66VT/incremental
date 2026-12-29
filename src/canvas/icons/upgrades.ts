@@ -346,3 +346,19 @@ export function drawShopStallIcon(): string {
   p.outline('#1c1109');
   return p.toDataUrl();
 }
+
+export function drawPrestigeSweepIcon(): string {
+  const p = new PixelPainter(24);
+  // Wide amber swing arc behind a small scythe
+  for (let i = 0; i <= 12; i++) {
+    const a = Math.PI * (1.08 + i * 0.07);
+    p.ellipse(12 + Math.cos(a) * 9, 14 + Math.sin(a) * 9, 1.3, 1.3, '#f5a623');
+    p.px(12 + Math.cos(a) * 9, 13 + Math.sin(a) * 9, '#fff3a6');
+  }
+  p.line(8, 21, 14, 11, '#8a5628');
+  p.line(9, 21, 15, 11, '#c08142');
+  p.line(14, 11, 7, 11, '#dfe8f2');
+  p.line(13, 12, 6, 13, '#9fb2c6');
+  p.outline('#2a170f');
+  return p.toDataUrl();
+}

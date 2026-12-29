@@ -13,6 +13,7 @@ import { ensureMarketContracts } from './market';
 import { getMillAmberBonusPct, stopMillStations } from './mill';
 import { rollWaveCrop, createPlotForWave, populateWavePlots } from './state';
 import {
+  getExtraPlotCount,
   getUnlockedSet,
   isPrestigeUnlocked,
   isPrestigeUpgradeUnlocked,
@@ -96,8 +97,8 @@ export function buyPrestigeUpgrade(
   state.prestigeUpgrades[id] += 1;
   events.push({ kind: 'prestige_upgrade', id, level: state.prestigeUpgrades[id] });
 
-  if (id === 'extra_plot') {
-    const nextSet = getUnlockedSet(state.prestigeUpgrades.extra_plot);
+  if (id === 'extra_plot' || id === 'extra_plot_2') {
+    const nextSet = getUnlockedSet(getExtraPlotCount(state.prestigeUpgrades));
     const newlyUnlocked: number[] = [];
     for (const plot of state.plots) {
       if (!plot.unlocked && nextSet.has(plot.index)) {

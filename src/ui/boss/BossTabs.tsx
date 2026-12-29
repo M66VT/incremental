@@ -29,8 +29,8 @@ export function BossTabs({ bossIds, selectedId, state, onSelect }: BossTabsProps
             }}
             aria-label={cfg.name}
             aria-pressed={active}
-            className={`ui-btn min-w-0 h-7 px-2 text-[10px] flex items-center justify-center gap-1 ${
-              active ? 'ui-btn-amber flex-[2.4]' : 'ui-btn-wood opacity-85 flex-1'
+            className={`ui-btn relative min-w-0 h-7 px-1.5 text-[10px] flex items-center justify-center gap-1 ${
+              active ? 'ui-btn-amber flex-[3.2]' : 'ui-btn-wood opacity-85 flex-1'
             }`}
           >
             <img
@@ -40,14 +40,12 @@ export function BossTabs({ bossIds, selectedId, state, onSelect }: BossTabsProps
               className={`w-4 h-4 pixelated shrink-0 ${unlocked ? '' : 'grayscale opacity-60'}`}
             />
             {active && (
-              <span className="truncate">
-                #{cfg.order} {cfg.shortName}
-              </span>
+              <span className="truncate">{cfg.shortName}</span>
             )}
             {beaten && !active ? (
-              <Trophy className="w-2.5 h-2.5 text-[#8ef59b] shrink-0" />
+              <Trophy className="absolute top-0 right-0 w-2 h-2 text-[#8ef59b]" />
             ) : !unlocked ? (
-              <Lock className="w-2.5 h-2.5 text-[#ffd466] shrink-0" />
+              <Lock className="absolute top-0 right-0 w-2 h-2 text-[#ffd466]" />
             ) : null}
           </button>
         );

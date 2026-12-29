@@ -1,5 +1,6 @@
 /** Boss-gated feature unlocks and field size. */
 import { BOSS_ORDER, BOSSES, FIELD_TIERS, PLOT_COUNT, PRESTIGE_UPGRADES, WAVES } from '../config';
+import type { PrestigeTier } from '../config';
 import type { BossId, CropId, GameState, MenuIconId, PrestigeUpgradeId } from '../types';
 
 /** Boss that opens each gated menu screen. Screens left out are not gated by a Boss. */
@@ -22,8 +23,13 @@ export function getUnlockedSet(extraPlotCount: number): Set<number> {
   return new Set(FIELD_TIERS[clamped]);
 }
 
+/** Plots bought in every Prestige tier, on top of the first one. */
+export function getExtraPlotCount(prestigeUpgrades: GameState['prestigeUpgrades']): number {
+  return prestigeUpgrades.extra_plot + prestigeUpgrades.extra_plot_2;
+}
+
 export function getUnlockedPlotCount(state: GameState): number {
-  return Math.max(1, Math.min(PLOT_COUNT, 1 + state.prestigeUpgrades.extra_plot));
+  return Math.min(PLOT_COUNT, 1 + getExtraPlotCount(state.prestigeUpgrades));
 }
 
 /** Crops stay hidden until a wave that grows them has been reached once. */
@@ -65,14 +71,22 @@ export function isPrestigeUnlocked(state: GameState): boolean {
   return isBossDefeated(state, SCREEN_UNLOCK_BOSS.prestige);
 }
 
-export function isPrestigeTierUnlocked(state: GameState, tier: 1 | 2): boolean {
-  if (tier === 1) return isPrestigeUnlocked(state);
-  return false; // Palier 2 unlocks in a later chapter!
+/** Boss that opens each Prestige tier. */
+export const PRESTIGE_TIER_BOSS = {
+  1: SCREEN_UNLOCK_BOSS.prestige,
+  2: 'bramble_hedgehog',
+} as const satisfies Record<PrestigeTier, BossId>;
+
+export function isPrestigeTierUnlocked(state: GameState, tier: PrestigeTier): boolean {
+  return isBossDefeated(state, PRESTIGE_TIER_BOSS[tier]);
 }
 
 export function isPrestigeUpgradeUnlocked(state: GameState, id: PrestigeUpgradeId): boolean {
   if (!isPrestigeTierUnlocked(state, PRESTIGE_UPGRADES[id].tier)) return false;
   if (id === 'prestige_butterfly') return isSatchelUnlocked(state);
+  if (id === 'extra_plot_2') {
+    return state.prestigeUpgrades.extra_plot >= PRESTIGE_UPGRADES.extra_plot.maxLevel;
+  }
   if (id === 'prestige_combo') {
     return state.prestigeUpgrades.extra_plot >= 1;
   }

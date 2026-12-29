@@ -120,3 +120,25 @@ export function drawOrchardBoarIcon(): string {
   p.outline('#240e07');
   return p.toDataUrl();
 }
+
+export function drawBrambleHedgehogIcon(): string {
+  const p = new PixelPainter(24);
+  // Quill crown
+  for (const [x, y] of [[3, 13], [4, 8], [7, 4], [11, 3], [15, 4], [19, 7]]) {
+    p.line(11, 13, x, y, '#6b4550');
+    p.px(x, y, '#f0dcc0');
+  }
+  p.ellipse(11, 12.5, 7, 6.4, '#4a2f38');
+  p.ellipse(10.5, 11.5, 5.8, 5, '#6b4550');
+  // Berry caught in the quills
+  p.ellipse(7, 8, 1.6, 1.6, '#8a4fd6');
+  p.px(6, 7, '#d9b8ff');
+  // Sandy face with a pointed snout
+  p.ellipse(13.5, 14.5, 5.2, 4.2, '#edcb9d');
+  p.ellipse(18, 15.6, 2.4, 1.6, '#edcb9d');
+  p.rect(19, 14, 2, 2, '#2b161a');
+  p.rect(13, 13, 2, 2, '#1f0d10');
+  p.px(13, 13, '#ffffff');
+  p.outline('#241319');
+  return p.toDataUrl();
+}

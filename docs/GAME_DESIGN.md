@@ -29,6 +29,7 @@ Les Boss s’enchaînent dans l’ordre, **sans condition de vague**. Seuls les 
 | 3. Renard de Cuivre | 63,3 | Besace (2 Lames Élargies, 1 Sablier Solaire offerts), Papillons |
 | 4. Corbeau Doré | 108,3 | Ruche (Abeille Faucheuse) |
 | 5. Rat-Roi du Grenier | 197,3 | Moulin |
+| 6. Hérisson des Ronces | 355 | Prestige, Palier 2 |
 
 DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après un Prestige ; le réaffronter ne rapporte rien.
 
@@ -57,11 +58,11 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 ## 3. Systèmes
 
 ### Champ
-- Grille 5×5, **1 case au départ, 5 au maximum** aujourd’hui (Prestige). Les 20 autres existent dans la grille, mais rien ne les ouvre.
+- Grille 5×5, **1 case au départ, 9 au maximum** aujourd’hui (Prestige : 5 au Palier 1, un carré 3×3 au Palier 2). Rien n’ouvre encore les 16 autres.
 - Pousse naturelle : Blé 11,5 s, Pomme 15,5 s, Baie 20 s. Le sol mouillé accélère aussi la pousse.
 - **Replantation d’un bloc** : une case fauchée reste vide jusqu’à ce que toutes les cases ouvertes le soient.
 - **Culture Géante** : tirée à la maturité. PV ×3, récolte ×5, XP ×4. Chance : 0 % → 10 % (Établi) + 20 % (Prestige) = 30 %, et +25 % avec la Rosée d’Abondance.
-- **Éclaboussure** : une part de l’arrosage touche les cases voisines, 0 % → 30 % (Établi), +20 % prévus au Palier 2. Elle permet aussi les éclosions en chaîne.
+- **Éclaboussure** : une part de l’arrosage touche les cases voisines, 0 % → 30 % (Établi), +20 % au Palier 2 du Prestige. Elle permet aussi les éclosions en chaîne.
 - **Combo de récolte** (Prestige) : faucher une case *différente* de la précédente en moins de 2,4 s. Jusqu’à +100 % de récolte. Actif seulement : l’Abeille n’y contribue pas.
 
 ### Vagues
@@ -100,7 +101,7 @@ En Pommes, visibles dès la première Pomme récoltée :
 ### Prestige (permanent, en Ambre)
 - Ambre gagné = part de vague + part de volume récolté, arrondi vers le bas. À la V.10, la vague seule en donne 35.
 - **Palier 1** : cases (+4), Combo (exige 1 case achetée), dégâts (+200 %), arrosage (+150 %), XP (+100 %), Géantes (+20 %).
-- **Palier 2, pas encore ouvert** : Éclaboussure (+20 %) et Chance de Papillon (+2 %).
+- **Palier 2** (Boss 6) : cases (+4, une fois celles du Palier 1 achetées), portée de la Faux (+50 %), Éclaboussure (+20 %) et Chance de Papillon (+2 %).
 
 ### Boutique de Rosée (permanente, en Perles)
 - Dégâts +200 %, arrosage +250 %, Réserve de Rosée 1 → 5 charges.
@@ -229,6 +230,9 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-50 | À terme, le **hors ligne fera environ 80 % du jeu**. La bascule commence avec les vagues 11 à 20 | Choix assumé : une part hors ligne élevée n’est pas un défaut d’équilibrage | Nuance le principe « actif et passif se complètent » (§4) |
 | D-51 | La Pomme se vend **4 Or** au lieu de 8, et l’Abeille coûte 40 % de moins | L’Or débordait une fois l’Abeille finie : l’Établi absorbe environ 37 000 Pommes par cycle, tout le surplus se vend. À 4, l’Abeille finit entre J15 et J22 selon le rythme de jeu (J14 à J19 avant) | Sous 4, revendre le Blé de la V.10 resterait plus rentable que les Pommes après la V.12 |
 | D-21 | **Zone 2 = vagues 11 à 20**. Uniquement des **Pommes** de 11 à 17, puis mélange avec la **Baie** en 18, 19 et 20. PV et valeurs de la Baie **à éprouver** | Le premier mur du jeu (D-30) | Le Blé ne vient plus que des vagues inférieures, jusqu’à l’abeille de D-34 |
+| D-19 | Le **Palier 2** du Prestige s’ouvre avec le **Boss 6** (Hérisson des Ronces) | Un Boss, un système | Le Palier 3 attendra aussi un Boss |
+| D-38 | Le **Palier 2** agrandit la **zone de frappe de la Faux**, de 5 % par niveau. Prix **à éprouver** | Rendre le jeu actif plus fort en Zone 2 | S’ajoute à la portée des niveaux 15 et 30 de la Faux |
+| D-54 | Le **Palier 2 donne 4 cases**, de 5 à 9 (D-23). Nombre et prix **à éprouver** | Former un carré 3×3 net | 16 cases restent pour les paliers suivants |
 | D-53 | Le haut du champ n’affiche que les **cultures de la vague en cours**. Les menus montrent tout | Six ressources ne tiennent pas sur un petit écran (D-10) | Jamais plus de deux cultures par vague |
 
 ### À coder
@@ -237,13 +241,11 @@ Décidées le 2026-12-28.
 
 | N° | Décision | Conséquence pour la suite |
 |---|---|---|
-| D-19 | Le **Palier 2** du Prestige s’ouvre avec un **nouveau Boss** | `isPrestigeTierUnlocked` renvoie toujours faux pour le Palier 2 d’ici là |
 | D-22 | L’**Abeille Arroseuse** arrose seule, moins bien que le joueur. Elle s’obtient avec un nouveau Boss et progresse comme l’Abeille Faucheuse (D-47) | D’autres améliorations d’abeille viendront ; l’arrosage au pouce doit rester meilleur |
-| D-23 | Les **cases 6 à 25** viennent des paliers de Prestige | Chaque palier prévoit des cases |
+| D-23 | Les **cases 10 à 25** viennent des prochains paliers de Prestige | Chaque palier prévoit des cases |
 | D-30 | La Zone 2 est le **premier mur** : **7 Boss**, du 6 au 12. Boss 6 = Palier 2, Boss 7 = Abeille Arroseuse, Boss 8 = Marché, **Boss 12 = abeille du passé** (D-34) | Boss 9 à 11 à définir (Q-10) |
 | D-35 | **Récolte du Verger** attend le Marché et garde son coût en Or | L’Or n’entre en jeu qu’avec le Marché (Boss 8) |
 | D-34 | **Boss 12**, dernier de la Zone 2 : une **abeille qui récolte dans le passé**. Elle travaille sur le champ actuel, mais rapporte les ressources des paliers inférieurs | Trois cultures (Blé, Pomme, Baie) justifient alors le mécanisme ; le Blé reste à aller chercher en Zone 1 jusque-là |
-| D-38 | Le **Palier 2** du Prestige agrandit la **zone de frappe de la Faux** | S’ajoute à la portée des niveaux 15 et 30 de la Faux |
 | D-46 | **Terre humide** : le sol reste mouillé jusqu’à 2× plus longtemps (5,5 → 11 s). À sortir avec l’Abeille Arroseuse | Niveau d’Établi suivant libre à ce moment-là (D-36) |
 | D-52 | Établi : une amélioration qui augmente l’**Or gagné à la vente**. Visible après le Marché, au prochain niveau libre (50, D-36) | Niveaux et prix à calibrer avec le Marché. Payée en Pommes, elle absorbe aussi le surplus |
 | D-43 | Les **objets restent précieux et limités**, jusqu’au moment où ils deviendront un levier pour franchir un mur | Ne pas multiplier leurs sources avant ce moment |

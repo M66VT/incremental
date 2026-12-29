@@ -27,6 +27,7 @@ import {
   createInitialState,
   ensureMarketContracts,
   getButterflyStockCapacity,
+  getExtraPlotCount,
   getMarketSellValue,
   getMaxPearlChargesAtLevel,
   getUnlockedSet,
@@ -242,7 +243,7 @@ export function deserializeState(raw: string): GameState | null {
       lifetime[key] = Math.max(0, finiteOr(rawLifetime?.[key], 0));
     }
 
-    const unlockedSet = getUnlockedSet(prestigeUpgrades.extra_plot);
+    const unlockedSet = getUnlockedSet(getExtraPlotCount(prestigeUpgrades));
     const plots =
       Array.isArray(parsed.plots) && parsed.plots.length === PLOT_COUNT
         ? parsed.plots.map((p, i) => {

@@ -15,6 +15,7 @@ import {
   MILL_BEE_SWEEP_STEP,
   MILL_GIANT_YIELD_STEP,
   MILL_GROWTH_STEP_PCT,
+  PRESTIGE_SWEEP_STEP_PCT,
   RELENTLESS_HIT_BONUS,
   TRANSITION_CROP_WAVE_YIELD,
   WIDE_CUT_STEP,
@@ -62,13 +63,18 @@ export function getScytheDamage(state: GameState): number {
   return raw < 10 ? Number(raw.toFixed(1)) : Math.round(raw);
 }
 
+export function getPrestigeSweepBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * PRESTIGE_SWEEP_STEP_PCT;
+}
+
 export function getScytheSweepRadiusPx(state: GameState, tileSize: number): number {
   const lvl = state.upgrades.scythe_damage;
   const factor = lvl >= 30 ? 0.64 : lvl >= 15 ? 0.54 : 0.44;
   const itemMult = isItemActive(state, 'wide_scythe')
     ? (ACTIVE_ITEMS.wide_scythe.radiusMultiplier ?? 1)
     : 1;
-  return tileSize * factor * itemMult;
+  const prestigeMult = 1 + getPrestigeSweepBonusPct(state.prestigeUpgrades.prestige_sweep) / 100;
+  return tileSize * factor * prestigeMult * itemMult;
 }
 
 export function getWaterPowerBonusPct(level: number): number {

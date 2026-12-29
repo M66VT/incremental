@@ -7,6 +7,7 @@ import {
   HARVEST_COMBO_MAX_BONUS,
   HARVEST_COMBO_WINDOW_SECONDS,
   MILL_UPGRADES,
+  PRESTIGE_UPGRADES,
   RELENTLESS_HIT_BONUS,
   UPGRADES,
   WETNESS_DECAY_PER_SECOND,
@@ -36,6 +37,7 @@ import {
   getOrchardHarvestBonusPct,
   getPrestigeDamageBonusPct,
   getPrestigeSplashRatioAtLevel,
+  getPrestigeSweepBonusPct,
   getPrestigeWaterBonusPct,
   getPrestigeXpBonusPct,
   getRelentlessMaxBonusAtLevel,
@@ -57,6 +59,7 @@ import {
   isItemActive,
   isMillUnlocked,
   isMillUpgradeUnlocked,
+  isPrestigeTierUnlocked,
   isPrestigeUnlocked,
   isShopUnlocked,
 } from '../../engine/simulation';
@@ -94,6 +97,13 @@ export function getScytheStats(state: GameState): StatEntry[] {
       value: `${formatDecimal(getScytheSweepRadiusPx(state, 1))} case`,
       help: 'Rayon touché autour du doigt. La Faux de l’Établi l’agrandit à certains niveaux.',
       boosted: wide,
+      sources: lines(
+        isPrestigeTierUnlocked(state, 2) && {
+          label: `Prestige (max ${bonus(getPrestigeSweepBonusPct(PRESTIGE_UPGRADES.prestige_sweep.maxLevel))})`,
+          value: bonus(getPrestigeSweepBonusPct(prestigeUpgrades.prestige_sweep)),
+        },
+        itemLine(state, 'wide_scythe', times(ACTIVE_ITEMS.wide_scythe.radiusMultiplier ?? 1)),
+      ),
     },
   ];
   if (isBenchUpgradeRevealed(state, 'relentless')) {
@@ -240,7 +250,12 @@ export function getWaterStats(state: GameState): StatEntry[] {
         { label: 'Établi', value: formatPercent(getWaterSplashRatioAtLevel(upgrades.water_splash)) },
         splashPrestige > 0 && { label: 'Prestige', value: formatPercent(splashPrestige) },
       ),
-      max: formatPercent(getWaterSplashRatioAtLevel(UPGRADES.water_splash.maxLevel) + splashPrestige),
+      max: formatPercent(
+        getWaterSplashRatioAtLevel(UPGRADES.water_splash.maxLevel) +
+          (isPrestigeTierUnlocked(state, 2)
+            ? getPrestigeSplashRatioAtLevel(PRESTIGE_UPGRADES.prestige_splash.maxLevel)
+            : 0),
+      ),
     },
     {
       label: 'Éclosion en chaîne',

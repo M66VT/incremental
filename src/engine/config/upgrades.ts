@@ -207,7 +207,7 @@ function priceCurve(count: number, base: number, ratio: number): number[] {
  * Prestige — Palier 1 (Fondations, Waves 1-10):
  * Led by field expansion (1 -> 5 plots, 4 levels), followed by 4 focused 10-level upgrades
  * (Dégâts de Faux, Puissance d'arrosage, Gain d'XP, Culture Géante).
- * Palier 2 (Critique & Éclaboussure, 10 levels each) unlocks in a later chapter!
+ * Palier 2 (Zone 2, after Boss #6): field up to 3x3, scythe reach, splash and butterflies.
  */
 export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig> = {
   extra_plot: {
@@ -252,6 +252,20 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     maxLevel: 10, // +2% / lvl -> +20% permanent (combines with Bench 10% -> 30% max!)
     costs: priceCurve(10, 4, 1.52),
   },
+  extra_plot_2: {
+    id: 'extra_plot_2',
+    tier: 2,
+    name: 'Case supplémentaire',
+    maxLevel: 4, // 5 -> 9 plots (clean 3x3), once Palier 1 has given its own plots
+    costs: [150, 300, 600, 1200],
+  },
+  prestige_sweep: {
+    id: 'prestige_sweep',
+    tier: 2,
+    name: 'Portée de la Faux',
+    maxLevel: 10, // +5% / lvl -> +50% thumb reach (on top of the Bench steps)
+    costs: priceCurve(10, 10, 1.52),
+  },
   prestige_splash: {
     id: 'prestige_splash',
     tier: 2,
@@ -275,13 +289,18 @@ export const PRESTIGE_UPGRADE_ORDER: readonly PrestigeUpgradeId[] = [
   'prestige_water',
   'prestige_xp',
   'prestige_giant',
+  'extra_plot_2',
+  'prestige_sweep',
   'prestige_splash',
   'prestige_butterfly',
 ];
 
-export const PRESTIGE_TIER_1_ORDER: readonly PrestigeUpgradeId[] = PRESTIGE_UPGRADE_ORDER.filter(
-  (id) => PRESTIGE_UPGRADES[id].tier === 1,
-);
+export type PrestigeTier = PrestigeUpgradeConfig['tier'];
+export const PRESTIGE_TIERS: readonly PrestigeTier[] = [1, 2];
+
+export function getPrestigeTierUpgrades(tier: PrestigeTier): PrestigeUpgradeId[] {
+  return PRESTIGE_UPGRADE_ORDER.filter((id) => PRESTIGE_UPGRADES[id].tier === tier);
+}
 
 export interface ShopUpgradeConfig {
   id: ShopUpgradeId;

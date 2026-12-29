@@ -90,6 +90,21 @@ export const BOSSES: Record<BossId, BossConfig> = {
       'Le Moulin est ouvert — démarre la Meule pour moudre ton Blé en Farine et débloquer les Coups Critiques !',
     fleeMessage: 'Le Rat-Roi a détalé dans les combles du grenier !',
   },
+  bramble_hedgehog: {
+    id: 'bramble_hedgehog',
+    order: 6,
+    name: 'Le Hérisson des Ronces',
+    shortName: 'Hérisson',
+    subtitle: 'Rempart du Grand Verger',
+    maxHp: 8250,
+    regenPerSecond: 80,
+    durationSeconds: 30,
+    requiresBoss: 'granary_rat_king',
+    unlocksLabel: 'Débloque le Palier 2 du Prestige',
+    victorySummary:
+      'Le Palier 2 du Prestige est ouvert — plus de cases, une Faux plus large, et davantage de Papillons !',
+    fleeMessage: 'Le Hérisson des Ronces s’est roulé en boule jusqu’aux fourrés !',
+  },
 };
 
 export const BOSS_ORDER: readonly BossId[] = [
@@ -98,4 +113,5 @@ export const BOSS_ORDER: readonly BossId[] = [
   'copper_fox',
   'golden_crow',
   'granary_rat_king',
+  'bramble_hedgehog',
 ];

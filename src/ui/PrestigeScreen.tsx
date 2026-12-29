@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { getAmberIconUrl, getPrestigeUpgradeIconUrl } from '../canvas/menuIcons';
+import { getAmberIconUrl, getBossIconUrl, getPrestigeUpgradeIconUrl } from '../canvas/menuIcons';
 import {
+  BOSSES,
   CROP_ORDER,
   CROPS,
   MILL_UPGRADES,
-  PRESTIGE_TIER_1_ORDER,
-  PRESTIGE_UPGRADE_ORDER,
+  PRESTIGE_TIERS,
   PRESTIGE_UPGRADES,
+  getPrestigeTierUpgrades,
 } from '../engine/config';
 import { formatDecimal, formatNumber } from '../engine/format';
 import {
@@ -18,11 +19,14 @@ import {
   getPrestigeDamageBonusPct,
   getPrestigeGiantChanceAtLevel,
   getPrestigeSplashRatioAtLevel,
+  getPrestigeSweepBonusPct,
   getPrestigeWaterBonusPct,
   getPrestigeXpBonusPct,
   isBossUnlocked,
   isCropRevealed,
   isMillUnlocked,
+  PRESTIGE_TIER_BOSS,
+  isPrestigeTierUnlocked,
   isPrestigeUnlocked,
   isPrestigeUpgradeUnlocked,
 } from '../engine/simulation';
@@ -58,6 +62,15 @@ function getPrestigeTransition(
       return {
         cur: `${1 + lvl}`,
         next: targetLvl === null ? null : `${1 + targetLvl}`,
+      };
+    case 'extra_plot_2': {
+      const base = 1 + PRESTIGE_UPGRADES.extra_plot.maxLevel;
+      return { cur: `${base + lvl}`, next: targetLvl === null ? null : `${base + targetLvl}` };
+    }
+    case 'prestige_sweep':
+      return {
+        cur: `+${getPrestigeSweepBonusPct(lvl)}%`,
+        next: targetLvl === null ? null : `+${getPrestigeSweepBonusPct(targetLvl)}%`,
       };
     case 'prestige_combo': {
       const curPct = getComboStepBonusPctAtLevel(lvl);
@@ -108,10 +121,6 @@ function getPrestigeTransition(
     }
   }
 }
-
-const PRESTIGE_TIER_2_NAMES = PRESTIGE_UPGRADE_ORDER.filter((id) => PRESTIGE_UPGRADES[id].tier === 2)
-  .map((id) => PRESTIGE_UPGRADES[id].name)
-  .join(', ');
 
 export function PrestigeScreen({
   state,
@@ -288,53 +297,69 @@ export function PrestigeScreen({
         )}
       </div>
 
-      {/* Palier 1 Header + Bulk Buy Mode */}
       <div className="ui-toolbar flex items-center justify-between gap-2">
         <span className="font-title text-[17px]">
-          Palier 1 · {state.prestigeCount} Prestige{state.prestigeCount > 1 ? 's' : ''}
+          {state.prestigeCount} Prestige{state.prestigeCount > 1 ? 's' : ''}
         </span>
         <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
       </div>
 
-      {/* Tier 1 Upgrades (Combo unlocks automatically right after unlocking a 2nd plot!) */}
-      <div className="space-y-2">
-        {PRESTIGE_TIER_1_ORDER.filter((id) => isPrestigeUpgradeUnlocked(state, id)).map((id) => {
-          const cfg = PRESTIGE_UPGRADES[id];
-          const lvl = state.prestigeUpgrades[id];
-          const quote = getPrestigeBulkQuote(state, id, buyMode);
-          const targetLvl = quote.maxed
-            ? null
-            : Math.min(cfg.maxLevel, lvl + Math.max(1, quote.count));
-          const stat = getPrestigeTransition(id, lvl, targetLvl);
-
+      {PRESTIGE_TIERS.map((tier) => {
+        if (!isPrestigeTierUnlocked(state, tier)) {
+          const boss = BOSSES[PRESTIGE_TIER_BOSS[tier]];
           return (
-            <UpgradeRow
-              key={id}
-              name={cfg.name}
-              iconUrl={getPrestigeUpgradeIconUrl(id)}
-              level={lvl}
-              maxLevel={cfg.maxLevel}
-              curStat={stat.cur}
-              nextStat={stat.next}
-              costs={[{ iconUrl: amberIcon, amount: quote.totalCost }]}
-              buyCount={quote.count}
-              affordable={quote.canAfford}
-              costProgress={state.amber / Math.max(1, quote.totalCost)}
-              maxed={quote.maxed}
-              popSeq={getPopSeq(popped, id)}
-              onBuy={() => onBuyPrestigeUpgrade(id, buyMode)}
-            />
+            <div
+              key={tier}
+              className="ui-row-locked px-3 py-2 text-[11px] font-black flex items-center gap-1.5"
+            >
+              <Lock className="w-3.5 h-3.5" aria-label="Verrouillé" />
+              <span>Palier {tier}</span>
+              <img
+                src={getBossIconUrl(boss.id)}
+                alt=""
+                aria-hidden="true"
+                className="w-4 h-4 pixelated"
+              />
+              <span>{boss.shortName}</span>
+            </div>
           );
-        })}
-      </div>
+        }
+        return (
+          <section key={tier} className="space-y-2">
+            <h3 className="px-0.5 text-[12px] font-black text-[var(--place-ink)]">Palier {tier}</h3>
+            {getPrestigeTierUpgrades(tier)
+              .filter((id) => isPrestigeUpgradeUnlocked(state, id))
+              .map((id) => {
+                const cfg = PRESTIGE_UPGRADES[id];
+                const lvl = state.prestigeUpgrades[id];
+                const quote = getPrestigeBulkQuote(state, id, buyMode);
+                const targetLvl = quote.maxed
+                  ? null
+                  : Math.min(cfg.maxLevel, lvl + Math.max(1, quote.count));
+                const stat = getPrestigeTransition(id, lvl, targetLvl);
 
-      {/* Palier 2 Locked Plaque */}
-      <div className="ui-row-locked px-3 py-2 text-[11px] font-black flex items-center">
-        <span className="inline-flex items-center gap-1.5">
-          <Lock className="w-3.5 h-3.5" aria-label="Verrouillé" />
-          <span>Palier 2 — {PRESTIGE_TIER_2_NAMES}</span>
-        </span>
-      </div>
+                return (
+                  <UpgradeRow
+                    key={id}
+                    name={cfg.name}
+                    iconUrl={getPrestigeUpgradeIconUrl(id)}
+                    level={lvl}
+                    maxLevel={cfg.maxLevel}
+                    curStat={stat.cur}
+                    nextStat={stat.next}
+                    costs={[{ iconUrl: amberIcon, amount: quote.totalCost }]}
+                    buyCount={quote.count}
+                    affordable={quote.canAfford}
+                    costProgress={state.amber / Math.max(1, quote.totalCost)}
+                    maxed={quote.maxed}
+                    popSeq={getPopSeq(popped, id)}
+                    onBuy={() => onBuyPrestigeUpgrade(id, buyMode)}
+                  />
+                );
+              })}
+          </section>
+        );
+      })}
     </div>
   );
 }

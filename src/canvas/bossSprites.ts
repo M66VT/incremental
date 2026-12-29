@@ -1,7 +1,8 @@
 import type { BossId } from '../engine/types';
+import { drawBrambleHedgehogPainter, type BossPose } from './boss/orchardSprites';
 import { PixelPainter } from './pixelPainter';
 
-export type BossPose = 'normal' | 'nibble' | 'panic';
+export type { BossPose };
 
 function drawAmberMarmotPainter(pose: BossPose): PixelPainter {
   const p = new PixelPainter(32);
@@ -409,6 +410,15 @@ function drawGranaryRatKingPainter(pose: BossPose): PixelPainter {
   return p;
 }
 
+const BOSS_PAINTERS: Record<BossId, (pose: BossPose) => PixelPainter> = {
+  amber_marmot: drawAmberMarmotPainter,
+  orchard_boar: drawOrchardBoarPainter,
+  copper_fox: drawCopperFoxPainter,
+  golden_crow: drawGoldenCrowPainter,
+  granary_rat_king: drawGranaryRatKingPainter,
+  bramble_hedgehog: drawBrambleHedgehogPainter,
+};
+
 const canvasCache = new Map<string, HTMLCanvasElement>();
 
 export function getBossSpriteCanvas(
@@ -420,16 +430,7 @@ export function getBossSpriteCanvas(
   const hit = canvasCache.get(key);
   if (hit) return hit;
 
-  const p =
-    bossId === 'granary_rat_king'
-      ? drawGranaryRatKingPainter(pose)
-      : bossId === 'golden_crow'
-        ? drawGoldenCrowPainter(pose)
-        : bossId === 'copper_fox'
-          ? drawCopperFoxPainter(pose)
-          : bossId === 'orchard_boar'
-            ? drawOrchardBoarPainter(pose)
-            : drawAmberMarmotPainter(pose);
+  const p = BOSS_PAINTERS[bossId](pose);
   if (flash) {
     const out = document.createElement('canvas');
     out.width = p.canvas.width;

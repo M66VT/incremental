@@ -17,6 +17,7 @@ const VICTORY_REWARDS: Record<BossId, { screen: MenuIconId | null; label: string
   copper_fox: { screen: null, label: 'Tester les objets', tone: 'ui-btn-buy' },
   golden_crow: { screen: 'hive', label: 'Ouvrir la Ruche', tone: 'ui-btn-amber' },
   granary_rat_king: { screen: 'mill', label: 'Ouvrir le Moulin', tone: 'ui-btn-amber' },
+  bramble_hedgehog: { screen: 'prestige', label: 'Voir le Palier 2', tone: 'ui-btn-amber' },
 };
 
 interface BossActionStripProps {

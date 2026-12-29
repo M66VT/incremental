@@ -5,6 +5,7 @@ export const SAVE_VERSION = 217;
 export const BUTTERFLY_BASE_CHANCE = 0.005;
 export const BUTTERFLY_BENCH_STEP = 0.001; // Per level, for both the Wheat and the Apple upgrades
 export const BUTTERFLY_PRESTIGE_STEP = 0.002;
+export const PRESTIGE_SWEEP_STEP_PCT = 5;
 export const APPLE_XP_STEP_PCT = 5;
 export const APPLE_CRIT_CHANCE_STEP = 0.01;
 export const APPLE_CRIT_DAMAGE_STEP = 0.05;

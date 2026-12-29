@@ -1,6 +1,6 @@
 import type { MutableRefObject } from 'react';
 import { FastForward, RotateCcw } from 'lucide-react';
-import { BOSS_ORDER, MAX_WAVE } from '../../engine/config';
+import { BOSS_ORDER, BOSSES, MAX_WAVE } from '../../engine/config';
 import { saveToLocalStorage } from '../../engine/save';
 import { goToWave, isBossDefeated, recordBossVictory } from '../../engine/simulation';
 import type { BossId, GameState } from '../../engine/types';
@@ -269,42 +269,17 @@ export function DevGameTab({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-          <button
-            type="button"
-            onClick={() => unlockUpToBoss('amber_marmot')}
-            className="h-8 rounded-lg bg-[#163445] border border-[#3cc7eb] text-[10px] font-black text-[#b5f5ff] active:scale-95"
-          >
-            Boss 1 (Shop)
-          </button>
-          <button
-            type="button"
-            onClick={() => unlockUpToBoss('orchard_boar')}
-            className="h-8 rounded-lg bg-[#422810] border border-[#eb9828] text-[10px] font-black text-[#ffe0a8] active:scale-95"
-          >
-            Boss 2 (Prest)
-          </button>
-          <button
-            type="button"
-            onClick={() => unlockUpToBoss('copper_fox')}
-            className="h-8 rounded-lg bg-[#193d27] border border-[#52c97a] text-[10px] font-black text-[#d4ffe0] active:scale-95"
-          >
-            Boss 3 (Besace)
-          </button>
-          <button
-            type="button"
-            onClick={() => unlockUpToBoss('golden_crow')}
-            className="h-8 rounded-lg bg-[#4a1c19] border border-[#e35b4c] text-[10px] font-black text-[#ffd4cc] active:scale-95"
-          >
-            Boss 4 (Ruche)
-          </button>
-          <button
-            type="button"
-            onClick={() => unlockUpToBoss('granary_rat_king')}
-            className="col-span-2 h-8 rounded-lg bg-[#3d2914] border border-[#e0a84b] text-[10px] font-black text-[#ffebb8] active:scale-95"
-          >
-            Boss 5 (Moulin)
-          </button>
+        <div className="grid grid-cols-3 gap-1.5 pt-0.5">
+          {BOSS_ORDER.map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => unlockUpToBoss(id)}
+              className="h-8 rounded-lg bg-[#422810] border border-[#eb9828] text-[10px] font-black text-[#ffe0a8] active:scale-95"
+            >
+              {BOSSES[id].order}. {BOSSES[id].shortName}
+            </button>
+          ))}
         </div>
       </div>
 
