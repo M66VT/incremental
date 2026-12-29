@@ -37,6 +37,21 @@ function devRefUploadPlugin(): Plugin {
         }
       });
 
+      // Whole logs, for the progression page (`/balance.html`)
+      server.middlewares.use('/__dev/read-logs', (_req, res) => {
+        try {
+          mkdirSync(logDir, { recursive: true });
+          const files = readdirSync(logDir)
+            .filter((f) => f.endsWith('.jsonl'))
+            .map((file) => ({ file, text: readFileSync(join(logDir, file), 'utf8') }));
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ files }));
+        } catch {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ files: [] }));
+        }
+      });
+
       server.middlewares.use('/__dev/log', (req, res) => {
         if (req.method !== 'POST') {
           res.statusCode = 405;

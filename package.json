@@ -9,7 +9,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "balance": "node scripts/balance.mjs"
   },
   "dependencies": {
     "@fontsource/jersey-15": "6.0.0",

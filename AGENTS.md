@@ -9,7 +9,8 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
   - `npm test` — full Vitest suite (`src/**/*.test.ts`, fast ~2s)
   - `npx vitest run <file>` — targeted test file while iterating
   - `npm run build` — `tsc -b && vite build` (must pass with 0 errors)
-  - `npm run dev` — local dev server
+  - `npm run dev` — local dev server (progression curves at `/balance.html`)
+  - `npm run balance` — balance report in the terminal (`-- --game` adds the latest real run)
 
 ## 2. Token-Saving Protocol (Mandatory)
 1. **Use the File Map below** to open the exact target module directly. Do NOT run broad `find`/`ls -R` scans or read unrelated files.
@@ -47,6 +48,7 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 | Other UI | `src/ui/{WaveRail,ActiveItemRail,DewVialButton,MillCraftStage,OfflineModal,SaveTransferSection,BuyModeToggle}.tsx` | Field controls, mill diorama, offline recap, save export/import. |
 | Shared UI | `src/ui/shared/{UpgradeRow,LockedScreen,RunControl,InfoToggle,WalletPills,icons}.tsx`, `src/ui/hooks/{pressController,usePreventMobileZoom}.ts` | Reusable upgrade row, start/stop status and button, help toggle, menu resources, one-colour pixel icons (use these, `lucide-react` is for dev tools only), tap/hold-to-buy, zoom lock. |
 | Dev tools | `src/dev/runLogger.ts`, `src/ui/DevRefModal.tsx`, `src/ui/dev/{DevGameTab,DevLogsTab,DevCaptureTab}.tsx`, `vite.config.ts` | Run logs (`.dev-logs/`), reference uploads (`.dev-refs/`), time scaling. Dev builds only. |
+| Balance tools | `balance.html`, `scripts/balance.mjs`, `src/dev/balance/{bot,logs,metrics,steps,bossReadiness,report,types,worker}.ts`, `src/dev/balance/{BalancePage,charts,main}.tsx`, `src/dev/balance/references/*.json` | Simulated player on the real engine, real runs rebuilt from `.dev-logs/`, comparison page and terminal report, saved reference curves. Never part of the build. |
 | PWA | `public/{sw.js,manifest.webmanifest,icon.svg}` | Service worker; `vite.config.ts` injects hashed assets and the cache name at build time. |
 
 ## 4. Architecture & Code Quality Invariants

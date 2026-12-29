@@ -1,5 +1,5 @@
 import { useEffect, useState, type MutableRefObject } from 'react';
-import { Copy, PlusCircle, Send } from 'lucide-react';
+import { ChartLine, Copy, PlusCircle, Send } from 'lucide-react';
 import {
   getRunLogInfo,
   getRunLogText,
@@ -66,8 +66,8 @@ export function DevLogsTab({ stateRef, timeScale, onStatus }: DevLogsTabProps) {
         <div className="text-xs font-black text-[#ffe066] truncate">{info.filename}</div>
         <div className="text-[10px] font-bold text-[#c7b3e6] tabular-nums">
           {info.eventCount} événement{info.eventCount > 1 ? 's' : ''} enregistré
-          {info.eventCount > 1 ? 's' : ''} (vagues, boss, prestiges, objets,
-          snapshots 60 s)
+          {info.eventCount > 1 ? 's' : ''} (vagues, boss, achats, prestiges,
+          objets, snapshots 60 s)
         </div>
       </div>
 
@@ -96,6 +96,16 @@ export function DevLogsTab({ stateRef, timeScale, onStatus }: DevLogsTabProps) {
           </button>
         </div>
       </div>
+
+      <a
+        href="/balance.html"
+        target="_blank"
+        rel="noreferrer"
+        className="h-9 rounded-lg bg-[#6c44a6] border border-[#cfa8ff] text-xs font-black text-white flex items-center justify-center gap-1.5 active:scale-95"
+      >
+        <ChartLine className="w-4 h-4" />
+        <span>Courbe de progression</span>
+      </a>
 
       <div className="grid grid-cols-2 gap-1.5">
         <button

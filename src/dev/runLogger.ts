@@ -1,6 +1,7 @@
 import { ACTIVE_ITEM_ORDER } from '../engine/config';
 import { getScytheDamage, getUnlockedPlotCount, getWaterSurge } from '../engine/simulation';
 import type { BossId, FieldEvent, GameState, OfflineSummary } from '../engine/types';
+import { getBossReadinessPct } from './balance/bossReadiness';
 
 const SESSION_KEY = 'epi_ambre_dev_log_session';
 const SNAPSHOT_INTERVAL_MS = 60_000;
@@ -23,6 +24,10 @@ export interface RunLogSnapshot {
   stock: Record<string, number>;
   activeItems: string[];
   scale: number;
+  // Missing from logs older than the balance page
+  totalWheat?: number;
+  totalApple?: number;
+  bossPct?: number | null;
 }
 
 export interface RunLogEntry {
@@ -100,6 +105,9 @@ function buildSnapshot(state: GameState, timeScale = 1): RunLogSnapshot {
     stock,
     activeItems,
     scale: timeScale,
+    totalWheat: Math.floor(state.totalCrops.wheat),
+    totalApple: Math.floor(state.totalCrops.apple),
+    bossPct: getBossReadinessPct(state),
   };
 }
 
@@ -270,6 +278,9 @@ export function logFieldEvents(
           { id: ev.id, duration: ev.duration, totalRemaining: ev.totalRemaining },
           timeScale,
         );
+        break;
+      case 'upgrade':
+        emit('upgrade', state, { id: ev.id, level: ev.level }, timeScale);
         break;
       case 'shop_upgrade':
         emit('shop_upgrade', state, { id: ev.id, level: ev.level }, timeScale);
