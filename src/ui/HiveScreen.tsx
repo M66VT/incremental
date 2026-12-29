@@ -1,33 +1,71 @@
 import { useState } from 'react';
-import { getBeeIconUrl, getMenuIconUrl } from '../canvas/menuIcons';
-import { BEE_MAX_LEVEL, BEE_ORDER, BEES } from '../engine/config';
-import { formatNumber } from '../engine/format';
 import {
+  getBeeIconUrl,
+  getBeeUpgradeIconUrl,
+  getGoldIconUrl,
+  getMenuIconUrl,
+} from '../canvas/menuIcons';
+import { BEE_ORDER, BEE_UPGRADE_ORDER, BEE_UPGRADES, BEES } from '../engine/config';
+import { formatDecimal } from '../engine/format';
+import {
+  areBeeUpgradesUnlocked,
   getActiveBossId,
   getBeeActionIntervalAtLevel,
+  getBeeBulkQuote,
   getBeeDamagePctAtLevel,
-  getBeeXpForNextLevel,
   isBossUnlocked,
   isHiveUnlocked,
 } from '../engine/simulation';
-import type { BeeId, BossId, GameState } from '../engine/types';
-import { InfoToggle } from './shared/InfoToggle';
+import type { BeeId, BeeUpgradeId, BossId, BuyMode, GameState } from '../engine/types';
+import { BuyModeToggle } from './BuyModeToggle';
+import { getPopSeq, type Popped } from './hooks/usePopped';
 import { PlaceScene } from './shared/PlaceScene';
 import { RunStatusLabel, RunToggleButton } from './shared/RunControl';
-import { Lock, Swords, Timer } from './shared/icons';
+import { UpgradeRow } from './shared/UpgradeRow';
+import { ChevronsUp, Coins, Lock, Swords, Timer } from './shared/icons';
 
 interface HiveScreenProps {
   state: GameState;
+  buyMode: BuyMode;
+  popped: Popped<BeeUpgradeId> | null;
+  onChangeBuyMode: (mode: BuyMode) => void;
   onToggleBee: (id: BeeId) => void;
+  onBuyBeeUpgrade: (id: BeeUpgradeId, mode: BuyMode) => boolean;
   onGoToBoss: (bossId: BossId) => void;
 }
 
-function formatSecFr(sec: number): string {
-  return `${Number.isInteger(sec) ? String(sec) : sec.toFixed(1).replace('.', ',')} s`;
+const HIVE_TABS = [
+  { id: 'upgrades', label: 'Améliorations', Icon: Coins },
+  { id: 'xp', label: 'XP', Icon: ChevronsUp },
+] as const;
+
+type HiveTabId = (typeof HIVE_TABS)[number]['id'];
+
+function formatBeeStat(id: BeeUpgradeId, level: number): string {
+  return id === 'bee_damage'
+    ? `${getBeeDamagePctAtLevel(level)}%`
+    : `${formatDecimal(getBeeActionIntervalAtLevel(level))} s`;
 }
 
-export function HiveScreen({ state, onToggleBee, onGoToBoss }: HiveScreenProps) {
-  const [showInfo, setShowInfo] = useState(false);
+function LockedPlaque({ label }: { label: string }) {
+  return (
+    <div className="ui-row-locked px-3 py-2 text-[11px] font-black flex items-center gap-1.5">
+      <Lock className="w-3.5 h-3.5" aria-label="Verrouillé" />
+      <span>{label}</span>
+    </div>
+  );
+}
+
+export function HiveScreen({
+  state,
+  buyMode,
+  popped,
+  onChangeBuyMode,
+  onToggleBee,
+  onBuyBeeUpgrade,
+  onGoToBoss,
+}: HiveScreenProps) {
+  const [tab, setTab] = useState<HiveTabId>('upgrades');
   const unlocked = isHiveUnlocked(state);
   const hiveIcon = getMenuIconUrl('hive');
 
@@ -68,6 +106,8 @@ export function HiveScreen({ state, onToggleBee, onGoToBoss }: HiveScreenProps) 
     );
   }
 
+  const upgradesOpen = areBeeUpgradesUnlocked(state);
+
   return (
     <div className="space-y-2.5 pt-0.5 pb-4">
       <PlaceScene
@@ -75,24 +115,6 @@ export function HiveScreen({ state, onToggleBee, onGoToBoss }: HiveScreenProps) 
         activity={BEE_ORDER.filter((id) => state.bees[id].deployed).length}
         reducedMotion={state.settings.reducedMotion}
       />
-
-      <div className="ui-toolbar flex items-center justify-between gap-2">
-        <span className="text-[11px] font-black">
-          Essaim · {BEE_ORDER.filter((id) => state.bees[id].deployed).length}/{BEE_ORDER.length}
-        </span>
-        <InfoToggle
-          open={showInfo}
-          onToggle={() => setShowInfo((v) => !v)}
-          label="Fonctionnement de la Ruche"
-        />
-      </div>
-
-      {showInfo && (
-        <div className="ui-well px-2.5 py-2 text-[10.5px] font-bold text-[var(--ui-text-sub)] leading-snug">
-          XP automatique à chaque action (même hors ligne). Les niveaux d’abeilles sont conservés au
-          Prestige.
-        </div>
-      )}
 
       <div className="space-y-2">
         {BEE_ORDER.map((id) => {
@@ -125,14 +147,6 @@ export function HiveScreen({ state, onToggleBee, onGoToBoss }: HiveScreenProps) 
             );
           }
 
-          const maxed = bee.level >= BEE_MAX_LEVEL;
-          const xpNeed = getBeeXpForNextLevel(bee.level);
-          const xpPct = maxed ? 100 : Math.min(100, Math.round((bee.xp / Math.max(1, xpNeed)) * 100));
-          const dmgPct = getBeeDamagePctAtLevel(bee.level);
-          const nextDmgPct = maxed ? null : getBeeDamagePctAtLevel(bee.level + 1);
-          const interval = getBeeActionIntervalAtLevel(bee.level);
-          const nextInterval = maxed ? null : getBeeActionIntervalAtLevel(bee.level + 1);
-
           return (
             <div key={id} className={`ui-card p-2.5 space-y-2 ${bee.deployed ? 'is-afford' : ''}`}>
               <div className="flex items-center gap-2.5">
@@ -146,44 +160,17 @@ export function HiveScreen({ state, onToggleBee, onGoToBoss }: HiveScreenProps) 
                 </div>
 
                 <div className="flex-1 min-w-0 space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-black text-[var(--ui-text-main)] truncate">
-                      {cfg.name}
-                    </span>
-                    <span className="text-[10px] font-black text-[#8a5209] tabular-nums shrink-0">
-                      Niv.{bee.level}/{BEE_MAX_LEVEL}
-                    </span>
+                  <div className="text-xs font-black text-[var(--ui-text-main)] truncate">
+                    {cfg.name}
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-x-2 text-[10.5px] font-black tabular-nums whitespace-nowrap">
+                  <div className="flex items-center gap-x-2.5 text-[10.5px] font-black tabular-nums whitespace-nowrap">
                     <span className="text-[#8a5209]">
                       <Swords aria-label="Dégâts" className="inline w-2.5 h-2.5 mr-0.5" />
-                      {dmgPct}%
-                      {nextDmgPct !== null && (
-                        <span className="text-[var(--ui-text-gain)]"> &gt; {nextDmgPct}%</span>
-                      )}
+                      {formatBeeStat('bee_damage', state.beeUpgrades.bee_damage)}
                     </span>
                     <span className="text-[#0f6885]">
                       <Timer aria-label="Cadence" className="inline w-2.5 h-2.5 mr-0.5" />
-                      {formatSecFr(interval)}
-                      {nextInterval !== null && (
-                        <span className="text-[var(--ui-text-gain)]">
-                          {' '}
-                          &gt; {formatSecFr(nextInterval)}
-                        </span>
-                      )}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-[5px] rounded-[2px] bg-[#24160d]/15 overflow-hidden">
-                      <div
-                        className="h-full bg-[#6d35b8] transition-all duration-200"
-                        style={{ width: `${xpPct}%` }}
-                      />
-                    </div>
-                    <span className="text-[9px] font-bold text-[#6332a8] tabular-nums shrink-0">
-                      {maxed ? 'MAX' : `${formatNumber(bee.xp)}/${formatNumber(xpNeed)}`}
+                      {formatBeeStat('bee_speed', state.beeUpgrades.bee_speed)}
                     </span>
                   </div>
                 </div>
@@ -207,6 +194,60 @@ export function HiveScreen({ state, onToggleBee, onGoToBoss }: HiveScreenProps) 
           );
         })}
       </div>
+
+      <div role="tablist" aria-label="Progression de l’Abeille" className="grid grid-cols-2 gap-1.5">
+        {HIVE_TABS.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={id === tab}
+            onClick={() => setTab(id)}
+            className={`h-10 rounded-[6px] flex items-center justify-center gap-1.5 text-[11px] font-black ${
+              id === tab ? 'bg-[#f3dfb4] text-[#2a170a]' : 'bg-black/25 text-[var(--place-ink)]'
+            }`}
+          >
+            <Icon className="w-3.5 h-3.5" />
+            <span>{label}</span>
+            {(id === 'xp' || !upgradesOpen) && <Lock className="w-3 h-3" aria-label="Verrouillé" />}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'xp' && <LockedPlaque label="Bientôt" />}
+      {tab === 'upgrades' && !upgradesOpen && <LockedPlaque label="Marché · Zone 2" />}
+      {tab === 'upgrades' && upgradesOpen && (
+        <>
+          <div className="ui-toolbar flex items-center justify-end">
+            <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
+          </div>
+          <div className="space-y-2">
+            {BEE_UPGRADE_ORDER.map((id) => {
+              const cfg = BEE_UPGRADES[id];
+              const level = state.beeUpgrades[id];
+              const quote = getBeeBulkQuote(state, id, buyMode);
+              return (
+                <UpgradeRow
+                  key={id}
+                  name={cfg.name}
+                  iconUrl={getBeeUpgradeIconUrl(id)}
+                  level={level}
+                  maxLevel={cfg.maxLevel}
+                  curStat={formatBeeStat(id, level)}
+                  nextStat={quote.maxed ? null : formatBeeStat(id, level + quote.count)}
+                  costs={[{ iconUrl: getGoldIconUrl(), amount: quote.totalCost }]}
+                  buyCount={quote.count}
+                  affordable={quote.canAfford}
+                  costProgress={state.gold / Math.max(1, quote.totalCost)}
+                  maxed={quote.maxed}
+                  popSeq={getPopSeq(popped, id)}
+                  onBuy={() => onBuyBeeUpgrade(id, buyMode)}
+                />
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }

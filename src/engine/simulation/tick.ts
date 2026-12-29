@@ -1,7 +1,7 @@
 /** Real-time simulation step. */
 import { REPLANT_GROWTH_FRACTION, WETNESS_DECAY_PER_SECOND } from '../config';
 import type { FieldEvent, GameState, PlotState } from '../types';
-import { getBeeActionInterval, grantBeeXp } from './bees';
+import { getBeeActionInterval } from './bees';
 import { advanceGrowth, strikePlot } from './field';
 import { advanceActiveItems, stepButterflies } from './items';
 import { stepMillCrafting } from './mill';
@@ -72,7 +72,6 @@ function stepBeeCompanion(
     state.beeTimer -= interval;
     events.push({ kind: 'bee_act', tileIndex: target, mode: 'scythe' });
     strikePlot(state, target, 1, -0.35, events, rng, 'bee');
-    grantBeeXp(state, 'reaper', 1, events);
     state.beeTargetTile = pickBeeTarget(state);
   }
 }

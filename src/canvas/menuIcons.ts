@@ -1,6 +1,7 @@
 import type {
   ActiveItemId,
   BeeId,
+  BeeUpgradeId,
   BossId,
   MenuIconId,
   MillGoodId,
@@ -29,6 +30,8 @@ import {
   drawOrchardBoarIcon,
 } from './icons/bosses';
 import {
+  drawBeeDamageIcon,
+  drawBeeSpeedIcon,
   drawBreadIcon,
   drawButterflyIcon,
   drawDewVialSprite,
@@ -126,6 +129,11 @@ const SHOP_UPGRADE_DRAWERS: Record<ShopUpgradeId, () => string> = {
   shop_capacity: drawShopCapacityIcon,
 };
 
+const BEE_UPGRADE_DRAWERS: Record<BeeUpgradeId, () => string> = {
+  bee_damage: drawBeeDamageIcon,
+  bee_speed: drawBeeSpeedIcon,
+};
+
 const BEE_DRAWERS: Record<BeeId, () => string> = {
   reaper: drawShopBeeIcon,
   waterer: drawWatererBeeIcon,
@@ -214,6 +222,10 @@ export function getMillUpgradeIconUrl(id: MillUpgradeId): string {
 
 export function getBeeIconUrl(id: BeeId): string {
   return cachedIcon(`bee:${id}`, BEE_DRAWERS[id]);
+}
+
+export function getBeeUpgradeIconUrl(id: BeeUpgradeId): string {
+  return cachedIcon(`bee-upgrade:${id}`, BEE_UPGRADE_DRAWERS[id]);
 }
 
 export function getButterflyIconUrl(): string {

@@ -7,7 +7,7 @@ import { getStatTab, getStatTabs } from './statTabs';
 function lateGame(): GameState {
   const state = createInitialState();
   state.defeatedBosses = [...BOSS_ORDER];
-  state.bees.reaper = { unlocked: true, level: 7, xp: 3, deployed: true };
+  state.bees.reaper = { unlocked: true, deployed: true };
   state.totalCrops.apple = 10;
   state.currentWave = 9;
   state.maxWaveUnlocked = 9;

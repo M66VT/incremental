@@ -74,7 +74,11 @@ export function MenuScreens({
     return (
       <HiveScreen
         state={state}
+        buyMode={buyMode}
+        popped={actions.poppedBee}
+        onChangeBuyMode={onChangeBuyMode}
         onToggleBee={actions.toggleBee}
+        onBuyBeeUpgrade={actions.buyBeeUpgrade}
         onGoToBoss={onGoToBoss}
       />
     );

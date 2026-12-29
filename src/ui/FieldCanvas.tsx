@@ -108,7 +108,7 @@ export function FieldCanvas({
         if (ev.level % 5 === 0) haptics.milestone(vib);
       } else if (ev.kind === 'pearl_ready') {
         sfx.pearlReady(sound);
-      } else if (ev.kind === 'butterfly_catch' || ev.kind === 'bee_level_up') {
+      } else if (ev.kind === 'butterfly_catch') {
         sfx.pearlClaim(sound);
         haptics.milestone(vib);
       }

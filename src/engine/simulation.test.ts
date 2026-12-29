@@ -3,7 +3,6 @@ import {
   ACTIVE_ITEM_ORDER,
   ACTIVE_ITEMS,
   BASE_PEARL_CHARGES,
-  BEE_MAX_LEVEL,
   BOSS_ORDER,
   BOSSES,
   CROPS,
@@ -50,8 +49,6 @@ import {
   getBeeActionInterval,
   getBeeActionIntervalAtLevel,
   getBeeDamage,
-  getBeeDamagePctAtLevel,
-  getBeeXpForNextLevel,
   getBenchBulkQuote,
   getClaimablePearls,
   getComboStepBonusPctAtLevel,
@@ -87,7 +84,6 @@ import {
   getXpForNextLevel,
   getXpMultiplier,
   goToWave,
-  grantBeeXp,
   hasAnySatchelAction,
   hasAnyShopAction,
   hasAnyUpgradeAffordable,
@@ -499,23 +495,6 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(reloaded!.defeatedBosses).toEqual(['amber_marmot']);
     expect(reloaded!.prestigeUpgrades.extra_plot).toBe(1);
     expect(reloaded!.plots.filter((p) => p.unlocked).length).toBe(2);
-
-    const legacyV205 = JSON.stringify({
-      version: 205,
-      currentWave: 3,
-      maxWaveUnlocked: 4,
-      crops: { wheat: 80, apple: 0 },
-      totalCrops: { wheat: 250, apple: 0 },
-      upgrades: { scythe_damage: 4, water_power: 2 },
-      plots: state.plots,
-      settings: { soundEnabled: true, reducedMotion: false },
-    });
-    const migrated = deserializeState(legacyV205);
-    expect(migrated).not.toBeNull();
-    expect(migrated!.runLevel).toBe(1);
-    expect(migrated!.crops.wheat).toBe(80);
-    expect(migrated!.upgrades.scythe_damage).toBe(4);
-    expect(migrated!.defeatedBosses).toEqual([]);
   });
 
   it('supports x1/x5/Max bulk purchases, Amber breakdown, estimated Boss DPS, and light offline natural growth', () => {
@@ -723,45 +702,21 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(reloaded?.shopUpgrades.shop_damage).toBe(10);
     expect(reloaded?.shopUpgrades.shop_water).toBe(10);
     expect(reloaded?.shopUpgrades.shop_capacity).toBe(4);
-
-    const legacyV207 = JSON.stringify({
-      version: 207,
-      currentWave: 3,
-      maxWaveUnlocked: 3,
-      crops: { wheat: 80, apple: 0 },
-      amber: 10,
-      upgrades: { scythe_damage: 5 },
-      prestigeUpgrades: { extra_plot: 1 },
-    });
-    const migrated = deserializeState(legacyV207);
-    expect(migrated).not.toBeNull();
-    expect(migrated?.pearls).toBe(0);
-    expect(migrated?.pearlCharges).toBe(0);
-    expect(migrated?.shopUpgrades).toEqual({
-      shop_damage: 0,
-      shop_water: 0,
-      shop_capacity: 0,
-    });
   });
 
-  it('unlocks the Hive on Boss #4 (Le Corbeau Doré) with Reaper Bee auto-XP leveling (50%->202% dmg, 2.4s->0.5s) preserved across Prestige', () => {
+  it('unlocks the Hive on Boss #4 (Le Corbeau Doré) with a Reaper Bee that harvests without watering and keeps its upgrades across Prestige', () => {
     const state = createInitialState(() => 0.5);
     expect(isHiveUnlocked(state)).toBe(false);
     expect(isBeeActive(state)).toBe(false);
     expect(getBeeActionInterval(state)).toBeNull();
-    expect(getBeeActionIntervalAtLevel(1)).toBe(2.4);
-    expect(getBeeActionIntervalAtLevel(BEE_MAX_LEVEL)).toBe(0.5);
-    expect(getBeeDamagePctAtLevel(1)).toBe(50);
-    expect(getBeeDamagePctAtLevel(BEE_MAX_LEVEL)).toBe(202);
 
-    // Unlock Boss #1..#4 -> Boss #4 opens the Hive with Reaper Bee deployed at Lv.1!
+    // Unlock Boss #1..#4 -> Boss #4 opens the Hive with Reaper Bee deployed!
     recordBossVictory(state, 'amber_marmot');
     recordBossVictory(state, 'orchard_boar');
     recordBossVictory(state, 'copper_fox');
     expect(recordBossVictory(state, 'golden_crow')).toBe(true);
     expect(isHiveUnlocked(state)).toBe(true);
     expect(isBeeActive(state)).toBe(true);
-    expect(state.bees.reaper.level).toBe(1);
     expect(getBeeActionInterval(state)).toBe(2.4);
     expect(getBeeDamage(state)).toBe(0.5); // 50% of 1.0 scythe damage
 
@@ -773,11 +728,10 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     const waitEv: FieldEvent[] = [];
     stepSimulation(state, 2.45, waitEv, () => 0.5);
     expect(center.wetness).toBe(0);
-    expect(state.bees.reaper.xp).toBe(0);
     expect(waitEv.some((e) => e.kind === 'water' && e.source === 'bee')).toBe(false);
     expect(pickBeeTarget(state)).toBeNull();
 
-    // With a mature plot, Bee strikes using getBeeDamage(state) (0.5 dmg at Lv.1)
+    // With a mature plot, Bee strikes using getBeeDamage(state) (0.5 dmg without upgrades)
     state.prestigeUpgrades.extra_plot = 1;
     state.plots[13].unlocked = true;
     state.plots[13].stage = 'growing';
@@ -801,28 +755,22 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(reapEv.some((e) => e.kind === 'bee_act' && e.mode === 'scythe')).toBe(true);
     expect(reapEv.some((e) => e.kind === 'reap' && e.source === 'bee')).toBe(true);
 
-    // Automatic XP levels up Reaper Bee and scales damage & speed permanently!
-    const lvlEv: FieldEvent[] = [];
-    const need1 = getBeeXpForNextLevel(1);
-    expect(grantBeeXp(state, 'reaper', need1, lvlEv)).toBeGreaterThanOrEqual(1);
-    expect(state.bees.reaper.level).toBe(2);
-    expect(lvlEv.some((e) => e.kind === 'bee_level_up' && e.level === 2)).toBe(true);
-
     // Can toggle Bee deployment
     expect(toggleBeeDeployed(state, 'reaper')).toBe(false);
     expect(isBeeActive(state)).toBe(false);
     expect(toggleBeeDeployed(state, 'reaper')).toBe(true);
     expect(isBeeActive(state)).toBe(true);
 
-    // Save round-trip & Prestige preserve Reaper Bee level and XP!
+    // Save round-trip & Prestige preserve Reaper Bee upgrades!
+    state.beeUpgrades.bee_damage = 2;
     const reloaded = deserializeState(serializeState(state));
-    expect(reloaded?.bees.reaper.level).toBe(2);
+    expect(reloaded?.beeUpgrades.bee_damage).toBe(2);
     expect(reloaded && isBeeActive(reloaded)).toBe(true);
 
     state.maxWaveUnlocked = 6;
     state.runCropsHarvested.wheat = 500;
     expect(performPrestige(state)).toBeGreaterThan(0);
-    expect(state.bees.reaper.level).toBe(2);
+    expect(state.beeUpgrades.bee_damage).toBe(2);
     expect(isBeeActive(state)).toBe(true);
   });
 
@@ -917,7 +865,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(isHiveUnlocked(state)).toBe(true);
     expect(isMarketUnlocked(state)).toBe(false); // deferred to Zone 2
     const beeFastInterval = getBeeActionInterval(state);
-    expect(beeFastInterval).toBeCloseTo(getBeeActionIntervalAtLevel(1) / 2, 2);
+    expect(beeFastInterval).toBeCloseTo(getBeeActionIntervalAtLevel(0) / 2, 2);
 
     // Normal Butterfly spawns on harvest (with rng < chance) and catching it grants +1 Tier 1 item!
     const bEv: FieldEvent[] = [];
@@ -1009,12 +957,12 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(state.pearlCharges).toBe(5);
     expect(state.pearlTimer).toBe(0);
 
-    // 4. With Hive Bee unlocked (Boss #4): 5 minutes offline harvests crops, earns XP + Bee XP, unlocks waves & stacks Pearls!
+    // 4. With Hive Bee unlocked (Boss #4): 5 minutes offline harvests crops, earns XP, unlocks waves & stacks Pearls!
     expect(claimPearls(state)).toBe(5);
     expect(recordBossVictory(state, 'orchard_boar')).toBe(true);
     expect(recordBossVictory(state, 'copper_fox')).toBe(true);
     expect(recordBossVictory(state, 'golden_crow')).toBe(true);
-    state.bees.reaper.level = 5;
+    state.beeUpgrades = { bee_damage: 4, bee_speed: 4 };
     expect(buyShopUpgradeBulk(state, 'shop_damage', '5')).toBe(5);
     const wheatBeforeBee = state.crops.wheat;
     const amberBeforeBee = getPendingAmber(state);

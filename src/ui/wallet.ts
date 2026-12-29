@@ -89,7 +89,7 @@ export const SCREEN_WALLET: Record<MenuScreenId, readonly WalletId[]> = {
   bench: ['wheat', 'apple', 'gold'],
   prestige: ['amber'],
   shop: ['pearls'],
-  hive: [],
+  hive: ['gold'],
   market: ['wheat', 'apple', 'gold'],
   mill: ['flour', 'bread', 'compote', 'tart'], // Crops are shown on the stations
   stats: [],

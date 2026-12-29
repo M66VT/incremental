@@ -19,7 +19,8 @@ import {
 function hiveState() {
   const state = createInitialState();
   state.defeatedBosses = ['amber_marmot', 'orchard_boar', 'copper_fox', 'golden_crow'];
-  state.bees.reaper = { unlocked: true, level: 10, xp: 0, deployed: true };
+  state.bees.reaper = { unlocked: true, deployed: true };
+  state.beeUpgrades = { bee_damage: 9, bee_speed: 9 };
   state.upgrades.scythe_damage = 50;
   return state;
 }

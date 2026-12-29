@@ -39,7 +39,7 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 | Blé | Champ | Établi, Farine | Perdu |
 | Pomme-Braise | Champ, dès la V.8 | Établi (niveaux 20 à 45) ; pèse ×5 dans le volume d’Ambre | Perdue |
 | Farine, Pain, Compote, Tarte | Moulin | Améliorations du Moulin | Perdus |
-| Or | Marché (verrouillé) | Deux améliorations d’Établi (verrouillées) | Perdu |
+| Or | Marché (verrouillé) | Abeille (Ruche), deux améliorations d’Établi (verrouillées) | Perdu |
 | Ambre | Prestige | Améliorations de Prestige | Conservé |
 | Perles de Rosée | Fiole, 1 toutes les 2 min | Boutique | Conservées |
 
@@ -48,9 +48,9 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 | Perdu | Conservé |
 |---|---|
 | Vague, niveau et XP du cycle | Boss vaincus, donc les systèmes ouverts |
-| Niveaux d’Établi | Améliorations de Prestige, de Boutique et du Moulin |
+| Niveaux d’Établi | Améliorations de Prestige, de Boutique, du Moulin et de l’Abeille |
 | Blé, Pommes, Farine, Pain, Or | Ambre, Perles, fiole |
-| Meule et Four : arrêtés | Niveau et XP de l’Abeille |
+| Postes du Moulin : arrêtés | |
 | Papillon de passage | Objets de la Besace (et leur durée en cours), Papillons gardés |
 
 ## 3. Systèmes
@@ -120,8 +120,15 @@ Les bonus de dégâts et d’arrosage de l’Établi, du Prestige et de la Bouti
 | Nectar Royal | 30 s | Abeille ×2, fenêtre de Combo ×2,5 ; arrosage +50 % si l’Abeille est inactive |
 
 ### Ruche
-- **Abeille Faucheuse** : fauche seule, n’arrose jamais. +1 XP par coup, jusqu’au niveau 20.
-- Dégâts : 50 % → 202 % de la Faux ; un coup toutes les 2,4 s → 0,5 s. Elle profite des critiques.
+- **Abeille Faucheuse** : fauche seule, n’arrose jamais. Au départ : 50 % des dégâts de la Faux, un coup toutes les 2,4 s. Elle profite des critiques.
+- **Améliorations** (permanentes, en Or, verrouillées jusqu’au Marché), 19 niveaux chacune :
+
+| Amélioration | Effet maximal | Prix en Or |
+|---|---|---|
+| Dégâts | 202 % de la Faux | 100, puis ×1,25 par niveau (27 000 au total) |
+| Cadence | un coup toutes les 0,5 s | 150, puis ×1,3 par niveau (73 000 au total) |
+
+- **XP** : onglet verrouillé, sans effet pour l’instant (Q-20).
 - **Abeille Arroseuse** : seulement annoncée à l’écran, sans effet ni déblocage.
 
 ### Moulin
@@ -193,7 +200,7 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 |---|---|---|---|
 | D-12 | Replantation d’un bloc, quand toutes les cases sont fauchées | Empêche de camper sur une seule case | Combo, Abeille, valeur des cases |
 | D-13 | Objets consommables, sans recharge, conservés au Prestige | Inspiré d’Obelisk Miner | Rythme des Papillons |
-| D-14 | Abeille à XP permanente, non améliorable en Perles, **pour l’instant** | Inspiré d’Obelisk Miner | Hors ligne, équilibrage des cycles |
+| D-14 | Abeille à XP permanente, non améliorable en Perles. **Remplacée par D-47** | Inspiré d’Obelisk Miner | Hors ligne, équilibrage des cycles |
 | D-15 | Améliorations du Moulin permanentes ; produits perdus au Prestige | Non consigné | Prix des améliorations du Moulin |
 | D-16 | Le Marché attend la Zone 2 ; la Ruche a pris sa place au Boss 4 | Introduire les abeilles plus tôt | Usage de l’Or |
 | D-17 | Chaque culture repart à 1 par récolte à son palier, puis augmente à chaque vague. Les **bonus généraux de récolte s’appliquent à toutes** (Géantes, plus tard parcelles dorées) | Chaque culture a sa propre échelle | Valeur de toute future culture |
@@ -213,6 +220,8 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-42 | Moulin : Provisions, hors ligne de 8 à 12 h | Récompenser les longues absences | Le plafond hors ligne est une stat, plus une constante |
 | D-44 | Moulin : l’Abeille touche parfois une case voisine, **25 %** au plus | Agrandir sa portée plutôt que ses dégâts | Plafond volontairement bas au début, à relever plus tard |
 | D-45 | Moulin : Banquet, jusqu’à +20 % d’Ambre | L’effet le plus fort pour le prix le plus cher | S’applique au total, vague et récoltes |
+| D-47 | L’Abeille progresse par des **améliorations permanentes en Or**, après le Marché. Son XP est bloquée. Prix **à recaler** quand la Zone 2 existera | Par XP, elle finissait en une seule absence de 2 à 4 h et le hors ligne donnait jusqu’à 85 % des Pommes. L’Or crée un choix : garder ou vendre ses récoltes | Moulin, hors ligne, usage de l’Or |
+| D-48 | Sauvegardes d’avant la version 217 **remises à zéro** | Jeu en développement, accord de l’utilisateur | Une copie de secours reste téléchargeable |
 
 ### À coder
 
@@ -222,7 +231,7 @@ Décidées le 2026-12-28.
 |---|---|---|
 | D-19 | Le **Palier 2** du Prestige s’ouvre avec un **nouveau Boss** | `isPrestigeTierUnlocked` renvoie toujours faux pour le Palier 2 d’ici là |
 | D-21 | **Zone 2 = vagues 11 à 20**. Uniquement des **Pommes** de 11 à 17, puis mélange avec la **Baie** en 18, 19 et 20 | Le Blé ne vient plus que des vagues inférieures, jusqu’à l’abeille de D-34 |
-| D-22 | L’**Abeille Arroseuse** arrose seule, moins bien que le joueur. Elle s’obtient avec un nouveau Boss et progresse par XP pour l’instant | D’autres améliorations d’abeille viendront ; l’arrosage au pouce doit rester meilleur |
+| D-22 | L’**Abeille Arroseuse** arrose seule, moins bien que le joueur. Elle s’obtient avec un nouveau Boss et progresse comme l’Abeille Faucheuse (D-47) | D’autres améliorations d’abeille viendront ; l’arrosage au pouce doit rester meilleur |
 | D-23 | Les **cases 6 à 25** viennent des paliers de Prestige | Chaque palier prévoit des cases |
 | D-30 | La Zone 2 est le **premier mur** : **7 Boss**, du 6 au 12. Boss 6 = Palier 2, Boss 7 = Abeille Arroseuse, Boss 8 = Marché, **Boss 12 = abeille du passé** (D-34) | Boss 9 à 11 à définir (Q-10) |
 | D-35 | **Récolte du Verger** attend le Marché et garde son coût en Or | L’Or n’entre en jeu qu’avec le Marché (Boss 8) |
@@ -259,6 +268,7 @@ Décidées le 2026-12-28.
 | N° | Question | Pourquoi elle compte |
 |---|---|---|
 | Q-10 | Qu’ouvrent les **Boss 9, 10 et 11** ? | Chaque Boss ouvre un système (§4) |
+| Q-20 | **XP des abeilles** : quel carburant, et quel bonus **nouveau** ? Piste : chance de **plants dorés** pour la Faucheuse (voir D-28) | L’Or donne déjà dégâts et cadence : l’XP ne doit pas faire doublon |
 
 `ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.
 

@@ -9,6 +9,9 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 ## [Unreleased]
 
 ### Ajouté
+- **Ruche en deux onglets** :
+  - **Améliorations** : Dégâts (50 → 202 % de la Faux) et Cadence (2,4 → 0,5 s) de l’Abeille Faucheuse, permanentes et payées en Or. Elles s’ouvriront avec le Marché.
+  - **XP** : verrouillé pour l’instant. L’Abeille ne gagne plus d’XP et garde sa force de départ.
 - **Compote et Tarte au Moulin** : deux nouveaux postes, le Chaudron (4 Pommes → 1 Compote) et le Four à Tartes (3 Compotes → 1 Tarte), visibles dès la première Pomme récoltée.
 - **Huit améliorations permanentes du Moulin**, dont quatre au prix mélangeant plusieurs produits :
   - **Meule économe** (20 → 12 Blé par Farine), **Terreau riche** (pousse jusqu’à +50 %), **Long dard** (jusqu’à 25 % de chance que l’Abeille touche aussi une voisine), **Géantes généreuses** (récolte ×5 → ×7,5).
@@ -22,9 +25,9 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Barre d’objets rapide en bas d’écran & Écran Statistiques** :
   - Suppression du menu Besace : les 4 objets consommables sont directement accessibles en bas du champ (et en haut de l’arène Boss) sous forme d’icônes compactes.
   - Nouvel écran **Stats** (`StatsScreen.tsx`) dans le menu *Divers*, affichant en temps réel tous les pourcentages et multiplicateurs débloqués (Dégâts, Critiques, Arrosage, Éclaboussure, Récolte, Géantes, XP, Combo, Abeille, Moulin, bilan global).
-- **La Ruche (Boss #4 — Le Corbeau Doré)** : remplace temporairement le Marché (décalé en Zone 2) pour introduire les **Abeilles à XP automatique permanente** (façon *Obelisk Miner*) :
-  - **Abeille Faucheuse** active dès l’ouverture de la Ruche : gagne +1 XP par action (actif & hors ligne) et monte automatiquement jusqu’au **Niv. 20** (dégâts 50 % → 202 %, cadence 2,4 s → 0,5 s, conservée au Prestige), sans consommer de Perles de Rosée.
-  - Les 3 anciennes lignes d’abeille de la Boutique de Rosée sont migrées dans la Ruche ; teaser de la future **Abeille Arroseuse** (post-Vague 10).
+- **La Ruche (Boss #4 — Le Corbeau Doré)** : remplace temporairement le Marché (décalé en Zone 2) pour introduire les **Abeilles** :
+  - **Abeille Faucheuse** active dès l’ouverture de la Ruche : elle fauche seule, en jeu comme hors ligne.
+  - Les 3 anciennes lignes d’abeille de la Boutique de Rosée disparaissent ; teaser de la future **Abeille Arroseuse** (post-Vague 10).
 - **Papillons de champ & compteur de vague chiffré** :
   - Dès la Besace débloquée (Boss #3), chaque culture fauchée a une petite chance (**0,5 %** au départ) de faire apparaître un **Papillon** sur le champ — un tap l’attrape et offre **+1 objet Tier 1** dans la Besace.
   - Le rail de vagues (`WaveRail.tsx`) affiche désormais le compteur exact **`récoltes/quota`** (ex. `34/70`) au lieu d’une simple barre verte.
@@ -45,9 +48,10 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
   - Empile automatiquement les **Perles de Rosée** dans la fiole jusqu’à sa capacité actuelle (1 à 5 charges via *Réserve de Rosée*).
   - Simule l’**Abeille Butineuse** hors ligne (arrosage, récoltes Blé/Pommes, XP, montée de niveaux et progression des vagues) et fait mûrir les cultures naturellement.
   - Nouvelle modale récapitulative **Mode Hors Ligne** (`OfflineModal.tsx`) avec récolte directe de la Rosée empilée ou retour au champ, et raccourcis de simulation hors ligne dans les outils Dev.
-- **Export & import de sauvegarde** dans les Options, et copie de secours automatique : une sauvegarde illisible ou issue d’une version plus récente n’est plus écrasée sans recours.
+- **Export & import de sauvegarde** dans les Options, et copie de secours automatique : une sauvegarde illisible ou issue d’une autre version n’est plus écrasée sans recours.
 
 ### Modifié
+- **Les parties en cours sont remises à zéro** : les sauvegardes des versions précédentes ne sont plus lues. Une copie de l’ancienne reste téléchargeable dans les Options.
 - **Nettoyage complet du champ** : les cases récoltées restent fauchées (`stubble`) tant que toutes les cases débloquées du champ n’ont pas été récoltées ; dès que la dernière tombe, tout le champ se replante d’un coup (empêche le camping sur une seule case).
 - **Équilibrage & réétalement V.1–V.10** : Boss #2 (Sanglier-Braise), Boss #3 (Renard de Cuivre) et Boss #4 (Corbeau Doré / Marché) réétalés sur V.6 / V.7 / V.8 ; *Lame Dorée* abaissée à Niv. 15 et *Récolte du Verger* à Niv. 20 (avec libellés explicites `Dégâts +…%` / `Récolte +…%`), coûts des cases supplémentaires (`extra_plot`) ramenés à `[4, 12, 32, 85]` Ambre, `prestige_damage` monté à +20 %/niv, `shop_damage` ajusté à +20 %/niv, et quotas/PV V.5–V.10 lissés.
 - **Sauvegarde v214** : migration transparente de `itemCharges` vers `itemStock` et initialisation des 2 Contrats du Marché.

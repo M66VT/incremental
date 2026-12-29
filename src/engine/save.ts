@@ -1,7 +1,8 @@
 import {
   ACTIVE_ITEM_ORDER,
-  BEE_MAX_LEVEL,
   BEE_ORDER,
+  BEE_UPGRADE_ORDER,
+  BEE_UPGRADES,
   BOSS_ORDER,
   ITEM_MAX_STACKED_DURATION_SECONDS,
   MARKET_CONTRACT_GOLD_RATIO,
@@ -37,31 +38,10 @@ import type {
   LifetimeCounters,
   MarketContract,
   PlotStage,
-  UpgradeId,
 } from './types';
 
 export const SAVE_STORAGE_KEY = 'epi_ambre_v2_save';
 export const SAVE_BACKUP_STORAGE_KEY = 'epi_ambre_v2_save_backup';
-const ACCEPTED_VERSIONS = new Set<number>([
-  SAVE_VERSION,
-  215,
-  214,
-  213,
-  212,
-  211,
-  210,
-  209,
-  208,
-  207,
-  206,
-  205,
-  204,
-  203,
-  202,
-  201,
-  200,
-]);
-
 const VALID_PLOT_STAGES = new Set<PlotStage>(['growing', 'mature', 'stubble']);
 
 function finiteOr(raw: unknown, fallback: number): number {
@@ -78,28 +58,19 @@ export function serializeState(state: GameState): string {
   });
 }
 
+/** Reads a save of the current version and clamps every field. Any other one gives `null`. */
 export function deserializeState(raw: string): GameState | null {
   try {
-    const parsed = JSON.parse(raw) as Partial<GameState> & {
-      wheat?: number;
-      totalWheat?: number;
-    };
-    if (!parsed || typeof parsed !== 'object' || !ACCEPTED_VERSIONS.has(parsed.version ?? -1)) {
+    const parsed = JSON.parse(raw) as Partial<GameState>;
+    if (!parsed || typeof parsed !== 'object' || parsed.version !== SAVE_VERSION) {
       return null;
     }
 
     const fresh = createInitialState();
     const upgrades = { ...fresh.upgrades };
     const rawUpgrades = parsed.upgrades as Record<string, unknown> | undefined;
-    const legacyMap: Partial<Record<UpgradeId, string>> = {
-      scythe_damage: 'scythe',
-      water_power: 'watering',
-      harvest_yield: 'soil',
-    };
     for (const id of UPGRADE_ORDER) {
-      const legacyKey = legacyMap[id];
-      const rawVal = rawUpgrades?.[id] ?? (legacyKey ? rawUpgrades?.[legacyKey] : 0);
-      const n = Math.floor(finiteOr(rawVal, 0));
+      const n = Math.floor(finiteOr(rawUpgrades?.[id], 0));
       upgrades[id] = Math.max(0, Math.min(UPGRADES[id].maxLevel, n));
     }
 
@@ -160,22 +131,15 @@ export function deserializeState(raw: string): GameState | null {
       if (rb && typeof rb === 'object') {
         bees[id] = {
           unlocked: Boolean(rb.unlocked),
-          level: Math.max(1, Math.min(BEE_MAX_LEVEL, Math.floor(finiteOr(rb.level, 1)))),
-          xp: Math.max(0, Math.floor(finiteOr(rb.xp, 0))),
           deployed: Boolean(rb.deployed),
         };
       }
     }
-    // Migrate legacy v215 Shop Bee upgrades into Reaper Bee auto-XP level if golden_crow defeated
-    const legacyBeeLvl =
-      Math.floor(finiteOr(rawShop?.shop_bee_damage, 0)) +
-      Math.floor(finiteOr(rawShop?.shop_bee_speed, 0));
-    if (defeatedBosses.includes('golden_crow') && !bees.reaper.unlocked) {
-      bees.reaper.unlocked = true;
-      bees.reaper.deployed = true;
-      if (legacyBeeLvl > 0) {
-        bees.reaper.level = Math.max(bees.reaper.level, Math.min(BEE_MAX_LEVEL, 1 + legacyBeeLvl));
-      }
+    const beeUpgrades = { ...fresh.beeUpgrades };
+    const rawBeeUpgrades = parsed.beeUpgrades as Record<string, unknown> | undefined;
+    for (const id of BEE_UPGRADE_ORDER) {
+      const n = Math.floor(finiteOr(rawBeeUpgrades?.[id], 0));
+      beeUpgrades[id] = Math.max(0, Math.min(BEE_UPGRADES[id].maxLevel, n));
     }
 
     const maxWaveUnlocked = Math.max(
@@ -187,15 +151,9 @@ export function deserializeState(raw: string): GameState | null {
       Math.min(maxWaveUnlocked, Math.floor(finiteOr(parsed.currentWave, 1))),
     );
 
-    const wheat = Math.max(
-      0,
-      Math.floor(finiteOr(parsed.crops?.wheat, finiteOr(parsed.wheat, 0))),
-    );
+    const wheat = Math.max(0, Math.floor(finiteOr(parsed.crops?.wheat, 0)));
     const apple = Math.max(0, Math.floor(finiteOr(parsed.crops?.apple, 0)));
-    const totalWheat = Math.max(
-      wheat,
-      Math.floor(finiteOr(parsed.totalCrops?.wheat, finiteOr(parsed.totalWheat, wheat))),
-    );
+    const totalWheat = Math.max(wheat, Math.floor(finiteOr(parsed.totalCrops?.wheat, wheat)));
     const totalApple = Math.max(apple, Math.floor(finiteOr(parsed.totalCrops?.apple, apple)));
 
     const runWheat = Math.max(
@@ -228,10 +186,7 @@ export function deserializeState(raw: string): GameState | null {
 
     const itemStock = { ...fresh.itemStock };
     const itemActiveTimers = { ...fresh.itemActiveTimers };
-    const rawItemStock = (parsed.itemStock ??
-      (parsed as { itemCharges?: Record<string, unknown> }).itemCharges) as
-      | Record<string, unknown>
-      | undefined;
+    const rawItemStock = parsed.itemStock as Record<string, unknown> | undefined;
     const rawItemActive = parsed.itemActiveTimers as Record<string, unknown> | undefined;
     for (const id of ACTIVE_ITEM_ORDER) {
       itemStock[id] = Math.max(0, Math.floor(finiteOr(rawItemStock?.[id], 0)));
@@ -341,6 +296,7 @@ export function deserializeState(raw: string): GameState | null {
       beeTimer: 0,
       beeTargetTile: null,
       bees,
+      beeUpgrades,
       itemStock,
       itemActiveTimers,
       marketContracts,
@@ -361,8 +317,7 @@ export function deserializeState(raw: string): GameState | null {
       settings: {
         soundEnabled: parsed.settings?.soundEnabled ?? true,
         reducedMotion: parsed.settings?.reducedMotion ?? false,
-        // Older saves had one switch for both: keep vibration off for those who reduced motion.
-        hapticsEnabled: parsed.settings?.hapticsEnabled ?? !parsed.settings?.reducedMotion,
+        hapticsEnabled: parsed.settings?.hapticsEnabled ?? true,
       },
       lastSavedAt: Math.max(0, finiteOr(parsed.lastSavedAt, Date.now())),
     };
@@ -402,7 +357,7 @@ export function saveToLocalStorage(state: GameState): void {
 }
 
 /**
- * Loads the current save. An unreadable one (corrupted, or written by a newer version) is copied
+ * Loads the current save. An unreadable one (corrupted, or written by another version) is copied
  * to a backup slot first, because the fresh game that follows overwrites the main slot.
  */
 export function loadFromLocalStorage(): GameState | null {

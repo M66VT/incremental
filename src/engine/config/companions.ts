@@ -4,8 +4,6 @@ import type { ActiveItemId, BeeId } from '../types';
 export interface BeeConfig {
   id: BeeId;
   name: string;
-  role: string;
-  description: string;
   unlockHint?: string;
 }
 
@@ -13,16 +11,10 @@ export const BEES: Record<BeeId, BeeConfig> = {
   reaper: {
     id: 'reaper',
     name: 'Abeille Faucheuse',
-    role: 'Fauchage automatique',
-    description:
-      'Fauche automatiquement les cultures mûres (même hors ligne) et gagne de l’XP permanente à chaque coup pour augmenter ses dégâts et sa vitesse.',
   },
   waterer: {
     id: 'waterer',
     name: 'Abeille Arroseuse',
-    role: 'Arrosage dédié',
-    description:
-      'Spécialisée dans l’arrosage continu et la propagation d’éclaboussures sur plusieurs cases.',
     unlockHint: 'Après la Vague 10',
   },
 };

@@ -32,10 +32,11 @@ export type ShopUpgradeId = 'shop_damage' | 'shop_water' | 'shop_capacity';
 
 export type BeeId = 'reaper' | 'waterer';
 
+/** Hive upgrades of the Reaper Bee, paid in Gold. */
+export type BeeUpgradeId = 'bee_damage' | 'bee_speed';
+
 export interface BeeState {
   unlocked: boolean;
-  level: number; // 1..20, permanent across Prestige!
-  xp: number;
   deployed: boolean;
 }
 
@@ -192,7 +193,8 @@ export interface GameState {
   pearlTimer: number; // seconds elapsed toward the next pearl charge
   beeTimer: number; // seconds elapsed toward the next Bee action
   beeTargetTile: number | null; // current plot targeted by the Bee companion
-  bees: Record<BeeId, BeeState>; // Hive bees with automatic permanent XP & levels
+  bees: Record<BeeId, BeeState>;
+  beeUpgrades: Record<BeeUpgradeId, number>; // Permanent across Prestige
   butterflies: ButterflyState[]; // On the field: at most one passing by, plus those waiting
   itemStock: Record<ActiveItemId, number>; // consumable stock per Satchel item (persists across Prestige!)
   itemActiveTimers: Record<ActiveItemId, number>; // remaining active buff duration in seconds (stacks!)
@@ -254,7 +256,7 @@ export type FieldEvent =
       source?: ActionSource;
     }
   | { kind: 'bee_act'; tileIndex: number; mode: 'water' | 'scythe' }
-  | { kind: 'bee_level_up'; beeId: BeeId; level: number }
+  | { kind: 'bee_upgrade'; id: BeeUpgradeId; level: number }
   | { kind: 'butterfly_spawn'; rewardItem: ActiveItemId }
   | { kind: 'butterfly_catch'; rewardItem: ActiveItemId; x: number; y: number }
   | { kind: 'replant'; tileIndex: number }

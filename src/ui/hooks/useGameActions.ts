@@ -4,6 +4,7 @@ import { sfx } from '../../audio/sfx';
 import { saveToLocalStorage } from '../../engine/save';
 import {
   activateItem,
+  buyBeeUpgradeBulk,
   buyMillUpgradeBulk,
   buyPrestigeUpgradeBulk,
   buyShopUpgradeBulk,
@@ -21,6 +22,7 @@ import {
 import type {
   ActiveItemId,
   BeeId,
+  BeeUpgradeId,
   BuyMode,
   CropId,
   FieldEvent,
@@ -47,6 +49,7 @@ export function useGameActions(
   const [poppedPrestige, popPrestige] = usePopped<PrestigeUpgradeId>();
   const [poppedShop, popShop] = usePopped<ShopUpgradeId>();
   const [poppedMill, popMill] = usePopped<MillUpgradeId>();
+  const [poppedBee, popBee] = usePopped<BeeUpgradeId>();
   const [spent, popSpent] = usePopped<Spending>(700);
 
   const commit = (haptic: Haptic | null, sound?: Sound) => {
@@ -83,6 +86,7 @@ export function useGameActions(
     poppedPrestige,
     poppedShop,
     poppedMill,
+    poppedBee,
 
     buyUpgrade: (id: UpgradeId, mode: BuyMode) =>
       purchase((s, ev) => buyUpgradeBulk(s, id, mode, ev), () => popUpgrade(id)),
@@ -100,6 +104,9 @@ export function useGameActions(
 
     buyMillUpgrade: (id: MillUpgradeId, mode: BuyMode) =>
       purchase((s, ev) => buyMillUpgradeBulk(s, id, mode, ev), () => popMill(id)),
+
+    buyBeeUpgrade: (id: BeeUpgradeId, mode: BuyMode) =>
+      purchase((s, ev) => buyBeeUpgradeBulk(s, id, mode, ev), () => popBee(id)),
 
     prestige(): boolean {
       if (performPrestige(stateRef.current, pendingEventsRef.current) <= 0) return false;

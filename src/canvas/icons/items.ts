@@ -266,3 +266,30 @@ export function drawWatererBeeIcon(): string {
   p.outline('#12293b');
   return p.toDataUrl();
 }
+
+export function drawBeeDamageIcon(): string {
+  const p = new PixelPainter(24);
+  // Honeybee charging with a long red stinger
+  p.ellipse(8, 6, 3.2, 2.4, '#d9f2ff');
+  p.ellipse(9, 12, 5.8, 4.4, '#ffd859');
+  p.rect(7, 8, 2, 8, '#3b2414');
+  p.rect(11, 8, 2, 8, '#3b2414');
+  p.line(15, 13, 21, 17, '#ff6a3a');
+  p.line(15, 14, 20, 18, '#d92f1a');
+  p.outline('#2a170f');
+  return p.toDataUrl();
+}
+
+export function drawBeeSpeedIcon(): string {
+  const p = new PixelPainter(24);
+  // Honeybee leaving speed lines behind
+  p.ellipse(15, 7, 3.2, 2.4, '#d9f2ff');
+  p.ellipse(15, 13, 5.8, 4.4, '#ffd859');
+  p.rect(13, 9, 2, 8, '#3b2414');
+  p.rect(17, 9, 2, 8, '#3b2414');
+  p.rect(2, 9, 6, 1, '#7ce8ff');
+  p.rect(1, 13, 7, 1, '#7ce8ff');
+  p.rect(3, 17, 6, 1, '#7ce8ff');
+  p.outline('#2a170f');
+  return p.toDataUrl();
+}

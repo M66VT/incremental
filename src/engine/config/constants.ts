@@ -1,5 +1,5 @@
 /** Tuning constants shared by the whole simulation. */
-export const SAVE_VERSION = 216;
+export const SAVE_VERSION = 217;
 // Butterfly chance per harvested crop: 0.5% at first, 3% with the Wheat Bench, 5% with the
 // Apple one, 7% with Prestige Palier 2 too.
 export const BUTTERFLY_BASE_CHANCE = 0.005;
@@ -13,11 +13,9 @@ export const WIDE_CUT_STEP = 0.01;
 export const COMBO_WINDOW_STEP_PCT = 5;
 export const BUTTERFLY_BASE_STOCK = 1; // Butterflies kept while away, until the player catches them
 export const BUTTERFLY_DURATION_SECONDS = 12;
-export const BEE_MAX_LEVEL = 20;
 export const BEE_BASE_INTERVAL_SECONDS = 2.4;
 export const BEE_INTERVAL_STEP_SECONDS = 0.1;
-export const BEE_MIN_INTERVAL_SECONDS = 0.5;
-export const BEE_BASE_DAMAGE_PCT = 50; // Lv.1 = 50% of Scythe damage -> Lv.20 = 202%
+export const BEE_BASE_DAMAGE_PCT = 50; // Of the Scythe damage
 export const BEE_DAMAGE_STEP_PCT = 8;
 export const MARKET_CONTRACT_SLOTS = 2;
 export const MARKET_CONTRACT_GOLD_RATIO = 0.5;

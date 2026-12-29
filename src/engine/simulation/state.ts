@@ -101,9 +101,10 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     beeTimer: 0,
     beeTargetTile: null,
     bees: {
-      reaper: { unlocked: false, level: 1, xp: 0, deployed: false },
-      waterer: { unlocked: false, level: 1, xp: 0, deployed: false },
+      reaper: { unlocked: false, deployed: false },
+      waterer: { unlocked: false, deployed: false },
     },
+    beeUpgrades: { bee_damage: 0, bee_speed: 0 },
     butterflies: [],
     itemStock: {
       wide_scythe: 0,

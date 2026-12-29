@@ -38,7 +38,7 @@ flowchart LR
 
 Chaque seconde est simulée avec les mêmes fonctions que le jeu en direct, avec ou sans Abeille, et les objets actifs agissent jusqu’à leur fin.
 
-- Ne pas extrapoler à partir d’un échantillon : la consommation du Moulin et les niveaux de l’Abeille faussent le résultat. `offline.test.ts` vérifie l’égalité avec le direct.
+- Ne pas extrapoler à partir d’un échantillon : la consommation du Moulin et la durée des objets faussent le résultat. `offline.test.ts` vérifie l’égalité avec le direct.
 - Sans Abeille, rien n’est fauché : les cultures en place mûrissent et le Moulin tourne.
 
 ## 4. Prestige
@@ -48,7 +48,7 @@ Chaque seconde est simulée avec les mêmes fonctions que le jeu en direct, avec
 ## 5. Sauvegarde
 
 - Clé `epi_ambre_v2_save`, écrite toutes les 3 s, à la mise en arrière-plan et après chaque achat.
-- `deserializeState` accepte les versions 200 et plus, et borne chaque champ.
+- `deserializeState` n’accepte que la version actuelle, et borne chaque champ.
 - Une sauvegarde illisible est copiée dans `epi_ambre_v2_save_backup` avant qu’une nouvelle partie ne la remplace. Les Options permettent de la télécharger, ainsi que d’exporter ou d’importer une partie.
 
 ## 6. PWA

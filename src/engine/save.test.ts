@@ -21,8 +21,9 @@ describe('Save safety', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it.each([
-    ['corrupted', '{"version":216,"cro'],
+    ['corrupted', '{"version":217,"cro'],
     ['from a newer version', JSON.stringify({ ...createInitialState(), version: 9999 })],
+    ['from before the reset', JSON.stringify({ ...createInitialState(), version: 216 })],
   ])('keeps a backup of a save that is %s', (_label, raw) => {
     localStorage.setItem(SAVE_STORAGE_KEY, raw);
     expect(loadFromLocalStorage()).toBeNull();
@@ -39,19 +40,13 @@ describe('Save safety', () => {
     expect(loadBackupSave()).toBeNull();
   });
 
-  it.each([true, false])('derives vibration from reduced motion (%s) in older saves', (reduced) => {
-    const parsed = JSON.parse(serializeState(createInitialState()));
-    parsed.settings = { soundEnabled: true, reducedMotion: reduced };
-    expect(deserializeState(JSON.stringify(parsed))?.settings.hapticsEnabled).toBe(!reduced);
-  });
-
   it('repairs an unknown plot stage that would block the field forever', () => {
     const parsed = JSON.parse(serializeState(createInitialState()));
     parsed.plots[12].stage = 'unknown';
     expect(deserializeState(JSON.stringify(parsed))?.plots[12].stage).toBe('growing');
   });
 
-  it('keeps lifetime counters and starts them at zero in older saves', () => {
+  it('keeps lifetime counters and restarts the unreadable ones at zero', () => {
     const state = createInitialState();
     state.lifetime.giants = 7;
     const parsed = JSON.parse(serializeState(state));

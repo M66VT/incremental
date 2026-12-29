@@ -2,7 +2,7 @@
 import {
   ACTIVE_ITEM_ORDER,
   ACTIVE_ITEMS,
-  BEE_MAX_LEVEL,
+  BEE_UPGRADES,
   BOSS_ORDER,
   BOSSES,
   BUTTERFLY_BASE_CHANCE,
@@ -21,12 +21,12 @@ import {
 import { formatDecimal, formatDuration, formatNumber, formatPercent } from '../../engine/format';
 import {
   getActiveBossId,
+  areBeeUpgradesUnlocked,
   getBeeActionInterval,
   getBeeActionIntervalAtLevel,
   getBeeDamage,
   getBeeDamagePctAtLevel,
   getBeeDps,
-  getBeeXpForNextLevel,
   getBenchButterflyChanceAtLevel,
   getBossRequiredDps,
   getButterflyChance,
@@ -159,39 +159,31 @@ export function getButterflyStats(state: GameState): StatEntry[] {
 }
 
 export function getBeeStats(state: GameState): StatEntry[] {
-  const { level, xp } = state.bees.reaper;
+  const { bee_damage: damageLevel, bee_speed: speedLevel } = state.beeUpgrades;
   const interval = getBeeActionInterval(state);
-  const levelSource = (value: string) => [{ label: `Niveau ${level}`, value }];
+  const upgradable = areBeeUpgradesUnlocked(state);
   return [
-    {
-      label: 'Niveau de l’Abeille',
-      value: `${level} / ${BEE_MAX_LEVEL}`,
-      help: 'Elle gagne 1 XP à chaque coup, même hors ligne.',
-      sources:
-        level < BEE_MAX_LEVEL
-          ? [
-              {
-                label: 'XP du niveau',
-                value: `${formatNumber(xp)} / ${formatNumber(getBeeXpForNextLevel(level))}`,
-              },
-            ]
-          : undefined,
-    },
     {
       label: 'Dégâts de l’Abeille',
       value: formatDecimal(getBeeDamage(state)),
       help: 'Une part de tes Dégâts de Faux.',
       boosted: isItemActive(state, 'wide_scythe'),
-      sources: levelSource(`${getBeeDamagePctAtLevel(level)} % de la Faux`),
-      max: `${getBeeDamagePctAtLevel(BEE_MAX_LEVEL)} % de la Faux`,
+      sources: [{ label: 'Part de la Faux', value: `${getBeeDamagePctAtLevel(damageLevel)} %` }],
+      max: upgradable
+        ? `${getBeeDamagePctAtLevel(BEE_UPGRADES.bee_damage.maxLevel)} % de la Faux`
+        : undefined,
     },
     {
       label: 'Cadence',
       value: interval === null ? 'Au repos' : `${formatDecimal(interval)} s`,
       help: 'Temps entre deux coups.',
       boosted: interval !== null && isItemActive(state, 'royal_nectar'),
-      sources: levelSource(`${formatDecimal(getBeeActionIntervalAtLevel(level))} s`),
-      max: `${formatDecimal(getBeeActionIntervalAtLevel(BEE_MAX_LEVEL))} s`,
+      sources: [
+        { label: 'Hors objets', value: `${formatDecimal(getBeeActionIntervalAtLevel(speedLevel))} s` },
+      ],
+      max: upgradable
+        ? `${formatDecimal(getBeeActionIntervalAtLevel(BEE_UPGRADES.bee_speed.maxLevel))} s`
+        : undefined,
     },
     {
       label: 'DPS de l’Abeille',

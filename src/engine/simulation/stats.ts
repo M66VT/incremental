@@ -207,7 +207,7 @@ export function getExpectedHarvestYield(
 }
 
 export function getBeeDamage(state: GameState): number {
-  const mult = getBeeDamagePctAtLevel(state.bees.reaper.level) / 100;
+  const mult = getBeeDamagePctAtLevel(state.beeUpgrades.bee_damage) / 100;
   const raw = getScytheDamage(state) * mult;
   return raw < 10 ? Number(raw.toFixed(1)) : Math.round(raw);
 }

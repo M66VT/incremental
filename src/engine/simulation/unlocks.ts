@@ -86,7 +86,7 @@ export function isSatchelUnlocked(state: GameState): boolean {
 }
 
 export function isMarketUnlocked(_state: GameState): boolean {
-  // Deferred to Zone 2 (post-Wave 10); Boss #4 now unlocks the Hive!
+  // Opens with a Zone 2 Boss
   return false;
 }
 

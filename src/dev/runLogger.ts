@@ -292,8 +292,8 @@ export function logFieldEvents(
       case 'mill_upgrade':
         emit('mill_upgrade', state, { id: ev.id, level: ev.level }, timeScale);
         break;
-      case 'bee_level_up':
-        emit('bee_level_up', state, { beeId: ev.beeId, level: ev.level }, timeScale);
+      case 'bee_upgrade':
+        emit('bee_upgrade', state, { id: ev.id, level: ev.level }, timeScale);
         break;
       case 'butterfly_catch':
         emit('butterfly_catch', state, { rewardItem: ev.rewardItem }, timeScale);

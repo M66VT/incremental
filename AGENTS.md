@@ -28,10 +28,10 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 | Sim barrel | `src/engine/simulation.ts` | Public simulation API imported by UI, canvas, save and tests. |
 | Sim rules | `src/engine/simulation/{unlocks,stats,items,bees,mill,market,pearls,bench}.ts` | Boss-gated unlocks; damage/water/yield/XP/crit formulas; Satchel and Butterfly; Hive; Mill; Market; Dew Pearls and Shop; Bench purchases. |
 | Sim flow | `src/engine/simulation/{state,field,tick,offline,prestige,bosses}.ts` | Initial state and wave navigation; watering/striking/reaping; `stepSimulation`; `simulateOfflineProgress`; Amber and Prestige; boss victories. |
-| Persistence | `src/engine/save.ts` | `SAVE_VERSION = 216` (in `config/constants.ts`), accepts v200+, clamps every field, backs up unreadable saves. |
+| Persistence | `src/engine/save.ts` | `SAVE_VERSION = 217` (in `config/constants.ts`), accepts this version only, clamps every field, backs up unreadable saves. |
 | Formatters | `src/engine/format.ts` | `formatNumber`, `formatDuration`, `formatCountdown`. |
 | Game design | `docs/GAME_DESIGN.md` | Mechanics in place, decision log, rejected ideas, open questions. |
-| Tests | `src/engine/{simulation,apples,bosses,lifetime,mill,offline,save}.test.ts` | Core mechanics, offline vs. live equivalence, save safety. |
+| Tests | `src/engine/{simulation,apples,bees,bosses,lifetime,mill,offline,save}.test.ts` | Core mechanics, offline vs. live equivalence, save safety. |
 | Field canvas | `src/canvas/{FieldRenderer,backdrop}.ts`, `src/canvas/field/{layout,plots,meadowProps,landmarks,companions}.ts` | Render order and hit tests; scenery; grid geometry, plots, wild meadow, tappable landmarks, bee and butterfly. |
 | Field effects | `src/canvas/effects.ts`, `src/canvas/effects/{pools,growth,harvest,callouts,draw,spawnTypes}.ts`, `src/canvas/vfx.ts` | Event dispatch and physics; capped pools; one spawner per event kind; drawing. `vfx.ts` holds particle/ring/text primitives shared with the boss arena. |
 | Boss canvas | `src/canvas/{BossRenderer,bossSprites}.ts`, `src/canvas/boss/{scenery,vfx,hud}.ts` | Arena physics and render order; boss sprites; clearing, effects, HP and timer bars. |

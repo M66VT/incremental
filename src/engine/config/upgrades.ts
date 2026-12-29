@@ -1,5 +1,5 @@
 /** Bench, Prestige and Shop upgrade tables. */
-import type { CropId, PrestigeUpgradeId, ShopUpgradeId, UpgradeCost, UpgradeId } from '../types';
+import type { BeeUpgradeId, CropId, PrestigeUpgradeId, ShopUpgradeId, UpgradeCost, UpgradeId } from '../types';
 
 export interface UpgradeConfig {
   id: UpgradeId;
@@ -192,7 +192,8 @@ export interface PrestigeUpgradeConfig {
   costs: number[]; // Costs in Amber (permanent Prestige currency)
 }
 
-function amberCosts(count: number, base: number, ratio: number): number[] {
+/** Geometric price curve, always rising by at least 1. */
+function priceCurve(count: number, base: number, ratio: number): number[] {
   const out: number[] = [];
   for (let i = 0; i < count; i++) {
     const raw = Math.round(base * Math.pow(ratio, i));
@@ -221,49 +222,49 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     tier: 1,
     name: 'Combo de Récolte',
     maxLevel: 10, // Unlocks active multi-plot harvest combo: +2% / lvl per combo step (max +100% total)
-    costs: amberCosts(10, 4, 1.52),
+    costs: priceCurve(10, 4, 1.52),
   },
   prestige_damage: {
     id: 'prestige_damage',
     tier: 1,
     name: 'Dégâts de Faux',
     maxLevel: 10, // +20% / lvl -> +200%
-    costs: amberCosts(10, 2, 1.52),
+    costs: priceCurve(10, 2, 1.52),
   },
   prestige_water: {
     id: 'prestige_water',
     tier: 1,
     name: 'Puissance d’arrosage',
     maxLevel: 10, // +15% / lvl -> +150%
-    costs: amberCosts(10, 2, 1.52),
+    costs: priceCurve(10, 2, 1.52),
   },
   prestige_xp: {
     id: 'prestige_xp',
     tier: 1,
     name: 'Gain d’XP',
     maxLevel: 10, // +10% / lvl -> +100% (synergizes directly with Run Level reset!)
-    costs: amberCosts(10, 2, 1.52),
+    costs: priceCurve(10, 2, 1.52),
   },
   prestige_giant: {
     id: 'prestige_giant',
     tier: 1,
     name: 'Culture Géante',
     maxLevel: 10, // +2% / lvl -> +20% permanent (combines with Bench 10% -> 30% max!)
-    costs: amberCosts(10, 4, 1.52),
+    costs: priceCurve(10, 4, 1.52),
   },
   prestige_splash: {
     id: 'prestige_splash',
     tier: 2,
     name: 'Éclaboussure d’eau',
     maxLevel: 10, // +2% / lvl -> +20% permanent (combines with Bench 30% -> 50%)
-    costs: amberCosts(10, 10, 1.52),
+    costs: priceCurve(10, 10, 1.52),
   },
   prestige_butterfly: {
     id: 'prestige_butterfly',
     tier: 2,
     name: 'Chance de Papillon',
     maxLevel: 10, // +0.2% / lvl -> +2% permanent (combines with Bench 3% -> 5%)
-    costs: amberCosts(10, 10, 1.52),
+    costs: priceCurve(10, 10, 1.52),
   },
 };
 
@@ -320,3 +321,28 @@ export const SHOP_UPGRADE_ORDER: readonly ShopUpgradeId[] = [
   'shop_water',
   'shop_capacity',
 ];
+
+export interface BeeUpgradeConfig {
+  id: BeeUpgradeId;
+  name: string;
+  maxLevel: number;
+  costs: number[]; // Costs in Gold
+}
+
+/** Reaper Bee upgrades: permanent, sold at the Hive once the Market makes Gold available. */
+export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
+  bee_damage: {
+    id: 'bee_damage',
+    name: 'Dégâts',
+    maxLevel: 19, // +8% / lvl -> 50% to 202% of the Scythe damage
+    costs: priceCurve(19, 100, 1.25),
+  },
+  bee_speed: {
+    id: 'bee_speed',
+    name: 'Cadence',
+    maxLevel: 19, // -0.1s / lvl -> one hit every 2.4s to 0.5s
+    costs: priceCurve(19, 150, 1.3),
+  },
+};
+
+export const BEE_UPGRADE_ORDER: readonly BeeUpgradeId[] = ['bee_damage', 'bee_speed'];
