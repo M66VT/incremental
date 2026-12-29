@@ -19,9 +19,13 @@ const SCREEN_LABELS: Record<MenuIconId, string> = {
   settings: 'Options',
 };
 
-/** Hub content. A new screen only needs an entry here: the grid wraps and scrolls. */
+/**
+ * Hub content, split by what Prestige does to the upgrades of each place: reset or kept.
+ * A new screen only needs an entry here: the grid wraps and scrolls.
+ */
 const HUB_SECTIONS: readonly { label: string; screens: readonly MenuIconId[] }[] = [
-  { label: 'La ferme', screens: ['bench', 'prestige', 'shop', 'hive', 'mill', 'market'] },
+  { label: 'Ce cycle', screens: ['bench'] },
+  { label: 'Permanent', screens: ['prestige', 'shop', 'hive', 'mill', 'market'] },
   { label: 'Le carnet', screens: ['stats', 'settings'] },
 ];
 
@@ -160,11 +164,9 @@ export function MenuOverlay({
           <div className="space-y-5">
             {HUB_SECTIONS.map((section) => (
               <div key={section.label} className="space-y-2">
-                {section !== HUB_SECTIONS[0] && (
-                  <h3 className="font-title text-[17px] text-[var(--place-ink)] opacity-80">
-                    {section.label}
-                  </h3>
-                )}
+                <h3 className="font-title text-[17px] text-[var(--place-ink)] opacity-80">
+                  {section.label}
+                </h3>
                 <div className="grid grid-cols-4 gap-x-2.5 gap-y-3.5">
                   {section.screens.map((id) => (
                     <HubTile
