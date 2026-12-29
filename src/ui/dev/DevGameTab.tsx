@@ -1,6 +1,6 @@
 import type { MutableRefObject } from 'react';
 import { FastForward, RotateCcw } from 'lucide-react';
-import { BOSS_ORDER, MAX_WAVE_ZONE_1 } from '../../engine/config';
+import { BOSS_ORDER, MAX_WAVE } from '../../engine/config';
 import { saveToLocalStorage } from '../../engine/save';
 import { goToWave, isBossDefeated, recordBossVictory } from '../../engine/simulation';
 import type { BossId, GameState } from '../../engine/types';
@@ -244,7 +244,7 @@ export function DevGameTab({
             type="button"
             onClick={() =>
               mutate((s) => {
-                const next = Math.min(MAX_WAVE_ZONE_1, s.maxWaveUnlocked + 1);
+                const next = Math.min(MAX_WAVE, s.maxWaveUnlocked + 1);
                 s.maxWaveUnlocked = next;
                 s.waveProgress = 0;
                 goToWave(s, next);
@@ -258,14 +258,14 @@ export function DevGameTab({
             type="button"
             onClick={() =>
               mutate((s) => {
-                s.maxWaveUnlocked = MAX_WAVE_ZONE_1;
+                s.maxWaveUnlocked = MAX_WAVE;
                 s.waveProgress = 0;
-                goToWave(s, MAX_WAVE_ZONE_1);
-              }, 'Toutes les vagues 1→10')
+                goToWave(s, MAX_WAVE);
+              }, 'Toutes les vagues 1→20')
             }
             className="h-8 rounded-lg bg-[#273d24] border border-[#6bd455] text-[11px] font-black text-[#d9ffd1] active:scale-95"
           >
-            V.10
+            V.{MAX_WAVE}
           </button>
         </div>
 

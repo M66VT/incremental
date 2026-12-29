@@ -1,5 +1,5 @@
 import { PixelPainter } from './pixelPainter';
-import { bakeApple, bakeBud, bakeSeed, bakeSprout, bakeWheat } from './sprites/crops';
+import { bakeApple, bakeBerry, bakeBud, bakeSeed, bakeSprout, bakeWheat } from './sprites/crops';
 import { bakeMotherTree, bakeWindmill } from './sprites/landmarks';
 
 export type SpriteId =
@@ -7,8 +7,10 @@ export type SpriteId =
   | 'sprout'
   | 'bud_wheat'
   | 'bud_apple'
+  | 'bud_berry'
   | 'wheat'
   | 'apple'
+  | 'berry'
   | 'stubble'
   | 'windmill'
   | 'windmill_active'
@@ -63,8 +65,10 @@ const SPRITE_BAKERS: Record<SpriteId, () => HTMLCanvasElement> = {
   sprout: bakeSprout,
   bud_wheat: () => bakeBud('#c9801c', '#f2c144', '#fff2b0'),
   bud_apple: () => bakeBud('#b02b2b', '#eb5349', '#ffc2b8'),
+  bud_berry: () => bakeBud('#4c2278', '#9252d9', '#d9f6ff'),
   wheat: bakeWheat,
   apple: bakeApple,
+  berry: bakeBerry,
   stubble: bakeStubble,
   windmill: () => bakeWindmill(false),
   windmill_active: () => bakeWindmill(true),

@@ -84,8 +84,8 @@ export function FieldCanvas({
         sfx.water(sound, ev.combo, ev.splash || ev.source === 'bee');
         if (!ev.splash && ev.source !== 'bee') haptics.tap(vib);
       } else if (ev.kind === 'bloom') {
-        sfx.bloom(sound, ev.combo, ev.crop === 'apple' || ev.giant);
-        if (ev.crop === 'apple' || ev.giant) haptics.special(vib);
+        sfx.bloom(sound, ev.combo, ev.crop !== 'wheat' || ev.giant);
+        if (ev.crop !== 'wheat' || ev.giant) haptics.special(vib);
       } else if (ev.kind === 'hit') {
         sfx.hit(sound, ev.crit, ev.combo);
         if (ev.source !== 'bee') {
@@ -94,10 +94,10 @@ export function FieldCanvas({
         }
       } else if (ev.kind === 'reap') {
         sawReap = true;
-        sfx.reap(sound, ev.combo, ev.crop === 'apple' || ev.giant);
+        sfx.reap(sound, ev.combo, ev.crop !== 'wheat' || ev.giant);
         if (ev.source !== 'bee') {
           if (ev.giant) haptics.milestone(vib);
-          else if (ev.crop === 'apple') haptics.special(vib);
+          else if (ev.crop !== 'wheat') haptics.special(vib);
         }
       } else if (ev.kind === 'wave_unlock' || ev.kind === 'unlock_plots') {
         sfx.expand(sound);

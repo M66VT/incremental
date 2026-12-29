@@ -1,4 +1,4 @@
-export type CropId = 'wheat' | 'apple';
+export type CropId = 'wheat' | 'apple' | 'berry';
 export type MillGoodId = 'flour' | 'bread' | 'compote' | 'tart';
 export type PlotStage = 'growing' | 'mature' | 'stubble';
 

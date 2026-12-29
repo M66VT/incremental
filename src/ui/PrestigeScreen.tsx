@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { getAmberIconUrl, getPrestigeUpgradeIconUrl } from '../canvas/menuIcons';
-import { MILL_UPGRADES, PRESTIGE_TIER_1_ORDER, PRESTIGE_UPGRADE_ORDER, PRESTIGE_UPGRADES } from '../engine/config';
+import {
+  CROP_ORDER,
+  CROPS,
+  MILL_UPGRADES,
+  PRESTIGE_TIER_1_ORDER,
+  PRESTIGE_UPGRADE_ORDER,
+  PRESTIGE_UPGRADES,
+} from '../engine/config';
 import { formatDecimal, formatNumber } from '../engine/format';
 import {
   canPrestige,
@@ -14,6 +21,7 @@ import {
   getPrestigeWaterBonusPct,
   getPrestigeXpBonusPct,
   isBossUnlocked,
+  isCropRevealed,
   isMillUnlocked,
   isPrestigeUnlocked,
   isPrestigeUpgradeUnlocked,
@@ -124,6 +132,12 @@ export function PrestigeScreen({
   const millOpen = isMillUnlocked(state);
   const readyToPrestige = canPrestige(state);
   const amberIcon = getAmberIconUrl();
+  const volumeLabel = CROP_ORDER.filter((crop) => isCropRevealed(state, crop))
+    .map((crop) => {
+      const { shortName, amberWeight } = CROPS[crop];
+      return amberWeight === 1 ? shortName : `${shortName} ×${amberWeight}`;
+    })
+    .join(' + ');
 
   if (!unlocked) {
     return (
@@ -199,7 +213,7 @@ export function PrestigeScreen({
               <span className="font-black">+{formatStatDecimal(breakdown.wavePart)}</span>
             </div>
             <div className="flex items-center justify-between tabular-nums">
-              <span>• Récoltes du cycle (Blé + Pommes ×5)</span>
+              <span>• Récoltes du cycle ({volumeLabel})</span>
               <span className="font-black">+{formatStatDecimal(breakdown.volumePart)}</span>
             </div>
             {breakdown.banquetPct > 0 && (
@@ -241,7 +255,7 @@ export function PrestigeScreen({
               ?
               <br />
               <span className="text-[var(--ui-text-short)]">
-                Remis à zéro : Blé, Pommes, Or, Établi, Niveau, Vague
+                Remis à zéro : Récoltes, Or, Établi, Niveau, Vague
                 {millOpen ? ', produits du Moulin (à l’arrêt)' : ''}.
               </span>
               <br />

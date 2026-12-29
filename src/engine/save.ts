@@ -4,10 +4,11 @@ import {
   BEE_UPGRADE_ORDER,
   BEE_UPGRADES,
   BOSS_ORDER,
+  CROP_ORDER,
   ITEM_MAX_STACKED_DURATION_SECONDS,
   MARKET_CONTRACT_GOLD_RATIO,
   MARKET_CONTRACT_SLOTS,
-  MAX_WAVE_ZONE_1,
+  MAX_WAVE,
   MILL_GOOD_ORDER,
   MILL_UPGRADE_ORDER,
   MILL_UPGRADES,
@@ -46,6 +47,10 @@ const VALID_PLOT_STAGES = new Set<PlotStage>(['growing', 'mature', 'stubble']);
 
 function finiteOr(raw: unknown, fallback: number): number {
   return typeof raw === 'number' && Number.isFinite(raw) ? raw : fallback;
+}
+
+function readCrop(raw: unknown): CropId {
+  return CROP_ORDER.find((id) => id === raw) ?? 'wheat';
 }
 
 export function serializeState(state: GameState): string {
@@ -144,26 +149,21 @@ export function deserializeState(raw: string): GameState | null {
 
     const maxWaveUnlocked = Math.max(
       1,
-      Math.min(MAX_WAVE_ZONE_1, Math.floor(finiteOr(parsed.maxWaveUnlocked, 1))),
+      Math.min(MAX_WAVE, Math.floor(finiteOr(parsed.maxWaveUnlocked, 1))),
     );
     const currentWave = Math.max(
       1,
       Math.min(maxWaveUnlocked, Math.floor(finiteOr(parsed.currentWave, 1))),
     );
 
-    const wheat = Math.max(0, Math.floor(finiteOr(parsed.crops?.wheat, 0)));
-    const apple = Math.max(0, Math.floor(finiteOr(parsed.crops?.apple, 0)));
-    const totalWheat = Math.max(wheat, Math.floor(finiteOr(parsed.totalCrops?.wheat, wheat)));
-    const totalApple = Math.max(apple, Math.floor(finiteOr(parsed.totalCrops?.apple, apple)));
-
-    const runWheat = Math.max(
-      0,
-      Math.floor(finiteOr(parsed.runCropsHarvested?.wheat, totalWheat)),
-    );
-    const runApple = Math.max(
-      0,
-      Math.floor(finiteOr(parsed.runCropsHarvested?.apple, totalApple)),
-    );
+    const crops = { ...fresh.crops };
+    const totalCrops = { ...fresh.totalCrops };
+    const runCropsHarvested = { ...fresh.runCropsHarvested };
+    for (const id of CROP_ORDER) {
+      crops[id] = Math.max(0, Math.floor(finiteOr(parsed.crops?.[id], 0)));
+      totalCrops[id] = Math.max(crops[id], Math.floor(finiteOr(parsed.totalCrops?.[id], 0)));
+      runCropsHarvested[id] = Math.max(0, Math.floor(finiteOr(parsed.runCropsHarvested?.[id], 0)));
+    }
 
     const amber = Math.max(0, Math.floor(finiteOr(parsed.amber, 0)));
     const totalAmber = Math.max(amber, Math.floor(finiteOr(parsed.totalAmber, amber)));
@@ -202,7 +202,7 @@ export function deserializeState(raw: string): GameState | null {
       for (const rawC of parsed.marketContracts) {
         if (!rawC || typeof rawC !== 'object') continue;
         const c = rawC as Partial<MarketContract>;
-        const crop: CropId = c.crop === 'apple' ? 'apple' : 'wheat';
+        const crop = readCrop(c.crop);
         const quantity = Math.max(1, Math.floor(finiteOr(c.quantity, 0)));
         const rewardItem: ActiveItemId = validItemSet.has(c.rewardItem as ActiveItemId)
           ? (c.rewardItem as ActiveItemId)
@@ -246,7 +246,7 @@ export function deserializeState(raw: string): GameState | null {
     const plots =
       Array.isArray(parsed.plots) && parsed.plots.length === PLOT_COUNT
         ? parsed.plots.map((p, i) => {
-            const crop: CropId = p?.crop === 'apple' ? 'apple' : 'wheat';
+            const crop = readCrop(p?.crop);
             return {
               ...fresh.plots[i],
               ...p,
@@ -272,9 +272,9 @@ export function deserializeState(raw: string): GameState | null {
       maxWaveUnlocked,
       waveProgress: Math.max(0, Math.floor(finiteOr(parsed.waveProgress, 0))),
       autoAdvanceWave: parsed.autoAdvanceWave ?? true,
-      crops: { wheat, apple },
-      runCropsHarvested: { wheat: runWheat, apple: runApple },
-      totalCrops: { wheat: totalWheat, apple: totalApple },
+      crops,
+      runCropsHarvested,
+      totalCrops,
       gold,
       totalGold,
       totalReaped: Math.max(0, Math.floor(finiteOr(parsed.totalReaped, 0))),

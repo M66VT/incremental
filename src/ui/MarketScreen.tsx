@@ -8,6 +8,7 @@ import {
   getItemStock,
   getMarketSellValue,
   getTotalMarketSellValue,
+  isCropRevealed,
   isMarketUnlocked,
 } from '../engine/simulation';
 import type { CropId, GameState } from '../engine/types';
@@ -55,13 +56,7 @@ export function MarketScreen({
   }
 
   const totalSellValue = getTotalMarketSellValue(state);
-  const visibleCrops = CROP_ORDER.filter(
-    (crop) =>
-      crop === 'wheat' ||
-      state.crops[crop] > 0 ||
-      state.totalCrops[crop] > 0 ||
-      state.maxWaveUnlocked >= 8,
-  );
+  const visibleCrops = CROP_ORDER.filter((crop) => isCropRevealed(state, crop));
 
   return (
     <div className="space-y-3 pt-0.5 pb-4">

@@ -38,6 +38,7 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 |---|---|---|---|
 | Blé | Champ | Établi, Farine | Perdu |
 | Pomme-Braise | Champ, dès la V.8 | Établi (niveaux 20 à 45) ; pèse ×5 dans le volume d’Ambre | Perdue |
+| Baie de Rosée | Champ, dès la V.18 | Vente au Marché (Q-21) ; pèse ×25 dans le volume d’Ambre | Perdue |
 | Farine, Pain, Compote, Tarte | Moulin | Améliorations du Moulin | Perdus |
 | Or | Marché (verrouillé) | Abeille (Ruche), deux améliorations d’Établi (verrouillées) | Perdu |
 | Ambre | Prestige | Améliorations de Prestige | Conservé |
@@ -49,7 +50,7 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 |---|---|
 | Vague, niveau et XP du cycle | Boss vaincus, donc les systèmes ouverts |
 | Niveaux d’Établi | Améliorations de Prestige, de Boutique, du Moulin et de l’Abeille |
-| Blé, Pommes, Farine, Pain, Or | Ambre, Perles, fiole |
+| Récoltes, produits du Moulin, Or | Ambre, Perles, fiole |
 | Postes du Moulin : arrêtés | |
 | Papillon de passage | Objets de la Besace (et leur durée en cours), Papillons gardés |
 
@@ -57,16 +58,18 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 
 ### Champ
 - Grille 5×5, **1 case au départ, 5 au maximum** aujourd’hui (Prestige). Les 20 autres existent dans la grille, mais rien ne les ouvre.
-- Pousse naturelle : Blé 11,5 s, Pomme 15,5 s. Le sol mouillé accélère aussi la pousse.
+- Pousse naturelle : Blé 11,5 s, Pomme 15,5 s, Baie 20 s. Le sol mouillé accélère aussi la pousse.
 - **Replantation d’un bloc** : une case fauchée reste vide jusqu’à ce que toutes les cases ouvertes le soient.
 - **Culture Géante** : tirée à la maturité. PV ×3, récolte ×5, XP ×4. Chance : 0 % → 10 % (Établi) + 20 % (Prestige) = 30 %, et +25 % avec la Rosée d’Abondance.
 - **Éclaboussure** : une part de l’arrosage touche les cases voisines, 0 % → 30 % (Établi), +20 % prévus au Palier 2. Elle permet aussi les éclosions en chaîne.
 - **Combo de récolte** (Prestige) : faucher une case *différente* de la précédente en moins de 2,4 s. Jusqu’à +100 % de récolte. Actif seulement : l’Abeille n’y contribue pas.
 
-### Vagues (Zone 1)
-- 10 vagues : Val Doré (1–7), Lisière du Verger (8–9), Porte du Verger (10, **fin du contenu actuel**).
+### Vagues
+- **Zone 1** : Val Doré (1–7, Blé), Lisière du Verger (8–9) et Porte du Verger (10), où la Pomme arrive.
+- **Zone 2** : Grand Verger (11–17, Pommes seules), Lisière des Ronces (18–19) et Porte des Ronces (20, **fin du contenu actuel**), où la Baie arrive.
+- En Zone 2, les PV sont multipliés par 1,9 à chaque vague : 2 200 en V.10, 1 350 000 en V.20, avant le facteur de la culture (Pomme ×3, Baie ×6).
 - La vague suivante s’ouvre après un quota de récoltes faites sur la plus haute vague ouverte.
-- Récolte de base = rang de la vague dans le palier de la culture : Blé 1 en V.1, 10 en V.10 ; Pomme 0,5 en V.8–9 puis 1 en V.10.
+- Récolte de base = rang de la vague dans le palier de la culture : Blé 1 en V.1, 10 en V.10 ; Pomme 0,5 en V.8–9 puis 1 en V.10 ; Baie 0,5 en V.18–19 puis 1 en V.20.
 - Deux modes : rester sur la vague ou avancer automatiquement.
 
 ### Établi (par cycle)
@@ -161,7 +164,7 @@ Améliorations permanentes :
 - Les objets actifs se consomment et agissent jusqu’à leur fin, comme en direct.
 
 ### Marché (codé, verrouillé)
-Vente directe contre Or (Blé 1, Pomme 4), et 2 contrats donnant 50 % de la valeur en Or et 1 objet. Reporté à la Zone 2.
+Vente directe contre Or (Blé 1, Pomme 4, Baie 16), et 2 contrats donnant 50 % de la valeur en Or et 1 objet. Reporté à la Zone 2.
 
 ## 4. Principes à respecter
 
@@ -225,6 +228,8 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-49 | Les **Boss 1 à 5 sont des tutoriels** : ils peuvent tomber en 1 ou 2 jours | Le joueur apprend qu’un Boss battu ouvre des mécaniques | Le premier vrai mur est la Zone 2 (D-30) |
 | D-50 | À terme, le **hors ligne fera environ 80 % du jeu**. La bascule commence avec les vagues 11 à 20 | Choix assumé : une part hors ligne élevée n’est pas un défaut d’équilibrage | Nuance le principe « actif et passif se complètent » (§4) |
 | D-51 | La Pomme se vend **4 Or** au lieu de 8, et l’Abeille coûte 40 % de moins | L’Or débordait une fois l’Abeille finie : l’Établi absorbe environ 37 000 Pommes par cycle, tout le surplus se vend. À 4, l’Abeille finit entre J15 et J22 selon le rythme de jeu (J14 à J19 avant) | Sous 4, revendre le Blé de la V.10 resterait plus rentable que les Pommes après la V.12 |
+| D-21 | **Zone 2 = vagues 11 à 20**. Uniquement des **Pommes** de 11 à 17, puis mélange avec la **Baie** en 18, 19 et 20. PV et valeurs de la Baie **à éprouver** | Le premier mur du jeu (D-30) | Le Blé ne vient plus que des vagues inférieures, jusqu’à l’abeille de D-34 |
+| D-53 | Le haut du champ n’affiche que les **cultures de la vague en cours**. Les menus montrent tout | Six ressources ne tiennent pas sur un petit écran (D-10) | Jamais plus de deux cultures par vague |
 
 ### À coder
 
@@ -233,7 +238,6 @@ Décidées le 2026-12-28.
 | N° | Décision | Conséquence pour la suite |
 |---|---|---|
 | D-19 | Le **Palier 2** du Prestige s’ouvre avec un **nouveau Boss** | `isPrestigeTierUnlocked` renvoie toujours faux pour le Palier 2 d’ici là |
-| D-21 | **Zone 2 = vagues 11 à 20**. Uniquement des **Pommes** de 11 à 17, puis mélange avec la **Baie** en 18, 19 et 20 | Le Blé ne vient plus que des vagues inférieures, jusqu’à l’abeille de D-34 |
 | D-22 | L’**Abeille Arroseuse** arrose seule, moins bien que le joueur. Elle s’obtient avec un nouveau Boss et progresse comme l’Abeille Faucheuse (D-47) | D’autres améliorations d’abeille viendront ; l’arrosage au pouce doit rester meilleur |
 | D-23 | Les **cases 6 à 25** viennent des paliers de Prestige | Chaque palier prévoit des cases |
 | D-30 | La Zone 2 est le **premier mur** : **7 Boss**, du 6 au 12. Boss 6 = Palier 2, Boss 7 = Abeille Arroseuse, Boss 8 = Marché, **Boss 12 = abeille du passé** (D-34) | Boss 9 à 11 à définir (Q-10) |
@@ -272,6 +276,7 @@ Décidées le 2026-12-28.
 | N° | Question | Pourquoi elle compte |
 |---|---|---|
 | Q-10 | Qu’ouvrent les **Boss 9, 10 et 11** ? | Chaque Boss ouvre un système (§4) |
+| Q-21 | À quoi sert la **Baie**, en plus de la vente ? | Blé et Pomme ont chacun leurs améliorations d’Établi et leurs recettes du Moulin |
 | Q-20 | **XP des abeilles** : quel carburant, et quel bonus **nouveau** ? Piste : chance de **plants dorés** pour la Faucheuse (voir D-28) | L’Or donne déjà dégâts et cadence : l’XP ne doit pas faire doublon |
 
 `ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.

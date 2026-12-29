@@ -9,7 +9,7 @@ import {
   GIANT_HP_MULTIPLIER,
   GIANT_XP_MULTIPLIER,
   GIANT_YIELD_MULTIPLIER,
-  MAX_WAVE_ZONE_1,
+  MAX_WAVE,
   MILL_GOODS,
   MILL_UPGRADES,
   OFFLINE_MAX_SECONDS,
@@ -993,7 +993,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(getItemStock(state, 'wide_scythe')).toBe(0);
     expect(isItemActive(state, 'wide_scythe')).toBe(false);
     expect(longReport?.reapedCount).toBeGreaterThan(50);
-    expect(state.maxWaveUnlocked).toBeLessThanOrEqual(MAX_WAVE_ZONE_1);
+    expect(state.maxWaveUnlocked).toBeLessThanOrEqual(MAX_WAVE);
 
     // Manual wave mode stays on currentWave during long offline
     state.autoAdvanceWave = false;

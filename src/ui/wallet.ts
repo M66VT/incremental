@@ -6,6 +6,7 @@ import {
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
 import {
+  isCropRevealed,
   isMarketUnlocked,
   isMillGoodRevealed,
   isPrestigeUnlocked,
@@ -35,7 +36,13 @@ export const WALLET: Record<WalletId, WalletEntry> = {
     label: 'Pommes-Braise',
     icon: () => getSpriteDataUrl('apple'),
     amount: (s) => s.crops.apple,
-    visible: (s) => s.totalCrops.apple > 0 || s.crops.apple > 0 || s.maxWaveUnlocked >= 8,
+    visible: (s) => isCropRevealed(s, 'apple'),
+  },
+  berry: {
+    label: 'Baies de Rosée',
+    icon: () => getSpriteDataUrl('berry'),
+    amount: (s) => s.crops.berry,
+    visible: (s) => isCropRevealed(s, 'berry'),
   },
   gold: {
     label: 'Or',
@@ -85,12 +92,12 @@ const WALLET_IDS = Object.keys(WALLET) as WalletId[];
 
 /** Resources worth seeing on each screen: what it spends or produces. */
 export const SCREEN_WALLET: Record<MenuScreenId, readonly WalletId[]> = {
-  hub: ['wheat', 'apple', 'gold', 'amber', 'pearls'],
+  hub: ['wheat', 'apple', 'berry', 'gold', 'amber', 'pearls'],
   bench: ['wheat', 'apple', 'gold'],
   prestige: ['amber'],
   shop: ['pearls'],
   hive: ['gold'],
-  market: ['wheat', 'apple', 'gold'],
+  market: ['wheat', 'apple', 'berry', 'gold'],
   mill: ['flour', 'bread', 'compote', 'tart'], // Crops are shown on the stations
   stats: [],
   settings: [],

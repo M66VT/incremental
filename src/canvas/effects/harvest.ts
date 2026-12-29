@@ -109,30 +109,30 @@ export function spawnReap(fx: EffectPools, ev: EventOf<'reap'>, view: SpawnView)
   sp.delayedHpRatio = 0;
 
   const cropCfg = CROPS[ev.crop];
-  const isApple = ev.crop === 'apple';
+  const isRich = ev.crop !== 'wheat'; // Later crops get a bigger burst
   const isGiant = ev.giant;
   if (!reduced) {
-    fx.shakeMag = Math.max(fx.shakeMag, isGiant ? 4.8 : isApple ? 4.2 : 2.6);
-    if (isApple || isGiant) fx.hitstop = Math.max(fx.hitstop, 0.03);
+    fx.shakeMag = Math.max(fx.shakeMag, isGiant ? 4.8 : isRich ? 4.2 : 2.6);
+    if (isRich || isGiant) fx.hitstop = Math.max(fx.hitstop, 0.03);
 
     pushCapped(
       fx.rings,
       {
         x: cx,
         y: cy,
-        maxRadius: tileSize * (isGiant ? 1.05 : isApple ? 0.9 : 0.72),
-        color: isGiant ? '#9af788' : isApple ? '#ff8e75' : '#fff0b3',
-        lineWidth: isGiant ? 3.8 : isApple ? 3.2 : 2.6,
+        maxRadius: tileSize * (isGiant ? 1.05 : isRich ? 0.9 : 0.72),
+        color: isGiant ? '#9af788' : isRich ? cropCfg.particleColors[0] : '#fff0b3',
+        lineWidth: isGiant ? 3.8 : isRich ? 3.2 : 2.6,
         life: isGiant ? 0.48 : 0.42,
         maxLife: isGiant ? 0.48 : 0.42,
       },
       MAX_RINGS,
     );
 
-    const burstCount = isGiant ? 22 : isApple ? 16 : 12;
+    const burstCount = isGiant ? 22 : isRich ? 16 : 12;
     for (let i = 0; i < burstCount; i++) {
       const ang = (Math.PI * 2 * i) / burstCount + Math.random() * 0.3;
-      const spd = (isGiant ? 95 : isApple ? 82 : 65) + Math.random() * 88;
+      const spd = (isGiant ? 95 : isRich ? 82 : 65) + Math.random() * 88;
       pushCapped(
         fx.particles,
         {
@@ -156,7 +156,7 @@ export function spawnReap(fx: EffectPools, ev: EventOf<'reap'>, view: SpawnView)
       );
     }
 
-    const orbCount = isGiant ? 3 : isApple ? 2 : ev.combo >= 4 ? 2 : 1;
+    const orbCount = isGiant ? 3 : isRich ? 2 : ev.combo >= 4 ? 2 : 1;
     for (let i = 0; i < orbCount; i++) {
       pushCapped(
         fx.orbs,
@@ -165,12 +165,12 @@ export function spawnReap(fx: EffectPools, ev: EventOf<'reap'>, view: SpawnView)
           y0: cy + (Math.random() - 0.5) * 10,
           cx: cx + (Math.random() - 0.5) * 110,
           cy: Math.max(24, cy - 70 - Math.random() * 55),
-          tx: isApple ? 120 : 48,
+          tx: isRich ? 100 : 32,
           ty: 14,
           t: 0,
           duration: 0.48 + i * 0.07,
           color: cropCfg.orbColor,
-          size: isGiant ? 6.5 : isApple ? 6 : 5,
+          size: isGiant ? 6.5 : isRich ? 6 : 5,
         },
         MAX_ORBS,
       );
@@ -191,7 +191,7 @@ export function spawnReap(fx: EffectPools, ev: EventOf<'reap'>, view: SpawnView)
     text: `+${ev.amount}`,
     color: cropCfg.textColor,
     glowColor: cropCfg.glowColor,
-    scale: isGiant ? 1.28 : isApple ? 1.12 : 1.04,
+    scale: isGiant ? 1.28 : isRich ? 1.12 : 1.04,
     life: isGiant ? 1.05 : 0.92,
     maxLife: isGiant ? 1.05 : 0.92,
   });

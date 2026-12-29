@@ -1,7 +1,7 @@
 /** Small builders shared by the stat tabs. */
-import { ACTIVE_ITEMS, CROP_ORDER, getWaveConfig } from '../../engine/config';
+import { ACTIVE_ITEMS, CROP_ORDER } from '../../engine/config';
 import { formatDecimal, formatNumber, formatPercent } from '../../engine/format';
-import { isItemActive } from '../../engine/simulation';
+import { isCropRevealed, isItemActive } from '../../engine/simulation';
 import type { ActiveItemId, CropId, GameState } from '../../engine/types';
 import type { StatLine } from './types';
 
@@ -25,10 +25,5 @@ export function observed(count: number, outOf: number): string {
 }
 
 export function getVisibleCrops(state: GameState): CropId[] {
-  return CROP_ORDER.filter(
-    (crop) =>
-      crop === 'wheat' ||
-      state.totalCrops[crop] > 0 ||
-      getWaveConfig(state.currentWave).appleChance > 0,
-  );
+  return CROP_ORDER.filter((crop) => isCropRevealed(state, crop));
 }

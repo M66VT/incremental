@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_WAVE_ZONE_1, MILL_UPGRADES, PRESTIGE_UPGRADES, UPGRADES } from './config';
+import { MAX_WAVE, MILL_UPGRADES, PRESTIGE_UPGRADES, UPGRADES } from './config';
 import { deserializeState, serializeState } from './save';
 import {
   catchButterfly,
@@ -109,8 +109,8 @@ describe('Lifetime counters', () => {
 
   it('releases a butterfly from a harvested crop, on the last wave too', () => {
     const state = hiveState();
-    state.currentWave = MAX_WAVE_ZONE_1;
-    state.maxWaveUnlocked = MAX_WAVE_ZONE_1;
+    state.currentWave = MAX_WAVE;
+    state.maxWaveUnlocked = MAX_WAVE;
     const plot = state.plots.find((p) => p.unlocked)!;
     Object.assign(plot, { stage: 'mature', hp: 1 });
     strikePlot(state, plot.index, 1, 0, [], () => 0.004);

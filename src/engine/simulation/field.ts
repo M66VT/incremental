@@ -3,7 +3,7 @@ import {
   BLOOM_COMBO_WINDOW_SECONDS,
   GIANT_HP_MULTIPLIER,
   GRID_SIZE,
-  MAX_WAVE_ZONE_1,
+  MAX_WAVE,
   STUBBLE_DURATION_SECONDS,
   getWaveConfig,
 } from '../config';
@@ -284,13 +284,13 @@ function strikeOnePlot(
 
     if (
       state.currentWave === state.maxWaveUnlocked &&
-      state.maxWaveUnlocked < MAX_WAVE_ZONE_1
+      state.maxWaveUnlocked < MAX_WAVE
     ) {
       const wCfg = getWaveConfig(state.maxWaveUnlocked);
       state.waveProgress += 1;
       if (wCfg.quota > 0 && state.waveProgress >= wCfg.quota) {
         state.waveProgress = 0;
-        state.maxWaveUnlocked = Math.min(MAX_WAVE_ZONE_1, state.maxWaveUnlocked + 1);
+        state.maxWaveUnlocked = Math.min(MAX_WAVE, state.maxWaveUnlocked + 1);
         events.push({ kind: 'wave_unlock', wave: state.maxWaveUnlocked });
 
         if (state.autoAdvanceWave) {

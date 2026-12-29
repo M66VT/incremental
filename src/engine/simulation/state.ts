@@ -1,14 +1,18 @@
 /** Plot factories, initial state and wave navigation. */
-import { CROPS, PLOT_COUNT, REPLANT_GROWTH_FRACTION, SAVE_VERSION, getWaveConfig } from '../config';
+import { CROPS, PLOT_COUNT, REPLANT_GROWTH_FRACTION, SAVE_VERSION, getWaveConfig, getWaveCrops, getWaveCropShare } from '../config';
 import type { CropId, GameState, PlotState } from '../types';
 import { getUnlockedSet, getUnlockedPlotCount } from './unlocks';
 
 export function rollWaveCrop(wave: number, rng: () => number): CropId {
-  const cfg = getWaveConfig(wave);
-  if (cfg.appleChance > 0 && rng() < cfg.appleChance) {
-    return 'apple';
+  const crops = getWaveCrops(wave);
+  if (crops.length === 1) return crops[0];
+  let roll = rng();
+  for (const crop of crops.slice(1).reverse()) {
+    const share = getWaveCropShare(wave, crop);
+    if (roll < share) return crop;
+    roll -= share;
   }
-  return 'wheat';
+  return crops[0];
 }
 
 export function createPlotForWave(
@@ -49,11 +53,13 @@ export function populateWavePlots(
 ): PlotState[] {
   const unlockedCount = getUnlockedPlotCount(state);
   const unlockedSet = getUnlockedSet(unlockedCount - 1);
-  const wCfg = getWaveConfig(wave);
+  const crops = getWaveCrops(wave);
+  const bestCrop = crops[crops.length - 1];
 
+  // A mixed wave always starts with at least one of its most advanced crop
   const unlockedList = Array.from(unlockedSet);
-  const guaranteedAppleIdx =
-    wCfg.appleChance > 0 ? unlockedList[Math.floor(rng() * unlockedList.length)] : -1;
+  const guaranteedIdx =
+    crops.length > 1 ? unlockedList[Math.floor(rng() * unlockedList.length)] : -1;
 
   const plots: PlotState[] = [];
   for (let i = 0; i < PLOT_COUNT; i++) {
@@ -61,8 +67,8 @@ export function populateWavePlots(
     const crop: CropId =
       !unlocked
         ? 'wheat'
-        : i === guaranteedAppleIdx
-          ? 'apple'
+        : i === guaranteedIdx
+          ? bestCrop
           : rollWaveCrop(wave, rng);
     const frac = unlocked ? rollGrowthFraction() : 0;
     plots.push(createPlotForWave(i, unlocked, wave, crop, frac));
@@ -77,9 +83,9 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     maxWaveUnlocked: 1,
     waveProgress: 0,
     autoAdvanceWave: true,
-    crops: { wheat: 0, apple: 0 },
-    runCropsHarvested: { wheat: 0, apple: 0 },
-    totalCrops: { wheat: 0, apple: 0 },
+    crops: { wheat: 0, apple: 0, berry: 0 },
+    runCropsHarvested: { wheat: 0, apple: 0, berry: 0 },
+    totalCrops: { wheat: 0, apple: 0, berry: 0 },
     gold: 0,
     totalGold: 0,
     totalReaped: 0,

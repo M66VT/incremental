@@ -57,9 +57,9 @@ describe('Bench upgrades paid in Apples', () => {
   it('cost Apples only and are lost on Prestige', () => {
     const state = orchardState();
     state.runLevel = 20;
-    state.crops = { wheat: 5, apple: UPGRADES.apple_xp.costs[0].amount };
+    state.crops = { wheat: 5, apple: UPGRADES.apple_xp.costs[0].amount, berry: 0 };
     expect(buyUpgrade(state, 'apple_xp')).toBe(true);
-    expect(state.crops).toEqual({ wheat: 5, apple: 0 });
+    expect(state.crops).toEqual({ wheat: 5, apple: 0, berry: 0 });
     state.maxWaveUnlocked = 8;
     expect(performPrestige(state)).toBeGreaterThan(0);
     expect(state.upgrades.apple_xp).toBe(0);

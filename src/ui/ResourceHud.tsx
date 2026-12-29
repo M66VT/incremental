@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { getWaveCrops } from '../engine/config';
 import { formatNumber } from '../engine/format';
 import {
   getComboYieldMultiplier,
@@ -30,7 +31,7 @@ function ResourcePill({
     <button
       type="button"
       onClick={onClick}
-      className={`ui-float-pill rounded-full px-2 py-0.5 flex items-center gap-1 active:scale-95 transition ${
+      className={`ui-float-pill rounded-full px-1.5 py-0.5 flex items-center gap-0.5 active:scale-95 transition ${
         pulsing ? 'animate-hud-bump' : ''
       }`}
       title={title}
@@ -69,21 +70,17 @@ export function ResourceHud({
     <div className="pointer-events-none absolute inset-x-2 top-[calc(0.45rem+env(safe-area-inset-top))] z-20 space-y-1.5">
       <div className="flex items-center justify-between gap-1.5">
         <div className="pointer-events-auto flex items-center gap-1 min-w-0">
-          <ResourcePill
-            icon={WALLET.wheat.icon()}
-            amount={state.crops.wheat}
-            title="Blé — Ouvrir l’Établi"
-            pulsing={hudPulse}
-            onClick={() => onOpenScreen('bench')}
-          />
-          {WALLET.apple.visible(state) && (
+          {/* Only what grows here, so the row fits small screens: menus show the rest */}
+          {getWaveCrops(state.currentWave).map((crop) => (
             <ResourcePill
-              icon={WALLET.apple.icon()}
-              amount={state.crops.apple}
-              title="Pommes-Braise"
+              key={crop}
+              icon={WALLET[crop].icon()}
+              amount={state.crops[crop]}
+              title={`${WALLET[crop].label} — Ouvrir l’Établi`}
+              pulsing={hudPulse}
               onClick={() => onOpenScreen('bench')}
             />
-          )}
+          ))}
           {WALLET.gold.visible(state) && (
             <ResourcePill
               icon={WALLET.gold.icon()}

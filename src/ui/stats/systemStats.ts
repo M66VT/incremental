@@ -8,6 +8,7 @@ import {
   BUTTERFLY_BASE_CHANCE,
   BUTTERFLY_BASE_STOCK,
   BUTTERFLY_DURATION_SECONDS,
+  CROPS,
   ITEM_MAX_STACKED_DURATION_SECONDS,
   MILL_GOODS,
   MILL_UPGRADES,
@@ -58,7 +59,7 @@ import {
   isPrestigeUpgradeUnlocked,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
-import { observed } from './helpers';
+import { getVisibleCrops, observed } from './helpers';
 import type { StatEntry } from './types';
 
 export function getButterflyStats(state: GameState): StatEntry[] {
@@ -368,21 +369,13 @@ export function getRecordStats(state: GameState): StatEntry[] {
       value: formatNumber(state.totalReaped),
       help: 'Depuis le début de la partie, Abeille comprise.',
     },
-    {
-      label: 'Blé récolté',
-      value: formatNumber(state.totalCrops.wheat),
+    ...getVisibleCrops(state).map((crop) => ({
+      label: `Récolte totale : ${CROPS[crop].shortName}`,
+      value: formatNumber(state.totalCrops[crop]),
       help: 'Depuis le début de la partie.',
-      sources: [{ label: 'Ce cycle', value: formatNumber(state.runCropsHarvested.wheat) }],
-    },
+      sources: [{ label: 'Ce cycle', value: formatNumber(state.runCropsHarvested[crop]) }],
+    })),
   );
-  if (state.totalCrops.apple > 0) {
-    stats.push({
-      label: 'Pommes récoltées',
-      value: formatNumber(state.totalCrops.apple),
-      help: 'Depuis le début de la partie.',
-      sources: [{ label: 'Ce cycle', value: formatNumber(state.runCropsHarvested.apple) }],
-    });
-  }
   if (isMillUnlocked(state) || state.lifetime.strikes > 0) {
     stats.push({
       label: 'Coups de Faux',

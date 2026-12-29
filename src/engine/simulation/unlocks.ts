@@ -1,6 +1,6 @@
 /** Boss-gated feature unlocks and field size. */
-import { BOSS_ORDER, BOSSES, FIELD_TIERS, PLOT_COUNT, PRESTIGE_UPGRADES } from '../config';
-import type { BossId, GameState, MenuIconId, PrestigeUpgradeId } from '../types';
+import { BOSS_ORDER, BOSSES, FIELD_TIERS, PLOT_COUNT, PRESTIGE_UPGRADES, WAVES } from '../config';
+import type { BossId, CropId, GameState, MenuIconId, PrestigeUpgradeId } from '../types';
 
 /** Boss that opens each gated menu screen. Screens left out are not gated by a Boss. */
 export const SCREEN_UNLOCK_BOSS = {
@@ -24,6 +24,12 @@ export function getUnlockedSet(extraPlotCount: number): Set<number> {
 
 export function getUnlockedPlotCount(state: GameState): number {
   return Math.max(1, Math.min(PLOT_COUNT, 1 + state.prestigeUpgrades.extra_plot));
+}
+
+/** Crops stay hidden until a wave that grows them has been reached once. */
+export function isCropRevealed(state: GameState, crop: CropId): boolean {
+  if (state.crops[crop] > 0 || state.totalCrops[crop] > 0) return true;
+  return WAVES.some((w) => w.wave <= state.maxWaveUnlocked && (w.mix[crop] ?? 0) > 0);
 }
 
 export function isHiveUnlocked(state: GameState): boolean {

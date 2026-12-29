@@ -1,5 +1,5 @@
 /** Announcements for new waves, levels and Prestige. */
-import { getWaveConfig } from '../../engine/config';
+import { getWaveConfig, getWaveCropShare } from '../../engine/config';
 import { formatNumber } from '../../engine/format';
 import { MAX_PARTICLES, MAX_RINGS, pushCapped, pushFloatingText, type EffectPools } from './pools';
 import type { EventOf, SpawnView } from './spawnTypes';
@@ -7,7 +7,9 @@ import type { EventOf, SpawnView } from './spawnTypes';
 export function spawnWaveUnlock(fx: EffectPools, ev: EventOf<'wave_unlock'>, view: SpawnView): void {
   const { getCenter, tileSize, reduced } = view;
   const { cx, cy } = getCenter(12); // Center of the 5x5 courtyard
-  const wCfg = getWaveConfig(ev.wave);
+  const { zoneName } = getWaveConfig(ev.wave);
+  const isNewZone = zoneName !== getWaveConfig(ev.wave - 1).zoneName;
+  const hasNewCrops = getWaveCropShare(ev.wave, 'wheat') < 1;
   if (!reduced) {
     pushCapped(
       fx.rings,
@@ -15,7 +17,7 @@ export function spawnWaveUnlock(fx: EffectPools, ev: EventOf<'wave_unlock'>, vie
         x: cx,
         y: cy,
         maxRadius: tileSize * 2.6,
-        color: wCfg.appleChance > 0 ? '#ff9c66' : '#ffe066',
+        color: hasNewCrops ? '#ff9c66' : '#ffe066',
         lineWidth: 4,
         life: 0.72,
         maxLife: 0.72,
@@ -30,13 +32,8 @@ export function spawnWaveUnlock(fx: EffectPools, ev: EventOf<'wave_unlock'>, vie
     vx: 0,
     vy: -26,
     drag: 2.2,
-    text:
-      ev.wave === 8
-        ? 'Lisière du Verger — Vague 8 !'
-        : ev.wave === 10
-          ? 'Porte du Verger — Vague 10 !'
-          : `Vague ${ev.wave} débloquée !`,
-    color: wCfg.appleChance > 0 ? '#ffd0a6' : '#fff3a8',
+    text: isNewZone ? `${zoneName} — Vague ${ev.wave} !` : `Vague ${ev.wave} débloquée !`,
+    color: hasNewCrops ? '#ffd0a6' : '#fff3a8',
     glowColor: 'rgba(255, 198, 72, 0.55)',
     scale: 1.12,
     life: 1.45,

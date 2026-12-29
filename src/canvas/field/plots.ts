@@ -70,7 +70,7 @@ export function drawPlot(
 
   const growthRatio = plot.maxGrowth > 0 ? Math.min(1, plot.growth / plot.maxGrowth) : 1;
 
-  // Select crisp Neo-Pixel sprite + continuous organic scale (Wheat vs Pomme-Braise!)
+  // Select crisp Neo-Pixel sprite + continuous organic scale for each crop
   let spriteId: SpriteId = 'seed';
   let baseScale = 0.72;
   if (plot.stage === 'stubble') {
@@ -84,13 +84,13 @@ export function drawPlot(
       spriteId = 'sprout';
       baseScale = 0.62 + (growthRatio - 0.22) * 0.75;
     } else {
-      spriteId = plot.crop === 'apple' ? 'bud_apple' : 'bud_wheat';
+      spriteId = `bud_${plot.crop}`;
       baseScale = 0.78 + (growthRatio - 0.62) * 0.55;
     }
   } else {
-    spriteId = plot.crop === 'apple' ? 'apple' : 'wheat';
+    spriteId = plot.crop;
     const giantScale = plot.giant ? 1.34 : 1;
-    baseScale = (plot.crop === 'apple' ? 1.04 : 0.96) * giantScale;
+    baseScale = (plot.crop === 'wheat' ? 0.96 : 1.04) * giantScale;
   }
 
   // Gentle living breeze sway on growing & mature plants (Giant plants sway slightly slower & heavier!)

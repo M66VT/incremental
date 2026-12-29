@@ -16,6 +16,7 @@ export interface RunLogSnapshot {
   water: number;
   wheat: number;
   apple: number;
+  berry: number;
   gold: number;
   amber: number;
   pearls: number;
@@ -93,6 +94,7 @@ function buildSnapshot(state: GameState, timeScale = 1): RunLogSnapshot {
     water: Number(getWaterSurge(state).toFixed(2)),
     wheat: Math.floor(state.crops.wheat),
     apple: Math.floor(state.crops.apple),
+    berry: Math.floor(state.crops.berry),
     gold: Math.floor(state.gold),
     amber: Math.floor(state.amber),
     pearls: Math.floor(state.pearls),
@@ -209,6 +211,7 @@ export function logOfflineSummary(
       beeActive: summary.beeActive,
       wheat: summary.cropsGained.wheat,
       apple: summary.cropsGained.apple,
+      berry: summary.cropsGained.berry,
       levelsGained: summary.levelsGained,
       wavesUnlocked: summary.wavesUnlocked,
       pearlsStacked: summary.pearlsStacked,

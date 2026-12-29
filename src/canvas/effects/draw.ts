@@ -42,7 +42,7 @@ function drawFloatingTexts(ctx: CanvasRenderingContext2D, texts: FloatingText[])
 
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(
-        getSprite(t.crop === 'apple' ? 'apple' : 'wheat'),
+        getSprite(t.crop ?? 'wheat'),
         leftX,
         -iconSize / 2 - 0.5,
         iconSize,

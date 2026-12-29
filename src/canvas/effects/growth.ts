@@ -62,7 +62,7 @@ export function spawnBloom(fx: EffectPools, ev: EventOf<'bloom'>, view: SpawnVie
   sp.delayedHpRatio = 1;
 
   const cropCfg = CROPS[ev.crop];
-  const isApple = ev.crop === 'apple';
+  const isRich = ev.crop !== 'wheat'; // Later crops get a bigger burst
   const isGiant = ev.giant;
   if (isGiant) {
     sp.scaleX = 1.46;
@@ -75,15 +75,15 @@ export function spawnBloom(fx: EffectPools, ev: EventOf<'bloom'>, view: SpawnVie
       {
         x: cx,
         y: cy,
-        maxRadius: tileSize * (isGiant ? 0.95 : isApple ? 0.78 : 0.65),
-        color: isGiant ? '#7ef268' : isApple ? '#ff8573' : '#aef788',
-        lineWidth: isGiant ? 3.8 : isApple ? 3 : 2.5,
+        maxRadius: tileSize * (isGiant ? 0.95 : isRich ? 0.78 : 0.65),
+        color: isGiant ? '#7ef268' : isRich ? cropCfg.particleColors[0] : '#aef788',
+        lineWidth: isGiant ? 3.8 : isRich ? 3 : 2.5,
         life: isGiant ? 0.52 : 0.45,
         maxLife: isGiant ? 0.52 : 0.45,
       },
       MAX_RINGS,
     );
-    const count = isGiant ? 18 : isApple ? 13 : 10;
+    const count = isGiant ? 18 : isRich ? 13 : 10;
     for (let i = 0; i < count; i++) {
       const ang = (Math.PI * 2 * i) / count + Math.random() * 0.2;
       const spd = (isGiant ? 64 : 48) + Math.random() * 68;

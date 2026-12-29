@@ -1,4 +1,4 @@
-import { GRID_SIZE, getWaveConfig } from '../engine/config';
+import { GRID_SIZE, getWaveConfig, getWaveCropShare } from '../engine/config';
 import { getScytheSweepRadiusPx, isItemActive } from '../engine/simulation';
 import type { ButterflyState, FieldEvent, GameState, MenuIconId } from '../engine/types';
 import { PastoralBackdrop, type FieldLayout } from './backdrop';
@@ -162,7 +162,7 @@ export class FieldRenderer {
       ctx.translate(shake.x, shake.y);
     }
 
-    // 1. Scenic Pastoral Backdrop + Courtyard (warms naturally on Orchard-Edge Waves 8-10!)
+    // 1. Scenic Pastoral Backdrop + Courtyard (warms naturally on waves with orchard crops!)
     const wCfg = getWaveConfig(state.currentWave);
     this.backdrop.render(
       ctx,
@@ -171,7 +171,7 @@ export class FieldRenderer {
       this.elapsed,
       reduced,
       state.harvestCombo,
-      wCfg.appleChance > 0,
+      getWaveCropShare(state.currentWave, 'wheat') < 1,
       wCfg.isGate,
     );
 

@@ -1,6 +1,8 @@
 /** Pending Amber, Prestige upgrades and the Prestige reset. */
 import {
-  MAX_WAVE_ZONE_1,
+  CROP_ORDER,
+  CROPS,
+  MAX_WAVE,
   MILL_GOOD_ORDER,
   PRESTIGE_UPGRADE_ORDER,
   PRESTIGE_UPGRADES,
@@ -29,7 +31,10 @@ export interface PendingAmberBreakdown {
  * Detailed breakdown for the Prestige help tooltip (single source of truth!).
  */
 export function getPendingAmberBreakdown(state: GameState): PendingAmberBreakdown {
-  const runVolume = state.runCropsHarvested.wheat + state.runCropsHarvested.apple * 5;
+  const runVolume = CROP_ORDER.reduce(
+    (sum, crop) => sum + state.runCropsHarvested[crop] * CROPS[crop].amberWeight,
+    0,
+  );
   const volumePart = runVolume > 0 ? Math.pow(runVolume, 0.38) * 0.25 : 0;
   const wavePart =
     state.maxWaveUnlocked >= 2 ? Math.pow(state.maxWaveUnlocked - 1, 2.1) * 0.35 : 0;
@@ -38,7 +43,7 @@ export function getPendingAmberBreakdown(state: GameState): PendingAmberBreakdow
   const total = toAmber(wavePart + volumePart);
 
   let nextWaveGain: number | null = null;
-  if (state.maxWaveUnlocked < MAX_WAVE_ZONE_1) {
+  if (state.maxWaveUnlocked < MAX_WAVE) {
     const nextWavePart = Math.pow(state.maxWaveUnlocked, 2.1) * 0.35;
     nextWaveGain = Math.max(0, toAmber(nextWavePart + volumePart) - total);
   }
@@ -201,8 +206,8 @@ export function performPrestige(
   state.maxWaveUnlocked = 1;
   state.waveProgress = 0;
   state.autoAdvanceWave = true;
-  state.crops = { wheat: 0, apple: 0 };
-  state.runCropsHarvested = { wheat: 0, apple: 0 };
+  state.crops = { wheat: 0, apple: 0, berry: 0 };
+  state.runCropsHarvested = { wheat: 0, apple: 0, berry: 0 };
   state.gold = 0;
   state.runLevel = 1;
   state.runXp = 0;

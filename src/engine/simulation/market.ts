@@ -8,7 +8,7 @@ import {
 } from '../config';
 import type { ActiveItemId, CropId, FieldEvent, GameState, MarketContract } from '../types';
 import { getItemStock } from './items';
-import { isMarketUnlocked } from './unlocks';
+import { isCropRevealed, isMarketUnlocked } from './unlocks';
 
 export function getCropSellPrice(crop: CropId): number {
   return CROPS[crop].sellPrice;
@@ -33,9 +33,7 @@ function generateMarketContract(
   excludeItem: ActiveItemId | null,
   rng: () => number,
 ): MarketContract {
-  const applesAvailable =
-    state.maxWaveUnlocked >= 8 || state.crops.apple > 0 || state.totalCrops.apple > 0;
-  const crop: CropId = slotIndex === 1 && applesAvailable ? 'apple' : 'wheat';
+  const crop: CropId = slotIndex === 1 && isCropRevealed(state, 'apple') ? 'apple' : 'wheat';
   const wave = Math.max(1, state.maxWaveUnlocked);
   const runScale = Math.pow(1.22, state.contractsCompletedRun);
 

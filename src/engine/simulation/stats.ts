@@ -19,6 +19,8 @@ import {
   TRANSITION_CROP_WAVE_YIELD,
   WIDE_CUT_STEP,
   getWaveConfig,
+  getWaveCrops,
+  getWaveCropShare,
 } from '../config';
 import type { ActionSource, CropId, GameState } from '../types';
 import { getBeeActionInterval, getBeeDamagePctAtLevel, isBeeActive } from './bees';
@@ -179,6 +181,7 @@ export function getBaseHarvestYield(state: GameState): number {
  * Per-wave base yield within each crop's tier:
  * - Wheat (startWave = 1): V.1 = 1, V.2 = 2, ..., V.9 = 9, V.10 = 10
  * - Apple (startWave = 10): V.8-9 transition = 0.5, then resets cleanly to 1 at V.10 (2 at V.11, etc.)
+ * - Berry (startWave = 20): same pattern, 0.5 on V.18-19 then 1 at V.20
  */
 export function getCropWaveBaseYield(crop: CropId, wave: number): number {
   const safeWave = Math.max(1, Math.floor(wave));
@@ -277,7 +280,10 @@ export function getComboWindowSeconds(state: GameState): number {
 
 export function isCurrentWaveTough(state: GameState): boolean {
   const w = getWaveConfig(state.currentWave);
-  const effectiveHp = w.appleChance >= 0.5 ? w.baseHp * CROPS.apple.hpMultiplier : w.baseHp;
+  const mainCrop = getWaveCrops(w.wave).reduce((best, crop) =>
+    getWaveCropShare(w.wave, crop) > getWaveCropShare(w.wave, best) ? crop : best,
+  );
+  const effectiveHp = w.baseHp * CROPS[mainCrop].hpMultiplier;
   return Math.ceil(effectiveHp / getScytheDamage(state)) >= 8;
 }
 

@@ -35,7 +35,6 @@ export const MILL_BEE_SWEEP_STEP = 0.025;
 export const TRANSITION_CROP_WAVE_YIELD = 0.5; // Teaser yield on transition waves before a crop's startWave
 export const GRID_SIZE = 5;
 export const PLOT_COUNT = GRID_SIZE * GRID_SIZE;
-export const MAX_WAVE_ZONE_1 = 10;
 export const GIANT_HP_MULTIPLIER = 3;
 export const GIANT_YIELD_MULTIPLIER = 5;
 export const GIANT_XP_MULTIPLIER = 4;

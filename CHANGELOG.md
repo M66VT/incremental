@@ -9,6 +9,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 ## [Unreleased]
 
 ### Ajouté
+- **Zone 2, vagues 11 à 20** : le Grand Verger ne donne que des Pommes, puis la **Baie de Rosée** arrive aux vagues 18 à 20. C’est le premier vrai mur du jeu.
 - **Ruche en deux onglets** :
   - **Améliorations** : Dégâts (50 → 202 % de la Faux) et Cadence (2,4 → 0,5 s) de l’Abeille Faucheuse, permanentes et payées en Or. Elles s’ouvriront avec le Marché.
   - **XP** : verrouillé pour l’instant. L’Abeille ne gagne plus d’XP et garde sa force de départ.
@@ -51,6 +52,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Export & import de sauvegarde** dans les Options, et copie de secours automatique : une sauvegarde illisible ou issue d’une autre version n’est plus écrasée sans recours.
 
 ### Modifié
+- **Haut du champ** : seules les cultures de la vague en cours sont affichées. Les menus montrent toutes les ressources.
 - **Les parties en cours sont remises à zéro** : les sauvegardes des versions précédentes ne sont plus lues. Une copie de l’ancienne reste téléchargeable dans les Options.
 - **Nettoyage complet du champ** : les cases récoltées restent fauchées (`stubble`) tant que toutes les cases débloquées du champ n’ont pas été récoltées ; dès que la dernière tombe, tout le champ se replante d’un coup (empêche le camping sur une seule case).
 - **Équilibrage & réétalement V.1–V.10** : Boss #2 (Sanglier-Braise), Boss #3 (Renard de Cuivre) et Boss #4 (Corbeau Doré / Marché) réétalés sur V.6 / V.7 / V.8 ; *Lame Dorée* abaissée à Niv. 15 et *Récolte du Verger* à Niv. 20 (avec libellés explicites `Dégâts +…%` / `Récolte +…%`), coûts des cases supplémentaires (`extra_plot`) ramenés à `[4, 12, 32, 85]` Ambre, `prestige_damage` monté à +20 %/niv, `shop_damage` ajusté à +20 %/niv, et quotas/PV V.5–V.10 lissés.

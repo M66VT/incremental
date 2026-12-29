@@ -1,5 +1,5 @@
 import { getBossIconUrl } from '../canvas/menuIcons';
-import { BOSS_ORDER, BOSSES, MAX_WAVE_ZONE_1, getWaveConfig } from '../engine/config';
+import { BOSS_ORDER, BOSSES, CROPS, MAX_WAVE, getWaveConfig, getWaveCrops } from '../engine/config';
 import {
   getActiveBossId,
   getBossOutlook,
@@ -7,6 +7,7 @@ import {
   isBossDefeated,
   isCurrentWaveTough,
 } from '../engine/simulation';
+import { formatDecimal } from '../engine/format';
 import type { GameState } from '../engine/types';
 import { OUTLOOK_STYLES } from './boss/fight';
 import { Check, ChevronDown, ChevronUp, ChevronsUp, Repeat } from './shared/icons';
@@ -36,7 +37,7 @@ export function WaveRail({
   const canDown = state.currentWave > 1;
   const tough = isCurrentWaveTough(state);
   const atFrontier =
-    state.currentWave === state.maxWaveUnlocked && state.maxWaveUnlocked < MAX_WAVE_ZONE_1;
+    state.currentWave === state.maxWaveUnlocked && state.maxWaveUnlocked < MAX_WAVE;
   const pct =
     atFrontier && waveCfg.quota > 0
       ? Math.min(100, Math.round((state.waveProgress / waveCfg.quota) * 100))
@@ -46,12 +47,12 @@ export function WaveRail({
   const activeBoss = BOSSES[activeBossId];
   const allBossesDefeated = BOSS_ORDER.every((id) => isBossDefeated(state, id));
   const outlook = getBossOutlook(state, activeBossId);
-  const wheatWaveYield = getCropWaveBaseYield('wheat', state.currentWave);
-  const appleWaveYield = getCropWaveBaseYield('apple', state.currentWave);
-  const yieldSummary =
-    waveCfg.appleChance > 0
-      ? `Blé ×${wheatWaveYield} · Pomme ×${String(appleWaveYield).replace('.', ',')}`
-      : `Blé ×${wheatWaveYield}`;
+  const yieldSummary = getWaveCrops(state.currentWave)
+    .map(
+      (crop) =>
+        `${CROPS[crop].shortName} ×${formatDecimal(getCropWaveBaseYield(crop, state.currentWave))}`,
+    )
+    .join(' · ');
 
   return (
     <>

@@ -10,6 +10,7 @@ import {
   PRESTIGE_UPGRADES,
   UPGRADES,
   getWaveConfig,
+  getWaveCropShare,
 } from '../../engine/config';
 import { formatDecimal, formatNumber, formatPercent } from '../../engine/format';
 import {
@@ -129,7 +130,7 @@ export function getWaveStats(state: GameState): StatEntry[] {
   }
   for (const crop of getVisibleCrops(state)) {
     const hp = Math.round(wave.baseHp * CROPS[crop].hpMultiplier);
-    const chance = crop === 'apple' ? wave.appleChance : 1 - wave.appleChance;
+    const chance = getWaveCropShare(state.currentWave, crop);
     if (chance <= 0) continue;
     const name = CROPS[crop].shortName;
     stats.push(
