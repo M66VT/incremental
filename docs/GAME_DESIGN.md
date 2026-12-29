@@ -260,8 +260,9 @@ Décidées le 2026-12-28.
 | N° | Décision | Conséquence pour la suite |
 |---|---|---|
 | D-23 | Les **cases 10 à 25** viennent des prochains paliers de Prestige | Chaque palier prévoit des cases |
-| D-30 | La Zone 2 est le **premier mur** : **7 Boss**, du 6 au 12. Les Boss 6, 7 et 8 sont en place ; **Boss 12 = abeille du passé** (D-34) | Boss 9 à 11 à définir (Q-10) |
+| D-30 | La Zone 2 est le **premier mur** : **7 Boss**, du 6 au 12. Les Boss 6, 7 et 8 sont en place ; **Boss 12 = abeille du passé** (D-34) | Boss 9 = minage (D-63), Boss 10 et 11 à définir (Q-10) |
 | D-34 | **Boss 12**, dernier de la Zone 2 : une **abeille qui récolte dans le passé**. Elle travaille sur le champ actuel, mais rapporte les ressources des paliers inférieurs | Trois cultures (Blé, Pomme, Baie) justifient alors le mécanisme ; le Blé reste à aller chercher en Zone 1 jusque-là |
+| D-63 | Le **minage** s’ouvre au **Boss 9** et sert à **fabriquer des outils** permanents : de meilleures Faux et de meilleurs Arrosoirs, puis de nouveaux automatismes. L’outil fixe la **base** des dégâts, l’Établi la multiplie. Piste : chaque Faux double la base | En simulation, une Faux ×2 fait gagner environ une vague en Zone 2. Ne pas doubler les améliorations d’Abeille en Or (D-47) |
 | D-43 | Les **objets restent précieux et limités**, jusqu’au moment où ils deviendront un levier pour franchir un mur | Ne pas multiplier leurs sources avant ce moment |
 
 ### Cap à long terme
@@ -293,7 +294,7 @@ Décidées le 2026-12-28.
 
 | N° | Question | Pourquoi elle compte |
 |---|---|---|
-| Q-10 | Qu’ouvrent les **Boss 9, 10 et 11** ? | Chaque Boss ouvre un système (§4) |
+| Q-10 | Qu’ouvrent les **Boss 10 et 11** ? | Chaque Boss ouvre un système (§4) |
 | Q-21 | À quoi sert la **Baie**, en plus de la vente ? À traiter avec les **vagues 21 à 30** | Blé et Pomme ont chacun leurs améliorations d’Établi et leurs recettes du Moulin |
 | Q-20 | **XP des abeilles** : quel carburant, et quel bonus **nouveau** ? Piste : chance de **plants dorés** pour la Faucheuse (voir D-28). Trop tôt pour le carburant | L’Or donne déjà dégâts et cadence : l’XP ne doit pas faire doublon |
 | Q-22 | Recaler la **Ruche**, la **Lame Dorée** (25 → 10 niveaux ?) et les **améliorations en Pommes** | L’Établi à 10 niveaux donne environ 1,7 fois plus de Blé et 2 fois plus de Pommes par cycle : l’Or peut déborder à nouveau (D-51) |
