@@ -13,6 +13,8 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Boss 1 à 8 plus résistants** : chaque système a le temps d’être découvert avant le suivant.
 - **Moulin plus long à finir** : 36 Blé par Farine. Le Blé garde son intérêt après l’arrivée des Pommes.
 - **Chausson de Braise** au Moulin (1 Pain + 1 Compote) : il paie les derniers niveaux de cinq améliorations, qui demandent donc du Blé **et** des Pommes.
+- **Abeilles plus faibles au départ, aussi fortes à la fin** : elles prennent le relais une fois améliorées avec l’Or des Pommes.
+- **La Pomme se vend 100 Or** et la Baie 400 : elles deviennent les cultures qui rapportent. Prix de la Ruche, de la Lame Dorée et de la Récolte du Verger recalés.
 - **Barre du bas repensée** : Établi et Menu deviennent de petits boutons fixes, les objets prennent place au centre et ne couvrent plus le champ. Dans un menu ou face à un Boss, un bouton **Champ** ramène à la récolte.
 - La pastille verte du **Marché** disparaît : elle restait allumée en permanence.
 - **Menu** : les améliorations du cycle (Établi) et les lieux permanents (Prestige, Boutique, Ruche, Moulin, Marché) sont séparés.
@@ -23,7 +25,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Boss 6, le Hérisson des Ronces**, ouvre le **Palier 2 du Prestige** : quatre cases de plus (carré 3×3), une Faux jusqu’à 50 % plus large, plus d’Éclaboussure et de Papillons.
 - **Zone 2, vagues 11 à 20** : le Grand Verger ne donne que des Pommes, puis la **Baie de Rosée** arrive aux vagues 18 à 20. C’est le premier vrai mur du jeu.
 - **Ruche en deux onglets** :
-  - **Améliorations** : Dégâts (50 → 202 % de la Faux) et Cadence (2,4 → 0,5 s) de l’Abeille Faucheuse, permanentes et payées en Or. Elles s’ouvrent avec le Marché.
+  - **Améliorations** : Dégâts (20 → 200 % de la Faux) et Cadence (4 → 0,5 s) de l’Abeille Faucheuse, en 10 niveaux, permanentes et payées en Or. Elles s’ouvrent avec le Marché.
   - **XP** : verrouillé pour l’instant. L’Abeille ne gagne plus d’XP et garde sa force de départ.
 - **Compote et Tarte au Moulin** : deux nouveaux postes, le Chaudron (4 Pommes → 1 Compote) et le Four à Tartes (3 Compotes → 1 Tarte), visibles dès la première Pomme récoltée.
 - **Huit améliorations permanentes du Moulin**, dont quatre au prix mélangeant plusieurs produits :

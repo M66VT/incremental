@@ -9,6 +9,7 @@ import {
   BEE_UPGRADES,
   WATERER_BASE_INTERVAL_SECONDS,
   WATERER_BASE_POWER_PCT,
+  WATERER_INTERVAL_STEP_SECONDS,
   WATERER_POWER_STEP_PCT,
 } from '../config';
 import type { BeeId, BeeUpgradeId, BuyMode, FieldEvent, GameState } from '../types';
@@ -25,8 +26,11 @@ export function getWatererPowerPctAtLevel(level: number): number {
 }
 
 export function getBeeActionIntervalAtLevel(level: number, beeId: BeeId = 'reaper'): number {
-  const base = beeId === 'reaper' ? BEE_BASE_INTERVAL_SECONDS : WATERER_BASE_INTERVAL_SECONDS;
-  return Number((base - Math.max(0, Math.floor(level)) * BEE_INTERVAL_STEP_SECONDS).toFixed(2));
+  const [base, step] =
+    beeId === 'reaper'
+      ? [BEE_BASE_INTERVAL_SECONDS, BEE_INTERVAL_STEP_SECONDS]
+      : [WATERER_BASE_INTERVAL_SECONDS, WATERER_INTERVAL_STEP_SECONDS];
+  return Number((base - Math.max(0, Math.floor(level)) * step).toFixed(2));
 }
 
 /** Seconds between two actions of a bee, or `null` while it is locked or resting. */

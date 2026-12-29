@@ -3,7 +3,9 @@ import { BEE_UPGRADE_ORDER, BEE_UPGRADES, BOSS_ORDER, UPGRADES } from './config'
 import { deserializeState, serializeState } from './save';
 import {
   buyBeeUpgradeBulk,
+  getMarketSellValue,
   getWaterSurge,
+  goToWave,
   getWatererPowerPctAtLevel,
   getWatererSurge,
   getWetnessDecayPerSecond,
@@ -19,7 +21,7 @@ import {
   performPrestige,
 } from './simulation';
 import { pickWatererTarget } from './simulation/tick';
-import type { FieldEvent, GameState } from './types';
+import type { CropId, FieldEvent, GameState } from './types';
 
 function hiveState(gold: number): GameState {
   const state = createInitialState(() => 0.5);
@@ -30,11 +32,11 @@ function hiveState(gold: number): GameState {
 }
 
 describe('Reaper Bee upgrades', () => {
-  it('go from 50% to 202% of the Scythe and from 2.4s to 0.5s', () => {
+  it('go from 20% to 200% of the Scythe and from 4s to 0.5s', () => {
     const { bee_damage: damage, bee_speed: speed } = BEE_UPGRADES;
-    expect(getBeeDamagePctAtLevel(0)).toBe(50);
-    expect(getBeeDamagePctAtLevel(damage.maxLevel)).toBe(202);
-    expect(getBeeActionIntervalAtLevel(0)).toBe(2.4);
+    expect(getBeeDamagePctAtLevel(0)).toBe(20);
+    expect(getBeeDamagePctAtLevel(damage.maxLevel)).toBe(200);
+    expect(getBeeActionIntervalAtLevel(0)).toBe(4);
     expect(getBeeActionIntervalAtLevel(speed.maxLevel)).toBe(0.5);
     for (const id of BEE_UPGRADE_ORDER) {
       expect(BEE_UPGRADES[id].costs).toHaveLength(BEE_UPGRADES[id].maxLevel);
@@ -57,7 +59,7 @@ describe('Reaper Bee upgrades', () => {
     expect(buyBeeUpgradeBulk(state, 'bee_speed', '5')).toBe(0);
     expect(buyBeeUpgradeBulk(state, 'bee_speed', 'max')).toBe(2);
     expect(state.gold).toBe(1);
-    expect(getBeeActionInterval(state)).toBe(2.2);
+    expect(getBeeActionInterval(state)).toBe(3.3);
     state.gold = 1_000_000;
     expect(buyBeeUpgradeBulk(state, 'bee_speed', 'max')).toBe(maxLevel - 2);
     expect(buyBeeUpgradeBulk(state, 'bee_speed', '1')).toBe(0);
@@ -79,6 +81,24 @@ describe('Reaper Bee upgrades', () => {
       waterer_power: 0,
       waterer_speed: 0,
     });
+  });
+});
+
+describe('Bee balance', () => {
+  it('sells a night on Apples for more than one on early Wheat once upgraded', () => {
+    const nightGold = (wave: number, crop: CropId) => {
+      const state = hiveState(0);
+      state.bees.waterer = { unlocked: true, deployed: true };
+      for (const id of BEE_UPGRADE_ORDER) state.beeUpgrades[id] = BEE_UPGRADES[id].maxLevel;
+      state.prestigeUpgrades.extra_plot = 4;
+      state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
+      state.maxWaveUnlocked = 11;
+      goToWave(state, wave);
+      state.autoAdvanceWave = false;
+      const report = simulateOfflineProgress(state, 3600, () => 0.5)!;
+      return getMarketSellValue(state, crop, report.cropsGained[crop]);
+    };
+    expect(nightGold(11, 'apple')).toBeGreaterThan(nightGold(7, 'wheat'));
   });
 });
 
@@ -109,7 +129,7 @@ describe('Waterer Bee', () => {
     for (const plot of state.plots) plot.wetness = plot.index === 13 ? 0.2 : 0.9;
     expect(pickWatererTarget(state)).toBe(13);
 
-    expect(getWatererSurge(state)).toBeCloseTo(getWaterSurge(state) * 0.4, 6);
+    expect(getWatererSurge(state)).toBeCloseTo(getWaterSurge(state) * 0.2, 6);
     expect(getWatererPowerPctAtLevel(BEE_UPGRADES.waterer_power.maxLevel)).toBeLessThan(100);
 
     const events: FieldEvent[] = [];
@@ -136,9 +156,9 @@ describe('Waterer Bee', () => {
     const state = hiveState(1_000_000);
     expect(buyBeeUpgradeBulk(state, 'waterer_speed', '1')).toBe(0);
     state.bees.waterer.unlocked = true;
-    expect(buyBeeUpgradeBulk(state, 'waterer_speed', 'max')).toBe(19);
+    expect(buyBeeUpgradeBulk(state, 'waterer_speed', 'max')).toBe(10);
     state.bees.waterer.deployed = true;
-    expect(getBeeActionInterval(state, 'waterer')).toBe(1.1);
+    expect(getBeeActionInterval(state, 'waterer')).toBe(1);
   });
 
   it('comes with a Bench upgrade that keeps the soil damp twice as long', () => {

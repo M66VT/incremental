@@ -129,16 +129,16 @@ Les bonus de dégâts et d’arrosage de l’Établi, du Prestige et de la Bouti
 | Nectar Royal | 30 s | Abeille ×2, fenêtre de Combo ×2,5 ; arrosage +50 % si l’Abeille est inactive |
 
 ### Ruche
-- **Abeille Faucheuse** : fauche seule, n’arrose jamais. Au départ : 50 % des dégâts de la Faux, un coup toutes les 2,4 s. Elle profite des critiques.
-- **Abeille Arroseuse** (Boss 7) : arrose seule la case la plus sèche. Au départ : 40 % de l’arrosage du joueur, toutes les 3 s. Elle mouille le sol et profite de l’Éclaboussure. Le Nectar Royal l’accélère aussi.
-- **Améliorations** (permanentes, en Or, dès l’ouverture du Marché), 19 niveaux chacune :
+- **Abeille Faucheuse** : fauche seule, n’arrose jamais. Au départ : 20 % des dégâts de la Faux, un coup toutes les 4 s. Elle profite des critiques.
+- **Abeille Arroseuse** (Boss 7) : arrose seule la case la plus sèche. Au départ : 20 % de l’arrosage du joueur, toutes les 5 s. Elle mouille le sol et profite de l’Éclaboussure. Le Nectar Royal l’accélère aussi.
+- **Améliorations** (permanentes, en Or, dès l’ouverture du Marché), 10 niveaux chacune :
 
 | Amélioration | Effet maximal | Prix en Or |
 |---|---|---|
-| Faucheuse : dégâts | 202 % de la Faux | 60, puis ×1,25 par niveau (16 000 au total) |
-| Faucheuse : cadence | un coup toutes les 0,5 s | 90, puis ×1,3 par niveau (44 000 au total) |
-| Arroseuse : arrosage | 78 % de l’arrosage du joueur | 120, puis ×1,25 par niveau (33 000 au total) |
-| Arroseuse : cadence | un arrosage toutes les 1,1 s | 180, puis ×1,3 par niveau (87 000 au total) |
+| Faucheuse : dégâts | 200 % de la Faux | 300, puis ×1,55 par niveau (43 000 au total) |
+| Faucheuse : cadence | un coup toutes les 0,5 s | 400, puis ×1,55 par niveau (57 000 au total) |
+| Arroseuse : arrosage | 80 % de l’arrosage du joueur | 400, puis ×1,55 par niveau (57 000 au total) |
+| Arroseuse : cadence | un arrosage toutes les 1 s | 500, puis ×1,55 par niveau (72 000 au total) |
 
 - **XP** : onglet verrouillé, sans effet pour l’instant (Q-20).
 
@@ -172,7 +172,7 @@ Améliorations permanentes :
 - Les objets actifs se consomment et agissent jusqu’à leur fin, comme en direct.
 
 ### Marché
-Vente des récoltes contre Or (Blé 1, Pomme 4, Baie 16). Ouvert par le Boss 8.
+Vente des récoltes contre Or (Blé 1, Pomme 100, Baie 400). Ouvert par le Boss 8.
 
 ## 4. Principes à respecter
 
@@ -235,12 +235,12 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-48 | Sauvegardes d’avant la version 217 **remises à zéro** | Jeu en développement, accord de l’utilisateur | Une copie de secours reste téléchargeable |
 | D-49 | Les **Boss 1 à 5 sont des tutoriels** : ils peuvent tomber en 1 ou 2 jours | Le joueur apprend qu’un Boss battu ouvre des mécaniques | Le premier vrai mur est la Zone 2 (D-30) |
 | D-50 | À terme, le **hors ligne fera environ 80 % du jeu**. La bascule commence avec les vagues 11 à 20 | Choix assumé : une part hors ligne élevée n’est pas un défaut d’équilibrage | Nuance le principe « actif et passif se complètent » (§4) |
-| D-51 | La Pomme se vend **4 Or** au lieu de 8, et l’Abeille coûte 40 % de moins | L’Or débordait une fois l’Abeille finie : l’Établi absorbe environ 37 000 Pommes par cycle, tout le surplus se vend. À 4, l’Abeille finit entre J15 et J22 selon le rythme de jeu (J14 à J19 avant) | Sous 4, revendre le Blé de la V.10 resterait plus rentable que les Pommes après la V.12 |
+| D-51 | **Remplacée par D-65.** La Pomme se vend **4 Or** au lieu de 8, et l’Abeille coûte 40 % de moins | L’Or débordait une fois l’Abeille finie : l’Établi absorbe environ 37 000 Pommes par cycle, tout le surplus se vend. À 4, l’Abeille finit entre J15 et J22 selon le rythme de jeu (J14 à J19 avant) | Sous 4, revendre le Blé de la V.10 resterait plus rentable que les Pommes après la V.12 |
 | D-21 | **Zone 2 = vagues 11 à 20**. Uniquement des **Pommes** de 11 à 17, puis mélange avec la **Baie** en 18, 19 et 20. PV et valeurs de la Baie **à éprouver** | Le premier mur du jeu (D-30) | Le Blé ne vient plus que des vagues inférieures, jusqu’à l’abeille de D-34 |
 | D-19 | Le **Palier 2** du Prestige s’ouvre avec le **Boss 6** (Hérisson des Ronces) | Un Boss, un système | Le Palier 3 attendra aussi un Boss |
 | D-38 | Le **Palier 2** agrandit la **zone de frappe de la Faux**, de 5 % par niveau. Prix **à éprouver** | Rendre le jeu actif plus fort en Zone 2 | S’ajoute à la portée des niveaux 5 et 10 de la Faux |
 | D-54 | Le **Palier 2 donne 4 cases**, de 5 à 9 (D-23). Nombre et prix **à éprouver** | Former un carré 3×3 net | 16 cases restent pour les paliers suivants |
-| D-22 | L’**Abeille Arroseuse** (Boss 7) arrose seule, **toujours moins bien que le joueur** : 78 % au plus. Elle progresse en Or comme la Faucheuse. Valeurs et prix **à éprouver** | L’arrosage au pouce doit rester meilleur ; ses améliorations absorbent l’Or en trop (D-51) | D’autres améliorations d’abeille viendront |
+| D-22 | L’**Abeille Arroseuse** (Boss 7) arrose seule, **toujours moins bien que le joueur** : 80 % au plus. Elle progresse en Or comme la Faucheuse. Valeurs et prix **à éprouver** | L’arrosage au pouce doit rester meilleur ; ses améliorations absorbent l’Or en trop (D-51) | D’autres améliorations d’abeille viendront |
 | D-46 | **Terre humide**, Établi niveau **55** : le sol reste mouillé jusqu’à 2× plus longtemps | Sort avec l’Abeille Arroseuse | Le niveau 50 est réservé à l’Or (D-52) |
 | D-35 | **Lame Dorée** et **Récolte du Verger** s’ouvrent avec le Marché et gardent leur coût en Or | L’Or n’entre en jeu qu’avec le Marché (Boss 8) | Fortes dépenses d’Or à chaque cycle |
 | D-52 | **Sens du commerce**, Établi niveau **50**, payé en Pommes : jusqu’à +50 % d’Or à la vente. Valeurs **à éprouver** | Investir avant de mieux vendre, et absorber les Pommes en trop | Fait remonter l’Or : à suivre avec D-51 |
@@ -252,7 +252,8 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-60 | Améliorations d’Établi en Blé ramenées à **10 niveaux**, avec les mêmes maximums sauf la Faux (49 → 23). Premiers niveaux presque offerts, puis prix de plus en plus raides. Prix **à éprouver** | Sur 25 à 50 niveaux, un achat ne se sentait pas et rien n’atteignait son maximum. Obelisk Miner fait de même, sauf pour sa pioche | L’outil fabriqué prendra le relais du plafond de la Faux (D-63) |
 | D-61 | PV et régénération des **Boss 1 à 8 relevés**, surtout les 2 à 5 (×2,6 à ×3,5). **À éprouver** | Les systèmes s’ouvraient trop vite pour être découverts un par un | Le Boss 2 ouvre le Prestige : il doit tomber quand le premier cycle s’essouffle, pas après. Les Boss 1 à 5 restent des tutoriels (D-49) |
 | D-62 | Le **Moulin en Blé ne se finit pas en avançant** : 36 Blé par Farine au lieu de 20, et derniers niveaux plus chers. Prix **à éprouver** | Sinon le Blé perd tout intérêt une fois aux Pommes | Même principe pour chaque culture : ses améliorations permanentes ne doivent pas être finies quand la suivante arrive |
-| D-64 | Le **Moulin est un fil conducteur**, comme le Workshop d’Obelisk Miner : ses prix **croisent les cultures**. Le **Chausson** (1 Pain + 1 Compote) paie les derniers niveaux de Coup Critique, Puissance Critique, Vitesse, Meule économe et Abri à Papillons ; la Compote paie ceux d’avant. Quantités **à éprouver** | Une seule nuit d’Abeille au Blé finissait presque ces améliorations. En simulation, elle s’arrête maintenant vers la moitié, quel que soit le nombre de nuits | Chaque culture apporte son produit et un produit croisé avec les précédentes (Baie : Q-21) ; chaque nouveauté redemande des anciens produits, minage compris (D-63). Rester au Blé ne suffit plus pour finir. Voir Q-23 pour la V.8 |
+| D-64 | Le **Moulin est un fil conducteur**, comme le Workshop d’Obelisk Miner : ses prix **croisent les cultures**. Le **Chausson** (1 Pain + 1 Compote) paie les derniers niveaux de Coup Critique, Puissance Critique, Vitesse, Meule économe et Abri à Papillons ; la Compote paie ceux d’avant. Quantités **à éprouver** | Une seule nuit d’Abeille au Blé finissait presque ces améliorations. En simulation, elle s’arrête maintenant vers la moitié, quel que soit le nombre de nuits | Chaque culture apporte son produit et un produit croisé avec les précédentes (Baie : Q-21) ; chaque nouveauté redemande des anciens produits, minage compris (D-63). Rester au Blé ne suffit plus pour finir. Quantités de Chaussons ×4 avec D-65 |
+| D-65 | L’**Abeille part faible et finit forte** : 20 → 200 % de dégâts et 4 → 0,5 s (Faucheuse), 20 → 80 % et 5 → 1 s (Arroseuse), en **10 niveaux**. La **Pomme se vend 100 Or** (Baie 400, Blé 1) ; Ruche recalée, Or de Lame Dorée et Récolte du Verger ×5. Valeurs **à éprouver** | Avant les Pommes, le joueur porte la partie ; ensuite l’Abeille prend le relais. À 4 Or, une nuit au Blé de la V.7 rapportait environ 17 fois plus qu’une nuit aux Pommes de la V.11 | Aucune vague ne lui est interdite : rester en V.8 finit le Moulin aussi vite, mais coûte environ une semaine sur la V.12 (simulation). À surveiller : Moulin lent entre J4 et J10, mur vers la V.13 |
 
 ### À coder
 
@@ -290,6 +291,7 @@ Décidées le 2026-12-28.
 | 2026-12-28 | Garder du Blé en minorité en Zone 2 | Que des Pommes ; l’abeille du passé viendra compenser (D-34) |
 | 2026-12-28 | Partager le stock de Papillons entre Moulin et Prestige | Le stock va jusqu’à 5 au Moulin seul (D-05) |
 | 2026-12-29 | Contrats à 150 % d’Or, renouvelés toutes les 4 h | Trop d’attente pour trop peu |
+| 2026-12-29 | Abeille qui ne rapporte que le Blé sur les vagues mélangées (8 et 9) | On ne bride pas une mécanique qui a du sens pour le joueur : on règle sa force (D-65) |
 
 ## 7. Questions ouvertes
 
@@ -298,8 +300,7 @@ Décidées le 2026-12-28.
 | Q-10 | Qu’ouvrent les **Boss 10 et 11** ? | Chaque Boss ouvre un système (§4) |
 | Q-21 | À quoi sert la **Baie**, en plus de la vente ? À traiter avec les **vagues 21 à 30** | Blé et Pomme ont chacun leurs améliorations d’Établi et leurs recettes du Moulin |
 | Q-20 | **XP des abeilles** : quel carburant, et quel bonus **nouveau** ? Piste : chance de **plants dorés** pour la Faucheuse (voir D-28). Trop tôt pour le carburant | L’Or donne déjà dégâts et cadence : l’XP ne doit pas faire doublon |
-| Q-23 | Que rapporte l’**Abeille sur les vagues mélangées** (8 et 9) ? | Laissée en V.8, elle ramène Blé et Pommes à la fois et finit seule les améliorations croisées (D-64) : 11 nuits en début de Zone 2, 4 pour un joueur avancé, contre 14 et 6 en alternant V.7 et V.11 |
-| Q-22 | Recaler la **Ruche**, la **Lame Dorée** (25 → 10 niveaux ?) et les **améliorations en Pommes** | L’Établi à 10 niveaux donne environ 1,7 fois plus de Blé et 2 fois plus de Pommes par cycle : l’Or peut déborder à nouveau (D-51) |
+| Q-22 | Recaler la **Lame Dorée** (25 → 10 niveaux ?) et les **améliorations en Pommes** | L’Établi à 10 niveaux donne environ 2 fois plus de Pommes par cycle. La Ruche est recalée par D-65 |
 
 `ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.
 

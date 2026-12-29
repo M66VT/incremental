@@ -91,7 +91,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     costs: {
       flour: [2, 4, 6, 11, 19, 33, 50, 70, 100, 140],
       compote: [0, 0, 0, 0, 0, 0, 10, 20, 0, 0],
-      turnover: [0, 0, 0, 0, 0, 0, 0, 0, 15, 30],
+      turnover: [0, 0, 0, 0, 0, 0, 0, 0, 60, 120],
     },
   },
   mill_crit_dmg: {
@@ -101,7 +101,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     costs: {
       bread: [1, 2, 3, 6, 12, 22, 32, 45, 60, 80],
       compote: [0, 0, 0, 0, 0, 0, 15, 25, 0, 0],
-      turnover: [0, 0, 0, 0, 0, 0, 0, 0, 20, 40],
+      turnover: [0, 0, 0, 0, 0, 0, 0, 0, 80, 160],
     },
     requiresCrit: true,
   },
@@ -112,7 +112,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     costs: {
       flour: [3, 6, 12, 24, 48, 80, 120, 170],
       compote: [0, 0, 0, 0, 8, 15, 0, 0],
-      turnover: [0, 0, 0, 0, 0, 0, 15, 30],
+      turnover: [0, 0, 0, 0, 0, 0, 60, 120],
     },
   },
   mill_butterfly: {
@@ -122,7 +122,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     costs: {
       bread: [10, 30, 60, 100],
       compote: [0, 0, 25, 0],
-      turnover: [0, 0, 0, 40],
+      turnover: [0, 0, 0, 160],
     },
   },
   mill_saving: {
@@ -132,7 +132,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     costs: {
       flour: [5, 10, 20, 40, 80, 130, 190, 260],
       compote: [0, 0, 0, 0, 10, 20, 0, 0],
-      turnover: [0, 0, 0, 0, 0, 0, 20, 40],
+      turnover: [0, 0, 0, 0, 0, 0, 80, 160],
     },
   },
   mill_growth: {

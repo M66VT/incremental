@@ -109,7 +109,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 15,
     requiresMarket: true,
     maxLevel: 25, // +8% multiplicative Scythe damage per level -> +200% (x3!)
-    costs: dualCosts('wheat', 25, 180, 1.28, 120, 1.32),
+    costs: dualCosts('wheat', 25, 180, 1.28, 600, 1.32),
   },
   orchard_harvest: {
     id: 'orchard_harvest',
@@ -117,7 +117,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 20,
     requiresMarket: true,
     maxLevel: 25, // +6% multiplicative harvest yield per level -> +150% (x2.5!)
-    costs: dualCosts('apple', 25, 12, 1.26, 200, 1.32),
+    costs: dualCosts('apple', 25, 12, 1.26, 1000, 1.32),
   },
   apple_xp: {
     id: 'apple_xp',
@@ -378,29 +378,29 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     id: 'bee_damage',
     bee: 'reaper',
     name: 'Dégâts',
-    maxLevel: 19, // +8% / lvl -> 50% to 202% of the Scythe damage
-    costs: priceCurve(19, 60, 1.25),
+    maxLevel: 10, // +18% / lvl -> 20% to 200% of the Scythe damage
+    costs: priceCurve(10, 300, 1.55),
   },
   bee_speed: {
     id: 'bee_speed',
     bee: 'reaper',
     name: 'Cadence',
-    maxLevel: 19, // -0.1s / lvl -> one hit every 2.4s to 0.5s
-    costs: priceCurve(19, 90, 1.3),
+    maxLevel: 10, // -0.35s / lvl -> one hit every 4s to 0.5s
+    costs: priceCurve(10, 400, 1.55),
   },
   waterer_power: {
     id: 'waterer_power',
     bee: 'waterer',
     name: 'Arrosage',
-    maxLevel: 19, // +2% / lvl -> 40% to 78% of the player's watering
-    costs: priceCurve(19, 120, 1.25),
+    maxLevel: 10, // +6% / lvl -> 20% to 80% of the player's watering
+    costs: priceCurve(10, 400, 1.55),
   },
   waterer_speed: {
     id: 'waterer_speed',
     bee: 'waterer',
     name: 'Cadence d’arrosage',
-    maxLevel: 19, // -0.1s / lvl -> one watering every 3s to 1.1s
-    costs: priceCurve(19, 180, 1.3),
+    maxLevel: 10, // -0.4s / lvl -> one watering every 5s to 1s
+    costs: priceCurve(10, 500, 1.55),
   },
 };
 

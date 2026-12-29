@@ -738,8 +738,8 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(recordBossVictory(state, 'golden_crow')).toBe(true);
     expect(isHiveUnlocked(state)).toBe(true);
     expect(isBeeActive(state)).toBe(true);
-    expect(getBeeActionInterval(state)).toBe(2.4);
-    expect(getBeeDamage(state)).toBe(0.5); // 50% of 1.0 scythe damage
+    expect(getBeeActionInterval(state)).toBe(4);
+    expect(getBeeDamage(state)).toBe(0.2); // 20% of 1.0 scythe damage
 
     // With only a growing plot, Reaper Bee does NOT water (waits for mature crops!)
     const center = state.plots[12];
@@ -747,31 +747,31 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     center.growth = 0;
     center.wetness = 0;
     const waitEv: FieldEvent[] = [];
-    stepSimulation(state, 2.45, waitEv, () => 0.5);
+    stepSimulation(state, 4.05, waitEv, () => 0.5);
     expect(center.wetness).toBe(0);
     expect(waitEv.some((e) => e.kind === 'water' && e.source === 'bee')).toBe(false);
     expect(pickBeeTarget(state)).toBeNull();
 
-    // With a mature plot, Bee strikes using getBeeDamage(state) (0.5 dmg without upgrades)
+    // With a mature plot, Bee strikes using getBeeDamage(state) (0.2 dmg without upgrades)
     state.prestigeUpgrades.extra_plot = 1;
     state.plots[13].unlocked = true;
     state.plots[13].stage = 'growing';
     state.plots[13].growth = 2;
     center.stage = 'mature';
-    center.hp = 1;
+    center.hp = 0.4;
     center.giant = false;
     expect(pickBeeTarget(state)).toBe(12);
 
     const hitEv: FieldEvent[] = [];
-    stepSimulation(state, 2.45, hitEv, () => 0.99);
+    stepSimulation(state, 4.05, hitEv, () => 0.99);
     const beeHit = hitEv.find((e) => e.kind === 'hit' && e.source === 'bee');
-    expect(beeHit && beeHit.kind === 'hit' && beeHit.damage).toBe(0.5);
-    expect(center.hp).toBe(0.5);
+    expect(beeHit && beeHit.kind === 'hit' && beeHit.damage).toBe(0.2);
+    expect(center.hp).toBeCloseTo(0.2, 6);
 
     // Next Bee strike finishes the mature plot cleanly!
     const wheatBefore = state.crops.wheat;
     const reapEv: FieldEvent[] = [];
-    stepSimulation(state, 2.45, reapEv, () => 0.99);
+    stepSimulation(state, 4.05, reapEv, () => 0.99);
     expect(state.crops.wheat).toBe(wheatBefore + 1);
     expect(reapEv.some((e) => e.kind === 'bee_act' && e.mode === 'scythe')).toBe(true);
     expect(reapEv.some((e) => e.kind === 'reap' && e.source === 'bee')).toBe(true);
