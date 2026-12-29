@@ -16,7 +16,7 @@ interface ActiveItemRailProps {
 }
 
 /**
- * Compact horizontal bar of consumable items directly at thumb reach at the bottom of the Farm.
+ * Consumable items in the middle of the dock, at thumb reach. Shrinks to fit narrow screens.
  * Only shows items in stock or currently active.
  */
 export function ActiveItemRail({ state, onActivateItem }: ActiveItemRailProps) {
@@ -32,7 +32,7 @@ export function ActiveItemRail({ state, onActivateItem }: ActiveItemRailProps) {
   return (
     <aside
       aria-label="Objets consommables"
-      className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-1.5 py-1 rounded-xl bg-[#26160c]/82 border border-[#6e4526]/80 backdrop-blur-[1px] shadow-lg"
+      className="w-full flex items-center justify-center gap-1"
     >
       {ownedItems.map((id) => {
         const cfg = ACTIVE_ITEMS[id];
@@ -60,7 +60,7 @@ export function ActiveItemRail({ state, onActivateItem }: ActiveItemRailProps) {
                 ? `${cfg.name} — ${formatCountdown(activeLeft)} restant${ready ? ' (cliquer pour prolonger)' : ''}`
                 : `${cfg.name} (×${stock}) — ${cfg.description}`
             }
-            className={`ui-btn relative w-[44px] h-[44px] p-1 flex flex-col items-center justify-center gap-0.5 leading-none disabled:opacity-55 ${
+            className={`ui-btn relative flex-1 min-w-0 max-w-[44px] h-[42px] p-0.5 flex flex-col items-center justify-center gap-0.5 leading-none disabled:opacity-55 ${
               active
                 ? 'ui-btn-amber ring-2 ring-[#fff2a6]'
                 : ready

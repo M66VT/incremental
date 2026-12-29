@@ -26,7 +26,6 @@ import type {
   MenuScreenId,
   OfflineSummary,
 } from './engine/types';
-import { ActiveItemRail } from './ui/ActiveItemRail';
 import { BossOverlay } from './ui/BossOverlay';
 import { BottomDock } from './ui/BottomDock';
 import { DevRefModal } from './ui/DevRefModal';
@@ -214,10 +213,12 @@ export function App() {
     hive: hiveBadge,
     mill: millBadge,
   };
-  const badgeCount = Object.values(badges).filter(Boolean).length;
+  // The Bench has its own dock button and dot
+  const menuBadgeCount = Object.entries(badges).filter(([id, on]) => on && id !== 'bench').length;
 
   const benchActive = menuOpen && menuScreen === 'bench';
   const shopActive = menuOpen && menuScreen === 'shop';
+  const hubActive = menuOpen && menuScreen === 'hub';
   const overlayActive = menuOpen || bossOpen;
 
   return (
@@ -263,10 +264,6 @@ export function App() {
                 )
               }
             />
-          )}
-
-          {!bossOpen && !menuOpen && (
-            <ActiveItemRail state={state} onActivateItem={actions.activateItem} />
           )}
 
           <WaveRail
@@ -317,22 +314,24 @@ export function App() {
           />
         </div>
 
-        {/* === D3 BOTTOM DOCK (Établi · Menu · Vertical Glass Dew Vial) === */}
+        {/* === BOTTOM DOCK (Bench · Menu · items or way back · Dew Vial) === */}
         <BottomDock
           state={state}
           benchActive={benchActive}
+          hubActive={hubActive}
           shopActive={shopActive}
           overlayActive={overlayActive}
           benchBadge={benchBadge}
-          badgeCount={badgeCount}
+          menuBadgeCount={menuBadgeCount}
           onToggleBench={() => (benchActive ? closeMenu() : openMenuAt('bench'))}
-          onToggleMenu={() => {
-            if (bossOpen) setBossOpen(false);
-            else if (menuOpen) closeMenu();
-            else openMenuAt('hub');
+          onToggleMenu={() => (hubActive ? closeMenu() : openMenuAt('hub'))}
+          onBackToField={() => {
+            closeMenu();
+            setBossOpen(false);
           }}
           onToggleShop={() => (shopActive ? closeMenu() : openMenuAt('shop'))}
           onClaimPearls={actions.claimPearls}
+          onActivateItem={actions.activateItem}
         />
 
         <OfflineModal

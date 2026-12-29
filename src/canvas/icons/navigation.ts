@@ -34,17 +34,18 @@ export function drawAmberCrystalIcon(): string {
 
 export function drawDockMenuIcon(): string {
   const p = new PixelPainter(24);
-  // Warm brass farm compass / emblem
-  p.ellipse(12, 12, 7.5, 7.5, '#b8711b');
-  p.ellipse(12, 12, 6.2, 6.2, '#f5c049');
-  p.ellipse(12, 12, 4.8, 4.8, '#3b2412');
-  // Compass needle (crimson north, cream south)
-  p.line(12, 7, 15, 11, '#ff5c47');
-  p.line(12, 7, 9, 11, '#ff5c47');
-  p.rect(11, 8, 2, 4, '#ff7359');
-  p.rect(11, 12, 2, 4, '#f5e2ba');
-  p.rect(11, 11, 2, 2, '#ffe680');
-  p.px(12, 5, '#fff5c2');
+  // Four hub tiles in their place colours: Prestige, Shop, Hive, Mill
+  const tiles = [
+    [3, 3, '#a8434a', '#d9777c'],
+    [13, 3, '#2a86ab', '#62c4e4'],
+    [3, 13, '#d98f1c', '#ffc95a'],
+    [13, 13, '#85827b', '#bdb9ae'],
+  ] as const;
+  for (const [x, y, base, light] of tiles) {
+    p.rect(x, y, 8, 8, base);
+    p.rect(x, y, 8, 2, light);
+    p.rect(x + 3, y + 3, 2, 3, '#fff4d8');
+  }
   p.outline('#291306');
   return p.toDataUrl();
 }
