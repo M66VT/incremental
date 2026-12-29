@@ -2,6 +2,7 @@
 import {
   ACTIVE_ITEM_ORDER,
   ACTIVE_ITEMS,
+  BUTTERFLY_APPLE_STEP,
   BUTTERFLY_BASE_CHANCE,
   BUTTERFLY_BASE_STOCK,
   BUTTERFLY_BENCH_STEP,
@@ -20,9 +21,14 @@ const WAITING_MIN_Y = 0.24;
 const WAITING_MAX_Y = 0.68;
 const WAITING_SPEED = 0.05;
 
-/** Added by the Bench (reset on Prestige). */
+/** Added by the Wheat upgrade of the Bench (reset on Prestige). */
 export function getBenchButterflyChanceAtLevel(level: number): number {
   return Number((Math.max(0, Math.floor(level)) * BUTTERFLY_BENCH_STEP).toFixed(4));
+}
+
+/** Added by the Apple upgrade of the Bench (reset on Prestige). */
+export function getAppleButterflyChanceAtLevel(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * BUTTERFLY_APPLE_STEP).toFixed(4));
 }
 
 /** Added by Prestige, for good. */
@@ -36,7 +42,7 @@ export function getButterflyChance(state: GameState): number {
     (
       BUTTERFLY_BASE_CHANCE +
       getBenchButterflyChanceAtLevel(state.upgrades.butterfly_chance) +
-      getBenchButterflyChanceAtLevel(state.upgrades.apple_butterfly) +
+      getAppleButterflyChanceAtLevel(state.upgrades.apple_butterfly) +
       getPrestigeButterflyChanceAtLevel(state.prestigeUpgrades.prestige_butterfly)
     ).toFixed(4),
   );

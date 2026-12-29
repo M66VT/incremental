@@ -21,7 +21,7 @@ function hiveState() {
   state.defeatedBosses = ['amber_marmot', 'orchard_boar', 'copper_fox', 'golden_crow'];
   state.bees.reaper = { unlocked: true, deployed: true };
   state.beeUpgrades = { ...state.beeUpgrades, bee_damage: 9, bee_speed: 9 };
-  state.upgrades.scythe_damage = 50;
+  state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
   return state;
 }
 

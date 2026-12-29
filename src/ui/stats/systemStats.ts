@@ -28,6 +28,7 @@ import {
   getBeeDamage,
   getBeeDamagePctAtLevel,
   getBeeDps,
+  getAppleButterflyChanceAtLevel,
   getBenchButterflyChanceAtLevel,
   getBossRequiredDps,
   getButterflyChance,
@@ -72,7 +73,7 @@ export function getButterflyStats(state: GameState): StatEntry[] {
   const orchardOpen = isBenchUpgradeRevealed(state, 'apple_butterfly');
   const benchChance =
     getBenchButterflyChanceAtLevel(state.upgrades.butterfly_chance) +
-    getBenchButterflyChanceAtLevel(state.upgrades.apple_butterfly);
+    getAppleButterflyChanceAtLevel(state.upgrades.apple_butterfly);
   return [
     {
       label: 'Chance de Papillon',
@@ -102,7 +103,7 @@ export function getButterflyStats(state: GameState): StatEntry[] {
       max: formatPercent(
         BUTTERFLY_BASE_CHANCE +
           getBenchButterflyChanceAtLevel(UPGRADES.butterfly_chance.maxLevel) +
-          (orchardOpen ? getBenchButterflyChanceAtLevel(UPGRADES.apple_butterfly.maxLevel) : 0) +
+          (orchardOpen ? getAppleButterflyChanceAtLevel(UPGRADES.apple_butterfly.maxLevel) : 0) +
           (prestigeOpen
             ? getPrestigeButterflyChanceAtLevel(PRESTIGE_UPGRADES.prestige_butterfly.maxLevel)
             : 0),

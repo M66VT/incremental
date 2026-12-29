@@ -8,6 +8,7 @@ import {
   getAppleXpBonusPct,
   getBaseHarvestYieldAtLevel,
   getBenchBulkQuote,
+  getAppleButterflyChanceAtLevel,
   getBenchButterflyChanceAtLevel,
   getBladeTemperBonusPct,
   getComboWindowBonusPct,
@@ -102,7 +103,7 @@ function getUpgradeTransition(
     case 'apple_xp':
       return transition((level) => `+${getAppleXpBonusPct(level)}%`);
     case 'apple_butterfly':
-      return transition((level) => `+${formatDecimal(getBenchButterflyChanceAtLevel(level) * 100)}%`);
+      return transition((level) => `+${formatDecimal(getAppleButterflyChanceAtLevel(level) * 100)}%`);
     case 'apple_crit':
       return transition(
         (level) =>

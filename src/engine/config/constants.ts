@@ -3,8 +3,23 @@ export const SAVE_VERSION = 217;
 // Butterfly chance per harvested crop: 0.5% at first, 3% with the Wheat Bench, 5% with the
 // Apple one, 7% with Prestige Palier 2 too.
 export const BUTTERFLY_BASE_CHANCE = 0.005;
-export const BUTTERFLY_BENCH_STEP = 0.001; // Per level, for both the Wheat and the Apple upgrades
+export const BUTTERFLY_BENCH_STEP = 0.0025; // Per level of the Wheat upgrade
+export const BUTTERFLY_APPLE_STEP = 0.001; // Per level of the Apple upgrade
 export const BUTTERFLY_PRESTIGE_STEP = 0.002;
+// Scythe damage at each Bench level: +1 at first, then bigger and bigger steps
+export const SCYTHE_DAMAGE_BY_LEVEL: readonly number[] = [1, 2, 3, 4, 6, 8, 10, 13, 16, 19, 23];
+/** Thumb reach in tiles, from the highest Scythe level to the lowest. */
+export const SCYTHE_REACH_STEPS: readonly { minLevel: number; reach: number }[] = [
+  { minLevel: 10, reach: 0.64 },
+  { minLevel: 5, reach: 0.54 },
+  { minLevel: 0, reach: 0.44 },
+];
+export const WATER_POWER_STEP_PCT = 20;
+export const WET_GROWTH_BASE = 1.55; // Growth speed on freshly watered soil
+export const WET_GROWTH_STEP = 0.14; // Added by each Water Power level
+export const HARVEST_YIELD_STEP = 0.16;
+export const GIANT_BENCH_STEP = 0.01;
+export const SPLASH_BENCH_STEP = 0.03;
 export const PRESTIGE_SWEEP_STEP_PCT = 5;
 export const APPLE_XP_STEP_PCT = 5;
 export const APPLE_CRIT_CHANCE_STEP = 0.01;

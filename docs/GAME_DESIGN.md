@@ -77,11 +77,11 @@ DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après
 
 ### Établi (par cycle)
 
-En Blé :
+En Blé, **10 niveaux** chacune (sauf la Lame Dorée, 25) :
 
 | Amélioration | Niveau de cycle | Effet maximal |
 |---|---|---|
-| Dégâts de Faux | 1 | 1 → 49 dégâts ; portée du pouce accrue aux niv. 15 et 30 |
+| Dégâts de Faux | 1 | 1 → 23 dégâts ; portée du pouce accrue aux niv. 5 et 10 |
 | Puissance d’arrosage | 1 | +200 % |
 | Quantité récoltée | 5 | +160 % |
 | Culture Géante | 10 | +10 % |
@@ -238,7 +238,7 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-51 | La Pomme se vend **4 Or** au lieu de 8, et l’Abeille coûte 40 % de moins | L’Or débordait une fois l’Abeille finie : l’Établi absorbe environ 37 000 Pommes par cycle, tout le surplus se vend. À 4, l’Abeille finit entre J15 et J22 selon le rythme de jeu (J14 à J19 avant) | Sous 4, revendre le Blé de la V.10 resterait plus rentable que les Pommes après la V.12 |
 | D-21 | **Zone 2 = vagues 11 à 20**. Uniquement des **Pommes** de 11 à 17, puis mélange avec la **Baie** en 18, 19 et 20. PV et valeurs de la Baie **à éprouver** | Le premier mur du jeu (D-30) | Le Blé ne vient plus que des vagues inférieures, jusqu’à l’abeille de D-34 |
 | D-19 | Le **Palier 2** du Prestige s’ouvre avec le **Boss 6** (Hérisson des Ronces) | Un Boss, un système | Le Palier 3 attendra aussi un Boss |
-| D-38 | Le **Palier 2** agrandit la **zone de frappe de la Faux**, de 5 % par niveau. Prix **à éprouver** | Rendre le jeu actif plus fort en Zone 2 | S’ajoute à la portée des niveaux 15 et 30 de la Faux |
+| D-38 | Le **Palier 2** agrandit la **zone de frappe de la Faux**, de 5 % par niveau. Prix **à éprouver** | Rendre le jeu actif plus fort en Zone 2 | S’ajoute à la portée des niveaux 5 et 10 de la Faux |
 | D-54 | Le **Palier 2 donne 4 cases**, de 5 à 9 (D-23). Nombre et prix **à éprouver** | Former un carré 3×3 net | 16 cases restent pour les paliers suivants |
 | D-22 | L’**Abeille Arroseuse** (Boss 7) arrose seule, **toujours moins bien que le joueur** : 78 % au plus. Elle progresse en Or comme la Faucheuse. Valeurs et prix **à éprouver** | L’arrosage au pouce doit rester meilleur ; ses améliorations absorbent l’Or en trop (D-51) | D’autres améliorations d’abeille viendront |
 | D-46 | **Terre humide**, Établi niveau **55** : le sol reste mouillé jusqu’à 2× plus longtemps | Sort avec l’Abeille Arroseuse | Le niveau 50 est réservé à l’Or (D-52) |
@@ -249,6 +249,7 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-57 | Le hub sépare **Ce cycle** (Établi) et **Permanent** (Prestige, Boutique, Ruche, Moulin, Marché) | Voir d’un coup d’œil ce que le Prestige remet à zéro | Tout nouveau lieu se range dans l’une des deux sections |
 | D-58 | Barre du bas sur **une seule rangée** : Établi et Menu en petits boutons fixes, objets au centre, fiole à droite. Dans un menu ou face à un Boss, le centre devient **Champ** | Les grands boutons prenaient trop de place, et « Menu » changeait de rôle une fois ouvert | Un bouton du bas ne change jamais de place ni de sens |
 | D-59 | Pas de pastille verte sur le **Marché** | Il y a presque toujours quelque chose à vendre : elle ne s’éteignait jamais | Une pastille signale une action rare, pas un état permanent |
+| D-60 | Améliorations d’Établi en Blé ramenées à **10 niveaux**, avec les mêmes maximums sauf la Faux (49 → 23). Premiers niveaux presque offerts, puis prix de plus en plus raides. Prix **à éprouver** | Sur 25 à 50 niveaux, un achat ne se sentait pas et rien n’atteignait son maximum. Obelisk Miner fait de même, sauf pour sa pioche | L’outil fabriqué prendra le relais du plafond de la Faux (D-63) |
 
 ### À coder
 
@@ -293,6 +294,7 @@ Décidées le 2026-12-28.
 | Q-10 | Qu’ouvrent les **Boss 9, 10 et 11** ? | Chaque Boss ouvre un système (§4) |
 | Q-21 | À quoi sert la **Baie**, en plus de la vente ? À traiter avec les **vagues 21 à 30** | Blé et Pomme ont chacun leurs améliorations d’Établi et leurs recettes du Moulin |
 | Q-20 | **XP des abeilles** : quel carburant, et quel bonus **nouveau** ? Piste : chance de **plants dorés** pour la Faucheuse (voir D-28). Trop tôt pour le carburant | L’Or donne déjà dégâts et cadence : l’XP ne doit pas faire doublon |
+| Q-22 | Recaler la **Ruche**, la **Lame Dorée** (25 → 10 niveaux ?) et les **améliorations en Pommes** | L’Établi à 10 niveaux donne environ 1,7 fois plus de Blé et 2 fois plus de Pommes par cycle : l’Or peut déborder à nouveau (D-51) |
 
 `ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.
 

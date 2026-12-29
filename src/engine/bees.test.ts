@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BEE_UPGRADE_ORDER, BEE_UPGRADES, BOSS_ORDER } from './config';
+import { BEE_UPGRADE_ORDER, BEE_UPGRADES, BOSS_ORDER, UPGRADES } from './config';
 import { deserializeState, serializeState } from './save';
 import {
   buyBeeUpgradeBulk,
@@ -124,7 +124,7 @@ describe('Waterer Bee', () => {
   it('speeds up the field while the player is away too', () => {
     const harvest = (waterer: boolean) => {
       const state = sproutState();
-      state.upgrades.scythe_damage = 50;
+      state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
       state.bees.reaper.deployed = true;
       state.bees.waterer = { unlocked: waterer, deployed: waterer };
       return simulateOfflineProgress(state, 3600, () => 0.99)!.reapedCount;

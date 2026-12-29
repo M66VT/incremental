@@ -9,6 +9,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 ## [Unreleased]
 
 ### Ajouté
+- **Établi en 10 niveaux** : les six améliorations en Blé passent de 25 à 50 niveaux à 10, chacun nettement plus fort. Le premier achat de Faux double les dégâts.
 - **Barre du bas repensée** : Établi et Menu deviennent de petits boutons fixes, les objets prennent place au centre et ne couvrent plus le champ. Dans un menu ou face à un Boss, un bouton **Champ** ramène à la récolte.
 - La pastille verte du **Marché** disparaît : elle restait allumée en permanence.
 - **Menu** : les améliorations du cycle (Établi) et les lieux permanents (Prestige, Boutique, Ruche, Moulin, Marché) sont séparés.

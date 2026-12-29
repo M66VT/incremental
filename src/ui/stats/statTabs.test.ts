@@ -11,7 +11,7 @@ function lateGame(): GameState {
   state.totalCrops.apple = 10;
   state.currentWave = 9;
   state.maxWaveUnlocked = 9;
-  state.upgrades.giant_chance = 4;
+  state.upgrades.giant_chance = 1;
   state.prestigeUpgrades.prestige_giant = 2;
   state.prestigeUpgrades.prestige_combo = 1;
   return state;

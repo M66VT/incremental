@@ -9,17 +9,25 @@ import {
   COMBO_WINDOW_STEP_PCT,
   CROPS,
   DAMP_SOIL_STEP_PCT,
+  GIANT_BENCH_STEP,
   GIANT_XP_MULTIPLIER,
   GIANT_YIELD_MULTIPLIER,
   HARVEST_COMBO_MAX_BONUS,
   HARVEST_COMBO_WINDOW_SECONDS,
+  HARVEST_YIELD_STEP,
   MILL_BEE_SWEEP_STEP,
   MILL_GIANT_YIELD_STEP,
   MILL_GROWTH_STEP_PCT,
   PRESTIGE_SWEEP_STEP_PCT,
   RELENTLESS_HIT_BONUS,
+  SCYTHE_DAMAGE_BY_LEVEL,
+  SCYTHE_REACH_STEPS,
+  SPLASH_BENCH_STEP,
   TRANSITION_CROP_WAVE_YIELD,
+  WATER_POWER_STEP_PCT,
   WETNESS_DECAY_PER_SECOND,
+  WET_GROWTH_BASE,
+  WET_GROWTH_STEP,
   WIDE_CUT_STEP,
   getWaveConfig,
   getWaveCrops,
@@ -35,10 +43,8 @@ import {
 import { isItemActive } from './items';
 
 export function getScytheDamageAtLevel(level: number): number {
-  const safe = Math.max(0, Math.floor(level));
-  // Starts at exactly 1.0 dmg, climbing smoothly across 50 levels (1.0 -> 48.5)
-  const raw = 1 + safe * 0.2 + safe * safe * 0.015;
-  return raw < 10 ? Number(raw.toFixed(1)) : Math.round(raw);
+  const last = SCYTHE_DAMAGE_BY_LEVEL.length - 1;
+  return SCYTHE_DAMAGE_BY_LEVEL[Math.min(last, Math.max(0, Math.floor(level)))];
 }
 
 export function getPrestigeDamageBonusPct(level: number): number {
@@ -76,7 +82,7 @@ export function getPrestigeSweepBonusPct(level: number): number {
 
 export function getScytheSweepRadiusPx(state: GameState, tileSize: number): number {
   const lvl = state.upgrades.scythe_damage;
-  const factor = lvl >= 30 ? 0.64 : lvl >= 15 ? 0.54 : 0.44;
+  const factor = SCYTHE_REACH_STEPS.find((step) => lvl >= step.minLevel)?.reach ?? 0;
   const itemMult = isItemActive(state, 'wide_scythe')
     ? (ACTIVE_ITEMS.wide_scythe.radiusMultiplier ?? 1)
     : 1;
@@ -85,7 +91,7 @@ export function getScytheSweepRadiusPx(state: GameState, tileSize: number): numb
 }
 
 export function getWaterPowerBonusPct(level: number): number {
-  return Math.max(0, Math.floor(level)) * 5;
+  return Math.max(0, Math.floor(level)) * WATER_POWER_STEP_PCT;
 }
 
 export function getPrestigeWaterBonusPct(level: number): number {
@@ -142,12 +148,11 @@ export function getWetnessDecayPerSecond(state: GameState): number {
 }
 
 export function getWetGrowthMultiplier(state: GameState): number {
-  return 1.55 + state.upgrades.water_power * 0.035;
+  return WET_GROWTH_BASE + state.upgrades.water_power * WET_GROWTH_STEP;
 }
 
 export function getWaterSplashRatioAtLevel(level: number): number {
-  // Bench unlocks neighbor splash 0% -> 30% (+1% / level)
-  return Math.min(0.3, Math.max(0, Math.floor(level)) * 0.01);
+  return Number((Math.max(0, Math.floor(level)) * SPLASH_BENCH_STEP).toFixed(4));
 }
 
 export function getPrestigeSplashRatioAtLevel(level: number): number {
@@ -165,8 +170,7 @@ export function getWaterSplashRatio(state: GameState): number {
 }
 
 export function getGiantChanceAtLevel(level: number): number {
-  // Bench unlocks Giant crops at Lv.15: +0.25% / level up to 10% max (40 levels)
-  return Math.min(0.1, Math.max(0, Math.floor(level)) * 0.0025);
+  return Number((Math.max(0, Math.floor(level)) * GIANT_BENCH_STEP).toFixed(4));
 }
 
 export function getPrestigeGiantChanceAtLevel(level: number): number {
@@ -195,8 +199,7 @@ export function getBloomSplashFraction(state: GameState): number {
 }
 
 export function getBaseHarvestYieldAtLevel(level: number): number {
-  // Steady yield scaling: +4% per level across 40 levels (1.00 -> 2.60)
-  return Number((1 + Math.max(0, Math.floor(level)) * 0.04).toFixed(2));
+  return Number((1 + Math.max(0, Math.floor(level)) * HARVEST_YIELD_STEP).toFixed(2));
 }
 
 export function getBaseHarvestYield(state: GameState): number {

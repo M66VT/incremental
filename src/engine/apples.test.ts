@@ -81,7 +81,7 @@ describe('Bench upgrades paid in Apples', () => {
 
   it('Relentless adds 1% per hit on the same target up to its level, for the player only', () => {
     const state = orchardState();
-    state.upgrades.scythe_damage = 50;
+    state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
     state.shopUpgrades.shop_damage = 10;
     const dpsBefore = getEstimatedBossDps(state);
     const noCrit = () => 0.99;
