@@ -863,7 +863,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     // With Bee unlocked via Boss #4 (Hive), Royal Nectar halves the Bee action interval (x2 speed)
     expect(isBossUnlocked(state, 'golden_crow')).toBe(true);
     expect(getActiveBossId(state)).toBe('golden_crow');
-    expect(recordBossVictory(state, 'golden_crow', [], () => 0.25)).toBe(true);
+    expect(recordBossVictory(state, 'golden_crow')).toBe(true);
     expect(isHiveUnlocked(state)).toBe(true);
     expect(isMarketUnlocked(state)).toBe(false);
     const beeFastInterval = getBeeActionInterval(state);

@@ -10,7 +10,6 @@ import {
   buyShopUpgradeBulk,
   buyUpgradeBulk,
   claimPearls,
-  fulfillMarketContract,
   goToWave,
   performPrestige,
   sellAllCrops,
@@ -140,11 +139,6 @@ export function useGameActions(
     sellAllCrops() {
       if (sellAllCrops(stateRef.current, pendingEventsRef.current) <= 0) return;
       commit('special', 'pearlClaim');
-    },
-
-    fulfillContract(contractId: number) {
-      if (!fulfillMarketContract(stateRef.current, contractId, pendingEventsRef.current)) return;
-      commit('milestone', 'pearlClaim');
     },
 
     activateItem(id: ActiveItemId) {

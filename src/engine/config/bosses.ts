@@ -130,7 +130,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
     regenPerSecond: 260,
     durationSeconds: 30,
     requiresBoss: 'pond_toad',
-    unlocksLabel: 'Débloque le Marché (Or & Contrats)',
+    unlocksLabel: 'Débloque le Marché',
     victorySummary:
       'Le Marché est ouvert — vends tes récoltes contre de l’Or et améliore tes Abeilles à la Ruche !',
     fleeMessage: 'Le Blaireau Colporteur a remballé son étal !',

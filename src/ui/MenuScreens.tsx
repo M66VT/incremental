@@ -87,7 +87,6 @@ export function MenuScreens({
     return (
       <MarketScreen
         state={state}
-        onFulfillContract={actions.fulfillContract}
         onSellCrop={actions.sellCrop}
         onSellAll={actions.sellAllCrops}
         onGoToBoss={onGoToBoss}

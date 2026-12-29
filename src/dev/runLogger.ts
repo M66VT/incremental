@@ -20,7 +20,6 @@ export interface RunLogSnapshot {
   gold: number;
   amber: number;
   pearls: number;
-  contracts: number;
   stock: Record<string, number>;
   activeItems: string[];
   scale: number;
@@ -98,7 +97,6 @@ function buildSnapshot(state: GameState, timeScale = 1): RunLogSnapshot {
     gold: Math.floor(state.gold),
     amber: Math.floor(state.amber),
     pearls: Math.floor(state.pearls),
-    contracts: state.contractsCompletedTotal,
     stock,
     activeItems,
     scale: timeScale,
@@ -256,19 +254,6 @@ export function logFieldEvents(
         );
         runStartedAt = Date.now();
         runSimSec = 0;
-        break;
-      case 'contract_fulfill':
-        emit(
-          'contract_fulfill',
-          state,
-          {
-            crop: ev.crop,
-            quantity: ev.quantity,
-            goldEarned: ev.goldEarned,
-            rewardItem: ev.rewardItem,
-          },
-          timeScale,
-        );
         break;
       case 'sell':
         emit(

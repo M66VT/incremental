@@ -100,7 +100,7 @@ En Pommes, visibles dès la première Pomme récoltée :
 | Acharnement | 35 | +1 % de dégâts par coup déjà porté à la même cible, jusqu’à +15 %. Boss compris, Abeille exclue |
 | Taille large | 40 | 10 % de chance de toucher aussi une culture mûre voisine. Abeille exclue |
 | Élan (Combo requis) | 45 | Fenêtre de Combo de 2,4 à 3,6 s |
-| Sens du commerce (Marché requis) | 50 | +50 % d’Or à la vente directe |
+| Sens du commerce (Marché requis) | 50 | +50 % d’Or à la vente |
 | Terre humide (Abeille Arroseuse requise) | 55 | Sol mouillé de 5,5 à 11 s |
 
 ### Prestige (permanent, en Ambre)
@@ -172,7 +172,7 @@ Améliorations permanentes :
 - Les objets actifs se consomment et agissent jusqu’à leur fin, comme en direct.
 
 ### Marché
-Vente directe contre Or (Blé 1, Pomme 4, Baie 16), et 2 contrats donnant 50 % de la valeur en Or et 1 objet. Ouvert par le Boss 8.
+Vente des récoltes contre Or (Blé 1, Pomme 4, Baie 16). Ouvert par le Boss 8.
 
 ## 4. Principes à respecter
 
@@ -243,8 +243,9 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-22 | L’**Abeille Arroseuse** (Boss 7) arrose seule, **toujours moins bien que le joueur** : 78 % au plus. Elle progresse en Or comme la Faucheuse. Valeurs et prix **à éprouver** | L’arrosage au pouce doit rester meilleur ; ses améliorations absorbent l’Or en trop (D-51) | D’autres améliorations d’abeille viendront |
 | D-46 | **Terre humide**, Établi niveau **55** : le sol reste mouillé jusqu’à 2× plus longtemps | Sort avec l’Abeille Arroseuse | Le niveau 50 est réservé à l’Or (D-52) |
 | D-35 | **Lame Dorée** et **Récolte du Verger** s’ouvrent avec le Marché et gardent leur coût en Or | L’Or n’entre en jeu qu’avec le Marché (Boss 8) | Fortes dépenses d’Or à chaque cycle |
-| D-52 | **Sens du commerce**, Établi niveau **50**, payé en Pommes : jusqu’à +50 % d’Or à la vente directe, pas sur les Contrats. Valeurs **à éprouver** | Investir avant de mieux vendre, et absorber les Pommes en trop | Fait remonter l’Or : à suivre avec D-51 |
+| D-52 | **Sens du commerce**, Établi niveau **50**, payé en Pommes : jusqu’à +50 % d’Or à la vente. Valeurs **à éprouver** | Investir avant de mieux vendre, et absorber les Pommes en trop | Fait remonter l’Or : à suivre avec D-51 |
 | D-53 | Le haut du champ n’affiche que les **cultures de la vague en cours**. Les menus montrent tout | Six ressources ne tiennent pas sur un petit écran (D-10) | Jamais plus de deux cultures par vague |
+| D-55 | Le **Marché ne fait que vendre** : Contrats supprimés | Sans attente, ils donnaient environ 20 objets d’un coup par cycle, ce qui court-circuitait les Papillons (D-43) | Les Contrats reviendront avec le Village (D-56) |
 
 ### À coder
 
@@ -263,6 +264,7 @@ Décidées le 2026-12-28.
 |---|---|---|---|
 | D-26 | Vers la V.50 | Papillons à **10 à 15 %** par culture ; ils donnent des **Perles de Rosée**, des objets et des buffs | Butin à calibrer le moment venu : c’est aussi la monnaie vendue (D-18, D-29) |
 | D-27 | V.80 et plus | **Papillons Dorés** (butin ×5) et **essaims** | Lisibilité de l’écran, butin cumulé |
+| D-56 | V.70 à 80 | Un **Village** à part, avec une réputation. Des Contrats la feraient monter | Contenu à concevoir. Pistes : réputation permanente, récompenses qu’aucune monnaie n’achète |
 | D-28 | Plus tard | **Parcelles dorées**, comme bonus général de récolte | Effet et source non définis |
 
 ## 6. Idées refusées
@@ -279,14 +281,15 @@ Décidées le 2026-12-28.
 | 2026-12-28 | Mettre les objets actifs en pause pendant l’absence | Le joueur choisit quand les activer (D-24) |
 | 2026-12-28 | Garder du Blé en minorité en Zone 2 | Que des Pommes ; l’abeille du passé viendra compenser (D-34) |
 | 2026-12-28 | Partager le stock de Papillons entre Moulin et Prestige | Le stock va jusqu’à 5 au Moulin seul (D-05) |
+| 2026-12-29 | Contrats à 150 % d’Or, renouvelés toutes les 4 h | Trop d’attente pour trop peu |
 
 ## 7. Questions ouvertes
 
 | N° | Question | Pourquoi elle compte |
 |---|---|---|
 | Q-10 | Qu’ouvrent les **Boss 9, 10 et 11** ? | Chaque Boss ouvre un système (§4) |
-| Q-21 | À quoi sert la **Baie**, en plus de la vente ? | Blé et Pomme ont chacun leurs améliorations d’Établi et leurs recettes du Moulin |
-| Q-20 | **XP des abeilles** : quel carburant, et quel bonus **nouveau** ? Piste : chance de **plants dorés** pour la Faucheuse (voir D-28) | L’Or donne déjà dégâts et cadence : l’XP ne doit pas faire doublon |
+| Q-21 | À quoi sert la **Baie**, en plus de la vente ? À traiter avec les **vagues 21 à 30** | Blé et Pomme ont chacun leurs améliorations d’Établi et leurs recettes du Moulin |
+| Q-20 | **XP des abeilles** : quel carburant, et quel bonus **nouveau** ? Piste : chance de **plants dorés** pour la Faucheuse (voir D-28). Trop tôt pour le carburant | L’Or donne déjà dégâts et cadence : l’XP ne doit pas faire doublon |
 
 `ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.
 

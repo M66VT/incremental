@@ -9,7 +9,6 @@ import {
   UPGRADE_ORDER,
 } from '../config';
 import type { BuyMode, FieldEvent, GameState, PrestigeUpgradeId } from '../types';
-import { ensureMarketContracts } from './market';
 import { getMillAmberBonusPct, stopMillStations } from './mill';
 import { rollWaveCrop, createPlotForWave, populateWavePlots } from './state';
 import {
@@ -17,7 +16,6 @@ import {
   getUnlockedSet,
   isPrestigeUnlocked,
   isPrestigeUpgradeUnlocked,
-  isMarketUnlocked,
 } from './unlocks';
 
 export interface PendingAmberBreakdown {
@@ -222,7 +220,6 @@ export function performPrestige(
   state.watererTimer = 0;
   state.watererTargetTile = null;
   state.butterflies = state.butterflies.filter((b) => b.waiting);
-  state.contractsCompletedRun = 0;
   // Reset crafted Mill goods & progress on Prestige, while keeping permanent millUpgrades!
   // Stations stay paused so Wheat goes to the Bench first, until the player restarts them.
   stopMillStations(state);
@@ -230,11 +227,6 @@ export function performPrestige(
 
   for (const id of UPGRADE_ORDER) {
     state.upgrades[id] = 0;
-  }
-
-  if (isMarketUnlocked(state)) {
-    state.marketContracts = [];
-    ensureMarketContracts(state, rng);
   }
 
   state.plots = populateWavePlots(state, 1, rng, () => 1);

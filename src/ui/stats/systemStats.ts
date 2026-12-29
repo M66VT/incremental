@@ -411,7 +411,7 @@ export function getRecordStats(state: GameState): StatEntry[] {
           {
             label: 'Bonus de vente',
             value: `+${getSaleGoldBonusPct(state.upgrades.sale_gold)} %`,
-            help: 'Or gagné en plus à chaque vente directe au Marché. Les Contrats n’en profitent pas.',
+            help: 'Or gagné en plus à chaque vente au Marché.',
             sources: [{ label: UPGRADES.sale_gold.name, value: 'Établi' }],
             max: `+${getSaleGoldBonusPct(UPGRADES.sale_gold.maxLevel)} %`,
           },

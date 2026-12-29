@@ -6,7 +6,6 @@ import {
   BOSS_ORDER,
   CROP_ORDER,
   ITEM_MAX_STACKED_DURATION_SECONDS,
-  MARKET_CONTRACT_SLOTS,
   MAX_WAVE,
   MILL_GOOD_ORDER,
   MILL_UPGRADE_ORDER,
@@ -24,13 +23,10 @@ import {
 } from './config';
 import {
   createInitialState,
-  ensureMarketContracts,
   getButterflyStockCapacity,
   getExtraPlotCount,
-  getContractGoldReward,
   getMaxPearlChargesAtLevel,
   getUnlockedSet,
-  isMarketUnlocked,
 } from './simulation';
 import type {
   ActiveItemId,
@@ -38,7 +34,6 @@ import type {
   CropId,
   GameState,
   LifetimeCounters,
-  MarketContract,
   PlotStage,
 } from './types';
 
@@ -198,40 +193,6 @@ export function deserializeState(raw: string): GameState | null {
     }
 
     const validItemSet = new Set<ActiveItemId>(ACTIVE_ITEM_ORDER);
-    const marketContracts: MarketContract[] = [];
-    if (Array.isArray(parsed.marketContracts)) {
-      for (const rawC of parsed.marketContracts) {
-        if (!rawC || typeof rawC !== 'object') continue;
-        const c = rawC as Partial<MarketContract>;
-        const crop = readCrop(c.crop);
-        const quantity = Math.max(1, Math.floor(finiteOr(c.quantity, 0)));
-        const rewardItem: ActiveItemId = validItemSet.has(c.rewardItem as ActiveItemId)
-          ? (c.rewardItem as ActiveItemId)
-          : 'wide_scythe';
-        const goldReward = Math.max(
-          1,
-          Math.floor(finiteOr(c.goldReward, getContractGoldReward(crop, quantity))),
-        );
-        const id = Math.max(1, Math.floor(finiteOr(c.id, marketContracts.length + 1)));
-        marketContracts.push({ id, crop, quantity, rewardItem, goldReward });
-        if (marketContracts.length >= MARKET_CONTRACT_SLOTS) break;
-      }
-    }
-
-    const contractsCompletedRun = Math.max(
-      0,
-      Math.floor(finiteOr(parsed.contractsCompletedRun, 0)),
-    );
-    const contractsCompletedTotal = Math.max(
-      contractsCompletedRun,
-      Math.floor(finiteOr(parsed.contractsCompletedTotal, contractsCompletedRun)),
-    );
-    const maxContractId = marketContracts.reduce((m, c) => Math.max(m, c.id), 0);
-    const nextContractId = Math.max(
-      maxContractId + 1,
-      Math.floor(finiteOr(parsed.nextContractId, maxContractId + 1)),
-    );
-
     const lifetime = { ...fresh.lifetime };
     const rawLifetime = parsed.lifetime as Record<string, unknown> | undefined;
     for (const key of Object.keys(lifetime) as (keyof LifetimeCounters)[]) {
@@ -297,10 +258,6 @@ export function deserializeState(raw: string): GameState | null {
       beeUpgrades,
       itemStock,
       itemActiveTimers,
-      marketContracts,
-      contractsCompletedRun,
-      contractsCompletedTotal,
-      nextContractId,
       millGoods,
       totalMillGoods,
       millActive,
@@ -335,8 +292,6 @@ export function deserializeState(raw: string): GameState | null {
           waiting: true,
         }));
     }
-
-    if (isMarketUnlocked(restored)) ensureMarketContracts(restored);
 
     return restored;
   } catch {

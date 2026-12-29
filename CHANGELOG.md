@@ -9,7 +9,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 ## [Unreleased]
 
 ### Ajouté
-- **Boss 8, le Blaireau Colporteur**, ouvre le **Marché** : vends tes récoltes contre de l’Or, remplis des Contrats, améliore tes Abeilles.
+- **Boss 8, le Blaireau Colporteur**, ouvre le **Marché** : vends tes récoltes contre de l’Or et améliore tes Abeilles. Les anciens Contrats sont retirés : les objets ne viennent plus que des Papillons.
 - **Établi** : **Lame Dorée** et **Récolte du Verger** (en Or) s’ouvrent avec le Marché, ainsi que **Sens du commerce** (Niv. 50, jusqu’à +50 % d’Or à la vente).
 - **Boss 7, le Crapaud de Rosée**, amène l’**Abeille Arroseuse** : elle arrose seule la case la plus sèche, en jeu comme hors ligne. Elle s’améliore à la Ruche, en Or.
 - **Terre humide** (Établi, Niv. 55) : le sol reste mouillé jusqu’à deux fois plus longtemps.

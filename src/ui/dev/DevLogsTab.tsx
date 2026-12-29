@@ -66,7 +66,7 @@ export function DevLogsTab({ stateRef, timeScale, onStatus }: DevLogsTabProps) {
         <div className="text-xs font-black text-[#ffe066] truncate">{info.filename}</div>
         <div className="text-[10px] font-bold text-[#c7b3e6] tabular-nums">
           {info.eventCount} événement{info.eventCount > 1 ? 's' : ''} enregistré
-          {info.eventCount > 1 ? 's' : ''} (vagues, boss, prestiges, contrats, objets,
+          {info.eventCount > 1 ? 's' : ''} (vagues, boss, prestiges, objets,
           snapshots 60 s)
         </div>
       </div>

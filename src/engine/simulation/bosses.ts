@@ -9,7 +9,6 @@ import {
 } from '../config';
 import type { BossId, BossOutlook, FieldEvent, GameState } from '../types';
 import { getItemStock } from './items';
-import { ensureMarketContracts } from './market';
 import { stopMillStations } from './mill';
 import { getEstimatedBossDps } from './stats';
 import { isBossUnlocked } from './unlocks';
@@ -18,7 +17,6 @@ export function recordBossVictory(
   state: GameState,
   bossId: BossId,
   events: FieldEvent[] = [],
-  rng: () => number = Math.random,
 ): boolean {
   if (!isBossUnlocked(state, bossId)) return false;
   if (state.defeatedBosses.includes(bossId)) return false;
@@ -38,8 +36,6 @@ export function recordBossVictory(
   } else if (bossId === 'granary_rat_king') {
     // Unlock the Mill stopped: milling eats Wheat, so starting it is always the player's choice
     stopMillStations(state);
-  } else if (bossId === 'merchant_badger') {
-    ensureMarketContracts(state, rng);
   }
   for (const id of BEE_ORDER) {
     if (BEES[id].boss === bossId) state.bees[id] = { unlocked: true, deployed: true };

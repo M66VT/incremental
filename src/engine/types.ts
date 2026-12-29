@@ -81,14 +81,6 @@ export type BossId =
 
 export type ActiveItemId = 'wide_scythe' | 'sun_hourglass' | 'giant_dew' | 'royal_nectar';
 
-export interface MarketContract {
-  id: number;
-  crop: CropId;
-  quantity: number;
-  rewardItem: ActiveItemId;
-  goldReward: number; // 50% of crop sell value
-}
-
 export type BuyMode = '1' | '5' | 'max';
 
 export type MenuScreenId =
@@ -207,10 +199,6 @@ export interface GameState {
   butterflies: ButterflyState[]; // On the field: at most one passing by, plus those waiting
   itemStock: Record<ActiveItemId, number>; // consumable stock per Satchel item (persists across Prestige!)
   itemActiveTimers: Record<ActiveItemId, number>; // remaining active buff duration in seconds (stacks!)
-  marketContracts: MarketContract[]; // 2 active village contracts (50% Gold value + 1 Tier 1 item)
-  contractsCompletedRun: number; // resets on Prestige; scales run contract quantities
-  contractsCompletedTotal: number;
-  nextContractId: number;
   millGoods: Record<MillGoodId, number>; // resets on Prestige; crafted at the Mill
   totalMillGoods: Record<MillGoodId, number>; // lifetime crafted goods
   millActive: Record<MillGoodId, boolean>; // whether each Mill station is running
@@ -281,13 +269,5 @@ export type FieldEvent =
   | { kind: 'pearl_claim'; amount: number }
   | { kind: 'item_activate'; id: ActiveItemId; duration: number; totalRemaining: number }
   | { kind: 'sell'; crop: CropId; sold: number; goldEarned: number }
-  | {
-      kind: 'contract_fulfill';
-      contractId: number;
-      crop: CropId;
-      quantity: number;
-      goldEarned: number;
-      rewardItem: ActiveItemId;
-    }
   | { kind: 'prestige'; amberEarned: number; prestigeCount: number }
   | { kind: 'boss_defeat'; bossId: BossId };

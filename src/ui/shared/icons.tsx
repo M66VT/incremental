@@ -302,19 +302,6 @@ const BITMAPS = {
 ##.....####.
 .#######....
 ............`,
-  scroll: `
-............
-.#########..
-##.......##.
-##.#####.##.
-.#.......#..
-.#.#####.#..
-.#.......#..
-.#.###...#..
-.#.......#..
-.#..########
-.##..#####.#
-..#########.`,
   download: `
 .....##.....
 .....##.....
@@ -471,7 +458,6 @@ export const Mute = pixelIcon('mute');
 export const Play = pixelIcon('play');
 export const Repeat = pixelIcon('repeat');
 export const Reset = pixelIcon('reset');
-export const Scroll = pixelIcon('scroll');
 export const Sparkles = pixelIcon('sparkles');
 export const Sprout = pixelIcon('sprout');
 export const Stop = pixelIcon('stop');
