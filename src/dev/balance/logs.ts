@@ -1,9 +1,12 @@
 /** Rebuilds real games from the run logs of `.dev-logs/`. */
-import { BOSS_ORDER } from '../../engine/config';
-import type { BossId } from '../../engine/types';
-import type { RunLogEntry } from '../runLogger';
+import { BEE_ORDER, BOSS_ORDER } from '../../engine/config';
+import { createInitialState } from '../../engine/simulation';
+import type { BossId, GameState } from '../../engine/types';
+import type { RunLogEntry, RunLogProgress, RunLogSnapshot } from '../runLogger';
+import { setLevels } from './power';
+import { getEarned, getStock, makeCheckpoint, mapAmounts, NO_AMOUNTS, type Ledger } from './purchases';
 import { bossStep, prestigeStep, purchaseStep, waveStep } from './steps';
-import type { Progression, ProgressionStep } from './types';
+import type { Checkpoint, PrestigeCycle, Progression, ProgressionStep } from './types';
 
 export interface RunLogFile {
   file: string;
@@ -11,6 +14,8 @@ export interface RunLogFile {
 }
 
 const MIN_GAME_SECONDS = 60;
+const CHECKPOINT_SECONDS = 600;
+const MIN_AWAY_SECONDS = 120; // Shorter pauses of the page are not absences
 
 function parseLines(text: string): RunLogEntry[] {
   const entries: RunLogEntry[] = [];
@@ -77,11 +82,87 @@ function toStep(entry: RunLogEntry): Omit<ProgressionStep, 't'> | null {
   }
 }
 
+/** The state as far as prices, power and income need it. */
+function rebuildState(snap: RunLogSnapshot, full: RunLogProgress): GameState {
+  const state = createInitialState(() => 0.5);
+  state.runLevel = snap.lvl;
+  state.maxWaveUnlocked = snap.maxW;
+  state.prestigeCount = snap.p;
+  state.plots.forEach((plot, i) => {
+    plot.unlocked = i < snap.plots;
+  });
+  setLevels(state, Object.entries(full.levels));
+  state.defeatedBosses = [...full.bosses];
+  for (const id of BEE_ORDER) state.bees[id].unlocked = full.bees.includes(id);
+  state.crops = { wheat: snap.wheat, apple: snap.apple, berry: snap.berry };
+  state.millGoods = { ...full.goods };
+  Object.assign(state, { gold: snap.gold, amber: snap.amber, pearls: snap.pearls });
+  state.totalCrops = { ...full.totals.crops };
+  state.totalMillGoods = { ...full.totals.goods };
+  state.totalGold = full.totals.gold;
+  state.totalAmber = full.totals.amber;
+  state.totalPearls = full.totals.pearls;
+  return state;
+}
+
+/**
+ * Checkpoints like the ones of a simulation. What a Prestige wiped and what came during an absence
+ * are read between two entries, so they are right to the minute.
+ */
+function makeTracker() {
+  const checkpoints: Checkpoint[] = [];
+  const best = new Map<string, number>();
+  const ledger: Ledger = { lost: { ...NO_AMOUNTS }, away: { ...NO_AMOUNTS } };
+  let previous: { state: GameState; t: number; clock: number } | null = null;
+
+  const save = () => {
+    if (previous) checkpoints.push(makeCheckpoint(previous.state, previous, best, () => true, ledger));
+  };
+  return {
+    checkpoints,
+    reach(id: string, level: number) {
+      best.set(id, Math.max(best.get(id) ?? 0, level));
+    },
+    follow({ type, snap }: RunLogEntry, t: number, clock: number) {
+      if (!snap.full) return;
+      const state = rebuildState(snap, snap.full);
+      for (const [id, level] of Object.entries(snap.full.levels)) this.reach(id, level);
+      if (previous) {
+        const [before, after] = [previous.state, state];
+        if (type === 'prestige') {
+          const [had, has] = [getStock(before), getStock(after)];
+          ledger.lost = mapAmounts(ledger.lost, (n, id) => n + Math.max(0, had[id] - has[id]));
+        }
+        if (type === 'offline_summary' || clock - previous.clock - (t - previous.t) > MIN_AWAY_SECONDS) {
+          const [had, has] = [getEarned(before), getEarned(after)];
+          ledger.away = mapAmounts(ledger.away, (n, id) => n + has[id] - had[id]);
+        }
+      }
+      previous = { state, t, clock };
+      const last = checkpoints.at(-1);
+      if (!last || t - last.t >= CHECKPOINT_SECONDS || clock - last.clock >= 6 * CHECKPOINT_SECONDS) save();
+    },
+    finish() {
+      if (previous && previous.clock > (checkpoints.at(-1)?.clock ?? -1)) save();
+    },
+  };
+}
+
 function toProgression(entries: readonly RunLogEntry[]): Progression {
   const steps: ProgressionStep[] = [];
   const samples: Progression['samples'] = [];
   const seenWaves = new Set<string>();
+  const cycles: PrestigeCycle[] = [];
+  const tracker = makeTracker();
+  // With sped-up time, the calendar says nothing: only active play counts
+  const calendar = entries.every(({ snap }) => (snap.scale ?? 1) <= 1);
+  const startedAt = Date.parse(entries[0].ts);
   let t = 0;
+  let handsOn: number | null = null;
+  let previousAct = 0;
+  let cycleStart = 0;
+  let cycleWave = 1;
+  let clock = 0;
   let previousSim: number | null = null;
 
   for (const entry of entries) {
@@ -91,12 +172,33 @@ function toProgression(entries: readonly RunLogEntry[]): Progression {
     // The very first line may belong to a page already open for a while
     if (previousSim !== null) t += Math.max(0, entry.simSec - base - away);
     previousSim = entry.simSec;
+    clock = calendar ? Math.max(t, (Date.parse(entry.ts) - startedAt) / 1000) : t;
+    if (entry.actSec !== undefined) {
+      // Restarts with the page too
+      if (handsOn !== null) handsOn += entry.actSec - (entry.actSec >= previousAct ? previousAct : 0);
+      else handsOn = 0;
+      previousAct = entry.actSec;
+    }
 
     const step = toStep(entry);
     if (step && !(step.kind === 'wave' && seenWaves.has(step.label))) {
       seenWaves.add(step.label);
-      steps.push({ t: Math.round(t), ...step });
+      steps.push({ t: Math.round(t), clock: Math.round(clock), ...step });
+      if (step.upgrade) tracker.reach(step.upgrade.id, step.upgrade.level);
     }
+    tracker.follow(entry, t, clock);
+    if (entry.type === 'prestige') {
+      cycles.push({
+        count: Number(entry.data?.prestigeCount),
+        t: Math.round(t),
+        clock: Math.round(clock),
+        seconds: Math.round(t - cycleStart),
+        amber: Number(entry.data?.amberEarned),
+        wave: cycleWave,
+      });
+      cycleStart = t;
+      cycleWave = 1;
+    } else cycleWave = Math.max(cycleWave, entry.snap.maxW);
     samples.push({
       t: Math.round(t),
       damage: entry.snap.dmg,
@@ -105,6 +207,8 @@ function toProgression(entries: readonly RunLogEntry[]): Progression {
       bossPct: entry.snap.bossPct ?? null,
     });
   }
+
+  tracker.finish();
 
   const started = new Date(entries[0].ts);
   const when = started.toLocaleString('fr-FR', {
@@ -119,6 +223,10 @@ function toProgression(entries: readonly RunLogEntry[]): Progression {
     steps,
     samples,
     hasPurchases: entries.some((entry) => entry.type === 'upgrade'),
+    cycles,
+    ...(calendar ? { clock: Math.round(clock) } : {}),
+    ...(tracker.checkpoints.length > 0 ? { checkpoints: tracker.checkpoints } : {}),
+    ...(handsOn !== null ? { handsOn } : {}),
   };
 }
 

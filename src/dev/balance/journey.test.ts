@@ -102,9 +102,9 @@ describe('walls', () => {
       flour: 0, bread: 0, compote: 0, tart: 0, turnover: 0,
     };
     const open = [
-      { label: 'a', costs: { wheat: 100, gold: 100 } },
-      { label: 'b', costs: { gold: 50 } },
-      { label: 'c', costs: { apple: 1 }, needsLevel: 20 },
+      { id: 'a', gain: null, label: 'a', costs: { wheat: 100, gold: 100 } },
+      { id: 'b', gain: null, label: 'b', costs: { gold: 50 } },
+      { id: 'c', gain: null, label: 'c', costs: { apple: 1 }, needsLevel: 20 },
     ];
     const run = makeRun(6, [at(1, waveStep(2)), at(5, waveStep(3))], [
       { t: 0, clock: 0, earned, open, hitsPerCrop: 5 },

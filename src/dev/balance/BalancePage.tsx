@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { BarChart, LineChart, type ChartSeries } from './charts';
+import { EconomyPanels } from './EconomyPanels';
 import { JourneyPanels } from './JourneyPanels';
+import { compareToReal } from './lab';
+import { LabPanel } from './LabPanel';
+import { SandboxPanel } from './SandboxPanel';
 import {
   formatClock,
   getLongestGaps,
@@ -13,7 +17,7 @@ import { PROFILE_ORDER, PROFILES, type ProfileId } from './targets';
 import { DEFAULT_BOT, type Progression, type ProgressionSample } from './types';
 import { REFERENCES, useGames, useSimulation } from './useBalanceData';
 
-const COLORS = { game: '#f2b33d', simulation: '#46b8a6', reference: '#b593f5' } as const;
+const COLORS = { game: '#f2b33d', simulation: '#46b8a6', before: '#8f8371', reference: '#b593f5' } as const;
 const GAPS_SHOWN = 5;
 const PROFILE_DAYS = [7, 14, 30, 45] as const;
 const DEFAULT_DAYS = 14;
@@ -26,18 +30,19 @@ interface ColoredRun {
 /** Real game, simulation of the current balance and saved reference, side by side. */
 export function BalancePage() {
   const { games, error: logError, reload } = useGames();
-  const { options, run: simulation, busy, error, update, fitTo } = useSimulation(DEFAULT_BOT);
+  const { options, run: simulation, before, busy, error, update, fitTo } = useSimulation(DEFAULT_BOT);
   // By name: the list is read again regularly
   const [gameName, setGameName] = useState<string | null>(null);
   const [referenceName, setReferenceName] = useState(REFERENCES[0]?.name ?? '');
 
+  const [analysed, setAnalysed] = useState<'simulation' | 'game'>('simulation');
   const [profileId, setProfileId] = useState<ProfileId | null>(null);
   const profile = profileId ? PROFILES[profileId] : null;
   const dailyMinutes = options.sessionMinutes * options.sessionsPerDay;
 
   const chooseProfile = (id: ProfileId | null) => {
     setProfileId(id);
-    if (!id) return update(DEFAULT_BOT);
+    if (!id) return update({ ...DEFAULT_BOT, tweaks: options.tweaks });
     const next = PROFILES[id].options;
     const days = profile ? options.minutes / dailyMinutes : DEFAULT_DAYS;
     update({ ...next, minutes: days * next.sessionMinutes * next.sessionsPerDay });
@@ -49,7 +54,11 @@ export function BalancePage() {
   const runs: ColoredRun[] = [];
   if (game) runs.push({ run: game, color: COLORS.game });
   if (simulation) runs.push({ run: simulation, color: COLORS.simulation });
+  if (before) runs.push({ run: before, color: COLORS.before });
   if (reference) runs.push({ run: reference, color: COLORS.reference });
+
+  const analysedRun = analysed === 'game' && game?.checkpoints ? game : simulation;
+  const fidelity = game && simulation ? compareToReal(game, simulation) : null;
 
   const duration = Math.max(600, game?.duration ?? 0, options.minutes * 60);
   const slice = duration > 72_000 ? 14_400 : duration > 7200 ? 1800 : 300;
@@ -164,14 +173,50 @@ export function BalancePage() {
           <button type="button" onClick={reload}>
             Relire les journaux
           </button>
-          <span role="status">{busy ? profile ? 'Simulation en cours, jusqu’à une minute pour un mois…' : 'Simulation en cours…' : ''}</span>
+          <span role="status">{busy ? 'Simulation en cours…' : ''}</span>
         </div>
         {(error ?? logError) && <p className="error">{error ?? logError}</p>}
       </section>
 
-      {profile && simulation?.clock !== undefined && simulation.clock > 86_400 && (
-        <JourneyPanels run={simulation} scale={profile.scale} />
+      <SandboxPanel
+        tweaks={options.tweaks}
+        run={simulation}
+        before={before}
+        busy={busy}
+        onApply={(tweaks) => update({ tweaks })}
+      />
+      {profile && <LabPanel options={options} onApply={(tweaks) => update({ tweaks })} />}
+
+      {game && (
+        <section className="panel controls">
+          <label>
+            Partie analysée ci-dessous
+            <select
+              value={analysedRun === game ? 'game' : 'simulation'}
+              onChange={(e) => setAnalysed(e.target.value === 'game' ? 'game' : 'simulation')}
+            >
+              <option value="simulation">Simulation</option>
+              <option value="game" disabled={!game.checkpoints}>
+                {game.checkpoints ? game.name : `${game.name} (journal trop ancien)`}
+              </option>
+            </select>
+          </label>
+          <p className="hint">
+            {[
+              fidelity?.ratio != null
+                ? `Pour les mêmes étapes, le robot met ${Math.round(fidelity.ratio * 100)} % de ton temps.`
+                : 'Aucune étape commune avec le robot.',
+              ...(game.handsOn !== undefined
+                ? [`Pouce au travail : ${Math.round((100 * game.handsOn) / game.duration)} % de ta partie.`]
+                : []),
+            ].join(' ')}
+          </p>
+        </section>
       )}
+      {analysedRun?.clock !== undefined && analysedRun.clock > 86_400 && (
+        <JourneyPanels run={analysedRun} scale={profile?.scale ?? 1} />
+      )}
+      {analysedRun?.checkpoints && analysedRun.checkpoints.length > 1 && <EconomyPanels run={analysedRun} />}
 
       <ul className="legend">
         {runs.map(({ run, color }) => (
@@ -195,7 +240,7 @@ export function BalancePage() {
             .map((b) => b.total),
         }))}
       />
-      {game && !game.hasPurchases && (
+      {game && !game.hasPurchases && game.handsOn === undefined && (
         <p className="note">
           Cette partie date d’avant l’enregistrement des achats d’Établi : ses barres sont trop basses.
         </p>

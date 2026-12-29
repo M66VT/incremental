@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 
 import { haptics } from '../audio/haptics';
 import { sfx } from '../audio/sfx';
 import { BossArenaRenderer } from '../canvas/BossRenderer';
-import { advanceRunLogSimTime, logBossOutcome } from '../dev/runLogger';
+import { advanceRunLogSimTime, logBossOutcome, markPlayerActive } from '../dev/runLogger';
 import { BOSS_HOLD_STRIKE_MS, BOSS_ORDER, BOSSES } from '../engine/config';
 import {
   getScytheDamage,
@@ -157,6 +157,7 @@ export function BossOverlay({
       const simDt = dt * timeScale;
 
       if (phaseRef.current === 'fighting') {
+        if (draggingRef.current) markPlayerActive();
         advanceRunLogSimTime(simDt);
         const subSteps = Math.max(1, Math.min(30, Math.ceil(simDt / 0.05)));
         const stepDt = simDt / subSteps;

@@ -6,7 +6,9 @@ import { BOSSES } from '../../engine/config';
 import {
   createInitialState,
   getActiveBossId,
+  getPendingAmber,
   getScytheDamage,
+  isPrestigeUnlocked,
   goToWave,
   performPrestige,
   recordBossVictory,
@@ -29,9 +31,24 @@ import {
 import { pickActiveWave, pickAwayWave, touchField } from './botField';
 import { getBossReadinessPct } from './bossReadiness';
 import { getMechanic } from './mechanics';
-import { makeCheckpoint } from './purchases';
+import {
+  getEarned,
+  getStock,
+  makeCheckpoint,
+  mapAmounts,
+  NO_AMOUNTS,
+  type Ledger,
+} from './purchases';
 import { bossStep, prestigeStep, purchaseStep, waveStep } from './steps';
-import type { BotOptions, Checkpoint, Progression, ProgressionSample, ProgressionStep } from './types';
+import { withTweaks } from './tweaks';
+import type {
+  BotOptions,
+  Checkpoint,
+  PrestigeCycle,
+  Progression,
+  ProgressionSample,
+  ProgressionStep,
+} from './types';
 
 const DAY_SECONDS = 86_400;
 const TICK_SECONDS = 0.1;
@@ -62,11 +79,18 @@ export function getSessionStart(index: number, sessionMinutes: number, sessionsP
 }
 
 export function simulateProgression(options: BotOptions, name = 'Simulation'): Progression {
+  return withTweaks(options.tweaks, () => play(options, name));
+}
+
+function play(options: BotOptions, name: string): Progression {
   const rng = makeRng(options.seed);
   const state = createInitialState(rng);
   const steps: ProgressionStep[] = [];
   const samples: ProgressionSample[] = [];
   const checkpoints: Checkpoint[] = [];
+  const cycles: PrestigeCycle[] = [];
+  const ledger: Ledger = { lost: { ...NO_AMOUNTS }, away: { ...NO_AMOUNTS } };
+  let bestRate = { seconds: 0, perMinute: 0 };
   const best = new Map<string, number>(); // Highest level ever reached of each upgrade
   const skipped = new Set<string>(options.without ? getMechanic(options.without).upgrades : []);
   const allows = (id: string) => !skipped.has(id);
@@ -83,11 +107,13 @@ export function simulateProgression(options: BotOptions, name = 'Simulation'): P
   let nextWaveChoice = WAVE_CHOICE_SECONDS;
   let sessions = 1;
   let sessionStart = 0;
+  let done = false;
 
   const add = (step: Omit<ProgressionStep, 't'>) => {
     // Waves climbed again after a Prestige are not news
     if (step.kind === 'wave' && reached.has(step.label)) return;
     reached.add(step.label);
+    if (step.milestone && step.milestone === options.until) done = true;
     if (step.upgrade) {
       best.set(step.upgrade.id, Math.max(best.get(step.upgrade.id) ?? 0, step.upgrade.level));
     }
@@ -113,7 +139,7 @@ export function simulateProgression(options: BotOptions, name = 'Simulation'): P
       bossPct: getBossReadinessPct(state),
     });
   };
-  const checkpoint = () => checkpoints.push(makeCheckpoint(state, t, t + away, best, allows));
+  const checkpoint = () => checkpoints.push(makeCheckpoint(state, { t, clock: t + away }, best, allows, ledger));
 
   const fightBoss = (events: FieldEvent[]) => {
     if (!canBeatBoss(state, options.bossStyle, events)) return;
@@ -122,11 +148,34 @@ export function simulateProgression(options: BotOptions, name = 'Simulation'): P
     if (recordBossVictory(state, id, events)) add(bossStep(id));
   };
 
+  /** Amber per minute if the player stopped the cycle now. */
+  const watchAmber = () => {
+    const seconds = t - cycleStart;
+    if (seconds < 60 || !isPrestigeUnlocked(state)) return;
+    const perMinute = (getPendingAmber(state) * 60) / seconds;
+    if (perMinute > bestRate.perMinute) bestRate = { seconds, perMinute };
+  };
+
   const prestige = (events: FieldEvent[]) => {
     if (t - lastWaveAt < options.prestigePatience * 60 || t - cycleStart < PRESTIGE_MIN_CYCLE_SECONDS) return;
     if (!isPrestigeWorthIt(state, allows)) return;
     cashIn(state, events, allows);
-    performPrestige(state, events, rng);
+    const wave = state.maxWaveUnlocked;
+    // Amber and Pearls outlive the Prestige: only what drops was lost
+    const before = getStock(state);
+    const amber = performPrestige(state, events, rng);
+    const after = getStock(state);
+    ledger.lost = mapAmounts(ledger.lost, (n, id) => n + Math.max(0, before[id] - after[id]));
+    cycles.push({
+      count: state.prestigeCount,
+      t: Math.round(t),
+      clock: Math.round(t + away),
+      seconds: Math.round(t - cycleStart),
+      amber,
+      wave,
+      best: bestRate,
+    });
+    bestRate = { seconds: 0, perMinute: 0 };
     add(prestigeStep(state.prestigeCount));
     cycleStart = t;
     lastWaveAt = t;
@@ -149,7 +198,10 @@ export function simulateProgression(options: BotOptions, name = 'Simulation'): P
     state.autoAdvanceWave = false;
     // Everything turns while nobody shops
     state.millActive.flour = state.defeatedBosses.includes('granary_rat_king');
+    const before = getEarned(state);
     simulateOfflineProgress(state, absence, rng);
+    const after = getEarned(state);
+    ledger.away = mapAmounts(ledger.away, (n, id) => n + after[id] - before[id]);
     away += absence;
     if (state.maxWaveUnlocked > highest) {
       lastWaveAt = t;
@@ -163,7 +215,8 @@ export function simulateProgression(options: BotOptions, name = 'Simulation'): P
   };
 
   sample();
-  while (t < duration) {
+  checkpoint();
+  while (t < duration && !done) {
     t += TICK_SECONDS;
     const events: FieldEvent[] = [];
     stepSimulation(state, TICK_SECONDS, events, rng);
@@ -178,6 +231,7 @@ export function simulateProgression(options: BotOptions, name = 'Simulation'): P
       runMill(state, t - cycleStart, t - lastWaveAt, events, allows);
       spendApples(state, events, allows);
       fightBoss(events);
+      watchAmber();
       prestige(events);
       if (t >= nextWaveChoice) chooseWave();
       if (t - sessionStart >= sessionSeconds) leave();
@@ -194,6 +248,7 @@ export function simulateProgression(options: BotOptions, name = 'Simulation'): P
     steps,
     samples,
     checkpoints,
+    cycles,
     hasPurchases: true,
     pace: options.strikesPerSecond,
   };

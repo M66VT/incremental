@@ -10,7 +10,8 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
   - `npx vitest run <file>` — targeted test file while iterating
   - `npm run build` — `tsc -b && vite build` (must pass with 0 errors)
   - `npm run dev` — local dev server (progression curves at `/balance.html`)
-  - `npm run balance` — balance report in the terminal (`-- --game` adds the latest real run, `-- --profile all` plays a month against the targets, `-- --levers` removes each mechanic in turn)
+  - `npm run balance` — balance report in the terminal (`-- --game` adds the latest real run, `-- --profile all` plays a month against the targets, `-- --levers` removes each mechanic in turn; every other mode is listed at the top of `scripts/balance.mjs`)
+  - `npm run balance:check` — run it for any change of tuning values: tells whether the pace moved (~30 s). When the change is wanted, `-- --accept` and commit `baseline.json` with it
 
 ## 2. Token-Saving Protocol (Mandatory)
 1. **Use the File Map below** to open the exact target module directly. Do NOT run broad `find`/`ls -R` scans or read unrelated files.
@@ -50,6 +51,7 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 | Dev tools | `src/dev/runLogger.ts`, `src/ui/DevRefModal.tsx`, `src/ui/dev/{DevGameTab,DevLogsTab,DevCaptureTab}.tsx`, `vite.config.ts` | Run logs (`.dev-logs/`), reference uploads (`.dev-refs/`), time scaling. Dev builds only. |
 | Balance tools | `balance.html`, `scripts/balance.mjs`, `src/dev/balance/{bot,logs,metrics,steps,bossReadiness,report,types,worker}.ts`, `src/dev/balance/{BalancePage,charts,main}.tsx`, `src/dev/balance/references/*.json` | Simulated player on the real engine, real runs rebuilt from `.dev-logs/`, comparison page and terminal report, saved reference curves. Never part of the build. |
 | Long-run balance | `src/dev/balance/{targets,mechanics,journey,walls,purchases,journeyReport,botChoices,botField}.ts`, `src/dev/balance/JourneyPanels.tsx` | **Targets and player profiles (edit `targets.ts`)**; which upgrades make up each mechanic (add every new upgrade there); mastery, novelty and relays; what blocks a wall; terminal text; choices of the simulated player. |
+| Economy & lab | `src/dev/balance/{power,economy,economyReport}.ts`, `src/dev/balance/{lab,labReport,tweaks,labels,pool,cli,mechanicColors}.ts`, `src/dev/balance/{EconomyPanels,SandboxPanel,LabPanel}.tsx`, `src/dev/balance/baseline.json` | What each level and mechanic brings (add every new effect to the metrics of `power.ts`), resource flows, Prestige cycles, absences; chance, sensitivity, search and regression; values that can be changed without touching the code; bundle entry of the terminal report. |
 | PWA | `public/{sw.js,manifest.webmanifest,icon.svg}` | Service worker; `vite.config.ts` injects hashed assets and the cache name at build time. |
 
 ## 4. Architecture & Code Quality Invariants

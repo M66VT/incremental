@@ -30,7 +30,7 @@ export interface Wall {
   blockers: Blocker[];
 }
 
-function getWait(costs: Partial<Record<ResourceId, number>>, from: Checkpoint, to: Checkpoint) {
+export function getWait(costs: Partial<Record<ResourceId, number>>, from: Checkpoint, to: Checkpoint) {
   const elapsed = Math.max(1, to.clock - from.clock);
   let resource: ResourceId = 'wheat';
   let seconds = -1;
@@ -43,7 +43,7 @@ function getWait(costs: Partial<Record<ResourceId, number>>, from: Checkpoint, t
   return { resource, seconds };
 }
 
-function getLastBefore(checkpoints: readonly Checkpoint[], clock: number): Checkpoint | undefined {
+export function getLastBefore(checkpoints: readonly Checkpoint[], clock: number): Checkpoint | undefined {
   return checkpoints.filter((c) => c.clock <= clock).at(-1) ?? checkpoints[0];
 }
 

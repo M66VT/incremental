@@ -100,6 +100,7 @@ a {
 }
 
 select,
+input[type='number'],
 button {
   width: 100%;
   min-height: 38px;
@@ -243,4 +244,39 @@ table small {
 
 .targets td {
   white-space: nowrap;
+}
+
+.tall {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.controls > button,
+.controls > p {
+  align-self: end;
+}
+
+.tools {
+  display: grid;
+  gap: 16px;
+}
+
+.tweaks {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tweaks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tweaks small {
+  display: block;
+  color: #b9aa93;
 }

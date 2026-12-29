@@ -1,6 +1,7 @@
 import type { MutableRefObject } from 'react';
 import { haptics } from '../../audio/haptics';
 import { sfx } from '../../audio/sfx';
+import { markPlayerActive } from '../../dev/runLogger';
 import { saveToLocalStorage } from '../../engine/save';
 import {
   activateItem,
@@ -53,6 +54,7 @@ export function useGameActions(
 
   const commit = (haptic: Haptic | null, sound?: Sound) => {
     const state = stateRef.current;
+    markPlayerActive();
     saveToLocalStorage(state);
     if (sound) sfx[sound](state.settings.soundEnabled);
     if (haptic) haptics[haptic](state.settings.hapticsEnabled);

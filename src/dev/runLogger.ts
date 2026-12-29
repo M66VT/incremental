@@ -1,11 +1,39 @@
-import { ACTIVE_ITEM_ORDER } from '../engine/config';
+import { ACTIVE_ITEM_ORDER, BEE_ORDER, MILL_GOOD_ORDER } from '../engine/config';
 import { getScytheDamage, getUnlockedPlotCount, getWaterSurge } from '../engine/simulation';
-import type { BossId, FieldEvent, GameState, OfflineSummary } from '../engine/types';
+import type { BeeId, BossId, CropId, FieldEvent, GameState, MillGoodId, OfflineSummary } from '../engine/types';
 import { getBossReadinessPct } from './balance/bossReadiness';
 
 const SESSION_KEY = 'epi_ambre_dev_log_session';
 const SNAPSHOT_INTERVAL_MS = 60_000;
 const MAX_BUFFER_LINES = 250;
+/** Beyond this pause, the player is looking elsewhere. */
+const PRESENCE_MS = 10_000;
+/** Entries that carry the whole progression, so that the balance page can rebuild it. */
+const FULL_TYPES: ReadonlySet<string> = new Set([
+  'session_start',
+  'save_reset',
+  'snapshot',
+  'offline_summary',
+  'boss_victory',
+  'prestige',
+]);
+
+/** Everything needed to tell what the player owns, earned and can still buy. */
+export interface RunLogProgress {
+  /** Every upgrade above zero, by id. */
+  levels: Record<string, number>;
+  bosses: BossId[];
+  bees: BeeId[];
+  mill: MillGoodId[]; // Stations running
+  goods: Record<MillGoodId, number>;
+  totals: {
+    crops: Record<CropId, number>;
+    goods: Record<MillGoodId, number>;
+    gold: number;
+    amber: number;
+    pearls: number;
+  };
+}
 
 export interface RunLogSnapshot {
   w: number;
@@ -28,6 +56,7 @@ export interface RunLogSnapshot {
   totalWheat?: number;
   totalApple?: number;
   bossPct?: number | null;
+  full?: RunLogProgress;
 }
 
 export interface RunLogEntry {
@@ -36,6 +65,8 @@ export interface RunLogEntry {
   runSec: number;
   simSec: number;
   runSimSec: number;
+  /** Part of `simSec` with the player at work. Missing from older logs. */
+  actSec?: number;
   type: string;
   data?: Record<string, unknown>;
   snap: RunLogSnapshot;
@@ -46,6 +77,8 @@ let sessionStartedAt = Date.now();
 let runStartedAt = Date.now();
 let sessionSimSec = 0;
 let runSimSec = 0;
+let activeSec = 0;
+let lastTouchAt = 0;
 let lastSnapshotAt = 0;
 let eventCount = 0;
 const recentLines: string[] = [];
@@ -54,6 +87,12 @@ export function advanceRunLogSimTime(simDt: number): void {
   if (!import.meta.env.DEV || simDt <= 0 || !Number.isFinite(simDt)) return;
   sessionSimSec += simDt;
   runSimSec += simDt;
+  if (Date.now() - lastTouchAt < PRESENCE_MS) activeSec += simDt;
+}
+
+/** Called while the thumb is down and at each action, to tell playing from leaving the page open. */
+export function markPlayerActive(): void {
+  if (import.meta.env.DEV) lastTouchAt = Date.now();
 }
 
 function makeSessionId(): string {
@@ -79,6 +118,28 @@ function getOrInitSessionId(): string {
     // Ignore
   }
   return sessionId;
+}
+
+function buildProgress(state: GameState): RunLogProgress {
+  const levels: Record<string, number> = {};
+  const { upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades } = state;
+  for (const table of [upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades]) {
+    for (const [id, level] of Object.entries(table)) if (level > 0) levels[id] = level;
+  }
+  return {
+    levels,
+    bosses: [...state.defeatedBosses],
+    bees: BEE_ORDER.filter((id) => state.bees[id].unlocked),
+    mill: MILL_GOOD_ORDER.filter((id) => state.millActive[id]),
+    goods: { ...state.millGoods },
+    totals: {
+      crops: { ...state.totalCrops },
+      goods: { ...state.totalMillGoods },
+      gold: state.totalGold,
+      amber: state.totalAmber,
+      pearls: state.totalPearls,
+    },
+  };
 }
 
 function buildSnapshot(state: GameState, timeScale = 1): RunLogSnapshot {
@@ -126,9 +187,13 @@ function emit(
     runSec: Math.round((now - runStartedAt) / 1000),
     simSec: Math.round(sessionSimSec),
     runSimSec: Math.round(runSimSec),
+    actSec: Math.round(activeSec),
     type,
     ...(data ? { data } : {}),
-    snap: buildSnapshot(state, timeScale),
+    snap: {
+      ...buildSnapshot(state, timeScale),
+      ...(FULL_TYPES.has(type) ? { full: buildProgress(state) } : {}),
+    },
   };
 
   const line = JSON.stringify(entry);
@@ -154,6 +219,7 @@ export function startNewLogSession(state: GameState, timeScale = 1): string {
   runStartedAt = sessionStartedAt;
   sessionSimSec = 0;
   runSimSec = 0;
+  activeSec = 0;
   lastSnapshotAt = sessionStartedAt;
   eventCount = 0;
   recentLines.length = 0;
@@ -207,7 +273,9 @@ export function logOfflineSummary(
   timeScale = 1,
 ): void {
   if (!import.meta.env.DEV) return;
-  advanceRunLogSimTime(summary.simulatedSeconds);
+  // Not through `advanceRunLogSimTime`: an absence is never presence
+  sessionSimSec += summary.simulatedSeconds;
+  runSimSec += summary.simulatedSeconds;
   emit(
     'offline_summary',
     state,

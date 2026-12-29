@@ -296,6 +296,7 @@ Décidées le 2026-12-28.
 | 2026-12-28 | Mettre les objets actifs en pause pendant l’absence | Le joueur choisit quand les activer (D-24) |
 | 2026-12-28 | Garder du Blé en minorité en Zone 2 | Que des Pommes ; l’abeille du passé viendra compenser (D-34) |
 | 2026-12-28 | Partager le stock de Papillons entre Moulin et Prestige | Le stock va jusqu’à 5 au Moulin seul (D-05) |
+| 2026-12-29 | Défis proposés le 29/12 : Combo de 25 sous Sablier, 40 Géantes, vague 10 sans Abeille, Boss avec une Faux bridée, 500 Pommes sans vendre | N’ont pas plu. Un Défi devrait être efficace, demander du **jeu actif** et faire progresser **plusieurs systèmes à la fois** |
 | 2026-12-29 | Contrats à 150 % d’Or, renouvelés toutes les 4 h | Trop d’attente pour trop peu |
 | 2026-12-29 | Abeille qui ne rapporte que le Blé sur les vagues mélangées (8 et 9) | On ne bride pas une mécanique qui a du sens pour le joueur : on règle sa force (D-65) |
 

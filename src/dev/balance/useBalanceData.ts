@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readGames, type RunLogFile } from './logs';
-import type { SimulationReply, SimulationRequest } from './worker';
+import { runSimulation, type Task } from './pool';
 import type { BotOptions, Progression } from './types';
+import type { SimulationReply } from './worker';
 
 const REFRESH_MS = 30_000;
 
@@ -39,42 +40,65 @@ export function useGames(): { games: Progression[]; error: string | null; reload
   return { games, error, reload };
 }
 
-/** Simulates again at each change of options. Only the latest request counts. */
+/**
+ * Simulates again at each change of options. Only the latest request counts.
+ * `before`: the same player without the sandbox values, when there are some.
+ */
 export function useSimulation(initial: BotOptions) {
   const [options, setOptions] = useState(initial);
   const [run, setRun] = useState<Progression | null>(null);
+  const [before, setBefore] = useState<Progression | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const workerRef = useRef<Worker | null>(null);
-  const lastId = useRef(0);
+  const tasks = useRef<Task<SimulationReply>[]>([]);
+  // Latest simulation without sandbox values: trying several of them must not play it again
+  const plain = useRef<{ key: string; run: Progression } | null>(null);
 
   const request = useCallback((next: BotOptions, fitTo: Progression | null) => {
-    lastId.current += 1;
-    const id = lastId.current;
-    // A month takes a while: drop the simulation under way instead of waiting for it
-    workerRef.current?.terminate();
-    const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }: MessageEvent<SimulationReply>) => {
-      if (data.id !== lastId.current) return;
-      setOptions(data.options);
-      setRun(data.run);
+    // A month takes a while: drop the simulations under way instead of waiting for them
+    for (const task of tasks.current) task.cancel();
+    const main = runSimulation(next, fitTo);
+    const batch = [main];
+    tasks.current = batch;
+    setBusy(true);
+
+    const tweaked = Object.keys(next.tweaks).length > 0;
+    const finish = async () => {
+      const reply = main.result;
+      let reference: Progression | null = null;
+      if (tweaked) {
+        const base: BotOptions = { ...next, tweaks: {} };
+        const key = JSON.stringify(base);
+        if (plain.current?.key !== key) {
+          const task = runSimulation(base);
+          batch.push(task);
+          plain.current = { key, run: { ...(await task.result).run, name: 'Avant réglages' } };
+        }
+        reference = plain.current.run;
+      }
+      const { options: used, run: result } = await reply;
+      if (tasks.current !== batch) return;
+      if (!tweaked) {
+        plain.current = { key: JSON.stringify(used), run: { ...result, name: 'Avant réglages' } };
+      }
+      setOptions(used);
+      setRun(result);
+      setBefore(reference);
       setError(null);
       setBusy(false);
     };
-    worker.onerror = () => {
-      if (id !== lastId.current) return;
-      setError('La simulation a échoué : voir la console du navigateur.');
+    finish().catch((reason: unknown) => {
+      if (tasks.current !== batch) return;
+      setError(reason instanceof Error ? reason.message : 'La simulation a échoué.');
       setBusy(false);
-    };
-    workerRef.current = worker;
-    setBusy(true);
-    const message: SimulationRequest = { id, options: next, fitTo };
-    worker.postMessage(message);
+    });
   }, []);
 
   useEffect(() => {
     request(initial, null);
-    return () => workerRef.current?.terminate();
+    return () => {
+      for (const task of tasks.current) task.cancel();
+    };
   }, [initial, request]);
 
   const update = (patch: Partial<BotOptions>) => {
@@ -83,5 +107,13 @@ export function useSimulation(initial: BotOptions) {
     request(next, null);
   };
 
-  return { options, run, busy, error, update, fitTo: (game: Progression) => request(options, game) };
+  return {
+    options,
+    run,
+    before,
+    busy,
+    error,
+    update,
+    fitTo: (game: Progression) => request({ ...options, tweaks: {} }, game),
+  };
 }

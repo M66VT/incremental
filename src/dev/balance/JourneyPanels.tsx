@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { BarChart, LineChart } from './charts';
 import { getMastery, getNoveltyPerDay } from './journey';
 import { formatBlocker } from './journeyReport';
-import type { MechanicId } from './mechanics';
+import { MECHANIC_COLORS } from './mechanicColors';
 import { formatClock } from './metrics';
 import { checkTargets, formatDays, formatNumberFr, type Verdict } from './targets';
 import type { Progression } from './types';
@@ -10,19 +10,6 @@ import { getWalls } from './walls';
 
 const WALLS_SHOWN = 5;
 const DAY_SECONDS = 86_400;
-
-const MECHANIC_COLORS: Record<MechanicId, string> = {
-  bench: '#f2b33d',
-  shop: '#8f8371',
-  prestige1: '#ff8a5c',
-  butterflies: '#f49ac1',
-  reaper: '#ffe27a',
-  mill: '#d9b48a',
-  orchard: '#e5533d',
-  prestige2: '#b593f5',
-  waterer: '#5db7f0',
-  market: '#7fd069',
-};
 
 const VERDICTS: Record<Verdict, { text: string; color: string }> = {
   ok: { text: 'OK', color: '#7fd069' },

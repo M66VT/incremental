@@ -87,4 +87,39 @@ describe('run logs', () => {
     expect(readGames([{ file: 'a', text: `${game('save_reset', 0)}\n${game('save_reset', 5)}` }])).toHaveLength(2);
     expect(readGames([{ file: 'b', text: game('session_start', 0, { maxW: 9, dmg: 40 }) }])).toEqual([]);
   });
+
+  it('rebuild income, Prestige losses, absences and presence from the full entries', () => {
+    const zero = { flour: 0, bread: 0, compote: 0, tart: 0, turnover: 0 };
+    const full = (wheat: number, levels = {}) => ({
+      levels,
+      bosses: ['amber_marmot', 'orchard_boar'],
+      bees: [],
+      mill: [],
+      goods: zero,
+      totals: { crops: { wheat, apple: 0, berry: 0 }, goods: zero, gold: 0, amber: 0, pearls: 0 },
+    });
+    const at = (type: string, sec: number, clock: number, act: number, snap: object, data?: object) =>
+      JSON.stringify({
+        ...JSON.parse(line(type, sec, { apple: 0, berry: 0, gold: 0, amber: 0, pearls: 0, scale: 1, ...snap }, data)),
+        actSec: act,
+        ts: new Date(Date.UTC(2026, 11, 30) + clock * 1000).toISOString(),
+      });
+    const [game] = readGames([
+      {
+        file: 'a',
+        text: [
+          at('save_reset', 0, 0, 0, { full: full(0) }),
+          at('snapshot', 600, 600, 300, { wheat: 50, full: full(100, { scythe_damage: 2 }) }),
+          at('prestige', 1200, 1200, 600, { p: 1, wheat: 0, full: full(150) }, { prestigeCount: 1, amberEarned: 5 }),
+          at('offline_summary', 8400, 8400, 600, { p: 1, wheat: 300, full: full(450) }, { simulatedSeconds: 7200 }),
+        ].join('\n'),
+      },
+    ]);
+    expect(game).toMatchObject({ duration: 1200, clock: 8400, handsOn: 600 });
+    expect(game.cycles).toMatchObject([{ count: 1, amber: 5, seconds: 1200 }]);
+    const last = game.checkpoints!.at(-1)!;
+    expect([last.earned.wheat, last.lost!.wheat, last.away!.wheat]).toEqual([450, 50, 300]);
+    expect(last.factors!.damage.bench).toBeGreaterThan(1); // Best level, even after the Prestige
+    expect(last.open.length).toBeGreaterThan(0);
+  });
 });

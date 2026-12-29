@@ -42,7 +42,7 @@ export function formatReport(runs: readonly Progression[]): string {
       (gap) =>
         `  ${formatClock(gap.to - gap.from)}  de ${formatClock(gap.from)} à ${formatClock(gap.to)}, puis ${gap.before}`,
     );
-    const warning = run.hasPurchases ? '' : ' (achats d’Établi absents de ce journal)';
+    const warning = run.hasPurchases || run.handsOn !== undefined ? '' : ' (achats d’Établi absents de ce journal)';
     return `${run.name}${warning}\n${lines.join('\n')}`;
   });
 

@@ -4,6 +4,7 @@ import { sfx } from '../audio/sfx';
 import {
   advanceRunLogSimTime,
   logFieldEvents,
+  markPlayerActive,
   maybeLogPeriodicSnapshot,
 } from '../dev/runLogger';
 import { FieldRenderer } from '../canvas/FieldRenderer';
@@ -218,6 +219,7 @@ export function FieldCanvas({
       // Sub-step virtual clock + simulation + hold-to-act together so x3/x10/x25
       // truly accelerates growth, stubble, watering, reaping, Bee, and Pearls uniformly!
       const totalSimDt = dt * timeScale;
+      if (draggingRef.current) markPlayerActive();
       advanceRunLogSimTime(totalSimDt);
       const subSteps = Math.max(1, Math.min(30, Math.ceil(totalSimDt / 0.05)));
       const stepDt = totalSimDt / subSteps;

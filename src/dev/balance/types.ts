@@ -1,12 +1,14 @@
 /** Shared shapes of the balance tools: a real run and a simulated one read the same way. */
 import type { MechanicId } from './mechanics';
+import type { LevelGain, PowerFactors } from './power';
+import type { TweakFactors } from './tweaks';
 
 export type StepKind = 'purchase' | 'wave' | 'boss' | 'prestige';
 
 /** Something the player gets: a purchase, a wave, a boss or a Prestige. */
 export interface ProgressionStep {
   t: number; // Seconds of active play since the start of the game
-  /** Seconds since the start, absences included. Simulations only. */
+  /** Seconds since the start, absences included. */
   clock?: number;
   kind: StepKind;
   label: string;
@@ -39,10 +41,13 @@ export type ResourceId =
 
 /** A level never reached so far, and what it costs. */
 export interface OpenPurchase {
+  id: string;
   label: string;
   costs: Partial<Record<ResourceId, number>>;
   /** Cycle level still missing before the Bench sells it. */
   needsLevel?: number;
+  /** `null` when no metric of `power.ts` sees it. */
+  gain: LevelGain | null;
 }
 
 /** What the player has earned and can still buy, noted between two sessions. */
@@ -50,8 +55,25 @@ export interface Checkpoint {
   t: number;
   clock: number;
   earned: Record<ResourceId, number>; // Since the start of the game
+  /** Missing below for real games, whose logs do not tell them apart. */
+  stock?: Record<ResourceId, number>;
+  lost?: Record<ResourceId, number>; // Wiped by Prestiges since the start
+  away?: Record<ResourceId, number>; // Part of `earned` that came during absences
+  factors?: PowerFactors;
   open: OpenPurchase[];
-  hitsPerCrop: number; // Player hits to reap the main crop of the highest wave
+  hitsPerCrop: number | null; // Player hits to reap the main crop of the highest wave
+}
+
+/** From one Prestige to the next. */
+export interface PrestigeCycle {
+  count: number;
+  t: number; // End of the cycle
+  clock: number;
+  seconds: number; // Active play
+  amber: number;
+  wave: number;
+  /** Active seconds after which Amber per minute was at its highest, and that rate. Simulations only. */
+  best?: { seconds: number; perMinute: number };
 }
 
 export interface Progression {
@@ -62,8 +84,12 @@ export interface Progression {
   /** False for logs recorded before Bench purchases were logged. */
   hasPurchases: boolean;
   pace?: number; // Strikes per second, for simulations only
-  clock?: number; // Seconds from start to end, absences included. Simulations only
-  checkpoints?: Checkpoint[]; // Simulations only, left out of saved references
+  /** Seconds from start to end, absences included. Missing from games played with sped-up time. */
+  clock?: number;
+  checkpoints?: Checkpoint[]; // Left out of saved references
+  cycles?: PrestigeCycle[];
+  /** Seconds with the thumb at work, for real games that log it. */
+  handsOn?: number;
 }
 
 export interface BotOptions {
@@ -79,6 +105,10 @@ export interface BotOptions {
   prestigePatience: number;
   /** Mechanic whose upgrades are never bought, to measure what it brings. */
   without: MechanicId | null;
+  /** Config values multiplied for this run, by id of `tweaks.ts`. */
+  tweaks: TweakFactors;
+  /** Stops the game as soon as this milestone is reached. */
+  until?: string;
   seed: number;
 }
 
@@ -90,5 +120,6 @@ export const DEFAULT_BOT: BotOptions = {
   sessionsPerDay: 3,
   prestigePatience: 4,
   without: null,
+  tweaks: {},
   seed: 5,
 };

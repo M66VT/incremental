@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "balance": "node scripts/balance.mjs"
+    "balance": "node scripts/balance.mjs",
+    "balance:check": "node scripts/balance.mjs --check"
   },
   "dependencies": {
     "@fontsource/jersey-15": "6.0.0",
