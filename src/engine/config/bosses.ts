@@ -70,9 +70,9 @@ export const BOSSES: Record<BossId, BossConfig> = {
     regenPerSecond: 25,
     durationSeconds: 30,
     requiresBoss: 'copper_fox',
-    unlocksLabel: 'Débloque la Ruche (Abeille Faucheuse à XP automatique)',
+    unlocksLabel: 'Débloque la Ruche (Abeille Faucheuse)',
     victorySummary:
-      'La Ruche est ouverte — ton Abeille Faucheuse survole le champ et monte automatiquement en niveau !',
+      'La Ruche est ouverte — ton Abeille Faucheuse récolte seule, même en ton absence !',
     fleeMessage: 'Le Corbeau Doré s’est envolé dans les nuages !',
   },
   granary_rat_king: {
