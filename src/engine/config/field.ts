@@ -37,7 +37,7 @@ export const CROPS: Record<CropId, CropConfig> = {
     name: 'Pomme-Braise',
     shortName: 'Pomme',
     startWave: 10,
-    sellPrice: 8,
+    sellPrice: 4, // From Wave 12 on, a plot of Apples sells for more than one of Wave 10 Wheat
     hpMultiplier: 3,
     xpMultiplier: 2.5,
     growthSeconds: 15.5,

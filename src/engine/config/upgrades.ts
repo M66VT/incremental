@@ -335,13 +335,13 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     id: 'bee_damage',
     name: 'Dégâts',
     maxLevel: 19, // +8% / lvl -> 50% to 202% of the Scythe damage
-    costs: priceCurve(19, 100, 1.25),
+    costs: priceCurve(19, 60, 1.25),
   },
   bee_speed: {
     id: 'bee_speed',
     name: 'Cadence',
     maxLevel: 19, // -0.1s / lvl -> one hit every 2.4s to 0.5s
-    costs: priceCurve(19, 150, 1.3),
+    costs: priceCurve(19, 90, 1.3),
   },
 };
 

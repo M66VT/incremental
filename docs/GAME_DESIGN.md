@@ -125,8 +125,8 @@ Les bonus de dégâts et d’arrosage de l’Établi, du Prestige et de la Bouti
 
 | Amélioration | Effet maximal | Prix en Or |
 |---|---|---|
-| Dégâts | 202 % de la Faux | 100, puis ×1,25 par niveau (27 000 au total) |
-| Cadence | un coup toutes les 0,5 s | 150, puis ×1,3 par niveau (73 000 au total) |
+| Dégâts | 202 % de la Faux | 60, puis ×1,25 par niveau (16 000 au total) |
+| Cadence | un coup toutes les 0,5 s | 90, puis ×1,3 par niveau (44 000 au total) |
 
 - **XP** : onglet verrouillé, sans effet pour l’instant (Q-20).
 - **Abeille Arroseuse** : seulement annoncée à l’écran, sans effet ni déblocage.
@@ -161,7 +161,7 @@ Améliorations permanentes :
 - Les objets actifs se consomment et agissent jusqu’à leur fin, comme en direct.
 
 ### Marché (codé, verrouillé)
-Vente directe contre Or, et 2 contrats donnant 50 % de la valeur en Or et 1 objet. Reporté à la Zone 2.
+Vente directe contre Or (Blé 1, Pomme 4), et 2 contrats donnant 50 % de la valeur en Or et 1 objet. Reporté à la Zone 2.
 
 ## 4. Principes à respecter
 
@@ -222,6 +222,9 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-45 | Moulin : Banquet, jusqu’à +20 % d’Ambre | L’effet le plus fort pour le prix le plus cher | S’applique au total, vague et récoltes |
 | D-47 | L’Abeille progresse par des **améliorations permanentes en Or**, après le Marché. Son XP est bloquée. Prix **à recaler** quand la Zone 2 existera | Par XP, elle finissait en une seule absence de 2 à 4 h et le hors ligne donnait jusqu’à 85 % des Pommes. L’Or crée un choix : garder ou vendre ses récoltes | Moulin, hors ligne, usage de l’Or |
 | D-48 | Sauvegardes d’avant la version 217 **remises à zéro** | Jeu en développement, accord de l’utilisateur | Une copie de secours reste téléchargeable |
+| D-49 | Les **Boss 1 à 5 sont des tutoriels** : ils peuvent tomber en 1 ou 2 jours | Le joueur apprend qu’un Boss battu ouvre des mécaniques | Le premier vrai mur est la Zone 2 (D-30) |
+| D-50 | À terme, le **hors ligne fera environ 80 % du jeu**. La bascule commence avec les vagues 11 à 20 | Choix assumé : une part hors ligne élevée n’est pas un défaut d’équilibrage | Nuance le principe « actif et passif se complètent » (§4) |
+| D-51 | La Pomme se vend **4 Or** au lieu de 8, et l’Abeille coûte 40 % de moins | L’Or débordait une fois l’Abeille finie : l’Établi absorbe environ 37 000 Pommes par cycle, tout le surplus se vend. À 4, l’Abeille finit entre J15 et J22 selon le rythme de jeu (J14 à J19 avant) | Sous 4, revendre le Blé de la V.10 resterait plus rentable que les Pommes après la V.12 |
 
 ### À coder
 
@@ -238,6 +241,7 @@ Décidées le 2026-12-28.
 | D-34 | **Boss 12**, dernier de la Zone 2 : une **abeille qui récolte dans le passé**. Elle travaille sur le champ actuel, mais rapporte les ressources des paliers inférieurs | Trois cultures (Blé, Pomme, Baie) justifient alors le mécanisme ; le Blé reste à aller chercher en Zone 1 jusque-là |
 | D-38 | Le **Palier 2** du Prestige agrandit la **zone de frappe de la Faux** | S’ajoute à la portée des niveaux 15 et 30 de la Faux |
 | D-46 | **Terre humide** : le sol reste mouillé jusqu’à 2× plus longtemps (5,5 → 11 s). À sortir avec l’Abeille Arroseuse | Niveau d’Établi suivant libre à ce moment-là (D-36) |
+| D-52 | Établi : une amélioration qui augmente l’**Or gagné à la vente**. Visible après le Marché, au prochain niveau libre (50, D-36) | Niveaux et prix à calibrer avec le Marché. Payée en Pommes, elle absorbe aussi le surplus |
 | D-43 | Les **objets restent précieux et limités**, jusqu’au moment où ils deviendront un levier pour franchir un mur | Ne pas multiplier leurs sources avant ce moment |
 
 ### Cap à long terme
