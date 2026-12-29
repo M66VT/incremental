@@ -29,11 +29,14 @@ function niceStep(max: number, steps: readonly number[]): number {
   return steps.map((s) => s * base).find((step) => max / step <= 5) ?? base * 10;
 }
 
-const TIME_STEPS = [300, 600, 900, 1800, 3600, 7200, 14_400] as const;
+const DAY = 86_400;
+const TIME_STEPS = [300, 600, 900, 1800, 3600, 7200, 14_400, 28_800] as const;
+const DAY_STEPS = [DAY, 2 * DAY, 5 * DAY, 10 * DAY] as const;
 
-function timeTicks(duration: number, plotWidth: number): number[] {
+function timeTicks(duration: number, plotWidth: number, inDays: boolean): number[] {
   const most = Math.max(2, Math.floor(plotWidth / 70));
-  const step = TIME_STEPS.find((s) => duration / s <= most) ?? 28_800;
+  const steps: readonly number[] = inDays ? DAY_STEPS : TIME_STEPS;
+  const step = steps.find((s) => duration / s <= most) ?? (inDays ? 30 * DAY : DAY);
   return Array.from({ length: Math.floor(duration / step) + 1 }, (_, i) => i * step);
 }
 
@@ -60,6 +63,7 @@ interface LineChartProps {
   threshold?: { value: number; label: string };
   maxValue?: number;
   unit?: string;
+  inDays?: boolean; // Real time, absences included
 }
 
 export function LineChart({
@@ -71,6 +75,7 @@ export function LineChart({
   threshold,
   maxValue = Infinity,
   unit = '',
+  inDays = false,
 }: LineChartProps) {
   const { ref, width } = useWidth();
   const [cursor, setCursor] = useState<number | null>(null);
@@ -123,7 +128,7 @@ export function LineChart({
                 </text>
               </g>
             ))}
-            {timeTicks(duration, plotWidth).map((t) => (
+            {timeTicks(duration, plotWidth, inDays).map((t) => (
               <text
                 key={t}
                 className="tick"
@@ -131,7 +136,11 @@ export function LineChart({
                 y={HEIGHT - 6}
                 textAnchor={t === duration ? 'end' : 'middle'}
               >
-                {duration > 7200 ? `${formatValue(t / 3600)} h` : `${t / 60} min`}
+                {inDays
+                  ? `J${t / DAY}`
+                  : duration > 7200
+                    ? `${formatValue(t / 3600)} h`
+                    : `${t / 60} min`}
               </text>
             ))}
             {threshold && (
@@ -156,7 +165,7 @@ export function LineChart({
         {cursor === null
           ? (threshold?.label ?? 'Touche la courbe pour lire les valeurs.')
           : [
-              formatClock(cursor),
+              inDays ? `Jour ${formatValue(cursor / DAY)}` : formatClock(cursor),
               ...shown.map((s) => {
                 const value = valueAt(s.points, cursor);
                 return `${s.name} : ${value === null ? 'pas de relevé' : `${formatValue(value)}${unit}`}`;
@@ -172,9 +181,10 @@ interface BarChartProps {
   hint: string;
   series: readonly { name: string; color: string; values: number[] }[];
   sliceSeconds: number;
+  inDays?: boolean;
 }
 
-export function BarChart({ title, hint, series, sliceSeconds }: BarChartProps) {
+export function BarChart({ title, hint, series, sliceSeconds, inDays = false }: BarChartProps) {
   const { ref, width } = useWidth();
   const slices = Math.max(1, ...series.map((s) => s.values.length));
   const top = Math.max(5, ...series.flatMap((s) => s.values));
@@ -220,14 +230,16 @@ export function BarChart({ title, hint, series, sliceSeconds }: BarChartProps) {
               })}
               {i % labelEvery === 0 && (
                 <text className="tick" x={PAD.left + slot * (i + 0.5)} y={HEIGHT - 6} textAnchor="middle">
-                  {(i * sliceSeconds) / 60}
+                  {inDays ? i + 1 : (i * sliceSeconds) / 60}
                 </text>
               )}
             </g>
           ))}
         </svg>
       </div>
-      <p className="readout">Début de chaque tranche, en minutes de jeu.</p>
+      <p className="readout">
+        {inDays ? 'Jours réels, absences comprises.' : 'Début de chaque tranche, en minutes de jeu.'}
+      </p>
     </section>
   );
 }

@@ -200,7 +200,8 @@ tbody th {
   white-space: nowrap;
 }
 
-.gaps ol {
+.gaps ol,
+.gaps ul {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -228,4 +229,18 @@ svg {
 
 .cursor {
   stroke: #b9aa93;
+}
+
+table small {
+  display: block;
+  color: #b9aa93;
+  font-size: 12px;
+}
+
+.targets th {
+  white-space: normal;
+}
+
+.targets td {
+  white-space: nowrap;
 }

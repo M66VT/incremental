@@ -11,7 +11,7 @@ import type { Progression } from './types';
 
 const SLICE_SECONDS = 300;
 
-function table(rows: readonly (readonly string[])[]): string {
+export function table(rows: readonly (readonly string[])[]): string {
   const widths = rows[0].map((_, col) => Math.max(...rows.map((row) => (row[col] ?? '').length)));
   return rows
     .map((row) => row.map((cell, col) => cell.padEnd(widths[col])).join('  ').trimEnd())
@@ -20,7 +20,7 @@ function table(rows: readonly (readonly string[])[]): string {
 
 export function formatReport(runs: readonly Progression[]): string {
   const names = runs.map((run) => (run.pace ? `${run.name} (${run.pace} coups/s)` : run.name));
-  const times = runs.map(getMilestones);
+  const times = runs.map((run) => getMilestones(run));
   const milestones = listMilestones(runs).map((name) => [
     name,
     ...times.map((map) => (map.has(name) ? formatClock(map.get(name)!) : '-')),

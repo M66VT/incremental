@@ -45,5 +45,9 @@ export function purchaseStep(type: string, id: string, level: number): StepBody 
   const source = PURCHASES[type];
   if (!source) return null;
   const name = source.upgrades[id]?.name ?? id;
-  return { kind: 'purchase', label: `${source.place} : ${name} ${level}` };
+  return {
+    kind: 'purchase',
+    label: `${source.place} : ${name} ${level}`,
+    upgrade: { id, level },
+  };
 }

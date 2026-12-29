@@ -2,60 +2,46 @@
  * Simulated player: runs the real engine with a plain, repeatable way of playing.
  * It is a yardstick to compare two balances, not a forecast to the minute.
  */
+import { BOSSES } from '../../engine/config';
 import {
-  BEE_UPGRADE_ORDER,
-  BOSS_FAST_STRIKES_PER_SECOND,
-  BOSSES,
-  CROP_ORDER,
-  MILL_UPGRADE_ORDER,
-  PRESTIGE_UPGRADE_ORDER,
-  SHOP_UPGRADE_ORDER,
-  UPGRADE_ORDER,
-} from '../../engine/config';
-import {
-  buyBeeUpgradeBulk,
-  buyMillUpgrade,
-  buyPrestigeUpgrade,
-  buyShopUpgrade,
-  buyUpgrade,
-  canBuyMillUpgrade,
-  canBuyUpgrade,
-  canPrestige,
-  claimPearls,
   createInitialState,
   getActiveBossId,
-  getBeeBulkQuote,
-  getBossRequiredDps,
-  getEstimatedBossDps,
-  getPrestigeUpgradeCost,
   getScytheDamage,
-  getShopUpgradeCost,
-  getUpgradeCost,
   goToWave,
-  isBossDefeated,
-  isMarketUnlocked,
-  isMillUnlocked,
-  isPrestigeUpgradeUnlocked,
-  isShopUnlocked,
   performPrestige,
   recordBossVictory,
-  sellCrop,
   simulateOfflineProgress,
   stepSimulation,
-  strikePlot,
-  waterPlot,
 } from '../../engine/simulation';
-import type { FieldEvent, GameState, PlotState } from '../../engine/types';
+import type { FieldEvent } from '../../engine/types';
+import {
+  canBeatBoss,
+  cashIn,
+  isPrestigeWorthIt,
+  runMill,
+  shopAtBench,
+  shopWithPearls,
+  spendAmber,
+  spendApples,
+  useSatchel,
+  wantsApples,
+} from './botChoices';
+import { pickActiveWave, pickAwayWave, touchField } from './botField';
 import { getBossReadinessPct } from './bossReadiness';
+import { getMechanic } from './mechanics';
+import { makeCheckpoint } from './purchases';
 import { bossStep, prestigeStep, purchaseStep, waveStep } from './steps';
-import type { BotOptions, Progression, ProgressionSample, ProgressionStep } from './types';
+import type { BotOptions, Checkpoint, Progression, ProgressionSample, ProgressionStep } from './types';
 
+const DAY_SECONDS = 86_400;
 const TICK_SECONDS = 0.1;
-const SAMPLE_SECONDS = 10;
+const MIN_SAMPLE_SECONDS = 10;
+const MAX_SAMPLES = 2000;
+const CHECKPOINT_SECONDS = 1800; // Without absences, which make one each
+const WAVE_CHOICE_SECONDS = 300;
 const NIGHT_SECONDS = 8 * 3600;
-const PRESTIGE_STALL_SECONDS = 240; // Prestige once no new wave came for this long
 const PRESTIGE_MIN_CYCLE_SECONDS = 480;
-const BENCH_MILL_DELAY_SECONDS = 300; // Wheat goes to the Bench first at the start of a cycle
+const RETURN_GRACE_SECONDS = 240;
 
 function makeRng(seed: number): () => number {
   let value = Math.max(1, Math.floor(seed)) % 2147483647;
@@ -65,89 +51,14 @@ function makeRng(seed: number): () => number {
   };
 }
 
-function touchField(state: GameState, events: FieldEvent[], rng: () => number): void {
-  let ripe: PlotState | null = null;
-  let sprout: PlotState | null = null;
-  for (const plot of state.plots) {
-    if (!plot.unlocked) continue;
-    if (plot.stage === 'mature' && (!ripe || plot.hp < ripe.hp)) ripe = plot;
-    if (plot.stage === 'growing' && (!sprout || plot.growth < sprout.growth)) sprout = plot;
-  }
-  if (ripe) strikePlot(state, ripe.index, 1, 0, events, rng);
-  else if (sprout) waterPlot(state, sprout.index, events, rng);
-}
-
-/** Scythe as soon as possible, the rest only while it stays cheap next to it. */
-function shopAtBench(state: GameState, events: FieldEvent[]): void {
-  for (;;) {
-    const scythe = getUpgradeCost(state, 'scythe_damage')?.amount ?? Infinity;
-    const id = UPGRADE_ORDER.find((candidate) => {
-      if (!canBuyUpgrade(state, candidate)) return false;
-      const cost = getUpgradeCost(state, candidate);
-      return candidate === 'scythe_damage' || cost?.crop !== 'wheat' || cost.amount <= scythe / 2;
-    });
-    if (!id || !buyUpgrade(state, id, events)) return;
-  }
-}
-
-function shopWithPearls(state: GameState, events: FieldEvent[]): void {
-  if (!isShopUnlocked(state)) return;
-  claimPearls(state, events);
-  const price = (id: (typeof SHOP_UPGRADE_ORDER)[number]) => getShopUpgradeCost(state, id) ?? Infinity;
-  const [cheapest] = [...SHOP_UPGRADE_ORDER].sort((a, b) => price(a) - price(b));
-  buyShopUpgrade(state, cheapest, events);
-}
-
-function runMill(state: GameState, cycleSeconds: number, events: FieldEvent[]): void {
-  if (!isMillUnlocked(state)) return;
-  const { millGoods, millActive } = state;
-  millActive.flour = cycleSeconds > BENCH_MILL_DELAY_SECONDS;
-  millActive.compote = state.crops.apple > 0;
-  // Second-step goods only take what is left once enough of the first ones is in stock
-  millActive.bread = millGoods.flour > millGoods.bread;
-  millActive.tart = millGoods.compote > millGoods.tart * 2;
-  millActive.turnover = millGoods.compote > millGoods.turnover;
-  for (const id of MILL_UPGRADE_ORDER) {
-    while (canBuyMillUpgrade(state, id)) buyMillUpgrade(state, id, events);
-  }
-}
-
-function spendGold(state: GameState, events: FieldEvent[]): void {
-  if (!isMarketUnlocked(state)) return;
-  for (const crop of CROP_ORDER) sellCrop(state, crop, Math.floor(state.crops[crop] / 2));
-  for (;;) {
-    const [next] = BEE_UPGRADE_ORDER.map((id) => ({ id, quote: getBeeBulkQuote(state, id, '1') }))
-      .filter(({ quote }) => quote.canAfford)
-      .sort((a, b) => a.quote.totalCost - b.quote.totalCost);
-    if (!next || buyBeeUpgradeBulk(state, next.id, '1', events) <= 0) return;
-  }
-}
-
-/** Plots first: they weigh less than their price. */
-function spendAmber(state: GameState, events: FieldEvent[], rng: () => number): void {
-  const weight = (id: (typeof PRESTIGE_UPGRADE_ORDER)[number]) =>
-    (getPrestigeUpgradeCost(state, id) ?? Infinity) * (id.startsWith('extra_plot') ? 0.4 : 1);
-  for (;;) {
-    const [next] = PRESTIGE_UPGRADE_ORDER.filter((id) => isPrestigeUpgradeUnlocked(state, id)).sort(
-      (a, b) => weight(a) - weight(b),
-    );
-    if (!next || !buyPrestigeUpgrade(state, next, events, rng)) return;
-  }
-}
-
-/** Leaves the Bee on Wheat and on the latest crop in turn, on the wave that pays the most. */
-function pickNightWave(state: GameState, night: number): number {
-  const crop = night % 2 === 0 || state.maxWaveUnlocked < 8 ? 'wheat' : 'apple';
-  let best = state.maxWaveUnlocked;
-  let bestGain = -1;
-  for (let wave = Math.max(1, state.maxWaveUnlocked - 6); wave <= state.maxWaveUnlocked; wave++) {
-    const trial = structuredClone(state);
-    goToWave(trial, wave, () => 0.5);
-    trial.autoAdvanceWave = false;
-    const gain = simulateOfflineProgress(trial, 900, () => 0.5)?.cropsGained[crop] ?? 0;
-    if (gain > bestGain) [best, bestGain] = [wave, gain];
-  }
-  return best;
+/** Time at which each session starts: spread over the day, with a night after the last one. */
+export function getSessionStart(index: number, sessionMinutes: number, sessionsPerDay: number): number {
+  const perDay = Math.max(1, Math.floor(sessionsPerDay));
+  const day = Math.floor(index / perDay);
+  const played = sessionMinutes * 60;
+  const awake = Math.max(perDay * played, DAY_SECONDS - NIGHT_SECONDS);
+  const between = perDay > 1 ? (awake - played) / (perDay - 1) : 0;
+  return day * DAY_SECONDS + (index % perDay) * between;
 }
 
 export function simulateProgression(options: BotOptions, name = 'Simulation'): Progression {
@@ -155,21 +66,32 @@ export function simulateProgression(options: BotOptions, name = 'Simulation'): P
   const state = createInitialState(rng);
   const steps: ProgressionStep[] = [];
   const samples: ProgressionSample[] = [];
+  const checkpoints: Checkpoint[] = [];
+  const best = new Map<string, number>(); // Highest level ever reached of each upgrade
+  const skipped = new Set<string>(options.without ? getMechanic(options.without).upgrades : []);
+  const allows = (id: string) => !skipped.has(id);
   const duration = options.minutes * 60;
+  const sampleEvery = Math.max(MIN_SAMPLE_SECONDS, duration / MAX_SAMPLES);
+  const sessionSeconds = options.sessionMinutes > 0 ? options.sessionMinutes * 60 : Infinity;
   const reached = new Set<string>();
   let t = 0;
+  let away = 0;
   let strikes = 0;
   let cycleStart = 0;
   let lastWaveAt = 0;
   let nextSecond = 1;
-  let nextNight = options.sessionMinutes > 0 ? options.sessionMinutes * 60 : Infinity;
-  let nights = 0;
+  let nextWaveChoice = WAVE_CHOICE_SECONDS;
+  let sessions = 1;
+  let sessionStart = 0;
 
   const add = (step: Omit<ProgressionStep, 't'>) => {
     // Waves climbed again after a Prestige are not news
     if (step.kind === 'wave' && reached.has(step.label)) return;
     reached.add(step.label);
-    steps.push({ t: Math.round(t), ...step });
+    if (step.upgrade) {
+      best.set(step.upgrade.id, Math.max(best.get(step.upgrade.id) ?? 0, step.upgrade.level));
+    }
+    steps.push({ t: Math.round(t), clock: Math.round(t + away), ...step });
   };
   const record = (events: FieldEvent[]) => {
     for (const event of events) {
@@ -191,37 +113,53 @@ export function simulateProgression(options: BotOptions, name = 'Simulation'): P
       bossPct: getBossReadinessPct(state),
     });
   };
+  const checkpoint = () => checkpoints.push(makeCheckpoint(state, t, t + away, best, allows));
 
   const fightBoss = (events: FieldEvent[]) => {
+    if (!canBeatBoss(state, options.bossStyle, events)) return;
     const id = getActiveBossId(state);
-    if (isBossDefeated(state, id)) return;
-    const pace = options.bossStyle === 'swipe' ? BOSS_FAST_STRIKES_PER_SECOND : undefined;
-    if (getEstimatedBossDps(state, pace) < getBossRequiredDps(id)) return;
     t += BOSSES[id].durationSeconds; // The field waits during the fight
     if (recordBossVictory(state, id, events)) add(bossStep(id));
   };
 
   const prestige = (events: FieldEvent[]) => {
-    const stalled = t - lastWaveAt > PRESTIGE_STALL_SECONDS;
-    if (!canPrestige(state) || !stalled || t - cycleStart < PRESTIGE_MIN_CYCLE_SECONDS) return;
-    spendGold(state, events);
+    if (t - lastWaveAt < options.prestigePatience * 60 || t - cycleStart < PRESTIGE_MIN_CYCLE_SECONDS) return;
+    if (!isPrestigeWorthIt(state, allows)) return;
+    cashIn(state, events, allows);
     performPrestige(state, events, rng);
     add(prestigeStep(state.prestigeCount));
     cycleStart = t;
     lastWaveAt = t;
-    spendAmber(state, events, rng);
+    spendAmber(state, events, rng, allows);
   };
 
-  const sleep = (events: FieldEvent[]) => {
-    spendGold(state, events);
-    const wave = state.currentWave;
-    goToWave(state, pickNightWave(state, nights), rng);
+  const chooseWave = () => {
+    const wave = pickActiveWave(state, options.strikesPerSecond, wantsApples(state, allows));
+    goToWave(state, wave, rng);
+    state.autoAdvanceWave = wave === state.maxWaveUnlocked;
+    nextWaveChoice = t + WAVE_CHOICE_SECONDS;
+  };
+
+  const leave = () => {
+    checkpoint();
+    const next = getSessionStart(sessions, options.sessionMinutes, options.sessionsPerDay);
+    const absence = Math.max(0, next - (t + away));
+    const highest = state.maxWaveUnlocked;
+    goToWave(state, pickAwayWave(state, sessions, absence), rng);
     state.autoAdvanceWave = false;
-    simulateOfflineProgress(state, NIGHT_SECONDS, rng);
-    goToWave(state, Math.max(wave, state.maxWaveUnlocked), rng);
-    state.autoAdvanceWave = true;
-    nights += 1;
-    lastWaveAt = t;
+    // Everything turns while nobody shops
+    state.millActive.flour = state.defeatedBosses.includes('granary_rat_king');
+    simulateOfflineProgress(state, absence, rng);
+    away += absence;
+    if (state.maxWaveUnlocked > highest) {
+      lastWaveAt = t;
+      add(waveStep(state.maxWaveUnlocked));
+    }
+    chooseWave();
+    sessions += 1;
+    sessionStart = t;
+    // Time to put the harvest of the absence to use before giving up on this cycle
+    lastWaveAt = Math.max(lastWaveAt, t + RETURN_GRACE_SECONDS - options.prestigePatience * 60);
   };
 
   sample();
@@ -234,24 +172,28 @@ export function simulateProgression(options: BotOptions, name = 'Simulation'): P
 
     if (t >= nextSecond) {
       nextSecond = Math.floor(t) + 1;
-      shopAtBench(state, events);
-      shopWithPearls(state, events);
-      runMill(state, t - cycleStart, events);
+      useSatchel(state, events);
+      shopAtBench(state, events, allows);
+      shopWithPearls(state, events, allows);
+      runMill(state, t - cycleStart, t - lastWaveAt, events, allows);
+      spendApples(state, events, allows);
       fightBoss(events);
       prestige(events);
-      if (t >= nextNight) {
-        sleep(events);
-        nextNight += options.sessionMinutes * 60;
-      }
-      if (t - samples[samples.length - 1].t >= SAMPLE_SECONDS) sample();
+      if (t >= nextWaveChoice) chooseWave();
+      if (t - sessionStart >= sessionSeconds) leave();
+      if (t - samples[samples.length - 1].t >= sampleEvery) sample();
+      if (sessionSeconds === Infinity && t - (checkpoints.at(-1)?.t ?? 0) >= CHECKPOINT_SECONDS) checkpoint();
     }
     record(events);
   }
+  checkpoint();
   return {
     name,
     duration: Math.round(t),
+    clock: Math.round(t + away),
     steps,
     samples,
+    checkpoints,
     hasPurchases: true,
     pace: options.strikesPerSecond,
   };

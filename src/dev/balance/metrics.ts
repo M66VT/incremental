@@ -44,10 +44,12 @@ export function getLongestGaps(run: Progression, count: number): Gap[] {
   return gaps.sort((a, b) => b.to - b.from - (a.to - a.from)).slice(0, count);
 }
 
-export function getMilestones(run: Progression): Map<string, number> {
+/** Time of each milestone, in active play or since the start with absences included. */
+export function getMilestones(run: Progression, by: 't' | 'clock' = 't'): Map<string, number> {
   const times = new Map<string, number>();
-  for (const { milestone, t } of run.steps) {
-    if (milestone && !times.has(milestone)) times.set(milestone, t);
+  for (const step of run.steps) {
+    const time = by === 't' ? step.t : (step.clock ?? step.t);
+    if (step.milestone && !times.has(step.milestone)) times.set(step.milestone, time);
   }
   return times;
 }

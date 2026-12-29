@@ -50,12 +50,9 @@ export function useSimulation(initial: BotOptions) {
 
   const request = useCallback((next: BotOptions, fitTo: Progression | null) => {
     lastId.current += 1;
-    setBusy(true);
-    const message: SimulationRequest = { id: lastId.current, options: next, fitTo };
-    workerRef.current?.postMessage(message);
-  }, []);
-
-  useEffect(() => {
+    const id = lastId.current;
+    // A month takes a while: drop the simulation under way instead of waiting for it
+    workerRef.current?.terminate();
     const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data }: MessageEvent<SimulationReply>) => {
       if (data.id !== lastId.current) return;
@@ -65,12 +62,19 @@ export function useSimulation(initial: BotOptions) {
       setBusy(false);
     };
     worker.onerror = () => {
+      if (id !== lastId.current) return;
       setError('La simulation a échoué : voir la console du navigateur.');
       setBusy(false);
     };
     workerRef.current = worker;
+    setBusy(true);
+    const message: SimulationRequest = { id, options: next, fitTo };
+    worker.postMessage(message);
+  }, []);
+
+  useEffect(() => {
     request(initial, null);
-    return () => worker.terminate();
+    return () => workerRef.current?.terminate();
   }, [initial, request]);
 
   const update = (patch: Partial<BotOptions>) => {

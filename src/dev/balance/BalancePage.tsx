@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BarChart, LineChart, type ChartSeries } from './charts';
+import { JourneyPanels } from './JourneyPanels';
 import {
   formatClock,
   getLongestGaps,
@@ -8,11 +9,14 @@ import {
   getWheatRate,
   listMilestones,
 } from './metrics';
+import { PROFILE_ORDER, PROFILES, type ProfileId } from './targets';
 import { DEFAULT_BOT, type Progression, type ProgressionSample } from './types';
 import { REFERENCES, useGames, useSimulation } from './useBalanceData';
 
 const COLORS = { game: '#f2b33d', simulation: '#46b8a6', reference: '#b593f5' } as const;
 const GAPS_SHOWN = 5;
+const PROFILE_DAYS = [7, 14, 30, 45] as const;
+const DEFAULT_DAYS = 14;
 
 interface ColoredRun {
   run: Progression;
@@ -27,6 +31,18 @@ export function BalancePage() {
   const [gameName, setGameName] = useState<string | null>(null);
   const [referenceName, setReferenceName] = useState(REFERENCES[0]?.name ?? '');
 
+  const [profileId, setProfileId] = useState<ProfileId | null>(null);
+  const profile = profileId ? PROFILES[profileId] : null;
+  const dailyMinutes = options.sessionMinutes * options.sessionsPerDay;
+
+  const chooseProfile = (id: ProfileId | null) => {
+    setProfileId(id);
+    if (!id) return update(DEFAULT_BOT);
+    const next = PROFILES[id].options;
+    const days = profile ? options.minutes / dailyMinutes : DEFAULT_DAYS;
+    update({ ...next, minutes: days * next.sessionMinutes * next.sessionsPerDay });
+  };
+
   const game = gameName === '' ? undefined : (games.find((g) => g.name === gameName) ?? games[0]);
   const reference = REFERENCES.find((r) => r.name === referenceName);
 
@@ -36,7 +52,7 @@ export function BalancePage() {
   if (reference) runs.push({ run: reference, color: COLORS.reference });
 
   const duration = Math.max(600, game?.duration ?? 0, options.minutes * 60);
-  const slice = duration > 7200 ? 1800 : 300;
+  const slice = duration > 72_000 ? 14_400 : duration > 7200 ? 1800 : 300;
   const lines = (read: (sample: ProgressionSample) => number | null): ChartSeries[] =>
     runs.map(({ run, color }) => ({
       name: run.name,
@@ -76,13 +92,29 @@ export function BalancePage() {
           </select>
         </label>
         <label>
+          Joueur simulé
+          <select
+            value={profileId ?? ''}
+            onChange={(e) => chooseProfile(PROFILE_ORDER.find((id) => id === e.target.value) ?? null)}
+          >
+            <option value="">Réglage libre (premières heures)</option>
+            {PROFILE_ORDER.map((id) => (
+              <option key={id} value={id}>{`${PROFILES[id].name} (${PROFILES[id].hint})`}</option>
+            ))}
+          </select>
+        </label>
+        <label>
           Durée simulée
           <select value={options.minutes} onChange={(e) => update({ minutes: Number(e.target.value) })}>
-            {[30, 60, 120, 300, 600].map((minutes) => (
-              <option key={minutes} value={minutes}>
-                {minutes < 120 ? `${minutes} min` : `${minutes / 60} h`}
-              </option>
-            ))}
+            {profile
+              ? PROFILE_DAYS.map((days) => (
+                  <option key={days} value={days * dailyMinutes}>{`${days} jours`}</option>
+                ))
+              : [30, 60, 120, 300, 600].map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {minutes < 120 ? `${minutes} min` : `${minutes / 60} h`}
+                  </option>
+                ))}
           </select>
         </label>
         <label>
@@ -109,29 +141,37 @@ export function BalancePage() {
             <option value="swipe">Balayage rapide</option>
           </select>
         </label>
-        <label>
-          Absences de 8 h
-          <select
-            value={options.sessionMinutes}
-            onChange={(e) => update({ sessionMinutes: Number(e.target.value) })}
-          >
-            <option value={0}>Aucune</option>
-            {[15, 30, 60].map((minutes) => (
-              <option key={minutes} value={minutes}>{`Toutes les ${minutes} min de jeu`}</option>
-            ))}
-          </select>
-        </label>
+        {!profile && (
+          <label>
+            Absences
+            <select
+              value={options.sessionMinutes}
+              onChange={(e) => update({ sessionMinutes: Number(e.target.value) })}
+            >
+              <option value={0}>Aucune</option>
+              {[15, 30, 60].map((minutes) => (
+                <option key={minutes} value={minutes}>
+                  {`${options.sessionsPerDay} sessions de ${minutes} min par jour`}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <div className="actions">
-          <button type="button" disabled={!game || busy} onClick={() => game && fitTo(game)}>
+          <button type="button" disabled={!game || busy || profile !== null} onClick={() => game && fitTo(game)}>
             Caler sur ma partie
           </button>
           <button type="button" onClick={reload}>
             Relire les journaux
           </button>
-          <span role="status">{busy ? 'Simulation en cours…' : ''}</span>
+          <span role="status">{busy ? profile ? 'Simulation en cours, jusqu’à une minute pour un mois…' : 'Simulation en cours…' : ''}</span>
         </div>
         {(error ?? logError) && <p className="error">{error ?? logError}</p>}
       </section>
+
+      {profile && simulation?.clock !== undefined && simulation.clock > 86_400 && (
+        <JourneyPanels run={simulation} scale={profile.scale} />
+      )}
 
       <ul className="legend">
         {runs.map(({ run, color }) => (
