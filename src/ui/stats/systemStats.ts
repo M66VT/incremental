@@ -43,7 +43,6 @@ import {
   getItemDurationSeconds,
   getMillAmberBonusPct,
   getMillDoubleChanceAtLevel,
-  getMillRecipeInputAmount,
   getOfflineMaxSeconds,
   getPendingAmberBreakdown,
   getRevealedMillGoods,
@@ -329,9 +328,9 @@ export function getMillStats(state: GameState): StatEntry[] {
     },
     {
       label: 'Blé par Farine',
-      value: formatNumber(getMillRecipeInputAmount(state, 'flour')),
+      value: formatNumber(getWheatPerFlourAtLevel(state.millUpgrades.mill_saving)),
       help: 'Blé utilisé pour chaque Farine.',
-      sources: [{ label: MILL_UPGRADES.mill_saving.name, value: `−${getWheatPerFlourAtLevel(0) - getMillRecipeInputAmount(state, 'flour')}` }],
+      sources: [{ label: MILL_UPGRADES.mill_saving.name, value: `−${getWheatPerFlourAtLevel(0) - getWheatPerFlourAtLevel(state.millUpgrades.mill_saving)}` }],
       max: formatNumber(getWheatPerFlourAtLevel(MILL_UPGRADES.mill_saving.maxLevel)),
     },
     ...(isMillUpgradeUnlocked(state, 'mill_double')

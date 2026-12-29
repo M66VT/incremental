@@ -1044,7 +1044,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(toggleMillRecipe(state, 'flour')).toBe(true);
 
     // Exact Wheat for 10 Flour (at 6s per flour -> 60s)
-    state.crops.wheat = MILL_GOODS.flour.inputAmount * 10;
+    state.crops.wheat = MILL_GOODS.flour.inputs[0].amount * 10;
     const craftEv: FieldEvent[] = [];
     const crafted1 = stepMillCrafting(state, MILL_GOODS.flour.craftSeconds * 10, craftEv);
     expect(crafted1.flour).toBe(10);
@@ -1072,6 +1072,8 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     // Max out mill_crit -> strictly 25% crit chance! Verify rollScytheStrike applies crit!
     state.millGoods.flour = 5000;
     state.millGoods.bread = 5000;
+    state.millGoods.compote = 5000;
+    state.millGoods.turnover = 5000;
     expect(buyMillUpgradeBulk(state, 'mill_crit', 'max')).toBe(MILL_UPGRADES.mill_crit.maxLevel - 1);
     expect(getCritChance(state)).toBe(0.25);
     const critHit = rollScytheStrike(state, () => 0.1); // 0.1 < 0.25 -> CRIT!

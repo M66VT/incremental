@@ -86,6 +86,12 @@ export const WALLET: Record<WalletId, WalletEntry> = {
     amount: (s) => s.millGoods.tart,
     visible: (s) => isMillGoodRevealed(s, 'tart'),
   },
+  turnover: {
+    label: 'Chausson',
+    icon: () => getMillGoodIconUrl('turnover'),
+    amount: (s) => s.millGoods.turnover,
+    visible: (s) => isMillGoodRevealed(s, 'turnover'),
+  },
 };
 
 const WALLET_IDS = Object.keys(WALLET) as WalletId[];
@@ -98,7 +104,7 @@ export const SCREEN_WALLET: Record<MenuScreenId, readonly WalletId[]> = {
   shop: ['pearls'],
   hive: ['gold'],
   market: ['wheat', 'apple', 'berry', 'gold'],
-  mill: ['flour', 'bread', 'compote', 'tart'], // Crops are shown on the stations
+  mill: ['flour', 'bread', 'compote', 'tart', 'turnover'], // Crops are shown on the stations
   stats: [],
   settings: [],
 };

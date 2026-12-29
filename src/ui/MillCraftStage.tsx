@@ -3,6 +3,7 @@ import { drawMillStage, MILL_STAGE_HEIGHT, type MillStationFrame } from '../canv
 
 const COLUMN_WIDTH = 90;
 const MIN_WIDTH = 240;
+const MAX_WIDTH = 360; // Beyond that the stage would look squeezed on a phone
 
 interface MillCraftStageProps {
   stations: readonly MillStationFrame[];
@@ -15,7 +16,7 @@ export function MillCraftStage({ stations, speedMultiplier, reducedMotion }: Mil
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const propsRef = useRef({ stations, speedMultiplier });
   propsRef.current = { stations, speedMultiplier };
-  const width = Math.max(MIN_WIDTH, stations.length * COLUMN_WIDTH);
+  const width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, stations.length * COLUMN_WIDTH));
   // Without animation, redraw only when a station starts or stops
   const stillKey = reducedMotion ? stations.map((s) => Number(s.running)).join('') : '';
 

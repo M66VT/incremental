@@ -114,6 +114,7 @@ function drawMillstone(
 const BAKED = {
   bread: { crust: '#d98424', top: '#f7c552' },
   tart: { crust: '#c4762a', top: '#d9402b' },
+  turnover: { crust: '#e09a3a', top: '#ffd98a' },
 } as const;
 
 function drawOven(
@@ -268,6 +269,7 @@ function drawStation(
       break;
     case 'bread':
     case 'tart':
+    case 'turnover':
       drawOven(ctx, x, running, progress, frame.clock, BAKED[id]);
       break;
   }

@@ -143,18 +143,18 @@ Les bonus de dégâts et d’arrosage de l’Établi, du Prestige et de la Bouti
 - **XP** : onglet verrouillé, sans effet pour l’instant (Q-20).
 
 ### Moulin
-- Quatre postes, tous à l’arrêt par défaut : Meule (36 Blé → 1 Farine, 6 s), Four (3 Farines → 1 Pain, 10 s), Chaudron (4 Pommes → 1 Compote, 8 s), Four à Tartes (3 Compotes → 1 Tarte, 12 s).
-- Compote, Tarte et leurs améliorations restent cachées jusqu’à la première Pomme récoltée.
+- Cinq postes, tous à l’arrêt par défaut : Meule (36 Blé → 1 Farine, 6 s), Four (3 Farines → 1 Pain, 10 s), Chaudron (4 Pommes → 1 Compote, 8 s), Four à Tartes (3 Compotes → 1 Tarte, 12 s), Four à Chaussons (1 Pain + 1 Compote → 1 Chausson, 14 s).
+- Compote, Tarte, Chausson et leurs améliorations restent cachées jusqu’à la première Pomme récoltée.
 
 Améliorations permanentes :
 
 | Amélioration | Prix | Effet maximal |
 |---|---|---|
-| Coup Critique | Farine | 25 % de chance |
-| Puissance Critique | Pain | ×2 → ×3,5 |
-| Vitesse de Meule | Farine | ×2,6 sur tous les postes |
-| Meule économe | Farine | 36 → 20 Blé par Farine |
-| Abri à Papillons | Pain | 1 → 5 Papillons gardés |
+| Coup Critique | Farine, puis + Compote, puis + Chausson | 25 % de chance |
+| Puissance Critique | Pain, puis + Compote, puis + Chausson | ×2 → ×3,5 |
+| Vitesse de Meule | Farine, puis + Compote, puis + Chausson | ×2,6 sur tous les postes |
+| Meule économe | Farine, puis + Compote, puis + Chausson | 36 → 20 Blé par Farine |
+| Abri à Papillons | Pain, puis + Compote, puis + Chausson | 1 → 5 Papillons gardés |
 | Terreau riche | Compote | +50 % de vitesse de pousse, arrosage compris |
 | Long dard | Compote | 25 % de chance que l’Abeille touche aussi une culture mûre voisine |
 | Géantes généreuses | Tarte | Récolte d’une Géante ×5 → ×7,5 |
@@ -251,7 +251,8 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-59 | Pas de pastille verte sur le **Marché** | Il y a presque toujours quelque chose à vendre : elle ne s’éteignait jamais | Une pastille signale une action rare, pas un état permanent |
 | D-60 | Améliorations d’Établi en Blé ramenées à **10 niveaux**, avec les mêmes maximums sauf la Faux (49 → 23). Premiers niveaux presque offerts, puis prix de plus en plus raides. Prix **à éprouver** | Sur 25 à 50 niveaux, un achat ne se sentait pas et rien n’atteignait son maximum. Obelisk Miner fait de même, sauf pour sa pioche | L’outil fabriqué prendra le relais du plafond de la Faux (D-63) |
 | D-61 | PV et régénération des **Boss 1 à 8 relevés**, surtout les 2 à 5 (×2,6 à ×3,5). **À éprouver** | Les systèmes s’ouvraient trop vite pour être découverts un par un | Le Boss 2 ouvre le Prestige : il doit tomber quand le premier cycle s’essouffle, pas après. Les Boss 1 à 5 restent des tutoriels (D-49) |
-| D-62 | Le **Moulin en Blé ne se finit pas en avançant** : 36 Blé par Farine au lieu de 20, et derniers niveaux très chers (Coup Critique, Puissance Critique, Vitesse, Meule économe, Abri à Papillons). Prix **à éprouver** | Sinon le Blé perd tout intérêt une fois aux Pommes. En simulation, un joueur qui avance reste vers 40 % ; finir demande de rester au Blé, sans Prestige, environ 2 h actives ou une nuit | Même principe pour chaque culture : ses améliorations permanentes ne doivent pas être finies quand la suivante arrive |
+| D-62 | Le **Moulin en Blé ne se finit pas en avançant** : 36 Blé par Farine au lieu de 20, et derniers niveaux plus chers. Prix **à éprouver** | Sinon le Blé perd tout intérêt une fois aux Pommes | Même principe pour chaque culture : ses améliorations permanentes ne doivent pas être finies quand la suivante arrive |
+| D-64 | Le **Moulin est un fil conducteur**, comme le Workshop d’Obelisk Miner : ses prix **croisent les cultures**. Le **Chausson** (1 Pain + 1 Compote) paie les derniers niveaux de Coup Critique, Puissance Critique, Vitesse, Meule économe et Abri à Papillons ; la Compote paie ceux d’avant. Quantités **à éprouver** | Une seule nuit d’Abeille au Blé finissait presque ces améliorations. En simulation, elle s’arrête maintenant vers la moitié, quel que soit le nombre de nuits | Chaque culture apporte son produit et un produit croisé avec les précédentes (Baie : Q-21) ; chaque nouveauté redemande des anciens produits, minage compris (D-63). Rester au Blé ne suffit plus pour finir. Voir Q-23 pour la V.8 |
 
 ### À coder
 
@@ -297,6 +298,7 @@ Décidées le 2026-12-28.
 | Q-10 | Qu’ouvrent les **Boss 10 et 11** ? | Chaque Boss ouvre un système (§4) |
 | Q-21 | À quoi sert la **Baie**, en plus de la vente ? À traiter avec les **vagues 21 à 30** | Blé et Pomme ont chacun leurs améliorations d’Établi et leurs recettes du Moulin |
 | Q-20 | **XP des abeilles** : quel carburant, et quel bonus **nouveau** ? Piste : chance de **plants dorés** pour la Faucheuse (voir D-28). Trop tôt pour le carburant | L’Or donne déjà dégâts et cadence : l’XP ne doit pas faire doublon |
+| Q-23 | Que rapporte l’**Abeille sur les vagues mélangées** (8 et 9) ? | Laissée en V.8, elle ramène Blé et Pommes à la fois et finit seule les améliorations croisées (D-64) : 11 nuits en début de Zone 2, 4 pour un joueur avancé, contre 14 et 6 en alternant V.7 et V.11 |
 | Q-22 | Recaler la **Ruche**, la **Lame Dorée** (25 → 10 niveaux ?) et les **améliorations en Pommes** | L’Établi à 10 niveaux donne environ 1,7 fois plus de Blé et 2 fois plus de Pommes par cycle : l’Or peut déborder à nouveau (D-51) |
 
 `ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.

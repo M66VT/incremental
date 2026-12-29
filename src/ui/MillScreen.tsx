@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import {
   getMenuIconUrl,
   getMillGoodIconUrl,
@@ -24,8 +24,7 @@ import {
   getMillGrowthBonusPct,
   getMillItemDurationBonusPct,
   getMillRecipeDurationSeconds,
-  getMillRecipeInputAmount,
-  getMillRecipeStock,
+  getMillRecipeInputs,
   getMillSpeedMultiplier,
   getMillSpeedMultiplierAtLevel,
   getOfflineMaxSecondsAtLevel,
@@ -36,7 +35,7 @@ import {
   isMillUnlocked,
   isMillUpgradeUnlocked,
 } from '../engine/simulation';
-import type { BossId, BuyMode, CropId, GameState, MillGoodId, MillUpgradeId } from '../engine/types';
+import type { BossId, BuyMode, GameState, MillGoodId, MillUpgradeId } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
 import { getPopSeq, type Popped } from './hooks/usePopped';
 import { MillCraftStage } from './MillCraftStage';
@@ -171,20 +170,19 @@ export function MillScreen({
           const cfg = MILL_GOODS[id];
           const active = state.millActive[id];
           const cycleSec = getMillRecipeDurationSeconds(state, id);
-          const inputHave = getMillRecipeStock(state, id);
-          const inputAmount = getMillRecipeInputAmount(state, id);
-          const inputIcon =
-            cfg.inputKind === 'crop'
-              ? getSpriteDataUrl(cfg.inputId as CropId)
-              : getMillGoodIconUrl(cfg.inputId as MillGoodId);
-
-          const inputName =
-            cfg.inputKind === 'crop'
-              ? CROPS[cfg.inputId as CropId].shortName
-              : MILL_GOODS[cfg.inputId as MillGoodId].shortName;
+          const inputs = getMillRecipeInputs(state, id).map((input) => ({
+            ...input,
+            iconUrl:
+              input.kind === 'crop' ? getSpriteDataUrl(input.id) : getMillGoodIconUrl(input.id),
+            name: (input.kind === 'crop' ? CROPS[input.id] : MILL_GOODS[input.id]).shortName,
+          }));
+          const missing = inputs.find((input) => input.have < input.amount);
 
           return (
-            <div key={id} className={`ui-card p-2 space-y-1.5 ${running ? 'is-afford' : ''}`}>
+            <div
+              key={id}
+              className={`ui-card p-2 space-y-1.5 last:odd:col-span-2 ${running ? 'is-afford' : ''}`}
+            >
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[10.5px] font-black text-[var(--ui-text-main)] truncate">
                   {cfg.stationName}
@@ -195,10 +193,19 @@ export function MillScreen({
               </div>
 
               <div className="flex items-center justify-center gap-1.5 py-0.5 text-[10.5px] font-black tabular-nums">
-                <span className="inline-flex items-center gap-0.5 text-[var(--ui-text-main)]">
-                  <img src={inputIcon} alt="" aria-hidden="true" className="w-4 h-4 pixelated" />
-                  <span>{inputAmount}</span>
-                </span>
+                {inputs.map((input, i) => (
+                  <Fragment key={input.id}>
+                    {i > 0 && <span className="text-[var(--ui-text-sub)]">+</span>}
+                    <span className="inline-flex items-center gap-0.5 text-[var(--ui-text-main)]">
+                      <img
+                        src={input.iconUrl}
+                        alt={input.name}
+                        className="w-4 h-4 pixelated"
+                      />
+                      <span>{input.amount}</span>
+                    </span>
+                  </Fragment>
+                ))}
                 <ArrowRight className="w-3 h-3 text-[var(--ui-text-sub)]" />
                 <span className="inline-flex items-center gap-0.5 text-[#8a5209]">
                   <img
@@ -225,8 +232,8 @@ export function MillScreen({
                 label={
                   running
                     ? 'En marche'
-                    : active
-                      ? `Attend : ${formatNumber(inputHave)}/${inputAmount} ${inputName}`
+                    : active && missing
+                      ? `Attend : ${formatNumber(missing.have)}/${missing.amount} ${missing.name}`
                       : 'À l’arrêt'
                 }
               />

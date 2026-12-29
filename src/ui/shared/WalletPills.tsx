@@ -16,7 +16,9 @@ export function WalletPills({ screen, state, spent }: WalletPillsProps) {
   return (
     <div
       className={
-        stacked ? 'grid grid-cols-2 gap-0.5 shrink-0' : 'flex items-center gap-1 shrink-0'
+        stacked
+          ? `grid gap-0.5 shrink-0 ${ids.length > 4 ? 'grid-cols-3' : 'grid-cols-2'}`
+          : 'flex items-center gap-1 shrink-0'
       }
     >
       {ids.map((id) => {

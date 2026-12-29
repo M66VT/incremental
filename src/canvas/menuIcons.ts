@@ -21,6 +21,7 @@ import {
   drawMillOfflineIcon,
   drawMillSavingIcon,
   drawTartIcon,
+  drawTurnoverIcon,
 } from './icons/mill';
 import {
   drawBossIcon,
@@ -169,6 +170,7 @@ const MILL_GOOD_DRAWERS: Record<MillGoodId, () => string> = {
   bread: drawBreadIcon,
   compote: drawCompoteIcon,
   tart: drawTartIcon,
+  turnover: drawTurnoverIcon,
 };
 
 const MILL_UPGRADE_DRAWERS: Record<MillUpgradeId, () => string> = {

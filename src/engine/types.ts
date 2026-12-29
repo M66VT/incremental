@@ -1,5 +1,5 @@
 export type CropId = 'wheat' | 'apple' | 'berry';
-export type MillGoodId = 'flour' | 'bread' | 'compote' | 'tart';
+export type MillGoodId = 'flour' | 'bread' | 'compote' | 'tart' | 'turnover';
 export type PlotStage = 'growing' | 'mature' | 'stubble';
 
 export type UpgradeId =

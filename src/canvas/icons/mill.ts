@@ -1,4 +1,4 @@
-/** Apple goods and the Mill upgrades they pay for. */
+/** Goods made from Apples and the Mill upgrades they pay for. */
 import { PixelPainter } from '../pixelPainter';
 
 export function drawCompoteIcon(): string {
@@ -23,6 +23,20 @@ export function drawTartIcon(): string {
   p.line(8, 10, 14, 16, '#f7c552');
   p.line(16, 10, 10, 16, '#f7c552');
   p.line(6, 12, 18, 12, '#f7c552');
+  p.outline('#381a06');
+  return p.toDataUrl();
+}
+
+export function drawTurnoverIcon(): string {
+  const p = new PixelPainter(24);
+  // Golden half-moon pastry with a crimped edge, leaking red compote
+  p.ellipse(12, 15, 9.0, 5.6, '#9e5316');
+  p.ellipse(12, 13, 8.6, 6.4, '#e09a3a');
+  p.ellipse(11, 11.5, 5.6, 3.6, '#f7c552');
+  for (const x of [4, 8, 12, 16, 19]) p.rect(x, 17, 2, 2, '#ffe07a');
+  p.line(9, 9, 11, 13, '#9e5316');
+  p.line(13, 9, 15, 13, '#9e5316');
+  p.rect(18, 14, 3, 3, '#d9402b');
   p.outline('#381a06');
   return p.toDataUrl();
 }

@@ -27,7 +27,7 @@ function createBeeAndMillState(rng: () => number, wheat: number, flourActive: bo
   state.currentWave = 6;
   state.autoAdvanceWave = false;
   state.millUpgrades.mill_speed = 8;
-  state.millActive = { flour: flourActive, bread: flourActive, compote: flourActive, tart: flourActive };
+  state.millActive = { flour: flourActive, bread: flourActive, compote: flourActive, tart: flourActive, turnover: false };
   state.crops.wheat = wheat;
   return state;
 }
