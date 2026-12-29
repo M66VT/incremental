@@ -10,7 +10,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 
 ### Ajouté
 - **Établi plus court** : les améliorations en Blé passent de 25 à 50 niveaux à 15 (10 pour la Chance de Papillon), avec des premiers niveaux rapides à obtenir.
-- **Boss 1 à 8 plus résistants** : chaque système a le temps d’être découvert avant le suivant.
+- **Boss plus résistants**, surtout à partir du 6 : chaque système a le temps d’être découvert avant le suivant, sans bloquer le premier Prestige.
 - **Début de partie plus fluide** : le Boss 1 est un peu moins résistant et tombe dès la Faux niveau 6.
 - **Moulin plus long à finir** : 36 Blé par Farine. Le Blé garde son intérêt après l’arrivée des Pommes.
 - **Chausson de Braise** au Moulin (1 Pain + 1 Compote) : il paie les derniers niveaux de cinq améliorations, qui demandent donc du Blé **et** des Pommes.

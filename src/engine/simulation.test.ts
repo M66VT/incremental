@@ -216,12 +216,12 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(getBossOutlook(early, 'amber_marmot')).toBe('tight');
     early.upgrades.scythe_damage = 6;
     expect(getBossOutlook(early, 'amber_marmot')).toBe('ready');
-    expect(BOSSES.orchard_boar.maxHp).toBe(2250);
-    expect(BOSSES.orchard_boar.regenPerSecond).toBe(24.5);
-    expect(BOSSES.copper_fox.maxHp).toBe(5000);
-    expect(BOSSES.copper_fox.regenPerSecond).toBe(52);
-    expect(BOSSES.golden_crow.maxHp).toBe(8100);
-    expect(BOSSES.golden_crow.regenPerSecond).toBe(81);
+    expect(BOSSES.orchard_boar.maxHp).toBe(1250);
+    expect(BOSSES.orchard_boar.regenPerSecond).toBe(14);
+    expect(BOSSES.copper_fox.maxHp).toBe(2600);
+    expect(BOSSES.copper_fox.regenPerSecond).toBe(27);
+    expect(BOSSES.golden_crow.maxHp).toBe(4600);
+    expect(BOSSES.golden_crow.regenPerSecond).toBe(46);
     expect(getActiveBossId(state)).toBe('amber_marmot');
     expect(isBossUnlocked(state, 'amber_marmot')).toBe(true);
     expect(isBossUnlocked(state, 'orchard_boar')).toBe(false);
