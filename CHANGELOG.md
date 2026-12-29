@@ -11,6 +11,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 ### Ajouté
 - **Établi en 10 niveaux** : les six améliorations en Blé passent de 25 à 50 niveaux à 10, chacun nettement plus fort. Le premier achat de Faux double les dégâts.
 - **Boss 1 à 8 plus résistants** : chaque système a le temps d’être découvert avant le suivant.
+- **Début de partie plus fluide** : le Boss 1 tombe dès la Faux niveau 4, et les niveaux 5 et 6 coûtent moins cher.
 - **Moulin plus long à finir** : 36 Blé par Farine. Le Blé garde son intérêt après l’arrivée des Pommes.
 - **Chausson de Braise** au Moulin (1 Pain + 1 Compote) : il paie les derniers niveaux de cinq améliorations, qui demandent donc du Blé **et** des Pommes.
 - **Abeilles plus faibles au départ, aussi fortes à la fin** : elles prennent le relais une fois améliorées avec l’Or des Pommes.

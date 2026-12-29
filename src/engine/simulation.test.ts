@@ -45,6 +45,7 @@ import {
   claimPearls,
   createInitialState,
   getActiveBossId,
+  getBossOutlook,
   getBaseHarvestYield,
   getBaseHarvestYieldAtLevel,
   getBeeActionInterval,
@@ -207,8 +208,14 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
       'pond_toad',
       'merchant_badger',
     ]);
-    expect(BOSSES.amber_marmot.maxHp).toBe(750);
+    expect(BOSSES.amber_marmot.maxHp).toBe(650);
     expect(BOSSES.amber_marmot.regenPerSecond).toBeGreaterThan(0);
+    // Scythe level 4 wins with the thumb held down, level 3 needs a fast swipe
+    const early = createInitialState(() => 0.5);
+    early.upgrades.scythe_damage = 3;
+    expect(getBossOutlook(early, 'amber_marmot')).toBe('tight');
+    early.upgrades.scythe_damage = 4;
+    expect(getBossOutlook(early, 'amber_marmot')).toBe('ready');
     expect(BOSSES.orchard_boar.maxHp).toBe(2250);
     expect(BOSSES.orchard_boar.regenPerSecond).toBe(24.5);
     expect(BOSSES.copper_fox.maxHp).toBe(5000);

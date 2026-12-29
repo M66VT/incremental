@@ -49,7 +49,7 @@ function dualCosts(
 }
 
 /** First levels are nearly free, then the price more or less doubles each time. */
-const SCYTHE_COSTS: readonly number[] = [5, 12, 30, 70, 160, 350, 750, 1600, 3200, 6000];
+const SCYTHE_COSTS: readonly number[] = [5, 12, 30, 70, 120, 300, 750, 1600, 3200, 6000];
 
 /**
  * Bench upgrades:

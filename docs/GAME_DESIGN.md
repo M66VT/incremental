@@ -24,7 +24,7 @@ Les Boss s’enchaînent dans l’ordre, **sans condition de vague**. Seuls les 
 
 | Boss | DPS nécessaire | Ouvre |
 |---|---|---|
-| 1. Marmotte d’Ambre | 40 | Boutique de Rosée, mode hors ligne |
+| 1. Marmotte d’Ambre | 34 | Boutique de Rosée, mode hors ligne |
 | 2. Sanglier-Braise | 99,5 | Prestige (Palier 1) |
 | 3. Renard de Cuivre | 218,7 | Besace (2 Lames Élargies, 1 Sablier Solaire offerts), Papillons |
 | 4. Corbeau Doré | 351 | Ruche (Abeille Faucheuse) |
@@ -254,6 +254,7 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-62 | Le **Moulin en Blé ne se finit pas en avançant** : 36 Blé par Farine au lieu de 20, et derniers niveaux plus chers. Prix **à éprouver** | Sinon le Blé perd tout intérêt une fois aux Pommes | Même principe pour chaque culture : ses améliorations permanentes ne doivent pas être finies quand la suivante arrive |
 | D-64 | Le **Moulin est un fil conducteur**, comme le Workshop d’Obelisk Miner : ses prix **croisent les cultures**. Le **Chausson** (1 Pain + 1 Compote) paie les derniers niveaux de Coup Critique, Puissance Critique, Vitesse, Meule économe et Abri à Papillons ; la Compote paie ceux d’avant. Quantités **à éprouver** | Une seule nuit d’Abeille au Blé finissait presque ces améliorations. En simulation, elle s’arrête maintenant vers la moitié, quel que soit le nombre de nuits | Chaque culture apporte son produit et un produit croisé avec les précédentes (Baie : Q-21) ; chaque nouveauté redemande des anciens produits, minage compris (D-63). Rester au Blé ne suffit plus pour finir. Quantités de Chaussons ×4 avec D-65 |
 | D-65 | L’**Abeille part faible et finit forte** : 20 → 200 % de dégâts et 4 → 0,5 s (Faucheuse), 20 → 80 % et 5 → 1 s (Arroseuse), en **10 niveaux**. La **Pomme se vend 100 Or** (Baie 400, Blé 1) ; Ruche recalée, Or de Lame Dorée et Récolte du Verger ×5. Valeurs **à éprouver** | Avant les Pommes, le joueur porte la partie ; ensuite l’Abeille prend le relais. À 4 Or, une nuit au Blé de la V.7 rapportait environ 17 fois plus qu’une nuit aux Pommes de la V.11 | Aucune vague ne lui est interdite : rester en V.8 finit le Moulin aussi vite, mais coûte environ une semaine sur la V.12 (simulation). À surveiller : Moulin lent entre J4 et J10, mur vers la V.13 |
+| D-66 | Le **Boss 1 tombe dès la Faux niveau 4**, pouce maintenu (650 PV, régénération 8). Faux niveaux 5 et 6 à 120 et 300 Blé au lieu de 160 et 350 | Partie réelle : creux au début de la V.4. La Faux 4 manquait le Boss de peu (36 dégâts/s pour 40), et la 5 demandait plusieurs minutes d’attente | Une récompense ou un achat fort toutes les 2 à 3 minutes au début. À surveiller : l’écart entre Boss 1 et Boss 2 |
 
 ### À coder
 
