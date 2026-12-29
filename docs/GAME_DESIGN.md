@@ -268,19 +268,23 @@ Décidées le 2026-12-28.
 | N° | Décision | Conséquence pour la suite |
 |---|---|---|
 | D-23 | Les **cases 10 à 25** viennent des prochains paliers de Prestige | Chaque palier prévoit des cases |
-| D-30 | La Zone 2 est le **premier mur** : **7 Boss**, du 6 au 12. Les Boss 6, 7 et 8 sont en place ; **Boss 12 = abeille du passé** (D-34) | Boss 9 = minage (D-63), Boss 10 et 11 à définir (Q-10) |
+| D-30 | La Zone 2 est le **premier mur** : **7 Boss**, du 6 au 12. Les Boss 6, 7 et 8 sont en place ; **Boss 12 = abeille du passé** (D-34) | Boss 9 = Papillons à Perles (D-84), Boss 10 et 11 à définir (Q-10) |
 | D-34 | **Boss 12**, dernier de la Zone 2 : une **abeille qui récolte dans le passé**. Elle travaille sur le champ actuel, mais rapporte les ressources des paliers inférieurs | Trois cultures (Blé, Pomme, Baie) justifient alors le mécanisme ; le Blé reste à aller chercher en Zone 1 jusque-là |
-| D-63 | Le **minage** s’ouvre au **Boss 9** et sert à **fabriquer des outils** permanents : de meilleures Faux et de meilleurs Arrosoirs, puis de nouveaux automatismes. L’outil fixe la **base** des dégâts, l’Établi la multiplie. Piste : chaque Faux double la base | En simulation, une Faux ×2 fait gagner environ une vague en Zone 2. Ne pas doubler les améliorations d’Abeille en Or (D-47) |
+| D-84 | Les **Papillons donnent des Perles dès le Boss 9** (décidé le 2026-12-29, remplace la date de D-26). La **Mine** prend leur place, **entre les vagues 41 et 60**. L’**effet principal** des Papillons n’arrive pas avant la **V.40 à 50** (10 à 15 %, D-26) | Trop loin pour ce que c’est ; ils donnent quelque chose à ramasser à chaque retour. Peu de Perles au départ : c’est aussi la monnaie vendue (D-18). Voir `GAME_MAP.md` |
+| D-85 | **Cultures dorées vers la V.30** : récolte **×10** au départ, puis davantage. **Parcelles dorées** vers la V.61 à 80 : le joueur **choisit les cases**, pour préparer ses combos (décidé le 2026-12-29, précise D-28) | Relance les anciennes cultures et fait du champ un vrai choix | Lien avec l’XP de la Faucheuse (Q-20). À confirmer : une Géante dorée cumule-t-elle les deux (×5 et ×10, soit ×50) ? |
+| D-86 | Les **nombres deviennent gigantesques** en fin de jeu (tridécillions et au-delà), c’est un but assumé (2026-12-29) | L’explosion des chiffres fait partie du plaisir d’un incrémental | Gains et prix doivent croître par multiplication d’une vague à l’autre ; prévoir l’affichage au-delà des suffixes actuels |
+| D-87 | **Aucun saut d’échelle** : une amélioration, une vague ou une mécanique ne fait jamais franchir d’un coup un palier de grandeur (100, 1000, 100 000, 1 million…). Le joueur les traverse un par un (2026-12-29) | Chaque palier doit être vécu : c’est toute la subtilité de l’équilibrage | Une Géante dorée à ×50 reste un coup de chance sur un plant ; c’est le **revenu moyen** qui se surveille |
+| D-63 | **Ouverture déplacée par D-84.** Le **minage** s’ouvre au **Boss 9** et sert à **fabriquer des outils** permanents : de meilleures Faux et de meilleurs Arrosoirs, puis de nouveaux automatismes. L’outil fixe la **base** des dégâts, l’Établi la multiplie. Piste : chaque Faux double la base | En simulation, une Faux ×2 fait gagner environ une vague en Zone 2. Ne pas doubler les améliorations d’Abeille en Or (D-47) |
 | D-43 | Les **objets restent précieux et limités**, jusqu’au moment où ils deviendront un levier pour franchir un mur | Ne pas multiplier leurs sources avant ce moment |
 
 ### Cap à long terme
 
 | N° | Quand | Décision | À surveiller |
 |---|---|---|---|
-| D-26 | Vers la V.50 | Papillons à **10 à 15 %** par culture ; ils donnent des **Perles de Rosée**, des objets et des buffs | Butin à calibrer le moment venu : c’est aussi la monnaie vendue (D-18, D-29) |
+| D-26 | Vers la V.50 | **Perles avancées au Boss 9 par D-84.** Papillons à **10 à 15 %** par culture ; ils donnent des **Perles de Rosée**, des objets et des buffs | Butin à calibrer le moment venu : c’est aussi la monnaie vendue (D-18, D-29) |
 | D-27 | V.80 et plus | **Papillons Dorés** (butin ×5) et **essaims** | Lisibilité de l’écran, butin cumulé |
 | D-56 | V.70 à 80 | Un **Village** à part, avec une réputation. Des Contrats la feraient monter | Contenu à concevoir. Pistes : réputation permanente, récompenses qu’aucune monnaie n’achète |
-| D-28 | Plus tard | **Parcelles dorées**, comme bonus général de récolte | Effet et source non définis |
+| D-28 | V.61 à 80 | **Précisée par D-85.** **Parcelles dorées**, comme bonus général de récolte | Effet et source non définis |
 
 ## 6. Idées refusées
 
@@ -307,6 +311,7 @@ Décidées le 2026-12-28.
 | Q-10 | Qu’ouvrent les **Boss 10 et 11** ? | Chaque Boss ouvre un système (§4) |
 | Q-21 | À quoi sert la **Baie**, en plus de la vente ? À traiter avec les **vagues 21 à 30** | Blé et Pomme ont chacun leurs améliorations d’Établi et leurs recettes du Moulin |
 | Q-20 | **XP des abeilles** : quel carburant, et quel bonus **nouveau** ? Piste : chance de **plants dorés** pour la Faucheuse (voir D-28). Trop tôt pour le carburant | L’Or donne déjà dégâts et cadence : l’XP ne doit pas faire doublon |
+| Q-24 | Comment jouer avec les **saisons**, le **choix des cultures** et leur **position** sur le champ ? | Donne une vraie stratégie aux 25 cases (D-23), et une suite aux parcelles dorées (D-85) |
 | Q-22 | Recaler la **Lame Dorée** (25 → 10 niveaux ?) et les **améliorations en Pommes** | L’Établi à 10 niveaux donne environ 2 fois plus de Pommes par cycle. La Ruche est recalée par D-65 |
 
 `ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.
