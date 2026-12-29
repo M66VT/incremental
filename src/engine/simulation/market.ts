@@ -53,8 +53,3 @@ export function sellAllCrops(state: GameState, events: FieldEvent[] = []): numbe
   }
   return earned;
 }
-
-export function hasAnyMarketAction(state: GameState): boolean {
-  if (!isMarketUnlocked(state)) return false;
-  return getTotalMarketSellValue(state) > 0;
-}

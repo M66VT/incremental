@@ -247,6 +247,7 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-53 | Le haut du champ n’affiche que les **cultures de la vague en cours**. Les menus montrent tout | Six ressources ne tiennent pas sur un petit écran (D-10) | Jamais plus de deux cultures par vague |
 | D-55 | Le **Marché ne fait que vendre** : Contrats supprimés | Sans attente, ils donnaient environ 20 objets d’un coup par cycle, ce qui court-circuitait les Papillons (D-43) | Les Contrats reviendront avec le Village (D-56) |
 | D-57 | Le hub sépare **Ce cycle** (Établi) et **Permanent** (Prestige, Boutique, Ruche, Moulin, Marché) | Voir d’un coup d’œil ce que le Prestige remet à zéro | Tout nouveau lieu se range dans l’une des deux sections |
+| D-59 | Pas de pastille verte sur le **Marché** | Il y a presque toujours quelque chose à vendre : elle ne s’éteignait jamais | Une pastille signale une action rare, pas un état permanent |
 
 ### À coder
 

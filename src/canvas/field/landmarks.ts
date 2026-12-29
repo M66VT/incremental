@@ -1,7 +1,6 @@
 /** Tappable field landmarks (Mill, Hive, Market, Amber Stone): placement, badges and drawing. */
 import {
   hasAnyHiveAction,
-  hasAnyMarketAction,
   hasAnyMillAction,
   hasAnyPrestigeAction,
   isHiveUnlocked,
@@ -63,7 +62,7 @@ export function getLandmarks(layout: FieldLayout, state: GameState): Landmark[] 
       y: southY,
       w: 40,
       h: 34,
-      badge: hasAnyMarketAction(state),
+      badge: false, // Something is nearly always for sale: a dot would never go out,
     });
   }
 

@@ -10,7 +10,6 @@ import {
   createInitialState,
   getActiveBossId,
   hasAnyHiveAction,
-  hasAnyMarketAction,
   hasAnyMillAction,
   hasAnyPrestigeAction,
   hasAnyShopAction,
@@ -207,14 +206,12 @@ export function App() {
   const prestigeBadge = hasAnyPrestigeAction(state);
   const shopBadge = hasAnyShopAction(state);
   const hiveBadge = hasAnyHiveAction(state);
-  const marketBadge = hasAnyMarketAction(state);
   const millBadge = hasAnyMillAction(state);
   const badges: Partial<Record<MenuIconId, boolean>> = {
     bench: benchBadge,
     prestige: prestigeBadge,
     shop: shopBadge,
     hive: hiveBadge,
-    market: marketBadge,
     mill: millBadge,
   };
   const badgeCount = Object.values(badges).filter(Boolean).length;

@@ -9,6 +9,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 ## [Unreleased]
 
 ### Ajouté
+- La pastille verte du **Marché** disparaît : elle restait allumée en permanence.
 - **Menu** : les améliorations du cycle (Établi) et les lieux permanents (Prestige, Boutique, Ruche, Moulin, Marché) sont séparés.
 - **Boss 8, le Blaireau Colporteur**, ouvre le **Marché** : vends tes récoltes contre de l’Or et améliore tes Abeilles. Les anciens Contrats sont retirés : les objets ne viennent plus que des Papillons.
 - **Établi** : **Lame Dorée** et **Récolte du Verger** (en Or) s’ouvrent avec le Marché, ainsi que **Sens du commerce** (Niv. 50, jusqu’à +50 % d’Or à la vente).
