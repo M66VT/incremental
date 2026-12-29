@@ -69,8 +69,8 @@ export function ResourceHud({
   return (
     <div className="pointer-events-none absolute inset-x-2 top-[calc(0.45rem+env(safe-area-inset-top))] z-20 space-y-1.5">
       <div className="flex items-center justify-between gap-1.5">
-        <div className="pointer-events-auto flex items-center gap-1 min-w-0">
-          {/* Only what grows here, so the row fits small screens: menus show the rest */}
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1 min-w-0">
+          {/* Only what grows here, so the row fits small screens: menus show the rest. Millions wrap. */}
           {getWaveCrops(state.currentWave).map((crop) => (
             <ResourcePill
               key={crop}

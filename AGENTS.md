@@ -33,7 +33,7 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 | Persistence | `src/engine/save.ts` | `SAVE_VERSION = 217` (in `config/constants.ts`), accepts this version only, clamps every field, backs up unreadable saves. |
 | Formatters | `src/engine/format.ts` | `formatNumber`, `formatDuration`, `formatCountdown`. |
 | Game design | `docs/GAME_DESIGN.md` | Mechanics in place, decision log, rejected ideas, open questions. |
-| Tests | `src/engine/{simulation,apples,bees,bosses,lifetime,market,mill,offline,prestige,save,waves}.test.ts` | Core mechanics, offline vs. live equivalence, save safety. |
+| Tests | `src/engine/{simulation,apples,bees,bosses,format,lifetime,market,mill,offline,prestige,save,waves}.test.ts` | Core mechanics, offline vs. live equivalence, save safety. |
 | Field canvas | `src/canvas/{FieldRenderer,backdrop}.ts`, `src/canvas/field/{layout,plots,meadowProps,landmarks,companions}.ts` | Render order and hit tests; scenery; grid geometry, plots, wild meadow, tappable landmarks, bee and butterfly. |
 | Field effects | `src/canvas/effects.ts`, `src/canvas/effects/{pools,growth,harvest,callouts,draw,spawnTypes}.ts`, `src/canvas/vfx.ts` | Event dispatch and physics; capped pools; one spawner per event kind; drawing. `vfx.ts` holds particle/ring/text primitives shared with the boss arena. |
 | Boss canvas | `src/canvas/{BossRenderer,bossSprites}.ts`, `src/canvas/boss/{scenery,vfx,hud,orchardSprites}.ts` | Arena physics and render order; boss sprites; clearing, effects, HP and timer bars. |

@@ -1,22 +1,31 @@
 /**
- * Display formatters for compact numbers (k..Oc + scientific) and durations.
+ * Display formatters for numbers, durations and percentages.
  */
-const SUFFIXES = ['', 'k', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc'] as const;
+/** One suffix per power of 1000, from the billion (10^9) up to 10^60: the list of Obelisk Miner. */
+const SUFFIXES = [
+  'b', 't', 'q', 'qi', 'sx', 'sp', 'oc', 'no', 'dc',
+  'udc', 'ddc', 'tdc', 'qadc', 'qidc', 'sxdc', 'spdc', 'ocdc', 'nvdc',
+] as const;
+const THIN_SPACE = '\u202f';
 
+/** In full up to the millions (1000, 100 000, 1 000 000), then three digits and a suffix: 1,23b. Always rounded down, never above what is owned. */
 export function formatNumber(value: number): string {
   if (!Number.isFinite(value)) return '0';
   const sign = value < 0 ? '-' : '';
   const n = Math.floor(Math.abs(value));
-  if (n < 1000) return `${sign}${n}`;
+  if (n < 10_000) return `${sign}${n}`;
+  if (n < 1e9) return `${sign}${String(n).replace(/\B(?=(\d{3})+$)/g, THIN_SPACE)}`;
 
-  const tier = Math.floor(Math.log10(n) / 3);
-  if (tier >= SUFFIXES.length) {
-    return `${sign}${n.toExponential(2).replace('+', '')}`;
-  }
-  const scaled = n / Math.pow(1000, tier);
-  const formatted =
-    scaled >= 100 ? scaled.toFixed(0) : scaled >= 10 ? scaled.toFixed(1) : scaled.toFixed(2);
-  return `${sign}${formatted}${SUFFIXES[tier]}`;
+  // The exponent form gives exact digits where a division or a logarithm would drift.
+  const [mantissa, exponentText] = n.toExponential().split('e');
+  const exponent = Number(exponentText);
+  const digits = mantissa.replace('.', '').padEnd(3, '0').slice(0, 3);
+  const tier = Math.floor(exponent / 3) - 3;
+  if (tier >= SUFFIXES.length) return `${sign}${digits[0]},${digits.slice(1)}e${exponent}`;
+
+  const whole = (exponent % 3) + 1;
+  const decimals = digits.slice(whole);
+  return `${sign}${digits.slice(0, whole)}${decimals ? `,${decimals}` : ''}${SUFFIXES[tier]}`;
 }
 
 export function formatDuration(seconds: number): string {

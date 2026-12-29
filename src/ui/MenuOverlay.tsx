@@ -134,7 +134,7 @@ export function MenuOverlay({
       data-place={screen}
       className={`ui-place absolute inset-0 z-30 flex flex-col ${enter}`}
     >
-      <header className="ui-place-header px-2.5 pt-[calc(0.45rem+env(safe-area-inset-top))] pb-2 flex items-center gap-2 shrink-0">
+      <header className="ui-place-header px-2.5 pt-[calc(0.45rem+env(safe-area-inset-top))] pb-2 flex flex-wrap items-center gap-x-2 gap-y-1 shrink-0">
         {screen !== 'hub' && (
           <>
             <button
@@ -153,7 +153,8 @@ export function MenuOverlay({
             />
           </>
         )}
-        <h2 className="flex-1 min-w-0 h-9 flex items-center font-title text-[22px]">
+        {/* Natural width: the resources go below the title rather than cut it */}
+        <h2 className="flex-auto min-w-0 h-9 flex items-center font-title text-[22px]">
           <span className="truncate">{title}</span>
         </h2>
         <WalletPills screen={screen} state={state} spent={spent} />
