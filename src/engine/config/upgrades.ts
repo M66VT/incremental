@@ -1,5 +1,5 @@
 /** Bench, Prestige and Shop upgrade tables. */
-import type { BeeUpgradeId, CropId, PrestigeUpgradeId, ShopUpgradeId, UpgradeCost, UpgradeId } from '../types';
+import type { BeeId, BeeUpgradeId, CropId, PrestigeUpgradeId, ShopUpgradeId, UpgradeCost, UpgradeId } from '../types';
 
 export interface UpgradeConfig {
   id: UpgradeId;
@@ -9,6 +9,7 @@ export interface UpgradeConfig {
   requiresApples?: boolean; // Hidden until the first Apple is harvested
   requiresCrit?: boolean; // Hidden until the Mill unlocks Critical Hits
   requiresCombo?: boolean; // Hidden until Prestige unlocks the harvest Combo
+  requiresWaterer?: boolean; // Hidden until the Waterer Bee joins the Hive (Dew Toad)
   requiresMarket?: boolean; // Post-Market Bench upgrades require Boss #3 (Market) + Crop & Gold
   maxLevel: number;
   costs: UpgradeCost[];
@@ -165,6 +166,14 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     maxLevel: 10, // +5% / lvl -> +50% (2.4s -> 3.6s)
     costs: cropCosts('apple', 10, 100, 1.4),
   },
+  damp_soil: {
+    id: 'damp_soil',
+    name: 'Terre humide',
+    minRunLevel: 55, // Level 50 is kept for the Market
+    requiresWaterer: true,
+    maxLevel: 10, // +10% / lvl -> soil stays damp twice as long (5.5s -> 11s)
+    costs: cropCosts('apple', 10, 150, 1.45),
+  },
 };
 
 export const UPGRADE_ORDER: readonly UpgradeId[] = [
@@ -182,6 +191,7 @@ export const UPGRADE_ORDER: readonly UpgradeId[] = [
   'relentless',
   'wide_cut',
   'combo_window',
+  'damp_soil',
 ];
 
 export interface PrestigeUpgradeConfig {
@@ -343,25 +353,47 @@ export const SHOP_UPGRADE_ORDER: readonly ShopUpgradeId[] = [
 
 export interface BeeUpgradeConfig {
   id: BeeUpgradeId;
+  bee: BeeId;
   name: string;
   maxLevel: number;
   costs: number[]; // Costs in Gold
 }
 
-/** Reaper Bee upgrades: permanent, sold at the Hive once the Market makes Gold available. */
+/** Bee upgrades: permanent, sold at the Hive once the Market makes Gold available. */
 export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
   bee_damage: {
     id: 'bee_damage',
+    bee: 'reaper',
     name: 'Dégâts',
     maxLevel: 19, // +8% / lvl -> 50% to 202% of the Scythe damage
     costs: priceCurve(19, 60, 1.25),
   },
   bee_speed: {
     id: 'bee_speed',
+    bee: 'reaper',
     name: 'Cadence',
     maxLevel: 19, // -0.1s / lvl -> one hit every 2.4s to 0.5s
     costs: priceCurve(19, 90, 1.3),
   },
+  waterer_power: {
+    id: 'waterer_power',
+    bee: 'waterer',
+    name: 'Arrosage',
+    maxLevel: 19, // +2% / lvl -> 40% to 78% of the player's watering
+    costs: priceCurve(19, 120, 1.25),
+  },
+  waterer_speed: {
+    id: 'waterer_speed',
+    bee: 'waterer',
+    name: 'Cadence d’arrosage',
+    maxLevel: 19, // -0.1s / lvl -> one watering every 3s to 1.1s
+    costs: priceCurve(19, 180, 1.3),
+  },
 };
 
-export const BEE_UPGRADE_ORDER: readonly BeeUpgradeId[] = ['bee_damage', 'bee_speed'];
+export const BEE_UPGRADE_ORDER: readonly BeeUpgradeId[] = [
+  'bee_damage',
+  'bee_speed',
+  'waterer_power',
+  'waterer_speed',
+];

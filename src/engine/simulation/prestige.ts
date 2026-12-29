@@ -219,6 +219,8 @@ export function performPrestige(
   state.bloomComboTimer = 0;
   state.beeTimer = 0;
   state.beeTargetTile = null;
+  state.watererTimer = 0;
+  state.watererTargetTile = null;
   state.butterflies = state.butterflies.filter((b) => b.waiting);
   state.contractsCompletedRun = 0;
   // Reset crafted Mill goods & progress on Prestige, while keeping permanent millUpgrades!

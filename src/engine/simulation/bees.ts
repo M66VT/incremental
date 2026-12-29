@@ -7,6 +7,9 @@ import {
   BEE_INTERVAL_STEP_SECONDS,
   BEE_UPGRADE_ORDER,
   BEE_UPGRADES,
+  WATERER_BASE_INTERVAL_SECONDS,
+  WATERER_BASE_POWER_PCT,
+  WATERER_POWER_STEP_PCT,
 } from '../config';
 import type { BeeId, BeeUpgradeId, BuyMode, FieldEvent, GameState } from '../types';
 import { isItemActive } from './items';
@@ -16,16 +19,22 @@ export function getBeeDamagePctAtLevel(level: number): number {
   return BEE_BASE_DAMAGE_PCT + Math.max(0, Math.floor(level)) * BEE_DAMAGE_STEP_PCT;
 }
 
-export function getBeeActionIntervalAtLevel(level: number): number {
-  const raw = BEE_BASE_INTERVAL_SECONDS - Math.max(0, Math.floor(level)) * BEE_INTERVAL_STEP_SECONDS;
-  return Number(raw.toFixed(2));
+/** Share of the player's watering that the Waterer Bee gives. */
+export function getWatererPowerPctAtLevel(level: number): number {
+  return WATERER_BASE_POWER_PCT + Math.max(0, Math.floor(level)) * WATERER_POWER_STEP_PCT;
 }
 
-export function getBeeActionInterval(state: GameState): number | null {
-  if (!isHiveUnlocked(state) || !state.bees.reaper.unlocked || !state.bees.reaper.deployed) {
-    return null;
-  }
-  const base = getBeeActionIntervalAtLevel(state.beeUpgrades.bee_speed);
+export function getBeeActionIntervalAtLevel(level: number, beeId: BeeId = 'reaper'): number {
+  const base = beeId === 'reaper' ? BEE_BASE_INTERVAL_SECONDS : WATERER_BASE_INTERVAL_SECONDS;
+  return Number((base - Math.max(0, Math.floor(level)) * BEE_INTERVAL_STEP_SECONDS).toFixed(2));
+}
+
+/** Seconds between two actions of a bee, or `null` while it is locked or resting. */
+export function getBeeActionInterval(state: GameState, beeId: BeeId = 'reaper'): number | null {
+  const bee = state.bees[beeId];
+  if (!isHiveUnlocked(state) || !bee.unlocked || !bee.deployed) return null;
+  const { bee_speed, waterer_speed } = state.beeUpgrades;
+  const base = getBeeActionIntervalAtLevel(beeId === 'reaper' ? bee_speed : waterer_speed, beeId);
   if (isItemActive(state, 'royal_nectar')) {
     const mult = ACTIVE_ITEMS.royal_nectar.beeSpeedMultiplier ?? 1;
     return Number(Math.max(0.25, base / mult).toFixed(2));
@@ -33,8 +42,8 @@ export function getBeeActionInterval(state: GameState): number | null {
   return base;
 }
 
-export function isBeeActive(state: GameState): boolean {
-  return getBeeActionInterval(state) !== null;
+export function isBeeActive(state: GameState, beeId: BeeId = 'reaper'): boolean {
+  return getBeeActionInterval(state, beeId) !== null;
 }
 
 /** Bee upgrades cost Gold, which only the Market gives. */
@@ -50,7 +59,7 @@ export interface BulkBeeQuote {
 }
 
 export function getBeeBulkQuote(state: GameState, id: BeeUpgradeId, mode: BuyMode): BulkBeeQuote {
-  const { costs, maxLevel } = BEE_UPGRADES[id];
+  const { bee, costs, maxLevel } = BEE_UPGRADES[id];
   const level = state.beeUpgrades[id];
   const remaining = maxLevel - level;
   if (remaining <= 0) return { count: 0, totalCost: 0, canAfford: false, maxed: true };
@@ -65,7 +74,7 @@ export function getBeeBulkQuote(state: GameState, id: BeeUpgradeId, mode: BuyMod
   return {
     count,
     totalCost,
-    canAfford: areBeeUpgradesUnlocked(state) && state.gold >= totalCost,
+    canAfford: areBeeUpgradesUnlocked(state) && state.bees[bee].unlocked && state.gold >= totalCost,
     maxed: false,
   };
 }

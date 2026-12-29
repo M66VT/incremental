@@ -1,5 +1,6 @@
 /** Tappable field landmarks (Mill, Hive, Market, Amber Stone): placement, badges and drawing. */
 import {
+  hasAnyHiveAction,
   hasAnyMarketAction,
   hasAnyMillAction,
   hasAnyPrestigeAction,
@@ -48,7 +49,7 @@ export function getLandmarks(layout: FieldLayout, state: GameState): Landmark[] 
       y: treeY + 34,
       w: 28,
       h: 30,
-      badge: false,
+      badge: hasAnyHiveAction(state),
     });
   }
 

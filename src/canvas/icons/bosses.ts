@@ -142,3 +142,19 @@ export function drawBrambleHedgehogIcon(): string {
   p.outline('#241319');
   return p.toDataUrl();
 }
+
+export function drawPondToadIcon(): string {
+  const p = new PixelPainter(24);
+  p.ellipse(12, 14.5, 8.4, 5.8, '#4a9670');
+  p.ellipse(12, 13, 6.8, 3.4, '#6fc08d');
+  p.ellipse(12, 17.6, 5.6, 2.4, '#e3f3cd');
+  for (const x of [6.5, 17.5]) {
+    p.ellipse(x, 8.5, 3, 3, '#2f6b52');
+    p.ellipse(x, 8.5, 2, 2, '#ffd35a');
+    p.rect(Math.round(x - 1), 8, 2, 1, '#17352a');
+  }
+  p.line(7, 15, 16, 15, '#1f4a39');
+  p.rect(16, 11, 2, 2, '#7ce8ff');
+  p.outline('#12291f');
+  return p.toDataUrl();
+}

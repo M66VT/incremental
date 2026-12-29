@@ -9,6 +9,8 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 ## [Unreleased]
 
 ### Ajouté
+- **Boss 7, le Crapaud de Rosée**, amène l’**Abeille Arroseuse** : elle arrose seule la case la plus sèche, en jeu comme hors ligne. Elle s’améliore à la Ruche, en Or.
+- **Terre humide** (Établi, Niv. 55) : le sol reste mouillé jusqu’à deux fois plus longtemps.
 - **Boss 6, le Hérisson des Ronces**, ouvre le **Palier 2 du Prestige** : quatre cases de plus (carré 3×3), une Faux jusqu’à 50 % plus large, plus d’Éclaboussure et de Papillons.
 - **Zone 2, vagues 11 à 20** : le Grand Verger ne donne que des Pommes, puis la **Baie de Rosée** arrive aux vagues 18 à 20. C’est le premier vrai mur du jeu.
 - **Ruche en deux onglets** :
@@ -29,7 +31,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
   - Nouvel écran **Stats** (`StatsScreen.tsx`) dans le menu *Divers*, affichant en temps réel tous les pourcentages et multiplicateurs débloqués (Dégâts, Critiques, Arrosage, Éclaboussure, Récolte, Géantes, XP, Combo, Abeille, Moulin, bilan global).
 - **La Ruche (Boss #4 — Le Corbeau Doré)** : remplace temporairement le Marché (décalé en Zone 2) pour introduire les **Abeilles** :
   - **Abeille Faucheuse** active dès l’ouverture de la Ruche : elle fauche seule, en jeu comme hors ligne.
-  - Les 3 anciennes lignes d’abeille de la Boutique de Rosée disparaissent ; teaser de la future **Abeille Arroseuse** (post-Vague 10).
+  - Les 3 anciennes lignes d’abeille de la Boutique de Rosée disparaissent.
 - **Papillons de champ & compteur de vague chiffré** :
   - Dès la Besace débloquée (Boss #3), chaque culture fauchée a une petite chance (**0,5 %** au départ) de faire apparaître un **Papillon** sur le champ — un tap l’attrape et offre **+1 objet Tier 1** dans la Besace.
   - Le rail de vagues (`WaveRail.tsx`) affiche désormais le compteur exact **`récoltes/quota`** (ex. `34/70`) au lieu d’une simple barre verte.

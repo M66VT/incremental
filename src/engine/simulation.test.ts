@@ -193,6 +193,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
       'golden_crow',
       'granary_rat_king',
       'bramble_hedgehog',
+      'pond_toad',
     ]);
     expect(BOSSES.amber_marmot.maxHp).toBe(340);
     expect(BOSSES.amber_marmot.regenPerSecond).toBeGreaterThan(0);
@@ -453,7 +454,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
   });
 
   it('enforces all Bench/Prestige caps, shared rollScytheStrike formula, and save round-trip & migration', () => {
-    expect(UPGRADE_ORDER.length).toBe(14);
+    expect(UPGRADE_ORDER.length).toBe(15);
     expect(PRESTIGE_UPGRADE_ORDER.length).toBe(10);
     expect(UPGRADES.scythe_damage.maxLevel).toBeGreaterThanOrEqual(50);
     for (const id of UPGRADE_ORDER) {
@@ -962,7 +963,7 @@ describe('V2 Brique #1-#3 — 1-dmg start, XP Level Gates, Boss #1 & Prestige Pa
     expect(recordBossVictory(state, 'orchard_boar')).toBe(true);
     expect(recordBossVictory(state, 'copper_fox')).toBe(true);
     expect(recordBossVictory(state, 'golden_crow')).toBe(true);
-    state.beeUpgrades = { bee_damage: 4, bee_speed: 4 };
+    state.beeUpgrades = { ...state.beeUpgrades, bee_damage: 4, bee_speed: 4 };
     expect(buyShopUpgradeBulk(state, 'shop_damage', '5')).toBe(5);
     const wheatBeforeBee = state.crops.wheat;
     const amberBeforeBee = getPendingAmber(state);

@@ -1,6 +1,6 @@
-/** The Hive bee with its pollen, and the field butterfly. */
+/** The Hive bees with their pollen, and the field butterfly. */
 import { isBeeActive } from '../../engine/simulation';
-import type { ButterflyState, FieldEvent, GameState } from '../../engine/types';
+import type { BeeId, ButterflyState, FieldEvent, GameState } from '../../engine/types';
 import type { FieldLayout } from '../backdrop';
 import { getSprite } from '../sprites';
 import { getTileCenter } from './layout';
@@ -22,9 +22,11 @@ export class BeeCompanion {
   private pollen: PollenDot[] = [];
   private pollenAcc = 0;
 
+  public constructor(private readonly id: BeeId) {}
+
   public pushEvents(events: FieldEvent[], layout: FieldLayout, reduced: boolean): void {
     for (const ev of events) {
-      if (ev.kind === 'butterfly_catch' && !reduced) {
+      if (ev.kind === 'butterfly_catch' && this.id === 'reaper' && !reduced) {
         const bx = ev.x * layout.width;
         const by = ev.y * layout.height;
         for (let i = 0; i < 10; i++) {
@@ -40,7 +42,7 @@ export class BeeCompanion {
             color: i % 2 === 0 ? '#a8ecff' : '#fff8e3',
           });
         }
-      } else if (ev.kind === 'bee_act') {
+      } else if (ev.kind === 'bee_act' && (ev.mode === 'water') === (this.id === 'waterer')) {
         this.dip = 1;
         if (!reduced) {
           const { cx, cy } = getTileCenter(layout, ev.tileIndex);
@@ -91,14 +93,16 @@ export class BeeCompanion {
       ctx.restore();
     }
 
-    if (!isBeeActive(state)) {
+    if (!isBeeActive(state, this.id)) {
       this.pos = null;
       return;
     }
 
-    const targetIdx = state.beeTargetTile ?? 12;
+    const waters = this.id === 'waterer';
+    const targetIdx = (waters ? state.watererTargetTile : state.beeTargetTile) ?? 12;
     const target = getTileCenter(layout, targetIdx);
-    const goalX = target.cx;
+    // Slightly to the side, so both bees stay visible on the same plot
+    const goalX = target.cx + (waters ? -layout.tileSize * 0.26 : 0);
     const goalY = target.cy - layout.tileSize * 0.28;
 
     if (!this.pos) {
@@ -127,7 +131,7 @@ export class BeeCompanion {
           vy: 6 + Math.random() * 6,
           life: 0.45,
           maxLife: 0.45,
-          color: '#ffe57f',
+          color: waters ? '#9ef4ff' : '#ffe57f',
         });
       }
     }
@@ -136,7 +140,7 @@ export class BeeCompanion {
     const dipY = this.dip * 6;
     const bx = Math.round(this.pos.x);
     const by = Math.round(this.pos.y + hover + dipY);
-    const beeSprite = getSprite('bee');
+    const beeSprite = getSprite(waters ? 'bee_waterer' : 'bee');
     const size = Math.max(22, Math.round(layout.tileSize * 0.56));
 
     ctx.save();

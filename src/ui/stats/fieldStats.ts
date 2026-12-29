@@ -10,7 +10,6 @@ import {
   PRESTIGE_UPGRADES,
   RELENTLESS_HIT_BONUS,
   UPGRADES,
-  WETNESS_DECAY_PER_SECOND,
 } from '../../engine/config';
 import { formatDecimal, formatNumber, formatPercent } from '../../engine/format';
 import {
@@ -28,6 +27,7 @@ import {
   getCritChanceAtLevel,
   getCritMultiplier,
   getCritMultiplierAtLevel,
+  getDampSoilBonusPct,
   getEstimatedBossDps,
   getExpectedCritFactor,
   getExpectedHarvestYield,
@@ -51,6 +51,7 @@ import {
   getWaterSplashRatioAtLevel,
   getWaterSurge,
   getWetGrowthMultiplier,
+  getWetnessDecayPerSecond,
   getWideCutChanceAtLevel,
   getXpMultiplier,
   isBeeActive,
@@ -223,7 +224,7 @@ export function getWaterStats(state: GameState): StatEntry[] {
       label: 'Pousse sur sol humide',
       value: times(getWetGrowthMultiplier(state)),
       help: `Vitesse de pousse juste après l’arrosage. L’effet baisse, puis disparaît en ${formatDecimal(
-        1 / WETNESS_DECAY_PER_SECOND,
+        1 / getWetnessDecayPerSecond(state),
         1,
       )} s.`,
       sources: [
@@ -240,6 +241,14 @@ export function getWaterStats(state: GameState): StatEntry[] {
               getWetGrowthMultiplier({ ...state, upgrades: { ...upgrades, water_power: 0 } }),
           )}`,
         },
+        ...(isBenchUpgradeRevealed(state, 'damp_soil')
+          ? [
+              {
+                label: `${UPGRADES.damp_soil.name}, durée (max +${getDampSoilBonusPct(UPGRADES.damp_soil.maxLevel)} %)`,
+                value: `+${getDampSoilBonusPct(upgrades.damp_soil)} %`,
+              },
+            ]
+          : []),
       ],
     },
     {

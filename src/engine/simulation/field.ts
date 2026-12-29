@@ -12,6 +12,7 @@ import { maybeSpawnButterfly } from './items';
 import { populateWavePlots } from './state';
 import {
   getWaterSurge,
+  getWatererSurge,
   getWaterSplashRatio,
   getGiantChance,
   getBeeSweepChanceAtLevel,
@@ -113,7 +114,7 @@ export function waterPlot(
     source,
   });
 
-  const surge = getWaterSurge(state);
+  const surge = source === 'bee' ? getWatererSurge(state) : getWaterSurge(state);
   advanceGrowth(state, plot, surge, true, events, rng, 0);
 
   const splashRatio = getWaterSplashRatio(state);

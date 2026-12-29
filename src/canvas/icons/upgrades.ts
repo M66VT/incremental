@@ -362,3 +362,20 @@ export function drawPrestigeSweepIcon(): string {
   p.outline('#2a170f');
   return p.toDataUrl();
 }
+
+export function drawDampSoilIcon(): string {
+  const p = new PixelPainter(24);
+  // Dark soil mound soaking up two drops
+  p.ellipse(10.5, 16.5, 8, 4, '#4a2814');
+  p.ellipse(10.5, 15.2, 6.8, 2.8, '#7a4a26');
+  p.rect(5, 15, 5, 1, '#36b2e6');
+  p.rect(11, 16, 4, 1, '#7ce8ff');
+  for (const [x, y] of [[7, 7], [14, 5]]) {
+    p.ellipse(x, y + 1, 2, 2.2, '#36b2e6');
+    p.rect(x, y - 3, 1, 2, '#36b2e6');
+    p.px(x - 1, y, '#e3fbff');
+  }
+  drawAppleBadge(p);
+  p.outline('#26130a');
+  return p.toDataUrl();
+}

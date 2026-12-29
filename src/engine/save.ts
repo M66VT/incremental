@@ -296,6 +296,8 @@ export function deserializeState(raw: string): GameState | null {
       pearlTimer,
       beeTimer: 0,
       beeTargetTile: null,
+      watererTimer: 0,
+      watererTargetTile: null,
       bees,
       beeUpgrades,
       itemStock,

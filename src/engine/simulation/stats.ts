@@ -8,6 +8,7 @@ import {
   BOSS_HOLD_STRIKE_MS,
   COMBO_WINDOW_STEP_PCT,
   CROPS,
+  DAMP_SOIL_STEP_PCT,
   GIANT_XP_MULTIPLIER,
   GIANT_YIELD_MULTIPLIER,
   HARVEST_COMBO_MAX_BONUS,
@@ -18,13 +19,19 @@ import {
   PRESTIGE_SWEEP_STEP_PCT,
   RELENTLESS_HIT_BONUS,
   TRANSITION_CROP_WAVE_YIELD,
+  WETNESS_DECAY_PER_SECOND,
   WIDE_CUT_STEP,
   getWaveConfig,
   getWaveCrops,
   getWaveCropShare,
 } from '../config';
 import type { ActionSource, CropId, GameState } from '../types';
-import { getBeeActionInterval, getBeeDamagePctAtLevel, isBeeActive } from './bees';
+import {
+  getBeeActionInterval,
+  getBeeDamagePctAtLevel,
+  getWatererPowerPctAtLevel,
+  isBeeActive,
+} from './bees';
 import { isItemActive } from './items';
 
 export function getScytheDamageAtLevel(level: number): number {
@@ -118,6 +125,20 @@ export function getWaterSurge(state: GameState): number {
     getGrowthSpeedMultiplier(state) *
     nectarFallbackMult
   );
+}
+
+/** Growth given by one gesture of the Waterer Bee. */
+export function getWatererSurge(state: GameState): number {
+  return (getWaterSurge(state) * getWatererPowerPctAtLevel(state.beeUpgrades.waterer_power)) / 100;
+}
+
+export function getDampSoilBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * DAMP_SOIL_STEP_PCT;
+}
+
+/** Wetness lost each second: a fully watered soil goes from 1 to 0. */
+export function getWetnessDecayPerSecond(state: GameState): number {
+  return WETNESS_DECAY_PER_SECOND / (1 + getDampSoilBonusPct(state.upgrades.damp_soil) / 100);
 }
 
 export function getWetGrowthMultiplier(state: GameState): number {

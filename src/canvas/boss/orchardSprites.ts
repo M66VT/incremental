@@ -76,3 +76,66 @@ export function drawBrambleHedgehogPainter(pose: BossPose): PixelPainter {
   p.outline('#241319');
   return p;
 }
+
+export function drawPondToadPainter(pose: BossPose): PixelPainter {
+  const p = new PixelPainter(32);
+  const puff = pose === 'panic' ? 1.2 : 0;
+
+  // Squat body, then pale throat that swells
+  p.ellipse(16, 21.5, 11.5, 7, '#2f6b52');
+  p.ellipse(16, 20.4, 10.4, 6, '#4a9670');
+  p.ellipse(13.5, 17.8, 6, 2.6, '#6fc08d');
+  p.ellipse(16, 23, 7.6, 4.6 + puff, '#bfe0b0');
+  p.ellipse(16, 22.2, 6, 3.4 + puff, '#e3f3cd');
+
+  // Folded hind legs and webbed feet
+  p.ellipse(5.5, 23.5, 3.6, 3.8, '#2f6b52');
+  p.ellipse(26.5, 23.5, 3.6, 3.8, '#2f6b52');
+  p.ellipse(5.8, 22.6, 2.4, 2.4, '#4a9670');
+  p.ellipse(26.2, 22.6, 2.4, 2.4, '#4a9670');
+  p.rect(2, 27, 7, 1, '#6fc08d');
+  p.rect(23, 27, 7, 1, '#6fc08d');
+  p.ellipse(11, 27, 2.6, 1.2, '#4a9670');
+  p.ellipse(21, 27, 2.6, 1.2, '#4a9670');
+
+  // Wide head with bulging golden eyes
+  const eyeY = pose === 'panic' ? 9 : 10.4;
+  p.ellipse(16, 15, 8.8, 4.6, '#4a9670');
+  p.ellipse(16, 14.2, 7.6, 3.2, '#6fc08d');
+  for (const x of [9.5, 22.5]) {
+    p.ellipse(x, eyeY, 3.4, 3.4, '#2f6b52');
+    p.ellipse(x, eyeY, 2.5, 2.5, pose === 'panic' ? '#ffffff' : '#ffd35a');
+    if (pose === 'nibble') {
+      p.rect(Math.round(x - 2), Math.round(eyeY), 5, 1, '#17352a');
+    } else {
+      p.rect(Math.round(x - 1), Math.round(eyeY), 3, 1, '#17352a');
+      p.px(x - 1, eyeY - 1, '#ffffff');
+    }
+  }
+
+  // Broad mouth, open while it eats
+  if (pose === 'nibble') {
+    p.ellipse(16, 17.8, 4.6, 1.8, '#7a2436');
+    p.rect(15, 18, 3, 2, '#f07f92');
+  } else {
+    p.line(10, 17, 13, 18, '#1f4a39');
+    p.line(13, 18, 19, 18, '#1f4a39');
+    p.line(19, 18, 22, 17, '#1f4a39');
+  }
+
+  // Dew beads on the skin and a lily flower as a hat
+  for (const [x, y] of [[8, 18], [24, 19], [20, 13], [12, 20]]) {
+    p.rect(x, y, 2, 2, '#7ce8ff');
+    p.px(x, y, '#ffffff');
+  }
+  p.ellipse(16, 9.6, 4, 1.4, '#8fd15c');
+  p.ellipse(16, 7.8, 2.4, 2, '#f7a8d0');
+  p.ellipse(16, 7.2, 1.2, 1.2, '#fff0f8');
+  if (pose === 'panic') {
+    p.rect(4, 10, 2, 3, '#63dcff');
+    p.px(4, 10, '#e3fbff');
+  }
+
+  p.outline('#12291f');
+  return p;
+}

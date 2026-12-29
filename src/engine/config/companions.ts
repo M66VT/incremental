@@ -1,21 +1,22 @@
 /** Bees and Satchel items. */
-import type { ActiveItemId, BeeId } from '../types';
+import type { ActiveItemId, BeeId, BossId } from '../types';
 
 export interface BeeConfig {
   id: BeeId;
   name: string;
-  unlockHint?: string;
+  boss: BossId; // Brings the bee to the Hive once beaten
 }
 
 export const BEES: Record<BeeId, BeeConfig> = {
   reaper: {
     id: 'reaper',
     name: 'Abeille Faucheuse',
+    boss: 'golden_crow',
   },
   waterer: {
     id: 'waterer',
     name: 'Abeille Arroseuse',
-    unlockHint: 'Après la Vague 10',
+    boss: 'pond_toad',
   },
 };
 

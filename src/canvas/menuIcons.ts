@@ -25,6 +25,7 @@ import {
 import {
   drawBossIcon,
   drawBrambleHedgehogIcon,
+  drawPondToadIcon,
   drawCopperFoxIcon,
   drawGoldenCrowIcon,
   drawGranaryRatKingIcon,
@@ -33,6 +34,8 @@ import {
 import {
   drawBeeDamageIcon,
   drawBeeSpeedIcon,
+  drawWatererPowerIcon,
+  drawWatererSpeedIcon,
   drawBreadIcon,
   drawButterflyIcon,
   drawDewVialSprite,
@@ -82,6 +85,7 @@ import {
   drawWaterPowerIcon,
   drawWaterSplashIcon,
   drawComboWindowIcon,
+  drawDampSoilIcon,
   drawRelentlessIcon,
   drawWideCutIcon,
 } from './icons/upgrades';
@@ -112,6 +116,7 @@ const UPGRADE_DRAWERS: Record<UpgradeId, () => string> = {
   relentless: drawRelentlessIcon,
   wide_cut: drawWideCutIcon,
   combo_window: drawComboWindowIcon,
+  damp_soil: drawDampSoilIcon,
 };
 
 const PRESTIGE_UPGRADE_DRAWERS: Record<PrestigeUpgradeId, () => string> = {
@@ -136,6 +141,8 @@ const SHOP_UPGRADE_DRAWERS: Record<ShopUpgradeId, () => string> = {
 const BEE_UPGRADE_DRAWERS: Record<BeeUpgradeId, () => string> = {
   bee_damage: drawBeeDamageIcon,
   bee_speed: drawBeeSpeedIcon,
+  waterer_power: drawWatererPowerIcon,
+  waterer_speed: drawWatererSpeedIcon,
 };
 
 const BEE_DRAWERS: Record<BeeId, () => string> = {
@@ -150,6 +157,7 @@ const BOSS_ICON_DRAWERS: Record<BossId, () => string> = {
   golden_crow: drawGoldenCrowIcon,
   granary_rat_king: drawGranaryRatKingIcon,
   bramble_hedgehog: drawBrambleHedgehogIcon,
+  pond_toad: drawPondToadIcon,
 };
 
 const MILL_GOOD_DRAWERS: Record<MillGoodId, () => string> = {

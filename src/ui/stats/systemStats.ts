@@ -50,6 +50,8 @@ import {
   isMillUpgradeUnlocked,
   getPrestigeButterflyChanceAtLevel,
   getWaitingButterflyCount,
+  getWatererPowerPctAtLevel,
+  getWatererSurge,
   isBossDefeated,
   isBenchUpgradeRevealed,
   isHiveUnlocked,
@@ -165,7 +167,7 @@ export function getBeeStats(state: GameState): StatEntry[] {
   const upgradable = areBeeUpgradesUnlocked(state);
   return [
     {
-      label: 'Dégâts de l’Abeille',
+      label: 'Dégâts de la Faucheuse',
       value: formatDecimal(getBeeDamage(state)),
       help: 'Une part de tes Dégâts de Faux.',
       boosted: isItemActive(state, 'wide_scythe'),
@@ -175,7 +177,7 @@ export function getBeeStats(state: GameState): StatEntry[] {
         : undefined,
     },
     {
-      label: 'Cadence',
+      label: 'Cadence de la Faucheuse',
       value: interval === null ? 'Au repos' : `${formatDecimal(interval)} s`,
       help: 'Temps entre deux coups.',
       boosted: interval !== null && isItemActive(state, 'royal_nectar'),
@@ -187,7 +189,7 @@ export function getBeeStats(state: GameState): StatEntry[] {
         : undefined,
     },
     {
-      label: 'DPS de l’Abeille',
+      label: 'DPS de la Faucheuse',
       value: formatDecimal(getBeeDps(state)),
       help: 'Dégâts par seconde sur le champ, critiques compris.',
     },
@@ -202,6 +204,39 @@ export function getBeeStats(state: GameState): StatEntry[] {
           },
         ]
       : []),
+    ...(state.bees.waterer.unlocked ? getWatererStats(state) : []),
+  ];
+}
+
+function getWatererStats(state: GameState): StatEntry[] {
+  const { waterer_power: powerLevel, waterer_speed: speedLevel } = state.beeUpgrades;
+  const interval = getBeeActionInterval(state, 'waterer');
+  const upgradable = areBeeUpgradesUnlocked(state);
+  return [
+    {
+      label: 'Arrosage de l’Arroseuse',
+      value: `${formatDecimal(getWatererSurge(state))} s`,
+      help: 'Pousse gagnée à chaque arrosage de l’Abeille Arroseuse. Elle mouille aussi le sol et profite de l’Éclaboussure.',
+      sources: [{ label: 'Part de ton arrosage', value: `${getWatererPowerPctAtLevel(powerLevel)} %` }],
+      max: upgradable
+        ? `${getWatererPowerPctAtLevel(BEE_UPGRADES.waterer_power.maxLevel)} % de ton arrosage`
+        : undefined,
+    },
+    {
+      label: 'Cadence de l’Arroseuse',
+      value: interval === null ? 'Au repos' : `${formatDecimal(interval)} s`,
+      help: 'Temps entre deux arrosages.',
+      boosted: interval !== null && isItemActive(state, 'royal_nectar'),
+      sources: [
+        {
+          label: 'Hors objets',
+          value: `${formatDecimal(getBeeActionIntervalAtLevel(speedLevel, 'waterer'))} s`,
+        },
+      ],
+      max: upgradable
+        ? `${formatDecimal(getBeeActionIntervalAtLevel(BEE_UPGRADES.waterer_speed.maxLevel, 'waterer'))} s`
+        : undefined,
+    },
   ];
 }
 

@@ -37,7 +37,7 @@ const TABS: readonly {
     visible: isSatchelUnlocked,
     stats: getButterflyStats,
   },
-  { id: 'bee', label: 'Abeille Faucheuse', visible: isHiveUnlocked, stats: getBeeStats },
+  { id: 'bee', label: 'Abeilles', visible: isHiveUnlocked, stats: getBeeStats },
   { id: 'dew', label: 'Rosée', visible: isShopUnlocked, stats: getDewStats },
   { id: 'prestige', label: 'Prestige', visible: isPrestigeUnlocked, stats: getPrestigeStats },
   { id: 'mill', label: 'Moulin', visible: isMillUnlocked, stats: getMillStats },

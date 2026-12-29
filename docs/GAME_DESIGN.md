@@ -30,6 +30,7 @@ Les Boss s’enchaînent dans l’ordre, **sans condition de vague**. Seuls les 
 | 4. Corbeau Doré | 108,3 | Ruche (Abeille Faucheuse) |
 | 5. Rat-Roi du Grenier | 197,3 | Moulin |
 | 6. Hérisson des Ronces | 355 | Prestige, Palier 2 |
+| 7. Crapaud de Rosée | 639 | Ruche : Abeille Arroseuse |
 
 DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après un Prestige ; le réaffronter ne rapporte rien.
 
@@ -97,6 +98,7 @@ En Pommes, visibles dès la première Pomme récoltée :
 | Acharnement | 35 | +1 % de dégâts par coup déjà porté à la même cible, jusqu’à +15 %. Boss compris, Abeille exclue |
 | Taille large | 40 | 10 % de chance de toucher aussi une culture mûre voisine. Abeille exclue |
 | Élan (Combo requis) | 45 | Fenêtre de Combo de 2,4 à 3,6 s |
+| Terre humide (Abeille Arroseuse requise) | 55 | Sol mouillé de 5,5 à 11 s |
 
 ### Prestige (permanent, en Ambre)
 - Ambre gagné = part de vague + part de volume récolté, arrondi vers le bas. À la V.10, la vague seule en donne 35.
@@ -125,15 +127,17 @@ Les bonus de dégâts et d’arrosage de l’Établi, du Prestige et de la Bouti
 
 ### Ruche
 - **Abeille Faucheuse** : fauche seule, n’arrose jamais. Au départ : 50 % des dégâts de la Faux, un coup toutes les 2,4 s. Elle profite des critiques.
+- **Abeille Arroseuse** (Boss 7) : arrose seule la case la plus sèche. Au départ : 40 % de l’arrosage du joueur, toutes les 3 s. Elle mouille le sol et profite de l’Éclaboussure. Le Nectar Royal l’accélère aussi.
 - **Améliorations** (permanentes, en Or, verrouillées jusqu’au Marché), 19 niveaux chacune :
 
 | Amélioration | Effet maximal | Prix en Or |
 |---|---|---|
-| Dégâts | 202 % de la Faux | 60, puis ×1,25 par niveau (16 000 au total) |
-| Cadence | un coup toutes les 0,5 s | 90, puis ×1,3 par niveau (44 000 au total) |
+| Faucheuse : dégâts | 202 % de la Faux | 60, puis ×1,25 par niveau (16 000 au total) |
+| Faucheuse : cadence | un coup toutes les 0,5 s | 90, puis ×1,3 par niveau (44 000 au total) |
+| Arroseuse : arrosage | 78 % de l’arrosage du joueur | 120, puis ×1,25 par niveau (33 000 au total) |
+| Arroseuse : cadence | un arrosage toutes les 1,1 s | 180, puis ×1,3 par niveau (87 000 au total) |
 
 - **XP** : onglet verrouillé, sans effet pour l’instant (Q-20).
-- **Abeille Arroseuse** : seulement annoncée à l’écran, sans effet ni déblocage.
 
 ### Moulin
 - Quatre postes, tous à l’arrêt par défaut : Meule (20 Blé → 1 Farine, 6 s), Four (3 Farines → 1 Pain, 10 s), Chaudron (4 Pommes → 1 Compote, 8 s), Four à Tartes (3 Compotes → 1 Tarte, 12 s).
@@ -233,6 +237,8 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-19 | Le **Palier 2** du Prestige s’ouvre avec le **Boss 6** (Hérisson des Ronces) | Un Boss, un système | Le Palier 3 attendra aussi un Boss |
 | D-38 | Le **Palier 2** agrandit la **zone de frappe de la Faux**, de 5 % par niveau. Prix **à éprouver** | Rendre le jeu actif plus fort en Zone 2 | S’ajoute à la portée des niveaux 15 et 30 de la Faux |
 | D-54 | Le **Palier 2 donne 4 cases**, de 5 à 9 (D-23). Nombre et prix **à éprouver** | Former un carré 3×3 net | 16 cases restent pour les paliers suivants |
+| D-22 | L’**Abeille Arroseuse** (Boss 7) arrose seule, **toujours moins bien que le joueur** : 78 % au plus. Elle progresse en Or comme la Faucheuse. Valeurs et prix **à éprouver** | L’arrosage au pouce doit rester meilleur ; ses améliorations absorbent l’Or en trop (D-51) | D’autres améliorations d’abeille viendront |
+| D-46 | **Terre humide**, Établi niveau **55** : le sol reste mouillé jusqu’à 2× plus longtemps | Sort avec l’Abeille Arroseuse | Le niveau 50 est réservé à l’Or (D-52) |
 | D-53 | Le haut du champ n’affiche que les **cultures de la vague en cours**. Les menus montrent tout | Six ressources ne tiennent pas sur un petit écran (D-10) | Jamais plus de deux cultures par vague |
 
 ### À coder
@@ -241,12 +247,10 @@ Décidées le 2026-12-28.
 
 | N° | Décision | Conséquence pour la suite |
 |---|---|---|
-| D-22 | L’**Abeille Arroseuse** arrose seule, moins bien que le joueur. Elle s’obtient avec un nouveau Boss et progresse comme l’Abeille Faucheuse (D-47) | D’autres améliorations d’abeille viendront ; l’arrosage au pouce doit rester meilleur |
 | D-23 | Les **cases 10 à 25** viennent des prochains paliers de Prestige | Chaque palier prévoit des cases |
 | D-30 | La Zone 2 est le **premier mur** : **7 Boss**, du 6 au 12. Boss 6 = Palier 2, Boss 7 = Abeille Arroseuse, Boss 8 = Marché, **Boss 12 = abeille du passé** (D-34) | Boss 9 à 11 à définir (Q-10) |
 | D-35 | **Récolte du Verger** attend le Marché et garde son coût en Or | L’Or n’entre en jeu qu’avec le Marché (Boss 8) |
 | D-34 | **Boss 12**, dernier de la Zone 2 : une **abeille qui récolte dans le passé**. Elle travaille sur le champ actuel, mais rapporte les ressources des paliers inférieurs | Trois cultures (Blé, Pomme, Baie) justifient alors le mécanisme ; le Blé reste à aller chercher en Zone 1 jusque-là |
-| D-46 | **Terre humide** : le sol reste mouillé jusqu’à 2× plus longtemps (5,5 → 11 s). À sortir avec l’Abeille Arroseuse | Niveau d’Établi suivant libre à ce moment-là (D-36) |
 | D-52 | Établi : une amélioration qui augmente l’**Or gagné à la vente**. Visible après le Marché, au prochain niveau libre (50, D-36) | Niveaux et prix à calibrer avec le Marché. Payée en Pommes, elle absorbe aussi le surplus |
 | D-43 | Les **objets restent précieux et limités**, jusqu’au moment où ils deviendront un levier pour franchir un mur | Ne pas multiplier leurs sources avant ce moment |
 

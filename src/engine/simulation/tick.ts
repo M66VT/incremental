@@ -1,13 +1,13 @@
 /** Real-time simulation step. */
-import { REPLANT_GROWTH_FRACTION, WETNESS_DECAY_PER_SECOND } from '../config';
+import { REPLANT_GROWTH_FRACTION } from '../config';
 import type { FieldEvent, GameState, PlotState } from '../types';
 import { getBeeActionInterval } from './bees';
-import { advanceGrowth, strikePlot } from './field';
+import { advanceGrowth, strikePlot, waterPlot } from './field';
 import { advanceActiveItems, stepButterflies } from './items';
 import { stepMillCrafting } from './mill';
 import { advancePearlTimer } from './pearls';
 import { rollWaveCrop, createPlotForWave } from './state';
-import { getGrowthSpeedMultiplier, getWetGrowthMultiplier } from './stats';
+import { getGrowthSpeedMultiplier, getWetGrowthMultiplier, getWetnessDecayPerSecond } from './stats';
 
 /**
  * Picks the smartest unlocked mature plot for the Reaper Bee (scythe-only; never waters):
@@ -76,6 +76,50 @@ function stepBeeCompanion(
   }
 }
 
+/** Driest growing plot, then the one with the most growth left. Null when nothing is growing. */
+export function pickWatererTarget(state: GameState): number | null {
+  let best: PlotState | null = null;
+  for (const plot of state.plots) {
+    if (!plot.unlocked || plot.stage !== 'growing') continue;
+    const missing = plot.maxGrowth - plot.growth;
+    if (
+      !best ||
+      plot.wetness < best.wetness ||
+      (plot.wetness === best.wetness && missing > best.maxGrowth - best.growth)
+    ) {
+      best = plot;
+    }
+  }
+  return best ? best.index : null;
+}
+
+function stepWatererBee(
+  state: GameState,
+  dt: number,
+  events: FieldEvent[],
+  rng: () => number,
+): void {
+  const interval = getBeeActionInterval(state, 'waterer');
+  if (interval === null) {
+    state.watererTargetTile = null;
+    state.watererTimer = 0;
+    return;
+  }
+
+  state.watererTimer += dt;
+  while (state.watererTimer >= interval) {
+    const target = pickWatererTarget(state);
+    if (target === null) {
+      state.watererTimer = interval; // Ready for the next sprout
+      break;
+    }
+    state.watererTimer -= interval;
+    events.push({ kind: 'bee_act', tileIndex: target, mode: 'water' });
+    waterPlot(state, target, events, rng, 'bee');
+  }
+  state.watererTargetTile = pickWatererTarget(state);
+}
+
 export function stepPlotsAndBee(
   state: GameState,
   dt: number,
@@ -84,6 +128,7 @@ export function stepPlotsAndBee(
 ): void {
   const wetMult = getWetGrowthMultiplier(state);
   const growthSpeed = getGrowthSpeedMultiplier(state);
+  const wetnessLost = dt * getWetnessDecayPerSecond(state);
   const allUnlockedCleared = state.plots.every((p) => !p.unlocked || p.stage === 'stubble');
 
   if (allUnlockedCleared) {
@@ -91,7 +136,7 @@ export function stepPlotsAndBee(
     for (const plot of state.plots) {
       if (!plot.unlocked) continue;
       if (plot.wetness > 0) {
-        plot.wetness = Math.max(0, plot.wetness - dt * WETNESS_DECAY_PER_SECOND);
+        plot.wetness = Math.max(0, plot.wetness - wetnessLost);
       }
       plot.stubbleTimer = Math.max(0, plot.stubbleTimer - dt);
       if (plot.stubbleTimer < minTimer) minTimer = plot.stubbleTimer;
@@ -112,7 +157,7 @@ export function stepPlotsAndBee(
       if (!plot.unlocked) continue;
 
       if (plot.wetness > 0) {
-        plot.wetness = Math.max(0, plot.wetness - dt * WETNESS_DECAY_PER_SECOND);
+        plot.wetness = Math.max(0, plot.wetness - wetnessLost);
       }
 
       if (plot.stage === 'stubble') {
@@ -127,6 +172,7 @@ export function stepPlotsAndBee(
     }
   }
 
+  stepWatererBee(state, dt, events, rng);
   stepBeeCompanion(state, dt, events, rng);
   stepMillCrafting(state, dt, events, rng);
 }

@@ -1,4 +1,4 @@
-import { GRID_SIZE, getWaveConfig, getWaveCropShare } from '../engine/config';
+import { BEE_ORDER, GRID_SIZE, getWaveConfig, getWaveCropShare } from '../engine/config';
 import { getScytheSweepRadiusPx, isItemActive } from '../engine/simulation';
 import type { ButterflyState, FieldEvent, GameState, MenuIconId } from '../engine/types';
 import { PastoralBackdrop, type FieldLayout } from './backdrop';
@@ -12,7 +12,7 @@ import { drawPlot } from './field/plots';
 export class FieldRenderer {
   private readonly backdrop = new PastoralBackdrop();
   private readonly effects = new TactileEffects();
-  private readonly bee = new BeeCompanion();
+  private readonly bees = BEE_ORDER.map((id) => new BeeCompanion(id));
   private elapsed = 0;
 
   private layout: FieldLayout = {
@@ -51,7 +51,7 @@ export class FieldRenderer {
     reduced: boolean,
     pointerPos: { x: number; y: number } | null = null,
   ): void {
-    this.bee.pushEvents(events, this.layout, reduced);
+    for (const bee of this.bees) bee.pushEvents(events, this.layout, reduced);
     this.effects.pushEvents(events, {
       getCenter: (idx) => this.getTileCenter(idx),
       tileSize: this.layout.tileSize,
@@ -192,7 +192,7 @@ export class FieldRenderer {
     }
 
     // 2.5. Idle Companion: Hive Bee flying cleanly from plot to plot
-    this.bee.updateAndDraw(ctx, this.layout, this.elapsed, state, dt, reduced);
+    for (const bee of this.bees) bee.updateAndDraw(ctx, this.layout, this.elapsed, state, dt, reduced);
 
     // 2.6. Field Butterflies (tap to catch +1 Satchel item!)
     drawButterflies(ctx, this.layout, this.elapsed, state, reduced);

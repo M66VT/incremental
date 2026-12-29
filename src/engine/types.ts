@@ -16,7 +16,8 @@ export type UpgradeId =
   | 'apple_crit'
   | 'relentless'
   | 'wide_cut'
-  | 'combo_window';
+  | 'combo_window'
+  | 'damp_soil';
 
 export type PrestigeUpgradeId =
   | 'extra_plot'
@@ -34,8 +35,8 @@ export type ShopUpgradeId = 'shop_damage' | 'shop_water' | 'shop_capacity';
 
 export type BeeId = 'reaper' | 'waterer';
 
-/** Hive upgrades of the Reaper Bee, paid in Gold. */
-export type BeeUpgradeId = 'bee_damage' | 'bee_speed';
+/** Hive upgrades of both bees, paid in Gold. */
+export type BeeUpgradeId = 'bee_damage' | 'bee_speed' | 'waterer_power' | 'waterer_speed';
 
 export interface BeeState {
   unlocked: boolean;
@@ -73,7 +74,8 @@ export type BossId =
   | 'copper_fox'
   | 'golden_crow'
   | 'granary_rat_king'
-  | 'bramble_hedgehog';
+  | 'bramble_hedgehog'
+  | 'pond_toad';
 
 export type ActiveItemId = 'wide_scythe' | 'sun_hourglass' | 'giant_dew' | 'royal_nectar';
 
@@ -194,8 +196,10 @@ export interface GameState {
   totalPearls: number;
   pearlCharges: number; // ready-to-claim periodic pearls (capped)
   pearlTimer: number; // seconds elapsed toward the next pearl charge
-  beeTimer: number; // seconds elapsed toward the next Bee action
-  beeTargetTile: number | null; // current plot targeted by the Bee companion
+  beeTimer: number; // seconds elapsed toward the next Reaper Bee action
+  beeTargetTile: number | null; // current plot targeted by the Reaper Bee
+  watererTimer: number;
+  watererTargetTile: number | null;
   bees: Record<BeeId, BeeState>;
   beeUpgrades: Record<BeeUpgradeId, number>; // Permanent across Prestige
   butterflies: ButterflyState[]; // On the field: at most one passing by, plus those waiting

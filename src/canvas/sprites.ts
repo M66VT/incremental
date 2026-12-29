@@ -15,7 +15,8 @@ export type SpriteId =
   | 'windmill'
   | 'windmill_active'
   | 'tree_terroir'
-  | 'bee';
+  | 'bee'
+  | 'bee_waterer';
 
 function bakeStubble(): HTMLCanvasElement {
   const p = new PixelPainter(24);
@@ -37,7 +38,30 @@ function bakeStubble(): HTMLCanvasElement {
   return p.canvas;
 }
 
-function bakeBee(): HTMLCanvasElement {
+interface BeeCoat {
+  shade: string;
+  main: string;
+  light: string;
+  stripes: string;
+  outline: string;
+}
+
+const REAPER_COAT: BeeCoat = {
+  shade: '#e8a825',
+  main: '#ffd859',
+  light: '#fff4b8',
+  stripes: '#3b2414',
+  outline: '#2a170f',
+};
+const WATERER_COAT: BeeCoat = {
+  shade: '#2590c4',
+  main: '#4cc4f2',
+  light: '#c9f4ff',
+  stripes: '#1b4766',
+  outline: '#12293b',
+};
+
+function bakeBee(coat: BeeCoat): HTMLCanvasElement {
   const p = new PixelPainter(24, 24);
   // Translucent fluttering wings
   p.ellipse(9.5, 8.5, 3.2, 2.4, '#d9f2ff');
@@ -45,18 +69,18 @@ function bakeBee(): HTMLCanvasElement {
   p.ellipse(14.5, 8.5, 3.2, 2.4, '#c7e8fa');
   p.ellipse(14.2, 8.0, 2.0, 1.4, '#ffffff');
   // Plump fuzzy bee body
-  p.ellipse(12, 13.5, 5.8, 4.2, '#e8a825');
-  p.ellipse(11.8, 12.6, 5.0, 3.0, '#ffd859');
-  p.ellipse(11.0, 11.4, 3.2, 1.4, '#fff4b8');
+  p.ellipse(12, 13.5, 5.8, 4.2, coat.shade);
+  p.ellipse(11.8, 12.6, 5.0, 3.0, coat.main);
+  p.ellipse(11.0, 11.4, 3.2, 1.4, coat.light);
   // Dark brown stripes
-  p.rect(9, 10, 2, 7, '#3b2414');
-  p.rect(13, 10, 2, 7, '#3b2414');
+  p.rect(9, 10, 2, 7, coat.stripes);
+  p.rect(13, 10, 2, 7, coat.stripes);
   // Cute face & eyes (faces left)
   p.px(7, 13, '#24140a');
   p.px(7, 12, '#ffffff');
   // Tiny stinger
-  p.rect(18, 13, 2, 1, '#3b2414');
-  p.outline('#2a170f');
+  p.rect(18, 13, 2, 1, coat.stripes);
+  p.outline(coat.outline);
   return p.canvas;
 }
 
@@ -73,7 +97,8 @@ const SPRITE_BAKERS: Record<SpriteId, () => HTMLCanvasElement> = {
   windmill: () => bakeWindmill(false),
   windmill_active: () => bakeWindmill(true),
   tree_terroir: () => bakeMotherTree('terroir'),
-  bee: bakeBee,
+  bee: () => bakeBee(REAPER_COAT),
+  bee_waterer: () => bakeBee(WATERER_COAT),
 };
 
 const cache = new Map<SpriteId, HTMLCanvasElement>();

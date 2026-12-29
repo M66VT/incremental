@@ -106,11 +106,13 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     pearlTimer: 0,
     beeTimer: 0,
     beeTargetTile: null,
+    watererTimer: 0,
+    watererTargetTile: null,
     bees: {
       reaper: { unlocked: false, deployed: false },
       waterer: { unlocked: false, deployed: false },
     },
-    beeUpgrades: { bee_damage: 0, bee_speed: 0 },
+    beeUpgrades: { bee_damage: 0, bee_speed: 0, waterer_power: 0, waterer_speed: 0 },
     butterflies: [],
     itemStock: {
       wide_scythe: 0,
@@ -148,6 +150,7 @@ export function createInitialState(rng: () => number = Math.random): GameState {
       relentless: 0,
       wide_cut: 0,
       combo_window: 0,
+      damp_soil: 0,
     },
     prestigeUpgrades: {
       extra_plot: 0,

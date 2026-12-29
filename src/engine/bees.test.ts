@@ -3,6 +3,13 @@ import { BEE_UPGRADE_ORDER, BEE_UPGRADES, BOSS_ORDER } from './config';
 import { deserializeState, serializeState } from './save';
 import {
   buyBeeUpgradeBulk,
+  getWaterSurge,
+  getWatererPowerPctAtLevel,
+  getWatererSurge,
+  getWetnessDecayPerSecond,
+  recordBossVictory,
+  simulateOfflineProgress,
+  stepSimulation,
   createInitialState,
   getBeeActionInterval,
   getBeeActionIntervalAtLevel,
@@ -11,8 +18,9 @@ import {
   hasAnyHiveAction,
   performPrestige,
 } from './simulation';
+import { pickWatererTarget } from './simulation/tick';
 import * as unlocks from './simulation/unlocks';
-import type { GameState } from './types';
+import type { FieldEvent, GameState } from './types';
 
 // The Market opens in Zone 2: these tests open it by hand
 let marketOpen = true;
@@ -76,6 +84,75 @@ describe('Reaper Bee upgrades', () => {
     expect(deserializeState(JSON.stringify(raw))?.beeUpgrades).toEqual({
       bee_damage: BEE_UPGRADES.bee_damage.maxLevel,
       bee_speed: 0,
+      waterer_power: 0,
+      waterer_speed: 0,
     });
+  });
+});
+
+describe('Waterer Bee', () => {
+  /** Five plots of fresh sprouts, both bees resting. */
+  function sproutState(): GameState {
+    const state = hiveState(0);
+    state.prestigeUpgrades.extra_plot = 4;
+    state.bees.reaper.deployed = false;
+    state.plots.forEach((p) => {
+      p.unlocked = [7, 11, 12, 13, 17].includes(p.index);
+      Object.assign(p, { stage: 'growing', growth: 0, wetness: 0 });
+    });
+    return state;
+  }
+
+  it('joins the Hive with the Dew Toad and starts working', () => {
+    const state = createInitialState(() => 0.5);
+    state.defeatedBosses = BOSS_ORDER.slice(0, BOSS_ORDER.indexOf('pond_toad'));
+    expect(state.bees.waterer.unlocked).toBe(false);
+    recordBossVictory(state, 'pond_toad');
+    expect(state.bees.waterer).toEqual({ unlocked: true, deployed: true });
+  });
+
+  it('waters the driest sprout, always less than the player', () => {
+    const state = sproutState();
+    state.bees.waterer = { unlocked: true, deployed: true };
+    for (const plot of state.plots) plot.wetness = plot.index === 13 ? 0.2 : 0.9;
+    expect(pickWatererTarget(state)).toBe(13);
+
+    expect(getWatererSurge(state)).toBeCloseTo(getWaterSurge(state) * 0.4, 6);
+    expect(getWatererPowerPctAtLevel(BEE_UPGRADES.waterer_power.maxLevel)).toBeLessThan(100);
+
+    const events: FieldEvent[] = [];
+    stepSimulation(state, getBeeActionInterval(state, 'waterer')!, events, () => 0.99);
+    const acts = events.filter((e) => e.kind === 'bee_act');
+    expect(acts).toHaveLength(1);
+    expect(acts[0]).toMatchObject({ mode: 'water' });
+    // The Reaper Bee rests: nothing is cut
+    expect(events.some((e) => e.kind === 'hit')).toBe(false);
+  });
+
+  it('speeds up the field while the player is away too', () => {
+    const harvest = (waterer: boolean) => {
+      const state = sproutState();
+      state.upgrades.scythe_damage = 50;
+      state.bees.reaper.deployed = true;
+      state.bees.waterer = { unlocked: waterer, deployed: waterer };
+      return simulateOfflineProgress(state, 3600, () => 0.99)!.reapedCount;
+    };
+    expect(harvest(true)).toBeGreaterThan(harvest(false));
+  });
+
+  it('sells its upgrades only once it has joined', () => {
+    const state = hiveState(1_000_000);
+    expect(buyBeeUpgradeBulk(state, 'waterer_speed', '1')).toBe(0);
+    state.bees.waterer.unlocked = true;
+    expect(buyBeeUpgradeBulk(state, 'waterer_speed', 'max')).toBe(19);
+    state.bees.waterer.deployed = true;
+    expect(getBeeActionInterval(state, 'waterer')).toBe(1.1);
+  });
+
+  it('comes with a Bench upgrade that keeps the soil damp twice as long', () => {
+    const state = hiveState(0);
+    const base = getWetnessDecayPerSecond(state);
+    state.upgrades.damp_soil = 10;
+    expect(getWetnessDecayPerSecond(state)).toBeCloseTo(base / 2, 6);
   });
 });

@@ -293,3 +293,31 @@ export function drawBeeSpeedIcon(): string {
   p.outline('#2a170f');
   return p.toDataUrl();
 }
+
+export function drawWatererSpeedIcon(): string {
+  const p = new PixelPainter(24);
+  // Waterer bee leaving speed lines behind
+  p.ellipse(15, 7, 3.2, 2.4, '#d9f2ff');
+  p.ellipse(15, 13, 5.8, 4.4, '#4cc4f2');
+  p.rect(13, 9, 2, 8, '#1b4766');
+  p.rect(17, 9, 2, 8, '#1b4766');
+  p.rect(2, 9, 6, 1, '#d9f8ff');
+  p.rect(1, 13, 7, 1, '#d9f8ff');
+  p.rect(3, 17, 6, 1, '#d9f8ff');
+  p.outline('#12293b');
+  return p.toDataUrl();
+}
+
+export function drawWatererPowerIcon(): string {
+  const p = new PixelPainter(24);
+  // Waterer bee above a large drop
+  p.ellipse(8, 5, 3, 2.2, '#d9f8ff');
+  p.ellipse(9, 9, 5, 3.6, '#4cc4f2');
+  p.rect(7, 6, 2, 7, '#1b4766');
+  p.rect(11, 6, 2, 7, '#1b4766');
+  p.ellipse(16.5, 17, 3.4, 3.6, '#36b2e6');
+  p.rect(16, 11, 1, 3, '#36b2e6');
+  p.ellipse(15.8, 16.4, 1.4, 1.6, '#c9f4ff');
+  p.outline('#12293b');
+  return p.toDataUrl();
+}

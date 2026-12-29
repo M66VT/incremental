@@ -1,5 +1,12 @@
 /** Boss victories and odds of winning. */
-import { ACTIVE_ITEM_ORDER, BOSSES, BOSS_FAST_STRIKES_PER_SECOND, SATCHEL_STARTER_PACK } from '../config';
+import {
+  ACTIVE_ITEM_ORDER,
+  BEE_ORDER,
+  BEES,
+  BOSSES,
+  BOSS_FAST_STRIKES_PER_SECOND,
+  SATCHEL_STARTER_PACK,
+} from '../config';
 import type { BossId, BossOutlook, FieldEvent, GameState } from '../types';
 import { getItemStock } from './items';
 import { stopMillStations } from './mill';
@@ -27,13 +34,12 @@ export function recordBossVictory(
         state.itemStock[id] = getItemStock(state, id) + bonus;
       }
     }
-  } else if (bossId === 'golden_crow') {
-    // Unlock the Hive with the Reaper Bee automatically deployed!
-    state.bees.reaper.unlocked = true;
-    state.bees.reaper.deployed = true;
   } else if (bossId === 'granary_rat_king') {
     // Unlock the Mill stopped: milling eats Wheat, so starting it is always the player's choice
     stopMillStations(state);
+  }
+  for (const id of BEE_ORDER) {
+    if (BEES[id].boss === bossId) state.bees[id] = { unlocked: true, deployed: true };
   }
   events.push({ kind: 'boss_defeat', bossId });
   return true;

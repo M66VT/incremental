@@ -105,6 +105,21 @@ export const BOSSES: Record<BossId, BossConfig> = {
       'Le Palier 2 du Prestige est ouvert — plus de cases, une Faux plus large, et davantage de Papillons !',
     fleeMessage: 'Le Hérisson des Ronces s’est roulé en boule jusqu’aux fourrés !',
   },
+  pond_toad: {
+    id: 'pond_toad',
+    order: 7,
+    name: 'Le Crapaud de Rosée',
+    shortName: 'Crapaud',
+    subtitle: 'Gardien des Eaux du Verger',
+    maxHp: 14850,
+    regenPerSecond: 144,
+    durationSeconds: 30,
+    requiresBoss: 'bramble_hedgehog',
+    unlocksLabel: 'Débloque l’Abeille Arroseuse',
+    victorySummary:
+      'L’Abeille Arroseuse rejoint la Ruche — elle arrose le champ toute seule, même en ton absence !',
+    fleeMessage: 'Le Crapaud de Rosée a plongé au fond de la mare !',
+  },
 };
 
 export const BOSS_ORDER: readonly BossId[] = [
@@ -114,4 +129,5 @@ export const BOSS_ORDER: readonly BossId[] = [
   'golden_crow',
   'granary_rat_king',
   'bramble_hedgehog',
+  'pond_toad',
 ];

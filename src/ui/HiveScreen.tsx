@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import {
   getBeeIconUrl,
+  getBossIconUrl,
   getBeeUpgradeIconUrl,
   getGoldIconUrl,
   getMenuIconUrl,
 } from '../canvas/menuIcons';
-import { BEE_ORDER, BEE_UPGRADE_ORDER, BEE_UPGRADES, BEES } from '../engine/config';
+import { BEE_ORDER, BEE_UPGRADE_ORDER, BEE_UPGRADES, BEES, BOSSES } from '../engine/config';
 import { formatDecimal } from '../engine/format';
 import {
   areBeeUpgradesUnlocked,
@@ -13,6 +14,7 @@ import {
   getBeeActionIntervalAtLevel,
   getBeeBulkQuote,
   getBeeDamagePctAtLevel,
+  getWatererPowerPctAtLevel,
   isBossUnlocked,
   isHiveUnlocked,
 } from '../engine/simulation';
@@ -22,7 +24,7 @@ import { getPopSeq, type Popped } from './hooks/usePopped';
 import { PlaceScene } from './shared/PlaceScene';
 import { RunStatusLabel, RunToggleButton } from './shared/RunControl';
 import { UpgradeRow } from './shared/UpgradeRow';
-import { ChevronsUp, Coins, Lock, Swords, Timer } from './shared/icons';
+import { ChevronsUp, Coins, Droplet, Lock, Swords, Timer } from './shared/icons';
 
 interface HiveScreenProps {
   state: GameState;
@@ -42,10 +44,25 @@ const HIVE_TABS = [
 type HiveTabId = (typeof HIVE_TABS)[number]['id'];
 
 function formatBeeStat(id: BeeUpgradeId, level: number): string {
-  return id === 'bee_damage'
-    ? `${getBeeDamagePctAtLevel(level)}%`
-    : `${formatDecimal(getBeeActionIntervalAtLevel(level))} s`;
+  switch (id) {
+    case 'bee_damage':
+      return `${getBeeDamagePctAtLevel(level)}%`;
+    case 'waterer_power':
+      return `${getWatererPowerPctAtLevel(level)}%`;
+    case 'bee_speed':
+    case 'waterer_speed':
+      return `${formatDecimal(getBeeActionIntervalAtLevel(level, BEE_UPGRADES[id].bee))} s`;
+  }
 }
+
+/** The two figures on each bee card. */
+const BEE_CARD_STATS: Record<
+  BeeId,
+  { power: BeeUpgradeId; speed: BeeUpgradeId; Icon: typeof Swords; label: string }
+> = {
+  reaper: { power: 'bee_damage', speed: 'bee_speed', Icon: Swords, label: 'Dégâts' },
+  waterer: { power: 'waterer_power', speed: 'waterer_speed', Icon: Droplet, label: 'Arrosage' },
+};
 
 function LockedPlaque({ label }: { label: string }) {
   return (
@@ -138,8 +155,14 @@ export function HiveScreen({
                       {cfg.name}
                     </span>
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[2px] bg-[#24160d] text-[9.5px] font-black text-[#f2e5cb] shrink-0">
-                      <Lock className="w-2.5 h-2.5" />
-                      <span>{cfg.unlockHint ?? 'À venir'}</span>
+                      <Lock className="w-2.5 h-2.5" aria-label="Verrouillée" />
+                      <img
+                        src={getBossIconUrl(cfg.boss)}
+                        alt=""
+                        aria-hidden="true"
+                        className="w-3.5 h-3.5 pixelated"
+                      />
+                      <span>{BOSSES[cfg.boss].shortName}</span>
                     </span>
                   </div>
                 </div>
@@ -147,6 +170,7 @@ export function HiveScreen({
             );
           }
 
+          const card = BEE_CARD_STATS[id];
           return (
             <div key={id} className={`ui-card p-2.5 space-y-2 ${bee.deployed ? 'is-afford' : ''}`}>
               <div className="flex items-center gap-2.5">
@@ -165,12 +189,12 @@ export function HiveScreen({
                   </div>
                   <div className="flex items-center gap-x-2.5 text-[10.5px] font-black tabular-nums whitespace-nowrap">
                     <span className="text-[#8a5209]">
-                      <Swords aria-label="Dégâts" className="inline w-2.5 h-2.5 mr-0.5" />
-                      {formatBeeStat('bee_damage', state.beeUpgrades.bee_damage)}
+                      <card.Icon aria-label={card.label} className="inline w-2.5 h-2.5 mr-0.5" />
+                      {formatBeeStat(card.power, state.beeUpgrades[card.power])}
                     </span>
                     <span className="text-[#0f6885]">
                       <Timer aria-label="Cadence" className="inline w-2.5 h-2.5 mr-0.5" />
-                      {formatBeeStat('bee_speed', state.beeUpgrades.bee_speed)}
+                      {formatBeeStat(card.speed, state.beeUpgrades[card.speed])}
                     </span>
                   </div>
                 </div>
@@ -195,7 +219,7 @@ export function HiveScreen({
         })}
       </div>
 
-      <div role="tablist" aria-label="Progression de l’Abeille" className="grid grid-cols-2 gap-1.5">
+      <div role="tablist" aria-label="Progression des Abeilles" className="grid grid-cols-2 gap-1.5">
         {HIVE_TABS.map(({ id, label, Icon }) => (
           <button
             key={id}
@@ -222,7 +246,7 @@ export function HiveScreen({
             <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
           </div>
           <div className="space-y-2">
-            {BEE_UPGRADE_ORDER.map((id) => {
+            {BEE_UPGRADE_ORDER.filter((id) => state.bees[BEE_UPGRADES[id].bee].unlocked).map((id) => {
               const cfg = BEE_UPGRADES[id];
               const level = state.beeUpgrades[id];
               const quote = getBeeBulkQuote(state, id, buyMode);

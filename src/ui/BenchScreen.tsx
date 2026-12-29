@@ -11,6 +11,7 @@ import {
   getBenchButterflyChanceAtLevel,
   getBladeTemperBonusPct,
   getComboWindowBonusPct,
+  getDampSoilBonusPct,
   getGiantChanceAtLevel,
   getOrchardHarvestBonusPct,
   getRelentlessMaxBonusAtLevel,
@@ -112,6 +113,8 @@ function getUpgradeTransition(
       return transition((level) => `${formatDecimal(getWideCutChanceAtLevel(level) * 100)}%`);
     case 'combo_window':
       return transition((level) => `+${getComboWindowBonusPct(level)}%`);
+    case 'damp_soil':
+      return transition((level) => `+${getDampSoilBonusPct(level)}%`);
   }
 }
 
