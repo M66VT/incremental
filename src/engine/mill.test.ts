@@ -11,6 +11,7 @@ import {
   getMillBulkQuote,
   getPendingAmber,
   getRevealedMillGoods,
+  getWheatPerFlourAtLevel,
   isMillUpgradeUnlocked,
   simulateOfflineProgress,
   stepMillCrafting,
@@ -91,9 +92,9 @@ describe('Mill: Apple recipes and mixed prices', () => {
 
     // 12 Wheat per Flour, two at a time when the roll is under 20%
     toggleMillRecipe(state, 'flour');
-    state.crops.wheat = 12;
+    state.crops.wheat = 20;
     expect(stepMillCrafting(state, 10, [], () => 0.1).flour).toBe(2);
-    state.crops.wheat = 12;
+    state.crops.wheat = 20;
     expect(stepMillCrafting(state, 10, [], () => 0.2).flour).toBe(1);
   });
 
@@ -127,5 +128,18 @@ describe('Mill: Apple recipes and mixed prices', () => {
     expect(loaded?.millGoods).toEqual({ flour: 7, bread: 2, compote: 0, tart: 0 });
     expect(loaded?.millActive.compote).toBe(false);
     expect(loaded?.millUpgrades).toMatchObject({ mill_crit: 3, mill_amber: 0 });
+  });
+
+  it('keeps Wheat worth coming back to: its upgrades get steep at the end', () => {
+    expect(getWheatPerFlourAtLevel(0)).toBe(36);
+    expect(getWheatPerFlourAtLevel(MILL_UPGRADES.mill_saving.maxLevel)).toBe(20);
+    for (const { costs, maxLevel } of Object.values(MILL_UPGRADES)) {
+      const goods = Object.keys(costs);
+      const prices = costs.flour ?? costs.bread;
+      if (goods.length !== 1 || !prices) continue;
+      const total = prices.reduce((sum, n) => sum + n, 0);
+      expect(prices).toHaveLength(maxLevel);
+      expect(prices[maxLevel - 1] / total).toBeGreaterThan(0.4);
+    }
   });
 });

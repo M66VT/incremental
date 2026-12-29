@@ -143,7 +143,7 @@ Les bonus de dégâts et d’arrosage de l’Établi, du Prestige et de la Bouti
 - **XP** : onglet verrouillé, sans effet pour l’instant (Q-20).
 
 ### Moulin
-- Quatre postes, tous à l’arrêt par défaut : Meule (20 Blé → 1 Farine, 6 s), Four (3 Farines → 1 Pain, 10 s), Chaudron (4 Pommes → 1 Compote, 8 s), Four à Tartes (3 Compotes → 1 Tarte, 12 s).
+- Quatre postes, tous à l’arrêt par défaut : Meule (36 Blé → 1 Farine, 6 s), Four (3 Farines → 1 Pain, 10 s), Chaudron (4 Pommes → 1 Compote, 8 s), Four à Tartes (3 Compotes → 1 Tarte, 12 s).
 - Compote, Tarte et leurs améliorations restent cachées jusqu’à la première Pomme récoltée.
 
 Améliorations permanentes :
@@ -153,7 +153,7 @@ Améliorations permanentes :
 | Coup Critique | Farine | 25 % de chance |
 | Puissance Critique | Pain | ×2 → ×3,5 |
 | Vitesse de Meule | Farine | ×2,6 sur tous les postes |
-| Meule économe | Farine | 20 → 12 Blé par Farine |
+| Meule économe | Farine | 36 → 20 Blé par Farine |
 | Abri à Papillons | Pain | 1 → 5 Papillons gardés |
 | Terreau riche | Compote | +50 % de vitesse de pousse, arrosage compris |
 | Long dard | Compote | 25 % de chance que l’Abeille touche aussi une culture mûre voisine |
@@ -225,7 +225,7 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-20 | Les **Pommes** servent aussi au Moulin : **Pomme → Compote → Tarte** | Même chaîne que Farine → Pain | Recettes à l’arrêt par défaut (D-01) |
 | D-31 | Des améliorations du Moulin **mélangent les produits** dans leur prix. Coûts **à éprouver** | Garder Farine et Pain utiles après l’arrivée des Pommes | Un futur produit peut entrer dans ces prix |
 | D-32 | Moulin : vitesse de pousse et récolte des Géantes | Usage direct de la Compote et de la Tarte. Les maximums (+50 %, ×7,5) sont un calibrage, **à éprouver** | S’ajoutent à l’Abri à Papillons (D-05) |
-| D-39 | Moulin : Meule économe, de 20 à 12 Blé par Farine | Compense la rareté du Blé en Zone 2 | |
+| D-39 | Moulin : Meule économe, de 36 à 20 Blé par Farine | Compense la rareté du Blé en Zone 2 | |
 | D-40 | Moulin : Conserves, objets jusqu’à 25 % plus longs | Premier pas, volontairement petit | Va vers D-24 |
 | D-41 | Moulin : Double fournée, jusqu’à 20 % | Vaut pour toutes les recettes | |
 | D-42 | Moulin : Provisions, hors ligne de 8 à 12 h | Récompenser les longues absences | Le plafond hors ligne est une stat, plus une constante |
@@ -251,6 +251,7 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-59 | Pas de pastille verte sur le **Marché** | Il y a presque toujours quelque chose à vendre : elle ne s’éteignait jamais | Une pastille signale une action rare, pas un état permanent |
 | D-60 | Améliorations d’Établi en Blé ramenées à **10 niveaux**, avec les mêmes maximums sauf la Faux (49 → 23). Premiers niveaux presque offerts, puis prix de plus en plus raides. Prix **à éprouver** | Sur 25 à 50 niveaux, un achat ne se sentait pas et rien n’atteignait son maximum. Obelisk Miner fait de même, sauf pour sa pioche | L’outil fabriqué prendra le relais du plafond de la Faux (D-63) |
 | D-61 | PV et régénération des **Boss 1 à 8 relevés**, surtout les 2 à 5 (×2,6 à ×3,5). **À éprouver** | Les systèmes s’ouvraient trop vite pour être découverts un par un | Le Boss 2 ouvre le Prestige : il doit tomber quand le premier cycle s’essouffle, pas après. Les Boss 1 à 5 restent des tutoriels (D-49) |
+| D-62 | Le **Moulin en Blé ne se finit pas en avançant** : 36 Blé par Farine au lieu de 20, et derniers niveaux très chers (Coup Critique, Puissance Critique, Vitesse, Meule économe, Abri à Papillons). Prix **à éprouver** | Sinon le Blé perd tout intérêt une fois aux Pommes. En simulation, un joueur qui avance reste vers 40 % ; finir demande de rester au Blé, sans Prestige, environ 2 h actives ou une nuit | Même principe pour chaque culture : ses améliorations permanentes ne doivent pas être finies quand la suivante arrive |
 
 ### À coder
 

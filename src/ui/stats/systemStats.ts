@@ -331,7 +331,7 @@ export function getMillStats(state: GameState): StatEntry[] {
       label: 'Blé par Farine',
       value: formatNumber(getMillRecipeInputAmount(state, 'flour')),
       help: 'Blé utilisé pour chaque Farine.',
-      sources: [{ label: MILL_UPGRADES.mill_saving.name, value: `−${state.millUpgrades.mill_saving}` }],
+      sources: [{ label: MILL_UPGRADES.mill_saving.name, value: `−${getWheatPerFlourAtLevel(0) - getMillRecipeInputAmount(state, 'flour')}` }],
       max: formatNumber(getWheatPerFlourAtLevel(MILL_UPGRADES.mill_saving.maxLevel)),
     },
     ...(isMillUpgradeUnlocked(state, 'mill_double')

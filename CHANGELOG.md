@@ -11,6 +11,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 ### Ajouté
 - **Établi en 10 niveaux** : les six améliorations en Blé passent de 25 à 50 niveaux à 10, chacun nettement plus fort. Le premier achat de Faux double les dégâts.
 - **Boss 1 à 8 plus résistants** : chaque système a le temps d’être découvert avant le suivant.
+- **Moulin plus long à finir** : 36 Blé par Farine, et derniers niveaux payés en Farine ou en Pain bien plus chers. Le Blé garde son intérêt après l’arrivée des Pommes.
 - **Barre du bas repensée** : Établi et Menu deviennent de petits boutons fixes, les objets prennent place au centre et ne couvrent plus le champ. Dans un menu ou face à un Boss, un bouton **Champ** ramène à la récolte.
 - La pastille verte du **Marché** disparaît : elle restait allumée en permanence.
 - **Menu** : les améliorations du cycle (Établi) et les lieux permanents (Prestige, Boutique, Ruche, Moulin, Marché) sont séparés.
@@ -25,7 +26,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
   - **XP** : verrouillé pour l’instant. L’Abeille ne gagne plus d’XP et garde sa force de départ.
 - **Compote et Tarte au Moulin** : deux nouveaux postes, le Chaudron (4 Pommes → 1 Compote) et le Four à Tartes (3 Compotes → 1 Tarte), visibles dès la première Pomme récoltée.
 - **Huit améliorations permanentes du Moulin**, dont quatre au prix mélangeant plusieurs produits :
-  - **Meule économe** (20 → 12 Blé par Farine), **Terreau riche** (pousse jusqu’à +50 %), **Long dard** (jusqu’à 25 % de chance que l’Abeille touche aussi une voisine), **Géantes généreuses** (récolte ×5 → ×7,5).
+  - **Meule économe** (36 → 20 Blé par Farine), **Terreau riche** (pousse jusqu’à +50 %), **Long dard** (jusqu’à 25 % de chance que l’Abeille touche aussi une voisine), **Géantes généreuses** (récolte ×5 → ×7,5).
   - **Provisions** (hors ligne 8 → 12 h), **Conserves** (objets jusqu’à +25 % plus longs), **Double fournée** (jusqu’à 20 % de chance de produire en double), **Banquet** (jusqu’à +20 % d’Ambre au Prestige).
 - **Améliorations d’Établi en Pommes** : six nouvelles, tous les 5 niveaux de 20 à 45, visibles dès la première Pomme récoltée et remises à zéro au Prestige.
   - **Gain d’XP** (Niv. 20, jusqu’à +100 %) et **Verger aux Papillons** (Niv. 25, jusqu’à +2 % de chance de Papillon).

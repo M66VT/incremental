@@ -44,6 +44,7 @@ export const PEARL_AMOUNT_PER_CHARGE = 1;
 export const OFFLINE_REPORT_MIN_SECONDS = 60; // Shorter absences count too, but without the recap
 export const OFFLINE_MAX_SECONDS = 8 * 3600; // Per absence, before the Mill extends it
 export const MILL_OFFLINE_STEP_SECONDS = 1800;
+export const MILL_SAVING_STEP = 2; // Less Wheat per Flour, per level
 export const MILL_GROWTH_STEP_PCT = 5;
 export const MILL_GIANT_YIELD_STEP = 0.25;
 export const MILL_ITEM_DURATION_STEP_PCT = 2.5;

@@ -4,6 +4,7 @@ import {
   MILL_DOUBLE_STEP,
   MILL_GOOD_ORDER,
   MILL_GOODS,
+  MILL_SAVING_STEP,
   MILL_UPGRADE_ORDER,
   MILL_UPGRADES,
 } from '../config';
@@ -34,7 +35,7 @@ export function getMillRecipeDurationSeconds(state: GameState, id: MillGoodId): 
 
 /** Wheat needed for one Flour. */
 export function getWheatPerFlourAtLevel(level: number): number {
-  return MILL_GOODS.flour.inputAmount - Math.max(0, Math.floor(level));
+  return MILL_GOODS.flour.inputAmount - Math.max(0, Math.floor(level)) * MILL_SAVING_STEP;
 }
 
 export function getMillRecipeInputAmount(state: GameState, id: MillGoodId): number {

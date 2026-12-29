@@ -20,7 +20,7 @@ export const MILL_GOODS: Record<MillGoodId, MillGoodConfig> = {
     stationName: 'Meule à Grain',
     inputKind: 'crop',
     inputId: 'wheat',
-    inputAmount: 20,
+    inputAmount: 36,
     craftSeconds: 6,
   },
   bread: {
@@ -66,38 +66,42 @@ export interface MillUpgradeConfig {
   requiresCrit?: boolean;
 }
 
-/** Permanent Mill upgrades (preserved across Prestige, while crafted goods are lost). */
+/**
+ * Permanent Mill upgrades (preserved across Prestige, while crafted goods are lost).
+ * The ones paid in Wheat goods only get steep at the end on purpose: a player who moves on to
+ * Apples leaves them unfinished, so Wheat stays worth coming back to.
+ */
 export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_crit: {
     id: 'mill_crit',
     name: 'Coup Critique',
     maxLevel: 10, // 0% -> 25% (+2.5% / lvl)
-    costs: { flour: [2, 4, 7, 11, 16, 23, 32, 44, 60, 80] },
+    costs: { flour: [2, 4, 6, 11, 19, 33, 60, 100, 175, 310] },
   },
   mill_crit_dmg: {
     id: 'mill_crit_dmg',
     name: 'Puissance Critique',
     maxLevel: 10, // x2.0 -> x3.5 (+15% / lvl)
-    costs: { bread: [1, 2, 4, 6, 9, 13, 18, 25, 34, 46] },
+    costs: { bread: [1, 2, 3, 6, 12, 22, 40, 75, 135, 255] },
     requiresCrit: true,
   },
   mill_speed: {
     id: 'mill_speed',
     name: 'Vitesse de Meule',
     maxLevel: 8, // x1.0 -> x2.6 (+20% / lvl)
-    costs: { flour: [3, 6, 11, 18, 28, 42, 62, 90] },
+    costs: { flour: [3, 6, 12, 24, 48, 95, 190, 385] },
   },
   mill_butterfly: {
     id: 'mill_butterfly',
     name: 'Abri à Papillons',
     maxLevel: 4, // 1 -> 5 kept (+1 / lvl)
-    costs: { bread: [10, 20, 40, 75] },
+    costs: { bread: [10, 35, 110, 320] },
   },
   mill_saving: {
     id: 'mill_saving',
     name: 'Meule économe',
-    maxLevel: 8, // 20 -> 12 Wheat per Flour (-1 / lvl)
-    costs: { flour: [5, 10, 18, 30, 46, 68, 98, 140] },
+    maxLevel: 8, // 36 -> 20 Wheat per Flour (-2 / lvl)
+    costs: { flour: [5, 10, 20, 40, 80, 160, 320, 640] },
   },
   mill_growth: {
     id: 'mill_growth',
