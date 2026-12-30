@@ -64,6 +64,7 @@ export function simulateOfflineProgress(
   const wasCapped = rawElapsed > maxSeconds;
 
   state.lifetime.offlineSeconds += simulatedSeconds;
+  state.ripenSeconds += rawElapsed; // Amber ripens through the whole absence
 
   const startCrops = { ...state.crops };
   const startHarvested = { ...state.totalCrops };

@@ -20,6 +20,7 @@ import {
 } from './config';
 import {
   createInitialState,
+  getWaveQuota,
   getActiveBossId,
   getBossOutlook,
   getBossRequiredDps,
@@ -71,6 +72,20 @@ describe('Boss order', () => {
     expect(events.filter((e) => e.kind === 'boss_defeat')).toHaveLength(1);
     expect(getActiveBossId(state)).toBe('orchard_boar');
     expect(isBossUnlocked(state, 'orchard_boar')).toBe(true);
+  });
+
+  it('opens the next wave at once when the Boss falls with the quota met', () => {
+    const met = createInitialState();
+    met.currentWave = met.maxWaveUnlocked = met.bestWave = BOSSES.amber_marmot.wave;
+    met.waveProgress = getWaveQuota(met, met.maxWaveUnlocked);
+    recordBossVictory(met, 'amber_marmot', [], () => 0.5);
+    expect(met).toMatchObject({ maxWaveUnlocked: 4, currentWave: 4, waveProgress: 0 });
+
+    const early = createInitialState();
+    early.currentWave = early.maxWaveUnlocked = early.bestWave = BOSSES.amber_marmot.wave;
+    early.waveProgress = 1;
+    recordBossVictory(early, 'amber_marmot', [], () => 0.5);
+    expect(early).toMatchObject({ maxWaveUnlocked: 3, waveProgress: 1 });
   });
 
   it('keeps a Boss open after a Prestige, thanks to the record', () => {

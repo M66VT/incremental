@@ -9,7 +9,7 @@ import {
   UPGRADES,
 } from '../../engine/config';
 import type { BossId } from '../../engine/types';
-import type { ProgressionStep, StepKind } from './types';
+import type { ProgressionStep } from './types';
 
 type StepBody = Omit<ProgressionStep, 't'>;
 
@@ -19,13 +19,6 @@ const PURCHASES: Record<string, { place: string; upgrades: Record<string, { name
   prestige_upgrade: { place: 'Prestige', upgrades: PRESTIGE_UPGRADES },
   mill_upgrade: { place: 'Moulin', upgrades: MILL_UPGRADES },
   bee_upgrade: { place: 'Ruche', upgrades: BEE_UPGRADES },
-};
-
-export const STEP_LABELS: Record<StepKind, string> = {
-  purchase: 'Achats',
-  wave: 'Vagues',
-  boss: 'Boss',
-  prestige: 'Prestiges',
 };
 
 export const getBossMilestone = (id: BossId): string => `Boss ${BOSSES[id].order}`;

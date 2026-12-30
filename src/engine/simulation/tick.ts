@@ -200,9 +200,10 @@ export function stepSimulation(
 ): FieldEvent[] {
   if (dt <= 0) return events;
   state.lifetime.activeSeconds += dt;
+  state.ripenSeconds += dt;
 
   advancePearlTimer(state, dt, events);
-  advanceActiveItems(state, dt, events, true);
+  advanceActiveItems(state, dt);
 
   stepComboTimers(state, dt);
   stepPlotsAndBee(state, dt, events, rng);

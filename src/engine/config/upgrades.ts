@@ -9,22 +9,24 @@ export interface UpgradeConfig {
   requiresSatchel?: boolean; // Hidden until Butterflies exist (Copper Fox)
   requiresApples?: boolean; // Hidden until the first Apple is harvested
   requiresCrit?: boolean; // Hidden until the Mill unlocks Critical Hits
-  requiresCombo?: boolean; // Hidden until Prestige unlocks the harvest Combo
+  requiresCombo?: boolean; // Hidden until the Boar opens the harvest Combo
   requiresWaterer?: boolean; // Hidden until the Waterer Bee joins the Hive (Dew Toad)
   requiresMarket?: boolean; // Hidden until the Market opens (Merchant Badger)
   maxLevel: number;
   costs: UpgradeCost[];
 }
 
-/** Price level of each crop: the lever that sets how long the Bench of a crop lasts. */
-export const CROP_PRICE_SCALE: Record<CropId, number> = {
-  wheat: 1,
-  apple: 1,
-  berry: 3,
-  pumpkin: 10,
-  grape: 40,
-  mushroom: 200,
-  lotus: 1200,
+/**
+ * Price of the first and last Scythe level of each crop; every core upgrade follows it. The first
+ * is within reach when the crop arrives, the last sets how long the Bench of that crop lasts.
+ */
+export const CROP_PRICES: Record<Exclude<CropId, 'wheat'>, { first: number; last: number }> = {
+  apple: { first: 12, last: 900 },
+  berry: { first: 2000, last: 5e9 },
+  pumpkin: { first: 2e7, last: 2.5e11 },
+  grape: { first: 1e10, last: 6e14 },
+  mushroom: { first: 1e13, last: 1.3e17 },
+  lotus: { first: 5e15, last: 3e19 },
 };
 
 /** Prices rising by `ratio`, always by at least 1. */
@@ -37,7 +39,7 @@ function rising(count: number, base: number, ratio: number): number[] {
 }
 
 function cropCosts(crop: CropId, count: number, base: number, ratio: number): UpgradeCost[] {
-  return rising(count, base * CROP_PRICE_SCALE[crop], ratio).map((amount) => ({ crop, amount }));
+  return rising(count, base, ratio).map((amount) => ({ crop, amount }));
 }
 
 function dualCosts(
@@ -53,8 +55,12 @@ function dualCosts(
 }
 
 /** The core upgrades go on for the whole game: `perCrop` more levels with each crop after Wheat. */
-function laterCrops(perCrop: number, base: number, ratio: number): UpgradeCost[] {
-  return CROP_ORDER.slice(1).flatMap((crop) => cropCosts(crop, perCrop, base, ratio));
+function laterCrops(perCrop: number, share: number): UpgradeCost[] {
+  return CROP_ORDER.flatMap((crop) => {
+    if (crop === 'wheat') return [];
+    const { first, last } = CROP_PRICES[crop];
+    return cropCosts(crop, perCrop, first * share, Math.pow(last / first, 1 / (perCrop - 1)));
+  });
 }
 
 /** Eight cheap levels keep the start lively, then the price climbs fast. */
@@ -77,21 +83,21 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     name: 'Dégâts de Faux',
     minRunLevel: 1,
     maxLevel: 105, // 1 -> 23 damage with Wheat, then +25% per level; the thumb reaches further at 8 and 15
-    costs: [...SCYTHE_COSTS, ...laterCrops(15, 12, 1.34)],
+    costs: [...SCYTHE_COSTS, ...laterCrops(15, 1)],
   },
   water_power: {
     id: 'water_power',
     name: 'Puissance d’arrosage',
     minRunLevel: 1,
     maxLevel: 45, // +14% / lvl
-    costs: [...cropCosts('wheat', 15, 9, 1.27), ...laterCrops(5, 20, 1.8)],
+    costs: [...cropCosts('wheat', 15, 9, 1.27), ...laterCrops(5, 1.6)],
   },
   harvest_yield: {
     id: 'harvest_yield',
     name: 'Quantité récoltée',
     minRunLevel: 5,
     maxLevel: 75, // +11% / lvl with Wheat, then +8% multiplied
-    costs: [...cropCosts('wheat', 15, 18, 1.33), ...laterCrops(10, 16, 1.5)],
+    costs: [...cropCosts('wheat', 15, 18, 1.33), ...laterCrops(10, 1.3)],
   },
   giant_chance: {
     id: 'giant_chance',
@@ -121,7 +127,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 30,
     requiresMarket: true,
     maxLevel: 60, // +8% / lvl -> +480%
-    costs: dualCosts('berry', 60, 6, 1.4, 600, 2.4),
+    costs: dualCosts('berry', 60, 20_000, 1.58, 600, 2.4),
   },
   orchard_harvest: {
     id: 'orchard_harvest',
@@ -129,7 +135,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 35,
     requiresMarket: true,
     maxLevel: 60, // +6% / lvl -> +360%
-    costs: dualCosts('berry', 60, 8, 1.4, 1000, 2.4),
+    costs: dualCosts('berry', 60, 30_000, 1.58, 1000, 2.4),
   },
   apple_xp: {
     id: 'apple_xp',

@@ -104,6 +104,8 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     currentWave: 1,
     maxWaveUnlocked: 1,
     bestWave: 1,
+    harvestedDepth: 0,
+    ripenSeconds: 0,
     waveProgress: 0,
     autoAdvanceWave: true,
     crops: emptyCounts(CROP_ORDER),

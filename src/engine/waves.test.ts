@@ -145,7 +145,6 @@ describe('Wave progress', () => {
 
     expect(recordBossVictory(state, boss)).toBe(true);
     expect(getBlockingBoss(state)).toBeNull();
-    reapOne(state);
     expect(state).toMatchObject({ maxWaveUnlocked: wave + 1, currentWave: wave + 1, waveProgress: 0 });
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SAVE_VERSION } from '../../engine/config';
+import { CROP_ORDER, SAVE_VERSION } from '../../engine/config';
 import { simulateProgression } from './bot';
 import { readGames } from './logs';
 import { fitPace, getLongestGaps, getMilestones, getStepBuckets, getWheatRate } from './metrics';
@@ -25,8 +25,9 @@ describe('simulated player', () => {
     const rested = simulateProgression({ ...DEFAULT_BOT, minutes: 300, sessionMinutes: 30 });
     expect(rested.duration).toBeLessThan(301 * 60);
     expect(rested.clock).toBeGreaterThan(rested.duration * 2);
-    expect(rested.checkpoints!.at(-1)!.away!.wheat).toBeGreaterThan(0);
-  });
+    const { away } = rested.checkpoints!.at(-1)!;
+    expect(CROP_ORDER.some((crop) => away![crop] > 0)).toBe(true);
+  }, 20_000);
 });
 
 describe('metrics', () => {

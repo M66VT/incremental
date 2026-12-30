@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AMBER_RIPEN_SECONDS,
   AMBER_BASE,
   AMBER_BASE_WAVE,
   AMBER_WAVE_GROWTH,
@@ -39,11 +40,14 @@ import {
   getWaveQuota,
   getXpMultiplier,
   hasAnyPrestigeAction,
+  isPrestigeWorthwhile,
   isPrestigeTierUnlocked,
   isPrestigeUpgradeUnlocked,
   isRushWave,
   performPrestige,
   recordBossVictory,
+  getAmberRipeness,
+  simulateOfflineProgress,
 } from './simulation';
 import { cropCounts, openPlots, stateAfter } from './testStates';
 import type { FieldEvent } from './types';
@@ -77,6 +81,46 @@ describe('Amber', () => {
     }
     state.waveProgress = quota * 10; // Never worth more than the next wave
     expect(getPendingAmber(state)).toBe(previous);
+  });
+
+  it('ripens: waves already paid give their Amber back over a day, new ones pay at once', () => {
+    const state = stateAfter('pond_toad');
+    state.maxWaveUnlocked = state.bestWave = 22;
+    const full = getPendingAmber(state);
+    expect(performPrestige(state)).toBe(full);
+
+    state.maxWaveUnlocked = 22;
+    expect(getPendingAmber(state)).toBe(0);
+    simulateOfflineProgress(state, AMBER_RIPEN_SECONDS / 2, () => 0.99); // The whole absence counts
+    state.maxWaveUnlocked = 22;
+    state.waveProgress = 0;
+    expect(getAmberRipeness(state)).toBeCloseTo(0.5, 3);
+    expect(getPendingAmber(state) / full).toBeCloseTo(0.5, 1);
+    state.ripenSeconds = AMBER_RIPEN_SECONDS * 3;
+    expect(getPendingAmber(state)).toBe(full);
+
+    state.ripenSeconds = 0;
+    state.maxWaveUnlocked = 24;
+    const { total, newPart, knownPart } = getPendingAmberBreakdown(state);
+    expect(knownPart).toBe(0);
+    expect(total).toBe(newPart);
+    expect(total).toBeGreaterThan(full);
+  });
+
+  it('never pays less in all for coming back more often', () => {
+    const earn = (visits: number) => {
+      const state = stateAfter('pond_toad');
+      state.maxWaveUnlocked = state.bestWave = 22;
+      performPrestige(state);
+      const before = state.totalAmber;
+      for (let i = 0; i < visits; i++) {
+        state.maxWaveUnlocked = 22;
+        state.ripenSeconds = AMBER_RIPEN_SECONDS / visits;
+        performPrestige(state);
+      }
+      return state.totalAmber - before;
+    };
+    expect(earn(4) / earn(1)).toBeCloseTo(1, 1);
   });
 
   it('gains from the Prestige and Mill bonuses', () => {
@@ -263,6 +307,18 @@ describe('Prestige tiers', () => {
     const full = getScytheSweepRadiusPx(state, 50);
     state.prestigeUpgrades.prestige_sweep = 0;
     expect(full / getScytheSweepRadiusPx(state, 50)).toBeCloseTo(1 + (maxLevel * PRESTIGE_SWEEP_STEP_PCT) / 100, 6);
+  });
+
+  it('calls the player only for Amber to spend or for a glow worth it', () => {
+    const state = stateAfter('bramble_hedgehog');
+    state.maxWaveUnlocked = state.bestWave;
+    state.totalAmber = 1e12;
+    expect(canPrestige(state)).toBe(true);
+    expect(isPrestigeWorthwhile(state)).toBe(false);
+    expect(hasAnyPrestigeAction(state)).toBe(false);
+    state.totalAmber = 0;
+    expect(isPrestigeWorthwhile(state)).toBe(true);
+    expect(hasAnyPrestigeAction(state)).toBe(true);
   });
 
   it('sells one level, five, or as many as possible', () => {

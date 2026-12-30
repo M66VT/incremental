@@ -50,7 +50,7 @@ export function ripen(state: GameState, index: number): void {
 /** Paths of the numbers of a state that are not finite, or negative where that makes no sense. */
 export function brokenNumbers(value: unknown, path = 'state'): string[] {
   if (typeof value === 'number') {
-    const signed = /\.v[xy]$/.test(path);
+    const signed = /\.(v?[xy])$/.test(path); // A Butterfly flies in and out of the frame
     return Number.isFinite(value) && (signed || value >= 0) ? [] : [`${path}=${value}`];
   }
   if (!value || typeof value !== 'object') return [];

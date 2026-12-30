@@ -17,7 +17,6 @@ import {
   getScytheDamage,
   getScytheSweepRadiusPx,
   getWaterSurge,
-  hasAnySatchelAction,
   isItemActive,
   isSatchelUnlocked,
   stepSimulation,
@@ -32,7 +31,6 @@ describe('Satchel', () => {
     expect(canActivateItem(closed, 'wide_scythe')).toBe(false);
     const state = stateAfter('copper_fox');
     expect(isSatchelUnlocked(state)).toBe(true);
-    expect(hasAnySatchelAction(state)).toBe(true);
     for (const id of ACTIVE_ITEM_ORDER) expect(getItemStock(state, id)).toBe(SATCHEL_STARTER_PACK[id] ?? 0);
   });
 

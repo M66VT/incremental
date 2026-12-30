@@ -1,11 +1,15 @@
 /** Player and bee actions on plots: watering, blooming, striking and reaping. */
 import {
+  FRENZY_COMBO_CHARGE,
   BLOOM_COMBO_WINDOW_SECONDS,
   GIANT_HP_MULTIPLIER,
   GRID_SIZE,
   STUBBLE_DURATION_SECONDS,
+  UPGRADE_ORDER,
+  UPGRADES,
 } from '../config';
 import type { ActionSource, FieldEvent, GameState, PlotState } from '../types';
+import { isBenchUpgradeRevealed } from './bench';
 import { maybeSpawnButterfly } from './items';
 import { populateWavePlots } from './state';
 import {
@@ -152,15 +156,21 @@ function grantRunXp(state: GameState, amount: number, events: FieldEvent[]): voi
   while (state.runXp >= need) {
     state.runXp -= need;
     state.runLevel += 1;
-    events.push({ kind: 'level_up', level: state.runLevel });
+    const opensUpgrade = UPGRADE_ORDER.some(
+      (id) => UPGRADES[id].minRunLevel === state.runLevel && isBenchUpgradeRevealed(state, id),
+    );
+    events.push({ kind: 'level_up', level: state.runLevel, opensUpgrade });
     need = getXpForNextLevel(state.runLevel);
   }
 }
 
-/** Every reap on another plot brings the Harvest Frenzy closer. It does not charge while it lasts. */
+/**
+ * Every reap by hand brings the Harvest Frenzy closer, twice as fast while a combo runs. It does not
+ * charge while it lasts.
+ */
 function chargeFrenzy(state: GameState, events: FieldEvent[]): void {
-  if (state.harvestCombo < 2 || isFrenzyActive(state)) return;
-  state.frenzyCharge += 1;
+  if (isFrenzyActive(state)) return;
+  state.frenzyCharge += state.harvestCombo >= 2 ? FRENZY_COMBO_CHARGE : 1;
   if (state.frenzyCharge < getFrenzyTarget(state)) return;
   state.frenzyCharge = 0;
   state.frenzyTimer = getFrenzySeconds(state);
@@ -173,7 +183,13 @@ function advanceWave(state: GameState, events: FieldEvent[], rng: () => number):
   const quota = getWaveQuota(state, state.maxWaveUnlocked);
   if (quota <= 0) return;
   state.waveProgress = Math.min(quota, state.waveProgress + 1);
-  if (state.waveProgress < quota || getBlockingBoss(state)) return;
+  openWaveIfReady(state, events, rng);
+}
+
+/** Opens the next wave once the quota is met and no Boss holds the way: after a harvest or a Boss victory. */
+export function openWaveIfReady(state: GameState, events: FieldEvent[], rng: () => number): void {
+  const quota = getWaveQuota(state, state.maxWaveUnlocked);
+  if (quota <= 0 || state.waveProgress < quota || getBlockingBoss(state)) return;
 
   state.waveProgress = 0;
   state.maxWaveUnlocked += 1;

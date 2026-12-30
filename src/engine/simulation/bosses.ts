@@ -12,6 +12,7 @@ import {
   getBossRegenPerSecond,
 } from '../config';
 import type { BossId, BossOutlook, FieldEvent, GameState } from '../types';
+import { openWaveIfReady } from './field';
 import { addWaitingButterfly, getItemStock } from './items';
 import { openNewPlots } from './state';
 import { getEstimatedBossDps } from './stats';
@@ -21,6 +22,7 @@ export function recordBossVictory(
   state: GameState,
   bossId: BossId,
   events: FieldEvent[] = [],
+  rng: () => number = Math.random,
 ): boolean {
   if (!isBossUnlocked(state, bossId)) return false;
   if (state.defeatedBosses.includes(bossId)) return false;
@@ -45,6 +47,7 @@ export function recordBossVictory(
     if (BEES[id].boss === bossId) state.bees[id] = { unlocked: true, deployed: true };
   }
   events.push({ kind: 'boss_defeat', bossId });
+  openWaveIfReady(state, events, rng);
   return true;
 }
 

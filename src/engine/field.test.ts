@@ -6,6 +6,7 @@ import {
   PRESTIGE_UPGRADES,
   STUBBLE_DURATION_SECONDS,
   UPGRADES,
+  UPGRADE_ORDER,
   getWaveConfig,
 } from './config';
 import {
@@ -23,6 +24,7 @@ import {
   getWaterSurge,
   getXpForNextLevel,
   interactPlot,
+  isBenchUpgradeRevealed,
   isMarketUnlocked,
   isPrestigeUnlocked,
   isShopUnlocked,
@@ -64,6 +66,9 @@ describe('First minutes', () => {
     expect(state.runLevel).toBeGreaterThan(1);
     const levels = events.flatMap((e) => (e.kind === 'level_up' ? [e.level] : []));
     expect(levels).toEqual(Array.from({ length: state.runLevel - 1 }, (_, i) => i + 2));
+    // Only the levels that open something at the Bench are announced as such
+    const minLevels = UPGRADE_ORDER.filter((id) => isBenchUpgradeRevealed(state, id)).map((id) => UPGRADES[id].minRunLevel);
+    for (const e of events) if (e.kind === 'level_up') expect(e.opensUpgrade).toBe(minLevels.includes(e.level));
     let spent = state.runXp;
     for (let level = 1; level < state.runLevel; level++) spent += getXpForNextLevel(level);
     expect(spent).toBe(earned);

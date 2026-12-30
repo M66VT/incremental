@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  FRENZY_COMBO_CHARGE,
   COMBO_WINDOW_STEP_PCT,
   FRENZY_DAMAGE_MULTIPLIER,
   FRENZY_GROWTH_MULTIPLIER,
@@ -102,7 +103,7 @@ describe('Harvest Frenzy', () => {
     const { state, a, b } = comboState();
     const events: FieldEvent[] = [];
     const target = getFrenzyTarget(state);
-    expect(chargeUp(state, a, b, events)).toBe(target + 1); // The first reap starts the chain
+    expect(chargeUp(state, a, b, events)).toBe(1 + Math.ceil((target - 1) / FRENZY_COMBO_CHARGE)); // The first reap starts the chain
     const seconds = getFrenzySeconds(state);
     expect(events).toContainEqual({ kind: 'frenzy_start', seconds });
     expect(state).toMatchObject({ frenzyCharge: 0, frenzyTimer: seconds });
@@ -120,13 +121,13 @@ describe('Harvest Frenzy', () => {
     expect(state.frenzyCharge).toBeGreaterThan(0);
   });
 
-  it('is never charged by the bees nor by a single plot', () => {
+  it('charges more slowly without a combo, and never with the bees', () => {
     const { state, a, b } = comboState();
-    for (let i = 0; i < getFrenzyTarget(state) * 2; i++) {
-      reap(state, i % 2 ? a : b, [], 'bee');
-      reap(state, a);
-    }
+    reap(state, a, [], 'bee');
+    reap(state, b, [], 'bee');
     expect(state.frenzyCharge).toBe(0);
+    for (let i = 0; i < 5; i++) reap(state, a);
+    expect(state.frenzyCharge).toBe(5);
   });
 
   it('boosts field damage, growth and harvest, but not Boss fights', () => {

@@ -1,208 +1,514 @@
 {
- "days": 14,
+ "days": 30,
  "seeds": 3,
  "profiles": {
   "casual": {
+   "Boss 1": {
+    "median": 0.0015509259259259259,
+    "low": 0.0015509259259259259,
+    "high": 0.0015509259259259259,
+    "missed": 0
+   },
+   "Boss 2": {
+    "median": 0.006782407407407407,
+    "low": 0.006782407407407407,
+    "high": 0.006840277777777778,
+    "missed": 0
+   },
+   "Boss 3": {
+    "median": 0.6604513888888889,
+    "low": 0.6602662037037037,
+    "high": 0.6606944444444445,
+    "missed": 0
+   },
+   "Boss 4": {
+    "median": 0.6657407407407407,
+    "low": 0.6653703703703704,
+    "high": 0.6657986111111112,
+    "missed": 0
+   },
    "Boss 5": {
-    "median": 1.0003587962962963,
-    "low": 1.0003587962962963,
-    "high": 1.4378587962962963,
+    "median": 1.000949074074074,
+    "low": 1.0004050925925927,
+    "high": 1.0014351851851853,
     "missed": 0
    },
    "Boss 6": {
-    "median": 4.010277777777778,
-    "low": 4.010092592592593,
-    "high": 4.443877314814815,
+    "median": 3.227523148148148,
+    "low": 3.227523148148148,
+    "high": 3.227523148148148,
     "missed": 0
    },
    "Boss 7": {
-    "median": 6.000358796296296,
-    "low": 5.228831018518519,
-    "high": 6.225092592592593,
+    "median": 7.447893518518518,
+    "low": 7.437905092592593,
+    "high": 8.00070601851852,
     "missed": 0
    },
    "Boss 8": {
-    "median": 7.441666666666666,
-    "low": 7.226064814814815,
-    "high": 9.000555555555556,
+    "median": 24.008171296296297,
+    "low": 23.656712962962963,
+    "high": 28.437905092592594,
     "missed": 0
    },
-   "Vague 12": {
-    "median": 11.21875,
-    "low": 10.4375,
-    "high": 11.65625,
-    "missed": 0
-   },
-   "Vague 15": {
+   "Boss 9": {
     "median": null,
     "low": null,
     "high": null,
     "missed": 3
    },
-   "Vague 18": {
+   "Boss 10": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 11": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 12": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 13": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 14": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 15": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 16": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 17": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 18": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 19": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 20": {
     "median": null,
     "low": null,
     "high": null,
     "missed": 3
    },
    "Vague 20": {
+    "median": 3.65625,
+    "low": 3.447372685185185,
+    "high": 3.663449074074074,
+    "missed": 0
+   },
+   "Vague 40": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Vague 60": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Vague 80": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Vague 100": {
     "median": null,
     "low": null,
     "high": null,
     "missed": 3
    },
    "Plus long vide": {
-    "median": 0.5555902777777778,
-    "low": 0.5529976851851852,
-    "high": 0.5604513888888889,
+    "median": 1.214236111111111,
+    "low": 1.2084606481481481,
+    "high": 1.2165277777777779,
     "missed": 0
    },
    "Nouveautés": {
-    "median": 453,
-    "low": 447,
-    "high": 468,
+    "median": 622,
+    "low": 574,
+    "high": 624,
     "missed": 0
    },
    "Nouveautés, 2e moitié": {
-    "median": 272,
-    "low": 262,
-    "high": 282,
+    "median": 160,
+    "low": 123,
+    "high": 163,
     "missed": 0
    }
   },
   "average": {
+   "Boss 1": {
+    "median": 0.0012962962962962963,
+    "low": 0.0012962962962962963,
+    "high": 0.0012962962962962963,
+    "missed": 0
+   },
+   "Boss 2": {
+    "median": 0.003553240740740741,
+    "low": 0.003553240740740741,
+    "high": 0.003553240740740741,
+    "missed": 0
+   },
+   "Boss 3": {
+    "median": 0.011643518518518518,
+    "low": 0.011643518518518518,
+    "high": 0.011643518518518518,
+    "missed": 0
+   },
+   "Boss 4": {
+    "median": 0.16864583333333333,
+    "low": 0.16835648148148147,
+    "high": 0.1688310185185185,
+    "missed": 0
+   },
    "Boss 5": {
-    "median": 0.4958564814814815,
-    "low": 0.3352777777777778,
-    "high": 0.4991550925925926,
+    "median": 0.32332175925925927,
+    "low": 0.1795949074074074,
+    "high": 0.32332175925925927,
     "missed": 0
    },
    "Boss 6": {
-    "median": 1.3321180555555556,
-    "low": 1.178460648148148,
-    "high": 1.4955555555555555,
+    "median": 0.3386111111111111,
+    "low": 0.33671296296296294,
+    "high": 0.4847800925925926,
     "missed": 0
    },
    "Boss 7": {
-    "median": 2.0117592592592595,
-    "low": 2.0030555555555556,
-    "high": 2.0119328703703703,
+    "median": 2.3233217592592594,
+    "low": 2.1815625,
+    "high": 2.3265972222222224,
     "missed": 0
    },
    "Boss 8": {
-    "median": 2.655590277777778,
-    "low": 2.497685185185185,
-    "high": 3.0003587962962963,
+    "median": 10.018796296296296,
+    "low": 9.490729166666666,
+    "high": 11.501030092592593,
     "missed": 0
    },
-   "Vague 12": {
-    "median": 4.161458333333333,
-    "low": 3.6458333333333335,
-    "high": 4.484375,
+   "Boss 9": {
+    "median": 14.171921296296297,
+    "low": 13.330405092592592,
+    "high": 15.652847222222222,
     "missed": 0
    },
-   "Vague 15": {
-    "median": 9.34255787037037,
-    "low": 9.322916666666666,
-    "high": 9.484375,
+   "Boss 10": {
+    "median": 23.323321759259258,
+    "low": 23.323321759259258,
+    "high": 24.323321759259258,
     "missed": 0
    },
-   "Vague 18": {
+   "Boss 11": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 12": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 13": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 14": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 15": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 16": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 17": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 18": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 19": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 20": {
     "median": null,
     "low": null,
     "high": null,
     "missed": 3
    },
    "Vague 20": {
+    "median": 0.6590625,
+    "low": 0.6589467592592593,
+    "high": 1,
+    "missed": 0
+   },
+   "Vague 40": {
+    "median": 27.002777777777776,
+    "low": 27,
+    "high": 28.65452546296296,
+    "missed": 0
+   },
+   "Vague 60": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Vague 80": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Vague 100": {
     "median": null,
     "low": null,
     "high": null,
     "missed": 3
    },
    "Plus long vide": {
-    "median": 1.5172222222222222,
-    "low": 0.8257638888888889,
-    "high": 1.8454861111111112,
+    "median": 0.9805324074074074,
+    "low": 0.667974537037037,
+    "high": 0.9850694444444444,
     "missed": 0
    },
    "Nouveautés": {
-    "median": 501,
-    "low": 488,
-    "high": 505,
+    "median": 748,
+    "low": 734,
+    "high": 750,
     "missed": 0
    },
    "Nouveautés, 2e moitié": {
-    "median": 49,
-    "low": 31,
-    "high": 49,
+    "median": 125,
+    "low": 125,
+    "high": 128,
     "missed": 0
    }
   },
   "optimized": {
+   "Boss 1": {
+    "median": 0.0011111111111111111,
+    "low": 0.0011111111111111111,
+    "high": 0.0011111111111111111,
+    "missed": 0
+   },
+   "Boss 2": {
+    "median": 0.0030092592592592593,
+    "low": 0.0030092592592592593,
+    "high": 0.0030092592592592593,
+    "missed": 0
+   },
+   "Boss 3": {
+    "median": 0.010243055555555556,
+    "low": 0.010243055555555556,
+    "high": 0.010300925925925925,
+    "missed": 0
+   },
+   "Boss 4": {
+    "median": 0.07251157407407408,
+    "low": 0.02042824074074074,
+    "high": 0.07309027777777778,
+    "missed": 0
+   },
    "Boss 5": {
-    "median": 0.07211805555555556,
-    "low": 0.07211805555555556,
-    "high": 0.07629629629629629,
+    "median": 0.0815625,
+    "low": 0.07866898148148148,
+    "high": 0.08391203703703703,
     "missed": 0
    },
    "Boss 6": {
-    "median": 0.15737268518518518,
-    "low": 0.1529513888888889,
-    "high": 0.15871527777777777,
+    "median": 0.1439236111111111,
+    "low": 0.1439236111111111,
+    "high": 0.1451851851851852,
     "missed": 0
    },
    "Boss 7": {
-    "median": 0.2311111111111111,
-    "low": 0.22689814814814815,
-    "high": 0.29608796296296297,
+    "median": 1.219675925925926,
+    "low": 1.1541087962962964,
+    "high": 1.2335648148148148,
     "missed": 0
    },
    "Boss 8": {
-    "median": 0.37421296296296297,
-    "low": 0.36930555555555555,
-    "high": 0.43091435185185184,
+    "median": 5.080046296296296,
+    "low": 4.658032407407408,
+    "high": 5.081377314814815,
     "missed": 0
    },
-   "Vague 12": {
-    "median": 1.6596064814814815,
-    "low": 1.6458333333333333,
-    "high": 2,
+   "Boss 9": {
+    "median": 8.072627314814815,
+    "low": 7.6465856481481485,
+    "high": 8.224189814814816,
     "missed": 0
    },
-   "Vague 15": {
-    "median": 2.6458333333333335,
-    "low": 2.574537037037037,
-    "high": 3,
+   "Boss 10": {
+    "median": 14.655729166666667,
+    "low": 14.372222222222222,
+    "high": 15.288773148148149,
     "missed": 0
    },
-   "Vague 18": {
-    "median": 6,
-    "low": 5.6462615740740745,
-    "high": 6,
+   "Boss 11": {
+    "median": 22.292476851851852,
+    "low": 21.649421296296296,
+    "high": 23.000405092592594,
     "missed": 0
+   },
+   "Boss 12": {
+    "median": 28.646238425925926,
+    "low": 28.305092592592594,
+    "high": 29.297800925925927,
+    "missed": 0
+   },
+   "Boss 13": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 14": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 15": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 16": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 17": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 18": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 19": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Boss 20": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
    },
    "Vague 20": {
+    "median": 0.22233796296296296,
+    "low": 0.2220601851851852,
+    "high": 0.225625,
+    "missed": 0
+   },
+   "Vague 40": {
+    "median": 17.510046296296295,
+    "low": 17.15366898148148,
+    "high": 18.07175925925926,
+    "missed": 0
+   },
+   "Vague 60": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Vague 80": {
+    "median": null,
+    "low": null,
+    "high": null,
+    "missed": 3
+   },
+   "Vague 100": {
     "median": null,
     "low": null,
     "high": null,
     "missed": 3
    },
    "Plus long vide": {
-    "median": 6.666331018518519,
-    "low": 4.3537384259259255,
-    "high": 6.666331018518519,
+    "median": 0.6473958333333333,
+    "low": 0.6291087962962963,
+    "high": 0.7075231481481481,
     "missed": 0
    },
    "Nouveautés": {
-    "median": 523,
-    "low": 523,
-    "high": 523,
+    "median": 857,
+    "low": 849,
+    "high": 859,
     "missed": 0
    },
    "Nouveautés, 2e moitié": {
-    "median": 1,
-    "low": 1,
-    "high": 1,
+    "median": 165,
+    "low": 158,
+    "high": 169,
     "missed": 0
    }
   }

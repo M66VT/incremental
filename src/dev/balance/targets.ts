@@ -44,13 +44,13 @@ export const PROFILES: Record<ProfileId, Profile> = {
 };
 export const PROFILE_ORDER: readonly ProfileId[] = ['casual', 'average', 'optimized'];
 
-/** Six months from wave 1 to wave 100. The first month may go faster: nothing is lost by a lively start. */
+/** About six months from wave 1 to the Dragon, quick at first, then slower and slower. */
 export const MILESTONE_WINDOWS: readonly { milestone: string; from: number; to: number }[] = [
-  { milestone: 'Vague 20', from: 0, to: 30 },
-  { milestone: 'Vague 40', from: 55, to: 75 },
-  { milestone: 'Vague 60', from: 88, to: 112 },
-  { milestone: 'Vague 80', from: 125, to: 155 },
-  { milestone: 'Vague 100', from: 162, to: 198 },
+  { milestone: 'Vague 20', from: 0, to: 5 },
+  { milestone: 'Vague 40', from: 20, to: 45 },
+  { milestone: 'Vague 60', from: 60, to: 90 },
+  { milestone: 'Vague 80', from: 105, to: 145 },
+  { milestone: 'Vague 100', from: 145, to: 190 },
 ];
 
 /** A mechanic finished sooner than this after it opens did not have time to matter. */

@@ -76,9 +76,10 @@ export const REPLANT_GROWTH_FRACTION = 0.04; // Fresh sprouts after a replant or
 export const DAMP_SOIL_STEP_PCT = 10; // Longer damp soil per level
 export const WETNESS_DECAY_PER_SECOND = 0.18; // ~5.5s damp soil lasts the full regrowth cycle!
 
-// Harvest Frenzy: reaping different plots by hand fills a gauge, then everything speeds up for a while
-export const FRENZY_BASE_CHARGE = 40;
-export const FRENZY_CHARGE_PER_PLOT = 6; // A bigger field fills the gauge faster, so it asks for more
+// Harvest Frenzy: reaping by hand fills a gauge, then everything speeds up for a while
+export const FRENZY_BASE_CHARGE = 24;
+export const FRENZY_COMBO_CHARGE = 2; // Charge of a reap that carries on a combo, 1 otherwise
+export const FRENZY_CHARGE_PER_PLOT = 10; // A bigger field fills the gauge faster, so it asks for more
 export const FRENZY_BASE_SECONDS = 8;
 export const FRENZY_LEVEL_SECONDS = 0.6;
 export const FRENZY_DAMAGE_MULTIPLIER = 3;
@@ -92,6 +93,7 @@ export const GLOW_YIELD_EXPONENT = 0.65;
 export const AMBER_BASE = 26; // Earned at `AMBER_BASE_WAVE`
 export const AMBER_BASE_WAVE = 18;
 export const AMBER_WAVE_GROWTH = 1.42;
+export const AMBER_RIPEN_SECONDS = 86_400; // For the Amber of waves already paid once to come back in full
 
 /** Waves this far below the record fall in a single clearing of the field. */
 export const RUSH_MARGIN = 2;

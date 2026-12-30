@@ -17,7 +17,6 @@ import {
   getExpectedHarvestYield,
   getMaxPearlCharges,
   getMaxPearlChargesAtLevel,
-  getPearlProgressFraction,
   getPearlSecondsUntilNext,
   getPearlTubeFillFraction,
   getScytheDamage,
@@ -63,7 +62,6 @@ describe('Dew Pearls', () => {
     expect(getPearlSecondsUntilNext(state)).toBe(PEARL_INTERVAL_SECONDS);
     stepSimulation(state, PEARL_INTERVAL_SECONDS / 2, [], half);
     expect(state.pearlCharges).toBe(0);
-    expect(getPearlProgressFraction(state)).toBeCloseTo(0.5, 6);
     expect(getPearlTubeFillFraction(state)).toBeCloseTo(0.5 / BASE_PEARL_CHARGES, 6);
     stepSimulation(state, PEARL_INTERVAL_SECONDS / 2, [], half);
     expect(state.pearlCharges).toBe(1);

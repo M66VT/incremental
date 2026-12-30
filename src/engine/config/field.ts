@@ -138,20 +138,44 @@ const ZONES: readonly { from: number; name: string }[] = [
   { from: 80, name: 'Étang des Étoiles' },
 ];
 
-/** HP of the first ten waves, set by hand so that the start stays lively. */
-const FIRST_WAVES_HP: readonly number[] = [3, 7, 15, 32, 66, 135, 270, 540, 1050, 2000];
-
-/** HP growth from one wave to the next, up to and including `to`. The main lever of the long run. */
-export const HP_GROWTH: readonly { to: number; ratio: number }[] = [
-  { to: 20, ratio: 1.85 },
-  { to: 32, ratio: 1.9 },
-  { to: 46, ratio: 1.95 },
-  { to: 62, ratio: 2 },
-  { to: 80, ratio: 2 },
-  { to: 100, ratio: 2 },
+/**
+ * HP of a crop at some waves, mostly those held by a Boss. In between, HP is multiplied by the same
+ * factor from one wave to the next. The main lever of the long run: fitted with the simulated player.
+ */
+export const HP_CURVE: readonly { wave: number; hp: number }[] = [
+  { wave: 1, hp: 3 },
+  { wave: 3, hp: 14 },
+  { wave: 5, hp: 45 },
+  { wave: 8, hp: 250 },
+  { wave: 11, hp: 700 },
+  { wave: 14, hp: 5000 },
+  { wave: 18, hp: 5.5e4 },
+  { wave: 22, hp: 8e6 },
+  { wave: 26, hp: 5e8 },
+  { wave: 30, hp: 2.6e10 },
+  { wave: 35, hp: 2e12 },
+  { wave: 40, hp: 9e13 },
+  { wave: 45, hp: 2.1e15 },
+  { wave: 50, hp: 1e17 },
+  { wave: 55, hp: 3.5e18 },
+  { wave: 60, hp: 3.8e19 },
+  { wave: 66, hp: 5.5e21 },
+  { wave: 72, hp: 1.7e23 },
+  { wave: 80, hp: 7.5e25 },
+  { wave: 90, hp: 9.5e27 },
+  { wave: 100, hp: 2.4e29 },
 ];
 
-const FIRST_QUOTAS: readonly number[] = [12, 20, 32, 40, 50, 60, 70, 80, 90, 100];
+function getWaveHp(wave: number): number {
+  const next = HP_CURVE.findIndex((point) => point.wave >= wave);
+  const to = HP_CURVE[next];
+  const from = HP_CURVE[Math.max(0, next - 1)];
+  if (to.wave === wave) return to.hp;
+  const progress = (wave - from.wave) / (to.wave - from.wave);
+  return from.hp * Math.pow(to.hp / from.hp, progress);
+}
+
+const FIRST_QUOTAS: readonly number[] = [8, 12, 18, 22, 26, 28, 32, 40, 50, 60];
 const MAX_QUOTA = 250;
 /** Share of the next crop on the two waves that announce it, then on its own first two. */
 const TRANSITION_SHARES: readonly number[] = [0.15, 0.35, 0.6, 0.8];
@@ -171,15 +195,12 @@ function getWaveMix(wave: number): Partial<Record<CropId, number>> {
 
 function buildWaves(): WaveConfig[] {
   const waves: WaveConfig[] = [];
-  let hp = 0;
   for (let wave = 1; wave <= MAX_WAVE; wave++) {
-    const ratio = HP_GROWTH.find(({ to }) => wave <= to)?.ratio ?? 2;
-    hp = FIRST_WAVES_HP[wave - 1] ?? hp * ratio;
-    const quota = FIRST_QUOTAS[wave - 1] ?? Math.min(MAX_QUOTA, 100 + (wave - 10) * 10);
+    const quota = FIRST_QUOTAS[wave - 1] ?? Math.min(MAX_QUOTA, 70 + (wave - 10) * 12);
     waves.push({
       wave,
       zoneName: [...ZONES].reverse().find(({ from }) => wave >= from)?.name ?? ZONES[0].name,
-      baseHp: Math.round(hp),
+      baseHp: Math.round(getWaveHp(wave)),
       quota: wave === MAX_WAVE ? 0 : quota,
       mix: getWaveMix(wave),
     });

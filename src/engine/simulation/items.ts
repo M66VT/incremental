@@ -236,21 +236,10 @@ export function activateItem(
   return true;
 }
 
-export function advanceActiveItems(
-  state: GameState,
-  dt: number,
-  _events: FieldEvent[] = [],
-  includeActiveDecay = true,
-): void {
-  if (dt <= 0 || !includeActiveDecay) return;
-
+export function advanceActiveItems(state: GameState, dt: number): void {
   for (const id of ACTIVE_ITEM_ORDER) {
     if (state.itemActiveTimers[id] > 0) {
       state.itemActiveTimers[id] = Math.max(0, state.itemActiveTimers[id] - dt);
     }
   }
-}
-
-export function hasAnySatchelAction(state: GameState): boolean {
-  return isSatchelUnlocked(state) && ACTIVE_ITEM_ORDER.some((id) => canActivateItem(state, id));
 }

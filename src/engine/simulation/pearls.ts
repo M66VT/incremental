@@ -55,12 +55,6 @@ export function getPearlSecondsUntilNext(state: GameState): number {
   return Math.max(0, Math.ceil(PEARL_INTERVAL_SECONDS - state.pearlTimer));
 }
 
-export function getPearlProgressFraction(state: GameState): number {
-  if (!isShopUnlocked(state)) return 0;
-  if (state.pearlCharges >= getMaxPearlCharges(state)) return 1;
-  return Math.max(0, Math.min(1, state.pearlTimer / PEARL_INTERVAL_SECONDS));
-}
-
 export function getPearlTubeFillFraction(state: GameState): number {
   if (!isShopUnlocked(state)) return 0;
   const maxCharges = getMaxPearlCharges(state);

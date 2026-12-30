@@ -239,6 +239,8 @@ export function deserializeState(raw: string): GameState | null {
       currentWave,
       maxWaveUnlocked,
       bestWave,
+      harvestedDepth: Math.max(0, Math.min(MAX_WAVE + 1, finiteOr(parsed.harvestedDepth, 0))),
+      ripenSeconds: Math.max(0, finiteOr(parsed.ripenSeconds, 0)),
       waveProgress: Math.max(0, Math.floor(finiteOr(parsed.waveProgress, 0))),
       autoAdvanceWave: parsed.autoAdvanceWave ?? true,
       crops,

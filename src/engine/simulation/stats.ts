@@ -5,6 +5,7 @@ import {
   APPLE_CRIT_DAMAGE_STEP,
   APPLE_XP_STEP_PCT,
   BENCH_YIELD_GROWTH,
+  BOSS_ORDER,
   CROP_ORDER,
   CROWN_MULTIPLIER,
   FRENZY_BASE_CHARGE,
@@ -108,7 +109,10 @@ export function getGlowMultipliers(totalAmber: number): { damage: number; harves
 }
 
 export function getBossStarCount(state: GameState): number {
-  return Object.values(state.bossStars).reduce((sum, stars) => sum + stars, 0);
+  // Read on every hit and every reap, so without building any list
+  let sum = 0;
+  for (const id of BOSS_ORDER) sum += state.bossStars[id] ?? 0;
+  return sum;
 }
 
 /** Permanent strength won from Bosses: stars, then the Amber Crown. Applies to damage and harvest. */
@@ -178,7 +182,7 @@ export function isFrenzyActive(state: GameState): boolean {
   return state.frenzyTimer > 0;
 }
 
-/** Player reaps, each on a different plot, that fill the gauge. */
+/** Charge that starts a Frenzy. A bigger field fills it faster, so it asks for more. */
 export function getFrenzyTarget(state: GameState): number {
   return FRENZY_BASE_CHARGE + FRENZY_CHARGE_PER_PLOT * getUnlockedPlotCount(state);
 }
@@ -330,6 +334,15 @@ export interface HarvestLuck {
   goldenPlot?: boolean;
 }
 
+/** What multiplies every crop alike: Bench, permanent bonuses and Frenzy. */
+function getHarvestMultiplier(state: GameState): number {
+  return (
+    getBaseHarvestYield(state) *
+    getPermanentYieldMultiplier(state) *
+    (isFrenzyActive(state) ? FRENZY_YIELD_MULTIPLIER : 1)
+  );
+}
+
 export function getExpectedHarvestYield(
   state: GameState,
   crop: CropId,
@@ -339,13 +352,11 @@ export function getExpectedHarvestYield(
 ): number {
   return (
     getCropWaveBaseYield(crop, wave) *
-    getBaseHarvestYield(state) *
-    getPermanentYieldMultiplier(state) *
+    getHarvestMultiplier(state) *
     getComboYieldMultiplier(combo, state.prestigeUpgrades.prestige_combo) *
     (giant ? getGiantYieldMultiplierAtLevel(state.millUpgrades.mill_giant) : 1) *
     (golden ? GOLDEN_YIELD_MULTIPLIER : 1) *
-    (goldenPlot ? GOLDEN_PLOT_YIELD_MULTIPLIER : 1) *
-    (isFrenzyActive(state) ? FRENZY_YIELD_MULTIPLIER : 1)
+    (goldenPlot ? GOLDEN_PLOT_YIELD_MULTIPLIER : 1)
   );
 }
 
@@ -377,10 +388,13 @@ export function toggleGoldenPlot(state: GameState, tileIndex: number): boolean {
 /** Older crops brought by the Gleaner Bee with one reap of `crop`. */
 export function getGleanedCrops(state: GameState, crop: CropId): { crop: CropId; amount: number }[] {
   if (!isBeeActive(state, 'gleaner')) return [];
-  const share = getGleanerShareAtLevel(state.beeUpgrades.gleaner_share) * getBeePowerMultiplier(state);
+  const share =
+    getGleanerShareAtLevel(state.beeUpgrades.gleaner_share) *
+    getBeePowerMultiplier(state) *
+    getHarvestMultiplier(state);
   return CROP_ORDER.slice(0, CROP_ORDER.indexOf(crop)).map((older, i) => {
     const lastWave = CROPS[CROP_ORDER[i + 1]].startWave - 1;
-    return { crop: older, amount: getExpectedHarvestYield(state, older, 1, {}, lastWave) * share };
+    return { crop: older, amount: getCropWaveBaseYield(older, lastWave) * share };
   });
 }
 

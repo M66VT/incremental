@@ -2,6 +2,7 @@
 import {
   AMBER_BASE,
   AMBER_BASE_WAVE,
+  AMBER_RIPEN_SECONDS,
   AMBER_WAVE_GROWTH,
   CROP_ORDER,
   MAX_WAVE,
@@ -14,11 +15,14 @@ import {
 import type { BuyMode, FieldEvent, GameState, PrestigeUpgradeId } from '../types';
 import { getMillAmberBonusPct } from './mill';
 import { emptyCounts, openNewPlots, populateWavePlots } from './state';
+import { getGlowMultipliers } from './stats';
 import { getWaveQuota, isPrestigeUnlocked, isPrestigeUpgradeUnlocked } from './unlocks';
 
 export interface PendingAmberBreakdown {
   total: number;
-  wavePart: number;
+  newPart: number; // Waves never paid before, in full at once
+  knownPart: number; // Waves already paid, as far as they have ripened
+  ripeness: number; // 0 to 1
   bonusPct: number; // Mill and Prestige bonus
   nextWaveGain: number | null;
 }
@@ -34,19 +38,40 @@ export function getAmberBonusPct(state: GameState): number {
   return Number(((1 + pure / 100) * (1 + banquet / 100) * 100 - 100).toFixed(2));
 }
 
-/** Single source of truth of the Prestige screen. The current wave counts in proportion to its quota. */
+/** How deep this cycle has gone: the current wave counts in proportion to its quota. */
+function getCycleDepth(state: GameState): number {
+  const quota = getWaveQuota(state, state.maxWaveUnlocked);
+  return state.maxWaveUnlocked + (quota > 0 ? Math.min(1, state.waveProgress / quota) : 0);
+}
+
+/** Share of the Amber that the waves already paid give again: all of it after a day. */
+export function getAmberRipeness(state: GameState): number {
+  return state.harvestedDepth > 0 ? Math.min(1, state.ripenSeconds / AMBER_RIPEN_SECONDS) : 1;
+}
+
+/**
+ * Single source of truth of the Prestige screen. New waves pay at once; those already paid ripen
+ * again, so that one good Prestige a day beats many small ones.
+ */
 export function getPendingAmberBreakdown(state: GameState): PendingAmberBreakdown {
-  const wave = state.maxWaveUnlocked;
-  const quota = getWaveQuota(state, wave);
-  const wavePart = getWaveAmber(wave + (quota > 0 ? Math.min(1, state.waveProgress / quota) : 0));
+  const depth = getCycleDepth(state);
+  const known = state.harvestedDepth > 0 ? getWaveAmber(Math.min(depth, state.harvestedDepth)) : 0;
+  const ripeness = getAmberRipeness(state);
   const bonusPct = getAmberBonusPct(state);
   const toAmber = (raw: number) => Math.floor(raw * (1 + bonusPct / 100));
-  const total = toAmber(wavePart);
+  const newPart = getWaveAmber(depth) - known;
+  const knownPart = known * ripeness;
+  const total = toAmber(newPart + knownPart);
+  const wave = state.maxWaveUnlocked;
+  const nextKnown = state.harvestedDepth > 0 ? getWaveAmber(Math.min(wave + 1, state.harvestedDepth)) : 0;
+  const next = toAmber(getWaveAmber(wave + 1) - nextKnown * (1 - ripeness));
   return {
     total,
-    wavePart: Math.floor(wavePart),
+    newPart: Math.floor(newPart),
+    knownPart: Math.floor(knownPart),
+    ripeness,
     bonusPct,
-    nextWaveGain: wave < MAX_WAVE ? Math.max(0, toAmber(getWaveAmber(wave + 1)) - total) : null,
+    nextWaveGain: wave < MAX_WAVE ? Math.max(0, next - total) : null,
   };
 }
 
@@ -181,6 +206,8 @@ export function performPrestige(
   state.amber += earned;
   state.totalAmber += earned;
   state.prestigeCount += 1;
+  state.harvestedDepth = Math.max(state.harvestedDepth, getCycleDepth(state));
+  state.ripenSeconds = 0;
 
   state.currentWave = 1;
   state.maxWaveUnlocked = 1;
@@ -210,10 +237,43 @@ export function performPrestige(
   return earned;
 }
 
+/** Advice only: the glow has to about double before a Prestige is called well worth it. */
+const WORTHWHILE_GLOW_GAIN = 1.6;
+/** Once the Amber is ripe, this much is enough: waiting longer brings nothing more. */
+const RIPE_GLOW_GAIN = 1.08;
+
+export interface GlowChange {
+  amber: number;
+  before: { damage: number; harvest: number };
+  after: { damage: number; harvest: number };
+  /** Damage after over damage before. */
+  gain: number;
+}
+
+/** What a Prestige would do to Amber's Glow now. */
+export function getGlowChange(state: GameState): GlowChange {
+  const amber = getPendingAmber(state);
+  const before = getGlowMultipliers(state.totalAmber);
+  const after = getGlowMultipliers(state.totalAmber + amber);
+  return { amber, before, after, gain: after.damage / before.damage };
+}
+
+/** From 0 to 1, how much a Prestige is worth it now: a big jump of the Glow, or ripe Amber. */
+export function getPrestigeCall(state: GameState): number {
+  const { gain } = getGlowChange(state);
+  const jump = (gain - 1) / (WORTHWHILE_GLOW_GAIN - 1);
+  const ripe = gain >= RIPE_GLOW_GAIN ? getAmberRipeness(state) : 0;
+  return Math.max(0, Math.min(1, Math.max(jump, state.harvestedDepth > 0 ? ripe : 0)));
+}
+
+export function isPrestigeWorthwhile(state: GameState): boolean {
+  return canPrestige(state) && getPrestigeCall(state) >= 1;
+}
+
+/** Amber to spend, or a Prestige worth doing: lights the badges. A small gain stays quiet. */
 export function hasAnyPrestigeAction(state: GameState): boolean {
-  if (!isPrestigeUnlocked(state)) return false;
   return (
-    canPrestige(state) ||
+    isPrestigeWorthwhile(state) ||
     PRESTIGE_UPGRADE_ORDER.some((id) => canBuyPrestigeUpgrade(state, id))
   );
 }

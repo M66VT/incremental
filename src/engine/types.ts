@@ -211,6 +211,8 @@ export interface GameState {
   currentWave: number;
   maxWaveUnlocked: number;
   bestWave: number; // Highest wave ever reached, across every cycle
+  harvestedDepth: number; // Deepest point a Prestige has already paid for (12.5 = halfway through wave 12)
+  ripenSeconds: number; // Real time since the last Prestige, absences included
   waveProgress: number; // harvests done on maxWaveUnlocked toward unlocking next wave
   autoAdvanceWave: boolean;
   crops: Record<CropId, number>;
@@ -308,7 +310,7 @@ export type FieldEvent =
   | { kind: 'frenzy_start'; seconds: number }
   | { kind: 'replant'; tileIndex: number }
   | { kind: 'wave_unlock'; wave: number }
-  | { kind: 'level_up'; level: number }
+  | { kind: 'level_up'; level: number; opensUpgrade: boolean }
   | { kind: 'unlock_plots'; indices: number[] }
   | { kind: 'upgrade'; id: UpgradeId; level: number }
   | { kind: 'prestige_upgrade'; id: PrestigeUpgradeId; level: number }

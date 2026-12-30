@@ -43,17 +43,28 @@ export type MillRecipeInput = MillInput & {
   have: number; // Whole units the player owns
 };
 
+function getInputAmount(state: GameState, id: MillGoodId, input: MillInput): number {
+  return id === 'flour' ? getWheatPerFlourAtLevel(state.millUpgrades.mill_saving) : input.amount;
+}
+
+function getInputStock(state: GameState, input: MillInput): number {
+  return Math.floor(input.kind === 'crop' ? state.crops[input.id] : state.millGoods[input.id]);
+}
+
 /** What one batch of this recipe uses up, next to what the player owns. */
 export function getMillRecipeInputs(state: GameState, id: MillGoodId): MillRecipeInput[] {
   return MILL_GOODS[id].inputs.map((input) => ({
     ...input,
-    amount: id === 'flour' ? getWheatPerFlourAtLevel(state.millUpgrades.mill_saving) : input.amount,
-    have: Math.floor(input.kind === 'crop' ? state.crops[input.id] : state.millGoods[input.id]),
+    amount: getInputAmount(state, id, input),
+    have: getInputStock(state, input),
   }));
 }
 
+/** Checked for every station at each step, so without building any list. */
 export function hasMillRecipeInput(state: GameState, id: MillGoodId): boolean {
-  return getMillRecipeInputs(state, id).every(({ have, amount }) => have >= amount);
+  return MILL_GOODS[id].inputs.every(
+    (input) => getInputStock(state, input) >= getInputAmount(state, id, input),
+  );
 }
 
 /** A recipe stays hidden until its first crop is harvested. */
@@ -78,13 +89,15 @@ export function toggleMillRecipe(state: GameState, id: MillGoodId): boolean {
   return state.millActive[id];
 }
 
+const NOTHING_CRAFTED = Object.fromEntries(MILL_GOOD_ORDER.map((id) => [id, 0])) as Record<MillGoodId, number>;
+
 export function stepMillCrafting(
   state: GameState,
   dt: number,
   events: FieldEvent[] = [],
   rng: () => number = Math.random,
 ): Record<MillGoodId, number> {
-  const crafted = Object.fromEntries(MILL_GOOD_ORDER.map((id) => [id, 0])) as Record<MillGoodId, number>;
+  const crafted = { ...NOTHING_CRAFTED };
   if (dt <= 0 || !isMillUnlocked(state)) return crafted;
 
   const speed = getMillSpeedMultiplier(state);
@@ -97,7 +110,6 @@ export function stepMillCrafting(
     }
 
     const cfg = MILL_GOODS[id];
-    const inputs = getMillRecipeInputs(state, id);
     const cycleSec = cfg.craftSeconds / speed;
     if (!hasMillRecipeInput(state, id)) {
       state.millProgress[id] = 0;
@@ -108,9 +120,10 @@ export function stepMillCrafting(
     let produced = 0;
     while (state.millProgress[id] >= cycleSec && hasMillRecipeInput(state, id)) {
       state.millProgress[id] -= cycleSec;
-      for (const input of inputs) {
-        if (input.kind === 'crop') state.crops[input.id] -= input.amount;
-        else state.millGoods[input.id] -= input.amount;
+      for (const input of cfg.inputs) {
+        const amount = getInputAmount(state, id, input);
+        if (input.kind === 'crop') state.crops[input.id] -= amount;
+        else state.millGoods[input.id] -= amount;
       }
       const amount = doubleChance > 0 && rng() < doubleChance ? 2 : 1;
       state.millGoods[id] += amount;
