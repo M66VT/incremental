@@ -19,25 +19,25 @@ Jour où chaque vague est atteinte. Occasionnel : 1 h par jour ; moyen : 2 h 30 
 
 | Vague | Occasionnel | Moyen | Assidu | Ce que le Boss de cette vague ouvre |
 |---|---|---|---|---|
-| 3 à 14 | Jours 1 et 2 | Jour 1 | Jour 1 | Boutique, Combo et Frénésie, Papillons, Ruche, Moulin |
-| 18 | 1,5 | 0,5 | 0,3 | **Prestige** |
-| 22 | 4 | 2 | 1 | Abeille Arroseuse |
-| 26 | 10 | 5 | 3 | Marché et Or |
-| 30 | 15 | 9 | 6 | Palier 2 |
-| 35 | 29 | 20 | 13 | Papillons à Perles |
-| 40 | 43 | 28 | 18 | Abeille Glaneuse |
-| 45 | 59 | 38 | 24 | Cultures dorées |
-| 50 | 78 | 52 | 33 | Palier 3 |
-| 55 | 96 | 59 | 37 | Essaims de Papillons |
-| 60 | 115 | 73 | 46 | Reine des Abeilles |
-| 66 | 145 | 94 | 62 | Palier 4 |
-| 72 | 162 | 105 | 67 | Plan du champ, parcelles dorées |
-| 80 | 189 | 126 | 81 | Papillons Dorés |
-| 90 | 209 | 140 | 90 | Palier 5, les 25 cases |
-| 100 | 232 | 155 | 101 | |
-| **Dragon vaincu** | **250** | **167** | **110** | Couronne d’Ambre |
+| 3 à 14 | Jours 1 et 2 | Jour 1 | Jour 1 | Boutique, **Grange**, Combo et Frénésie, Papillons, Ruche, Moulin |
+| 18 | 1,3 | 0,3 | 0,1 | **Prestige** |
+| 22 | 5 | 1,5 | 0,4 | Abeille Arroseuse |
+| 26 | 13 | 6 | 2,5 | Marché et Or |
+| 30 | 25 | 11 | 6 | Palier 2 |
+| 35 | 37 | 19 | 11 | Papillons à Perles |
+| 40 | 49 | 25 | 15 | Abeille Glaneuse |
+| 45 | 70 | 33 | 22 | Cultures dorées |
+| 50 | 84 | 43 | 29 | Palier 3 |
+| 55 | 99 | 50 | 33 | Essaims de Papillons |
+| 60 | 143 | 60 | 42 | Reine des Abeilles |
+| 66 | 166 | 72 | 50 | Palier 4 |
+| 72 | 188 | 82 | 56 | Plan du champ, parcelles dorées |
+| 80 | 256 | 102 | 68 | Papillons Dorés |
+| 90 | 284 | 118 | 77 | Palier 5 |
+| 100 | plus de 330 | 137 | 87 | |
+| **Dragon vaincu** | **plus de 330** | **154** | **95** | Couronne d’Ambre |
 
-Ces chiffres viennent de robots, pas de vraies personnes. Deux robots écrits séparément, avec des façons différentes de faire des Prestiges, battent le Dragon entre les jours 165 et 169 en jeu moyen. Les premières vraies parties serviront à recaler `HP_CURVE` (`src/engine/config/field.ts`), le réglage qui fixe la vitesse d’avance.
+Ces chiffres viennent de robots, pas de vraies personnes : deux à quatre parties simulées par profil, mesurées avec la Grange. Le joueur moyen atteint la vague 100 un peu avant la fenêtre visée (jours 145 à 190), et l’occasionnel est bien trop lent après la vague 55. Le rythme sera recalé après le Moulin et les cultures dorées. Les premières vraies parties serviront à recaler `HP_CURVE` (`src/engine/config/field.ts`), le réglage qui fixe la vitesse d’avance.
 
 ## Règles d’entrée d’une nouvelle mécanique
 

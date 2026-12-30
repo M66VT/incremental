@@ -1,6 +1,7 @@
 /** What the simulated player buys, crafts, sells and uses. */
 import {
   ACTIVE_ITEM_ORDER,
+  BARN_UPGRADE_ORDER,
   BEE_UPGRADE_ORDER,
   BOSS_SKILL_FACTOR,
   CROP_ORDER,
@@ -8,7 +9,6 @@ import {
   MILL_GOOD_ORDER,
   MILL_UPGRADE_ORDER,
   PLOT_EXPANSION_ORDER,
-  PLOT_UPGRADES,
   PRESTIGE_UPGRADE_ORDER,
   SHOP_UPGRADE_ORDER,
   UPGRADES,
@@ -17,6 +17,7 @@ import {
 import {
   activateItem,
   buyAllUpgrades,
+  buyBarnUpgrade,
   buyBeeUpgradeBulk,
   buyMillUpgrade,
   buyPrestigeUpgrade,
@@ -27,6 +28,7 @@ import {
   catchButterfly,
   claimPearls,
   getActiveBossId,
+  getBarnPrice,
   getBeeBulkQuote,
   getBossOutlook,
   getBossRequiredDps,
@@ -40,6 +42,7 @@ import {
   getPrestigeUpgradeCost,
   getShopUpgradeCost,
   getUpgradeCost,
+  isBarnUnlocked,
   isBenchUpgradeUnlocked,
   isBossDefeated,
   isBossUnlocked,
@@ -54,7 +57,7 @@ import {
   toggleGoldenPlot,
 } from '../../engine/simulation';
 import { FAST_WIN_SHARE } from '../../engine/config/bossFightRules';
-import type { BossId, CropId, FieldEvent, GameState, PrestigeUpgradeId } from '../../engine/types';
+import type { BossId, CropId, FieldEvent, GameState, PrestigeUpgradeId, UpgradeId } from '../../engine/types';
 import type { BotOptions } from './types';
 
 type Rng = () => number;
@@ -72,9 +75,30 @@ export function useSatchel(state: GameState, events: FieldEvent[]): void {
   }
 }
 
+/** While a plot is within sight, Bench levels dearer than this share of its price wait. */
+const SAVING_FROM = 0.25;
+const SIDE_PURCHASE_SHARE = 0.15;
+
+/** Whether this Bench level would eat too much of what is being put aside for the next plot. */
+function eatsPlotSavings(state: GameState, id: UpgradeId): boolean {
+  const cost = getUpgradeCost(state, id);
+  if (!cost || !isBarnUnlocked(state)) return false;
+  const price = getBarnPrice(state, 'barn_plot');
+  if (price.length === 0 || price.some(({ amount, have }) => have < amount * SAVING_FROM)) return false;
+  return price.some(
+    ({ resource, amount }) =>
+      (resource === cost.crop && cost.amount > amount * SIDE_PURCHASE_SHARE) ||
+      (resource === 'gold' && (cost.gold ?? 0) > amount * SIDE_PURCHASE_SHARE),
+  );
+}
+
+export function shopAtBarn(state: GameState, events: FieldEvent[], rng: Rng, allows: Allows): void {
+  for (const id of BARN_UPGRADE_ORDER) while (allows(id) && buyBarnUpgrade(state, id, events, rng));
+}
+
 /** The « Tout acheter » button of the Bench, without the upgrades that this player leaves aside. */
 export function shopAtBench(state: GameState, events: FieldEvent[], allows: Allows): void {
-  const levels = UPGRADE_ORDER.filter((id) => !allows(id)).map((id) => [id, state.upgrades[id]] as const);
+  const levels = UPGRADE_ORDER.filter((id) => !allows(id) || eatsPlotSavings(state, id)).map((id) => [id, state.upgrades[id]] as const);
   // At their last level, nothing is left to buy
   for (const [id] of levels) state.upgrades[id] = UPGRADES[id].maxLevel;
   buyAllUpgrades(state, events);
@@ -113,8 +137,9 @@ export function sellSpareCrops(state: GameState, events: FieldEvent[], allows: A
     const cost = allows(id) && isBenchUpgradeUnlocked(state, id) ? getUpgradeCost(state, id) : null;
     if (cost) wanted.add(cost.crop);
   }
+  const savings = new Map(getBarnPrice(state, 'barn_plot').map(({ resource, amount }) => [resource, amount]));
   for (const crop of CROP_ORDER) {
-    const spare = wanted.has(crop) ? 0 : state.crops[crop] - getMillReserve(state, crop);
+    const spare = wanted.has(crop) ? 0 : state.crops[crop] - getMillReserve(state, crop) - (savings.get(crop) ?? 0);
     if (spare >= 1) sellCrop(state, crop, spare, events);
   }
 }
@@ -159,27 +184,21 @@ export function cashIn(state: GameState, events: FieldEvent[], allows: Allows): 
   shopAtHive(state, events, allows);
 }
 
-const isPlotUpgrade = (id: PrestigeUpgradeId) => PLOT_UPGRADES.some((plot) => plot === id);
-/** While saving for a plot, only upgrades this much cheaper are bought. */
-const SIDE_PURCHASE_SHARE = 0.25;
-
-/** Plots first, then the cheapest. Returns `null` when it is better to save. */
+/** The cheapest upgrade that the Amber pays for. */
 function pickPrestigeUpgrade(state: GameState, allows: Allows): PrestigeUpgradeId | null {
-  const priced = PRESTIGE_UPGRADE_ORDER.flatMap((id) => {
+  let best: PrestigeUpgradeId | null = null;
+  let lowest = state.amber;
+  for (const id of PRESTIGE_UPGRADE_ORDER) {
     const cost = allows(id) && isPrestigeUpgradeUnlocked(state, id) ? getPrestigeUpgradeCost(state, id) : null;
-    return cost === null ? [] : [{ id, cost }];
-  }).sort((a, b) => a.cost - b.cost);
-  const plot = priced.find(({ id }) => isPlotUpgrade(id));
-  if (plot && plot.cost <= state.amber) return plot.id;
-  const [cheapest] = priced.filter(({ id }) => !isPlotUpgrade(id));
-  const limit = plot ? Math.min(state.amber, plot.cost * SIDE_PURCHASE_SHARE) : state.amber;
-  return cheapest && cheapest.cost <= limit ? cheapest.id : null;
+    if (cost !== null && cost <= lowest && (best === null || cost < lowest)) [best, lowest] = [id, cost];
+  }
+  return best;
 }
 
-export function spendAmber(state: GameState, events: FieldEvent[], rng: Rng, allows: Allows): void {
+export function spendAmber(state: GameState, events: FieldEvent[], allows: Allows): void {
   for (;;) {
     const next = pickPrestigeUpgrade(state, allows);
-    if (!next || !buyPrestigeUpgrade(state, next, events, rng)) return;
+    if (!next || !buyPrestigeUpgrade(state, next, events)) return;
   }
 }
 
@@ -191,7 +210,7 @@ const GLOW_GROWTHS = [
 ] as const;
 const STUCK_SECONDS = 2700; // Then any upgrade it pays for is a good reason too
 
-/** Whether the Amber of a Prestige would buy something, plots included. */
+/** Whether the Amber of a Prestige would buy something. */
 function paysForUpgrade(state: GameState, allows: Allows): boolean {
   return pickPrestigeUpgrade({ ...state, amber: state.amber + getPendingAmber(state) }, allows) !== null;
 }

@@ -27,6 +27,7 @@ import {
   planBossFight,
   runMill,
   sellSpareCrops,
+  shopAtBarn,
   shopAtBench,
   shopAtHive,
   shopWithPearls,
@@ -190,7 +191,7 @@ function play(options: BotOptions, name: string, watcher: Watcher): Progression 
     recordBossStars(state, id, Math.max(1, getStarsInReach(state, id, options.bossStyle)), events);
     add(bossStep(id));
     watcher.onBoss?.('after', id, state, now());
-    spendAmber(state, events, rng, allows); // A tier may have opened
+    spendAmber(state, events, allows); // A tier may have opened
     chooseWave();
   };
 
@@ -236,7 +237,7 @@ function play(options: BotOptions, name: string, watcher: Watcher): Progression 
     add(prestigeStep(state.prestigeCount));
     cycleStart = t;
     lastWaveAt = t;
-    spendAmber(state, events, rng, allows);
+    spendAmber(state, events, allows);
     chooseWave();
   };
 
@@ -277,6 +278,7 @@ function play(options: BotOptions, name: string, watcher: Watcher): Progression 
       useSatchel(state, events);
       runMill(state, t - cycleStart, events, allows);
       sellSpareCrops(state, events, allows);
+      shopAtBarn(state, events, rng, allows);
       shopAtHive(state, events, allows);
       shopAtBench(state, events, allows);
       shopWithPearls(state, events, allows);

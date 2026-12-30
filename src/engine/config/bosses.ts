@@ -26,20 +26,31 @@ export const BOSSES: Record<BossId, BossConfig> = {
     victorySummary: 'La Boutique est ouverte, et ton champ avance même en ton absence !',
     fleeMessage: 'La Marmotte s’est enfuie !',
   },
+  barn_ram: {
+    id: 'barn_ram',
+    order: 2,
+    wave: 4,
+    name: 'Le Bélier du Portail',
+    shortName: 'Bélier',
+    subtitle: 'Gardien de la Grange',
+    unlocksLabel: 'Débloque la Grange',
+    victorySummary: 'La Grange est ouverte : achète de nouvelles cases avec ta récolte. Elles restent pour toujours.',
+    fleeMessage: 'Le Bélier a refermé le portail !',
+  },
   orchard_boar: {
     id: 'orchard_boar',
-    order: 2,
+    order: 3,
     wave: 5,
     name: 'Le Sanglier-Braise',
     shortName: 'Sanglier',
     subtitle: 'Gardien du Verger',
-    unlocksLabel: 'Débloque 2 cases, le Combo et la Frénésie',
+    unlocksLabel: 'Débloque le Combo et la Frénésie',
     victorySummary: 'Deux cases de plus ! Fauche des cases différentes à la suite : le Combo monte, puis la Frénésie éclate.',
     fleeMessage: 'Le Sanglier-Braise a chargé hors de la clairière !',
   },
   copper_fox: {
     id: 'copper_fox',
-    order: 3,
+    order: 4,
     wave: 8,
     name: 'Le Renard de Cuivre',
     shortName: 'Renard',
@@ -50,18 +61,18 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   golden_crow: {
     id: 'golden_crow',
-    order: 4,
+    order: 5,
     wave: 11,
     name: 'Le Corbeau Doré',
     shortName: 'Corbeau',
     subtitle: 'Pilleur des Moissons',
-    unlocksLabel: 'Débloque la Ruche et 2 cases',
+    unlocksLabel: 'Débloque la Ruche',
     victorySummary: 'L’Abeille Faucheuse récolte seule, même en ton absence. Et le champ gagne deux cases !',
     fleeMessage: 'Le Corbeau Doré s’est envolé dans les nuages !',
   },
   granary_rat_king: {
     id: 'granary_rat_king',
-    order: 5,
+    order: 6,
     wave: 14,
     name: 'Le Rat-Roi du Grenier',
     shortName: 'Rat-Roi',
@@ -72,7 +83,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   bramble_hedgehog: {
     id: 'bramble_hedgehog',
-    order: 6,
+    order: 7,
     wave: 18,
     name: 'Le Hérisson des Ronces',
     shortName: 'Hérisson',
@@ -83,7 +94,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   pond_toad: {
     id: 'pond_toad',
-    order: 7,
+    order: 8,
     wave: 22,
     name: 'Le Crapaud de Rosée',
     shortName: 'Crapaud',
@@ -94,7 +105,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   merchant_badger: {
     id: 'merchant_badger',
-    order: 8,
+    order: 9,
     wave: 26,
     name: 'Le Blaireau Colporteur',
     shortName: 'Blaireau',
@@ -105,7 +116,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   ember_salamander: {
     id: 'ember_salamander',
-    order: 9,
+    order: 10,
     wave: 30,
     name: 'La Salamandre des Braises',
     shortName: 'Salamandre',
@@ -116,7 +127,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   silk_spider: {
     id: 'silk_spider',
-    order: 10,
+    order: 11,
     wave: 35,
     name: 'L’Araignée de Soie',
     shortName: 'Araignée',
@@ -127,7 +138,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   hourglass_owl: {
     id: 'hourglass_owl',
-    order: 11,
+    order: 12,
     wave: 40,
     name: 'La Chouette du Temps',
     shortName: 'Chouette',
@@ -138,7 +149,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   gilded_stag: {
     id: 'gilded_stag',
-    order: 12,
+    order: 13,
     wave: 45,
     name: 'Le Cerf Doré',
     shortName: 'Cerf',
@@ -149,7 +160,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   stone_tortoise: {
     id: 'stone_tortoise',
-    order: 13,
+    order: 14,
     wave: 50,
     name: 'La Tortue de Pierre',
     shortName: 'Tortue',
@@ -160,7 +171,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   mist_wolf: {
     id: 'mist_wolf',
-    order: 14,
+    order: 15,
     wave: 55,
     name: 'Le Loup des Brumes',
     shortName: 'Loup',
@@ -171,7 +182,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   hornet_queen: {
     id: 'hornet_queen',
-    order: 15,
+    order: 16,
     wave: 60,
     name: 'La Reine Frelon',
     shortName: 'Frelon',
@@ -182,7 +193,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   iron_mole: {
     id: 'iron_mole',
-    order: 16,
+    order: 17,
     wave: 66,
     name: 'La Taupe de Fer',
     shortName: 'Taupe',
@@ -193,7 +204,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   cursed_scarecrow: {
     id: 'cursed_scarecrow',
-    order: 17,
+    order: 18,
     wave: 72,
     name: 'L’Épouvantail Maudit',
     shortName: 'Épouvantail',
@@ -204,7 +215,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   storm_heron: {
     id: 'storm_heron',
-    order: 18,
+    order: 19,
     wave: 80,
     name: 'Le Héron d’Orage',
     shortName: 'Héron',
@@ -215,7 +226,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   frost_bear: {
     id: 'frost_bear',
-    order: 19,
+    order: 20,
     wave: 90,
     name: 'L’Ours de Givre',
     shortName: 'Ours',
@@ -226,7 +237,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
   },
   amber_dragon: {
     id: 'amber_dragon',
-    order: 20,
+    order: 21,
     wave: 100,
     name: 'Le Dragon d’Ambre',
     shortName: 'Dragon',
@@ -239,6 +250,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
 
 export const BOSS_ORDER: readonly BossId[] = [
   'amber_marmot',
+  'barn_ram',
   'orchard_boar',
   'copper_fox',
   'golden_crow',
@@ -271,6 +283,7 @@ export const BOSS_REGEN_SHARE = 0.004; // Of its full HP, each second
 /** HP of a boss compared with one crop of its wave: the lever that sets when it falls. */
 export const BOSS_TOUGHNESS: Record<BossId, number> = {
   amber_marmot: 20,
+  barn_ram: 20,
   orchard_boar: 20,
   copper_fox: 20,
   golden_crow: 20,

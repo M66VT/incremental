@@ -29,10 +29,6 @@ export type UpgradeId =
   | 'sale_gold';
 
 export type PrestigeUpgradeId =
-  | 'extra_plot'
-  | 'extra_plot_3'
-  | 'extra_plot_4'
-  | 'extra_plot_5'
   | 'prestige_yield'
   | 'prestige_memory'
   | 'prestige_golden'
@@ -47,10 +43,12 @@ export type PrestigeUpgradeId =
   | 'prestige_giant'
   | 'prestige_butterfly'
   | 'prestige_splash'
-  | 'extra_plot_2'
   | 'prestige_sweep';
 
 export type ShopUpgradeId = 'shop_damage' | 'shop_yield' | 'shop_water' | 'shop_gold' | 'shop_capacity';
+
+/** Barn upgrades, paid in crops and Gold. */
+export type BarnUpgradeId = 'barn_plot';
 
 export type BeeId = 'reaper' | 'waterer' | 'gleaner' | 'queen';
 
@@ -97,6 +95,7 @@ export type MillUpgradeId =
 
 export type BossId =
   | 'amber_marmot'
+  | 'barn_ram'
   | 'orchard_boar'
   | 'copper_fox'
   | 'golden_crow'
@@ -129,6 +128,7 @@ export type MenuScreenId =
   | 'hive'
   | 'market'
   | 'mill'
+  | 'barn'
   | 'plan'
   | 'stats'
   | 'settings';
@@ -257,6 +257,7 @@ export interface GameState {
   prestigeUpgrades: Record<PrestigeUpgradeId, number>;
   shopUpgrades: Record<ShopUpgradeId, number>;
   millUpgrades: Record<MillUpgradeId, number>; // permanent across Prestige!
+  barnUpgrades: Record<BarnUpgradeId, number>; // permanent across Prestige
   plots: PlotState[];
   lifetime: LifetimeCounters;
   settings: GameSettings;
@@ -316,6 +317,7 @@ export type FieldEvent =
   | { kind: 'prestige_upgrade'; id: PrestigeUpgradeId; level: number }
   | { kind: 'shop_upgrade'; id: ShopUpgradeId; level: number }
   | { kind: 'mill_upgrade'; id: MillUpgradeId; level: number }
+  | { kind: 'barn_upgrade'; id: BarnUpgradeId; level: number }
   | { kind: 'mill_craft'; good: MillGoodId; amount: number }
   | { kind: 'pearl_ready'; charges: number }
   | { kind: 'pearl_claim'; amount: number }

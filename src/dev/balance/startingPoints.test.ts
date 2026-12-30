@@ -13,10 +13,12 @@ describe('starting points', () => {
     expect(points.map(({ boss, moment }) => `${boss} ${moment}`)).toEqual([
       'amber_marmot before',
       'amber_marmot after',
+      'barn_ram before',
+      'barn_ram after',
       'orchard_boar before',
       'orchard_boar after',
     ]);
-    const [, , before, after] = points;
+    const [, , , , before, after] = points;
     const ready = deserializeState(before.save)!;
     expect(getActiveBossId(ready)).toBe('orchard_boar');
     expect(isBossDefeated(ready, 'amber_marmot')).toBe(true);

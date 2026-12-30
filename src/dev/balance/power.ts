@@ -148,6 +148,7 @@ const TABLES = [
   'shopUpgrades',
   'beeUpgrades',
   'millUpgrades',
+  'barnUpgrades',
 ] as const;
 
 function setLevel(state: GameState, id: string, level: number): void {
@@ -174,6 +175,7 @@ export function copyAtBest(state: GameState, best: ReadonlyMap<string, number>):
     shopUpgrades: { ...state.shopUpgrades },
     beeUpgrades: { ...state.beeUpgrades },
     millUpgrades: { ...state.millUpgrades },
+    barnUpgrades: { ...state.barnUpgrades },
   };
   setLevels(copy, best);
   return copy;

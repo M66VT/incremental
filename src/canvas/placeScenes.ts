@@ -2,12 +2,12 @@
 export const SCENE_W = 240;
 export const SCENE_H = 56;
 
-export type ScenePlace = 'bench' | 'shop' | 'hive' | 'prestige' | 'plan';
+export type ScenePlace = 'bench' | 'shop' | 'hive' | 'prestige' | 'barn' | 'plan';
 
 export interface SceneFrame {
   /** Seconds since the scene opened. */
   clock: number;
-  /** How busy the place is: bees at work, Amber or Pearls waiting, plots gilded. */
+  /** How busy the place is: bees at work, Amber or Pearls waiting, plots opened or gilded. */
   activity: number;
 }
 
@@ -222,6 +222,45 @@ function drawPrestige(ctx: Ctx, { clock, activity }: SceneFrame): void {
   }
 }
 
+function drawBarn(ctx: Ctx, { clock, activity }: SceneFrame): void {
+  // Evening sky, hills, then the yard
+  rect(ctx, 0, 0, SCENE_W, 20, '#f0b06a');
+  rect(ctx, 0, 0, SCENE_W, 9, '#e08a58');
+  blob(ctx, 40, 34, 60, 16, '#8fa04a');
+  blob(ctx, 205, 36, 60, 18, '#7f9340');
+  rect(ctx, 0, 40, SCENE_W, 16, '#8c6234');
+  rect(ctx, 0, 40, SCENE_W, 2, '#6f8f36');
+
+  // Red barn with its open doors
+  for (let i = 0; i < 8; i++) rect(ctx, 88 - i, 8 + i, 64 + i * 2, 1, '#5b4a48');
+  for (let i = 0; i < 6; i++) rect(ctx, 100 - i * 2, 2 + i, 40 + i * 4, 1, '#75625f');
+  rect(ctx, 84, 16, 72, 32, '#a8341f');
+  for (let x = 88; x < 156; x += 8) rect(ctx, x, 16, 1, 32, '#8a2817');
+  rect(ctx, 104, 24, 32, 24, '#fff0d2');
+  rect(ctx, 106, 26, 28, 22, '#3b1a10');
+  glow(ctx, 120, 32, 9, '255, 205, 110', 0.16);
+  rect(ctx, 114, 11, 12, 5, '#3b1a10');
+  rect(ctx, 114, 14, 12, 2, '#ffd35a');
+
+  // Lantern swaying over the door
+  const sway = Math.round(Math.sin(clock * 1.8) * 1.5);
+  rect(ctx, 119 + sway, 26, 2, 3, '#5b4a48');
+  rect(ctx, 118 + sway, 29, 4, 4, '#ffe27a');
+
+  // One sack of grain more for every plot opened
+  for (let i = 0; i < Math.min(25, activity); i++) {
+    const right = i % 2 === 1;
+    const rank = Math.floor(i / 2);
+    const row = Math.floor(rank / 6);
+    const x = right ? 162 + (rank % 6) * 11 + row * 5 : 68 - (rank % 6) * 11 - row * 5;
+    const y = 43 - row * 8;
+    rect(ctx, x, y, 9, 9, '#b98a4e');
+    rect(ctx, x + 1, y, 6, 7, '#dcb273');
+    rect(ctx, x + 2, y - 1, 5, 1, '#f7dc92');
+    rect(ctx, x + 3, y + 3, 3, 2, '#a8662a');
+  }
+}
+
 /** Tiles of the map that turn to gold, in the order they are chosen. */
 const GILDED_TILES: readonly (readonly [number, number])[] = [
   [3, 1],
@@ -319,5 +358,6 @@ export const PLACE_SCENES: Record<ScenePlace, SceneDrawer> = {
   shop: drawShop,
   hive: drawHive,
   prestige: drawPrestige,
+  barn: drawBarn,
   plan: drawPlan,
 };

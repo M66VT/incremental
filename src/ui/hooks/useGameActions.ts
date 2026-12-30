@@ -6,6 +6,7 @@ import { saveToLocalStorage } from '../../engine/save';
 import {
   activateItem,
   buyAllUpgrades,
+  buyBarnUpgrade,
   buyBeeUpgradeBulk,
   buyMillUpgradeBulk,
   buyPrestigeUpgradeBulk,
@@ -21,9 +22,10 @@ import {
   toggleGoldenPlot,
   toggleMillRecipe,
 } from '../../engine/simulation';
-import { PLOT_UPGRADES, UPGRADE_ORDER } from '../../engine/config';
+import { UPGRADE_ORDER } from '../../engine/config';
 import type {
   ActiveItemId,
+  BarnUpgradeId,
   BeeId,
   BeeUpgradeId,
   BuyMode,
@@ -53,6 +55,7 @@ export function useGameActions(
   const [poppedShop, popShop] = usePopped<ShopUpgradeId>();
   const [poppedMill, popMill] = usePopped<MillUpgradeId>();
   const [poppedBee, popBee] = usePopped<BeeUpgradeId>();
+  const [poppedBarn, popBarn] = usePopped<BarnUpgradeId>();
   const [spent, popSpent] = usePopped<Spending>(700);
 
   const commit = (haptic: Haptic | null, sound?: Sound) => {
@@ -91,6 +94,7 @@ export function useGameActions(
     poppedShop,
     poppedMill,
     poppedBee,
+    poppedBarn,
 
     buyUpgrade: (id: UpgradeId, mode: BuyMode) =>
       purchase((s, ev) => buyUpgradeBulk(s, id, mode, ev), () => popUpgrade([id])),
@@ -102,15 +106,11 @@ export function useGameActions(
       );
     },
 
-    buyPrestigeUpgrade(id: PrestigeUpgradeId, mode: BuyMode) {
-      const opensPlots = PLOT_UPGRADES.some((plotId) => plotId === id);
-      return purchase(
-        (s, ev) => buyPrestigeUpgradeBulk(s, id, mode, ev),
-        () => popPrestige(id),
-        opensPlots ? 'milestone' : 'special',
-        opensPlots ? 'expand' : 'upgrade',
-      );
-    },
+    buyPrestigeUpgrade: (id: PrestigeUpgradeId, mode: BuyMode) =>
+      purchase((s, ev) => buyPrestigeUpgradeBulk(s, id, mode, ev), () => popPrestige(id)),
+
+    buyBarnUpgrade: (id: BarnUpgradeId) =>
+      purchase((s, ev) => Number(buyBarnUpgrade(s, id, ev)), () => popBarn(id), 'milestone', 'expand'),
 
     buyShopUpgrade: (id: ShopUpgradeId, mode: BuyMode) =>
       purchase((s, ev) => buyShopUpgradeBulk(s, id, mode, ev), () => popShop(id)),

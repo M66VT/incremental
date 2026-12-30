@@ -1,5 +1,6 @@
 /** Every mechanic of the game, the upgrades that finish it, and what opens it. */
 import {
+  BARN_UPGRADES,
   BEE_UPGRADES,
   CROPS,
   MILL_UPGRADES,
@@ -9,6 +10,7 @@ import {
   WAVES,
 } from '../../engine/config';
 import type {
+  BarnUpgradeId,
   BeeUpgradeId,
   MillUpgradeId,
   PrestigeUpgradeId,
@@ -17,11 +19,12 @@ import type {
 } from '../../engine/types';
 import { getBossMilestone } from './steps';
 
-export type AnyUpgradeId = UpgradeId | PrestigeUpgradeId | ShopUpgradeId | BeeUpgradeId | MillUpgradeId;
+export type AnyUpgradeId = UpgradeId | PrestigeUpgradeId | ShopUpgradeId | BeeUpgradeId | MillUpgradeId | BarnUpgradeId;
 
 export type MechanicId =
   | 'bench'
   | 'shop'
+  | 'barn'
   | 'combo'
   | 'butterflies'
   | 'orchard'
@@ -33,10 +36,8 @@ export type MechanicId =
   | 'prestige2'
   | 'gleaner'
   | 'golden'
-  | 'prestige3'
   | 'queen'
-  | 'prestige4'
-  | 'prestige5';
+  | 'prestige4';
 
 export interface Mechanic {
   id: MechanicId;
@@ -64,6 +65,12 @@ export const MECHANICS: readonly Mechanic[] = [
     opensWith: getBossMilestone('amber_marmot'),
     apart: true,
     upgrades: ['shop_damage', 'shop_yield', 'shop_water', 'shop_gold', 'shop_capacity'],
+  },
+  {
+    id: 'barn',
+    name: 'Grange',
+    opensWith: getBossMilestone('barn_ram'),
+    upgrades: ['barn_plot'],
   },
   {
     id: 'combo',
@@ -110,7 +117,6 @@ export const MECHANICS: readonly Mechanic[] = [
     name: 'Prestige, Palier 1',
     opensWith: getBossMilestone('bramble_hedgehog'),
     upgrades: [
-      'extra_plot',
       'prestige_damage',
       'prestige_yield',
       'prestige_water',
@@ -134,7 +140,7 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'prestige2',
     name: 'Prestige, Palier 2',
     opensWith: getBossMilestone('ember_salamander'),
-    upgrades: ['extra_plot_2', 'prestige_memory', 'prestige_sweep', 'prestige_splash'],
+    upgrades: ['prestige_memory', 'prestige_sweep', 'prestige_splash'],
   },
   {
     id: 'gleaner',
@@ -149,12 +155,6 @@ export const MECHANICS: readonly Mechanic[] = [
     upgrades: ['prestige_golden', 'prestige_golden_plot'],
   },
   {
-    id: 'prestige3',
-    name: 'Prestige, Palier 3',
-    opensWith: getBossMilestone('stone_tortoise'),
-    upgrades: ['extra_plot_3'],
-  },
-  {
     id: 'queen',
     name: 'Reine des Abeilles',
     opensWith: getBossMilestone('hornet_queen'),
@@ -164,18 +164,12 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'prestige4',
     name: 'Prestige, Palier 4',
     opensWith: getBossMilestone('iron_mole'),
-    upgrades: ['extra_plot_4', 'prestige_bee', 'prestige_amber'],
-  },
-  {
-    id: 'prestige5',
-    name: 'Prestige, Palier 5',
-    opensWith: getBossMilestone('frost_bear'),
-    upgrades: ['extra_plot_5'],
+    upgrades: ['prestige_bee', 'prestige_amber'],
   },
 ];
 
 const MAX_LEVELS = new Map<string, number>(
-  [UPGRADES, PRESTIGE_UPGRADES, SHOP_UPGRADES, BEE_UPGRADES, MILL_UPGRADES].flatMap((table) =>
+  [UPGRADES, PRESTIGE_UPGRADES, SHOP_UPGRADES, BEE_UPGRADES, MILL_UPGRADES, BARN_UPGRADES].flatMap((table) =>
     Object.values(table).map(({ id, maxLevel }): [string, number] => [id, maxLevel]),
   ),
 );

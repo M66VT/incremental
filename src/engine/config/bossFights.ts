@@ -14,6 +14,19 @@ export const BOSS_FIGHTS: Record<BossId, BossFightConfig> = {
       { below: 1, weak: { count: 1, hits: 5, gap: 0.3, life: 6, spots: BODY_SPOTS.amber_marmot, radius: 0.19 } },
     ],
   },
+  // Lowers its head behind the gate: strike the weak points as they move
+  barn_ram: {
+    region: 'orchard',
+    rupture: { hits: 12, multiplier: 3 },
+    phases: [
+      { below: 1, weak: { count: 1, hits: 5, gap: 0.3, life: 5, spots: BODY_SPOTS.barn_ram, radius: 0.17 } },
+      {
+        below: 0.5,
+        weak: { count: 1, hits: 5, gap: 0.25, life: 5, spots: BODY_SPOTS.barn_ram, radius: 0.17 },
+        roam: { kind: 'sway', range: 0.12, every: 5 },
+      },
+    ],
+  },
   // Charges straight through the thumb
   orchard_boar: {
     region: 'orchard',

@@ -96,6 +96,28 @@ export function drawGranaryRatKingIcon(): string {
   return p.toDataUrl();
 }
 
+export function drawBarnRamIcon(): string {
+  const p = new PixelPainter(24);
+  // Wool crown, curled horns on both sides, then a dark long face
+  p.ellipse(12, 7, 5.5, 3.6, '#e2d3b8');
+  p.ellipse(11.5, 6.2, 4.4, 2.6, '#fff6e2');
+  for (const [x, inner] of [[5, 6], [19, 18]]) {
+    p.ellipse(x, 11, 3.6, 4.2, '#8f6a35');
+    p.ellipse(x, 10.6, 2.6, 3.2, '#d6a95a');
+    p.ellipse(inner, 11.4, 1.2, 1.5, '#5b3d1a');
+    p.px(x, 8, '#ffe6a8');
+  }
+  p.ellipse(12, 13.5, 4.2, 6.2, '#4a3a3a');
+  p.ellipse(12, 12.8, 3.2, 5, '#665252');
+  p.rect(9, 11, 2, 2, '#ffd35a');
+  p.rect(13, 11, 2, 2, '#ffd35a');
+  p.px(10, 12, '#1f1210');
+  p.px(13, 12, '#1f1210');
+  p.rect(11, 17, 2, 1, '#c98f86');
+  p.outline('#21140f');
+  return p.toDataUrl();
+}
+
 export function drawOrchardBoarIcon(): string {
   const p = new PixelPainter(24);
   // Fiery ember mane crest

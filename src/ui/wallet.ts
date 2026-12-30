@@ -102,6 +102,7 @@ function getScreenResources(screen: MenuScreenId, state: GameState): readonly Wa
       return ['gold'];
     case 'mill':
       return MILL_GOOD_ORDER; // Crops are shown on the stations
+    case 'barn': // Its card already shows what the player owns
     case 'plan':
     case 'stats':
     case 'settings':

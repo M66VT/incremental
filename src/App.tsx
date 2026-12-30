@@ -14,6 +14,7 @@ import {
   getGlowChange,
   getGoldenPlotCapacity,
   getUnlockedPlotCount,
+  hasAnyBarnAction,
   hasAnyHiveAction,
   hasAnyMillAction,
   hasAnyPrestigeAction,
@@ -277,6 +278,7 @@ export function App() {
     shop: shopBadge,
     hive: hiveBadge,
     mill: millBadge,
+    barn: hasAnyBarnAction(state),
     plan: planBadge,
   };
   // The Bench has its own dock button and dot

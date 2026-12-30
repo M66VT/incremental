@@ -50,6 +50,7 @@ function lateGame(): GameState {
   for (const id of SHOP_UPGRADE_ORDER) state.shopUpgrades[id] = 2;
   for (const id of BEE_UPGRADE_ORDER) state.beeUpgrades[id] = 3;
   for (const id of MILL_UPGRADE_ORDER) state.millUpgrades[id] = 1;
+  state.barnUpgrades.barn_plot = 20;
   for (const id of MILL_GOOD_ORDER) {
     state.millGoods[id] = 5;
     state.totalMillGoods[id] = 50;
@@ -126,6 +127,32 @@ describe('Save clamping', () => {
     const loaded = loadWith((raw) => Object.assign(raw, { waveProgress: 1e9, frenzyCharge: 1e9 }));
     expect(loaded.waveProgress).toBeLessThanOrEqual(getWaveQuota(loaded, loaded.maxWaveUnlocked));
     expect(loaded.frenzyCharge).toBeLessThanOrEqual(getFrenzyTarget(loaded));
+  });
+
+  it('turns the plots of older saves into Barn plots, and never sends the player back to the Ram', () => {
+    const loaded = loadWith((raw) => {
+      delete raw.barnUpgrades;
+      raw.defeatedBosses = ['amber_marmot', 'orchard_boar', 'copper_fox', 'golden_crow'];
+      raw.prestigeUpgrades = { extra_plot: 4, extra_plot_2: 1 };
+    });
+    expect(loaded.barnUpgrades.barn_plot).toBe(2 + 2 + 5);
+    expect(openPlots(loaded)).toHaveLength(10);
+    expect(loaded.defeatedBosses).toEqual(['amber_marmot', 'barn_ram', 'orchard_boar', 'copper_fox', 'golden_crow']);
+
+    const young = loadWith((raw) => {
+      delete raw.barnUpgrades;
+      raw.prestigeUpgrades = {};
+      raw.defeatedBosses = ['amber_marmot'];
+      raw.bestWave = 4;
+    });
+    expect(young.defeatedBosses).toEqual(['amber_marmot']);
+    expect(young.barnUpgrades.barn_plot).toBe(0);
+  });
+
+  it('keeps Barn levels whole and within their maximum', () => {
+    for (const [value, level] of [[99, 24], [-3, 0], [2.7, 2], ['x', 0]] as const) {
+      expect(loadWith((raw) => (raw.barnUpgrades = { barn_plot: value })).barnUpgrades.barn_plot).toBe(level);
+    }
   });
 
   it('drops unknown Bosses, and stars of Bosses still standing', () => {

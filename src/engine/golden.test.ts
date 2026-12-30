@@ -18,7 +18,7 @@ import {
   strikePlot,
   toggleGoldenPlot,
 } from './simulation';
-import { openPlots, ripen, stateAfter } from './testStates';
+import { openBarnPlots, openPlots, ripen, stateAfter } from './testStates';
 import type { FieldEvent } from './types';
 
 describe('Golden crops', () => {
@@ -63,7 +63,7 @@ describe('Golden plots', () => {
     expect(toggleGoldenPlot(closed, openPlots(closed)[0])).toBe(false);
 
     const state = stateAfter('cursed_scarecrow');
-    state.prestigeUpgrades.extra_plot = PRESTIGE_UPGRADES.extra_plot.maxLevel;
+    openBarnPlots(state, 19);
     for (const plot of state.plots.slice(0, 20)) plot.unlocked = true;
     expect(getGoldenPlotCapacity(state)).toBe(GOLDEN_PLOT_BASE_COUNT);
     for (let i = 0; i < GOLDEN_PLOT_BASE_COUNT; i++) expect(toggleGoldenPlot(state, i)).toBe(true);
@@ -77,7 +77,7 @@ describe('Golden plots', () => {
   });
 
   it('yield more and turn golden more often, on their own tile only', () => {
-    const state = stateAfter('cursed_scarecrow');
+    const state = openBarnPlots(stateAfter('cursed_scarecrow'), 19);
     const [gilded, plain] = openPlots(state);
     toggleGoldenPlot(state, gilded);
     expect(getGoldenChance(state, gilded) / getGoldenChance(state, plain)).toBeCloseTo(GOLDEN_PLOT_CHANCE_MULTIPLIER, 4);

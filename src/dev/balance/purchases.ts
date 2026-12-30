@@ -1,5 +1,7 @@
 /** Levels the player has never reached and could work toward, with their price. */
 import {
+  BARN_UPGRADE_ORDER,
+  BARN_UPGRADES,
   BEE_UPGRADES,
   MILL_GOOD_ORDER,
   MILL_UPGRADE_ORDER,
@@ -16,6 +18,7 @@ import {
   areBeeUpgradesUnlocked,
   getExpectedCritFactor,
   getScytheDamage,
+  isBarnUnlocked,
   isBenchUpgradeRevealed,
   isMillUpgradeUnlocked,
   isPrestigeUpgradeUnlocked,
@@ -89,6 +92,13 @@ export function listOpenPurchases(
       if (amount > 0) price[good] = amount;
     }
     add('Moulin', MILL_UPGRADES[id], level, price);
+  }
+  if (isBarnUnlocked(state)) {
+    for (const id of BARN_UPGRADE_ORDER.filter(allows)) {
+      const level = state.barnUpgrades[id];
+      const cost = BARN_UPGRADES[id].costs[level];
+      if (cost) add('Grange', BARN_UPGRADES[id], level, { ...cost.crops, ...(cost.gold ? { gold: cost.gold } : {}) });
+    }
   }
   return open;
 }

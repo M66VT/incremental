@@ -19,6 +19,7 @@ import {
 import type { BossPose } from './boss/sharedSprites';
 import { drawFrostBearPainter, drawStormHeronPainter } from './boss/starPondSprites';
 import { drawCursedScarecrowPainter, drawIronMolePainter } from './boss/stormWoodSprites';
+import { drawBarnRamPainter } from './boss/ramSprite';
 import {
   drawAmberMarmotPainter,
   drawCopperFoxPainter,
@@ -32,6 +33,7 @@ export type { BossPose };
 
 const BOSS_PAINTERS: Record<BossId, (pose: BossPose) => PixelPainter> = {
   amber_marmot: drawAmberMarmotPainter,
+  barn_ram: drawBarnRamPainter,
   orchard_boar: drawOrchardBoarPainter,
   copper_fox: drawCopperFoxPainter,
   golden_crow: drawGoldenCrowPainter,

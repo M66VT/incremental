@@ -14,7 +14,7 @@ import {
 } from '../config';
 import type { BuyMode, FieldEvent, GameState, PrestigeUpgradeId } from '../types';
 import { getMillAmberBonusPct } from './mill';
-import { emptyCounts, openNewPlots, populateWavePlots } from './state';
+import { emptyCounts, populateWavePlots } from './state';
 import { getGlowMultipliers } from './stats';
 import { getWaveQuota, isPrestigeUnlocked, isPrestigeUpgradeUnlocked } from './unlocks';
 
@@ -101,7 +101,6 @@ export function buyPrestigeUpgrade(
   state: GameState,
   id: PrestigeUpgradeId,
   events: FieldEvent[] = [],
-  rng: () => number = Math.random,
 ): boolean {
   if (!isPrestigeUpgradeUnlocked(state, id)) return false;
   const cost = getPrestigeUpgradeCost(state, id);
@@ -110,8 +109,6 @@ export function buyPrestigeUpgrade(
   state.amber -= cost;
   state.prestigeUpgrades[id] += 1;
   events.push({ kind: 'prestige_upgrade', id, level: state.prestigeUpgrades[id] });
-
-  openNewPlots(state, events, rng);
   return true;
 }
 
@@ -170,14 +167,13 @@ export function buyPrestigeUpgradeBulk(
   id: PrestigeUpgradeId,
   mode: BuyMode,
   events: FieldEvent[] = [],
-  rng: () => number = Math.random,
 ): number {
   const quote = getPrestigeBulkQuote(state, id, mode);
   if (!quote.canAfford || quote.count <= 0) return 0;
 
   let bought = 0;
   for (let i = 0; i < quote.count; i++) {
-    if (!buyPrestigeUpgrade(state, id, events, rng)) break;
+    if (!buyPrestigeUpgrade(state, id, events)) break;
     bought += 1;
   }
   return bought;

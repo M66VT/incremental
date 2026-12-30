@@ -17,7 +17,7 @@
  *   npm run balance -- --tweaks              values that can be changed
  *   npm run balance -- --tweak boss:pond_toad=1.5            before and after (can be repeated)
  *   npm run balance -- --sensitivity [--change 20]           which values matter
- *   npm run balance -- --find boss:pond_toad --goal "Boss 7=5"   value that puts Boss 7 on day 5
+ *   npm run balance -- --find boss:pond_toad --goal "Boss 8=5"   value that puts Boss 8 on day 5
  *   npm run balance -- --luck 10             the same player with other dice
  *   Options: --days 180 --without shop --seeds 3 --profile, and the ones above
  *
@@ -263,7 +263,7 @@ async function reportLongRun(values, lib, simulate, { readNumber, readCount, rea
     const options = readBot(base, days);
     const title = `PROFIL ${name.toUpperCase()} (${hint})`;
     if (values.find) {
-      if (!values.goal) throw new Error('--find demande --goal "Boss 7=5"');
+      if (!values.goal) throw new Error('--find demande --goal "Boss 8=5"');
       const [milestone, goalDays] = readPair('goal', values.goal);
       const goal = { tweak: values.find, milestone, days: goalDays };
       console.log(`${title}\n\n${lib.formatSearch(await lib.searchFactor(simulate, options, goal, seeds), goal)}\n`);

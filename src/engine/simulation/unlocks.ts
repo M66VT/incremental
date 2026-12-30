@@ -4,7 +4,6 @@ import {
   BOSSES,
   FIELD_TIERS,
   PLOT_COUNT,
-  PLOT_UPGRADES,
   PRESTIGE_UPGRADES,
   RUSH_MARGIN,
   WAVES,
@@ -17,6 +16,7 @@ import type { BossId, CropId, GameState, MenuIconId, PrestigeUpgradeId } from '.
 /** Boss that opens each gated menu screen. Screens left out are not gated by a Boss. */
 export const SCREEN_UNLOCK_BOSS = {
   shop: 'amber_marmot',
+  barn: 'barn_ram',
   prestige: 'bramble_hedgehog',
   hive: 'golden_crow',
   mill: 'granary_rat_king',
@@ -36,23 +36,8 @@ export function getUnlockedSet(extraPlotCount: number): Set<number> {
   return new Set(FIELD_TIERS[clamped]);
 }
 
-/** Bosses that clear new plots: the field grows long before the first Prestige. */
-const PLOT_BOSSES: readonly { boss: BossId; plots: number }[] = [
-  { boss: 'orchard_boar', plots: 2 },
-  { boss: 'golden_crow', plots: 2 },
-];
-
-/** Plots won from Bosses and bought in every Prestige tier, on top of the first one. */
-export function getExtraPlotCount(state: Pick<GameState, 'defeatedBosses' | 'prestigeUpgrades'>): number {
-  const won = PLOT_BOSSES.reduce(
-    (sum, { boss, plots }) => sum + (state.defeatedBosses.includes(boss) ? plots : 0),
-    0,
-  );
-  return PLOT_UPGRADES.reduce((sum, id) => sum + state.prestigeUpgrades[id], won);
-}
-
 export function getUnlockedPlotCount(state: GameState): number {
-  return Math.min(PLOT_COUNT, 1 + getExtraPlotCount(state));
+  return Math.min(PLOT_COUNT, 1 + state.barnUpgrades.barn_plot);
 }
 
 /** Boss still blocking the way out of the highest wave open, or `null`. */
@@ -76,6 +61,10 @@ export function getWaveQuota(state: GameState, wave: number): number {
 export function isCropRevealed(state: GameState, crop: CropId): boolean {
   if (state.crops[crop] > 0 || state.totalCrops[crop] > 0) return true;
   return WAVES.some((w) => w.wave <= state.maxWaveUnlocked && (w.mix[crop] ?? 0) > 0);
+}
+
+export function isBarnUnlocked(state: GameState): boolean {
+  return isBossDefeated(state, SCREEN_UNLOCK_BOSS.barn);
 }
 
 export function isHiveUnlocked(state: GameState): boolean {
@@ -122,12 +111,6 @@ export function isPrestigeTierUnlocked(state: GameState, tier: PrestigeTier): bo
 export function isPrestigeUpgradeUnlocked(state: GameState, id: PrestigeUpgradeId): boolean {
   if (!isPrestigeTierUnlocked(state, PRESTIGE_UPGRADES[id].tier)) return false;
   if (id === 'prestige_butterfly') return isSatchelUnlocked(state);
-  // A tier of plots must be complete before the next one starts
-  const plotTier = PLOT_UPGRADES.findIndex((plotId) => plotId === id);
-  if (plotTier > 0) {
-    const previous = PLOT_UPGRADES[plotTier - 1];
-    return state.prestigeUpgrades[previous] >= PRESTIGE_UPGRADES[previous].maxLevel;
-  }
   return true;
 }
 

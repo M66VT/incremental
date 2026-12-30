@@ -1,5 +1,6 @@
 /** Turns game events and logged entries into progression steps, with one single wording. */
 import {
+  BARN_UPGRADES,
   BEE_UPGRADES,
   BOSSES,
   BOSS_ORDER,
@@ -18,6 +19,7 @@ const PURCHASES: Record<string, { place: string; upgrades: Record<string, { name
   shop_upgrade: { place: 'Boutique', upgrades: SHOP_UPGRADES },
   prestige_upgrade: { place: 'Prestige', upgrades: PRESTIGE_UPGRADES },
   mill_upgrade: { place: 'Moulin', upgrades: MILL_UPGRADES },
+  barn_upgrade: { place: 'Grange', upgrades: BARN_UPGRADES },
   bee_upgrade: { place: 'Ruche', upgrades: BEE_UPGRADES },
 };
 

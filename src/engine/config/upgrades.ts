@@ -21,7 +21,7 @@ export interface UpgradeConfig {
  * is within reach when the crop arrives, the last sets how long the Bench of that crop lasts.
  */
 export const CROP_PRICES: Record<Exclude<CropId, 'wheat'>, { first: number; last: number }> = {
-  apple: { first: 12, last: 900 },
+  apple: { first: 12, last: 3000 },
   berry: { first: 2000, last: 5e9 },
   pumpkin: { first: 2e7, last: 2.5e11 },
   grape: { first: 1e10, last: 6e14 },
@@ -104,7 +104,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     name: 'Culture Géante',
     minRunLevel: 10,
     maxLevel: 15, // +0.7% / lvl -> +10.5% (works right from 1 plot!)
-    costs: cropCosts('wheat', 15, 28, 1.4),
+    costs: cropCosts('wheat', 15, 28, 1.5),
   },
   butterfly_chance: {
     id: 'butterfly_chance',
@@ -112,14 +112,14 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 10,
     requiresSatchel: true,
     maxLevel: 10, // 0.5% -> 3% per harvested crop (+0.25% / lvl)
-    costs: cropCosts('wheat', 10, 70, 1.6),
+    costs: cropCosts('wheat', 10, 70, 1.75),
   },
   water_splash: {
     id: 'water_splash',
     name: 'Éclaboussure d’eau',
     minRunLevel: 15,
     maxLevel: 15, // +2% / lvl -> 30% (splashes orthogonal neighbor plots)
-    costs: cropCosts('wheat', 15, 34, 1.4),
+    costs: cropCosts('wheat', 15, 34, 1.5),
   },
   blade_temper: {
     id: 'blade_temper',
@@ -143,7 +143,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 20,
     requiresApples: true,
     maxLevel: 20, // +5% / lvl -> +100% (multiplies the Prestige bonus)
-    costs: cropCosts('apple', 20, 8, 1.25),
+    costs: cropCosts('apple', 20, 8, 1.75),
   },
   apple_butterfly: {
     id: 'apple_butterfly',
@@ -152,7 +152,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     requiresApples: true,
     requiresSatchel: true,
     maxLevel: 20, // +0.1% / lvl -> +2%
-    costs: cropCosts('apple', 20, 15, 1.25),
+    costs: cropCosts('apple', 20, 15, 1.8),
   },
   apple_crit: {
     id: 'apple_crit',
@@ -161,7 +161,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     requiresApples: true,
     requiresCrit: true,
     maxLevel: 10, // +1% crit chance and +5% crit damage / lvl -> +10% and +50%
-    costs: cropCosts('apple', 10, 40, 1.4),
+    costs: cropCosts('apple', 10, 40, 2.4),
   },
   relentless: {
     id: 'relentless',
@@ -169,7 +169,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 35,
     requiresApples: true,
     maxLevel: 15, // +1% damage per hit on the same target, up to +1% / lvl -> +15%
-    costs: cropCosts('apple', 15, 50, 1.3),
+    costs: cropCosts('apple', 15, 50, 2),
   },
   wide_cut: {
     id: 'wide_cut',
@@ -177,7 +177,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 40,
     requiresApples: true,
     maxLevel: 10, // +1% / lvl -> 10% chance to also hit a neighbor
-    costs: cropCosts('apple', 10, 120, 1.45),
+    costs: cropCosts('apple', 10, 120, 2.6),
   },
   combo_window: {
     id: 'combo_window',
@@ -186,7 +186,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     requiresApples: true,
     requiresCombo: true,
     maxLevel: 10, // +5% / lvl -> +50% (2.4s -> 3.6s)
-    costs: cropCosts('apple', 10, 100, 1.4),
+    costs: cropCosts('apple', 10, 100, 3),
   },
   sale_gold: {
     id: 'sale_gold',
@@ -194,7 +194,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 50,
     requiresMarket: true,
     maxLevel: 10, // +5% / lvl -> +50% Gold on direct sales
-    costs: cropCosts('apple', 10, 200, 1.4),
+    costs: cropCosts('apple', 10, 200, 4),
   },
   damp_soil: {
     id: 'damp_soil',
@@ -202,7 +202,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 55,
     requiresWaterer: true,
     maxLevel: 10, // +10% / lvl -> soil stays damp twice as long (5.5s -> 11s)
-    costs: cropCosts('apple', 10, 150, 1.45),
+    costs: cropCosts('apple', 10, 150, 4),
   },
 };
 
@@ -235,15 +235,8 @@ export interface PrestigeUpgradeConfig {
   costs: number[]; // Costs in Amber (permanent Prestige currency)
 }
 
-/** Permanent upgrades. Each tier opens with a Boss and brings four more plots, up to the full field. */
+/** Permanent upgrades. Each tier opens with a Boss. */
 export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig> = {
-  extra_plot: {
-    id: 'extra_plot',
-    tier: 1,
-    name: 'Case supplémentaire',
-    maxLevel: 4, // 5 -> 9 plots, a clean 3x3
-    costs: [8, 20, 55, 150],
-  },
   prestige_damage: {
     id: 'prestige_damage',
     tier: 1,
@@ -286,13 +279,6 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     maxLevel: 10, // +1% yield per step and +10% to its ceiling / lvl
     costs: rising(10, 6, 1.7),
   },
-  extra_plot_2: {
-    id: 'extra_plot_2',
-    tier: 2,
-    name: 'Case supplémentaire',
-    maxLevel: 4, // 9 -> 13 plots
-    costs: [2500, 6000, 15_000, 40_000],
-  },
   prestige_memory: {
     id: 'prestige_memory',
     tier: 2,
@@ -321,13 +307,6 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     maxLevel: 20, // +0.2% / lvl -> +4%
     costs: rising(20, 1200, 2),
   },
-  extra_plot_3: {
-    id: 'extra_plot_3',
-    tier: 3,
-    name: 'Case supplémentaire',
-    maxLevel: 4, // 13 -> 17 plots
-    costs: [3e6, 1e7, 3e7, 1e8],
-  },
   prestige_golden: {
     id: 'prestige_golden',
     tier: 3,
@@ -341,13 +320,6 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     name: 'Longue Frénésie',
     maxLevel: 10, // +0.6s / lvl -> +6s
     costs: rising(10, 2e6, 2.6),
-  },
-  extra_plot_4: {
-    id: 'extra_plot_4',
-    tier: 4,
-    name: 'Case supplémentaire',
-    maxLevel: 4, // 17 -> 21 plots
-    costs: [1e9, 4e9, 1.5e10, 6e10],
   },
   prestige_bee: {
     id: 'prestige_bee',
@@ -363,13 +335,6 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     maxLevel: 20, // +5% / lvl -> +100% Amber
     costs: rising(20, 8e8, 2),
   },
-  extra_plot_5: {
-    id: 'extra_plot_5',
-    tier: 5,
-    name: 'Case supplémentaire',
-    maxLevel: 4, // 21 -> 25 plots, the whole field
-    costs: [5e12, 2e13, 6e13, 2e14],
-  },
   prestige_golden_plot: {
     id: 'prestige_golden_plot',
     tier: 5,
@@ -380,38 +345,24 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
 };
 
 export const PRESTIGE_UPGRADE_ORDER: readonly PrestigeUpgradeId[] = [
-  'extra_plot',
   'prestige_damage',
   'prestige_yield',
   'prestige_water',
   'prestige_xp',
   'prestige_giant',
   'prestige_combo',
-  'extra_plot_2',
   'prestige_memory',
   'prestige_sweep',
   'prestige_splash',
   'prestige_butterfly',
-  'extra_plot_3',
   'prestige_golden',
   'prestige_frenzy',
-  'extra_plot_4',
   'prestige_bee',
   'prestige_amber',
-  'extra_plot_5',
   'prestige_golden_plot',
 ];
 
 export const PRESTIGE_TIERS: readonly PrestigeTier[] = [1, 2, 3, 4, 5];
-
-/** The plots bought in each tier, first to last: one tier must be complete before the next. */
-export const PLOT_UPGRADES = [
-  'extra_plot',
-  'extra_plot_2',
-  'extra_plot_3',
-  'extra_plot_4',
-  'extra_plot_5',
-] as const satisfies readonly PrestigeUpgradeId[];
 
 export function getPrestigeTierUpgrades(tier: PrestigeTier): PrestigeUpgradeId[] {
   return PRESTIGE_UPGRADE_ORDER.filter((id) => PRESTIGE_UPGRADES[id].tier === tier);

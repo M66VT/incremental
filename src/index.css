@@ -133,6 +133,12 @@
   --place-header: #5f1f18;
 }
 
+[data-place='barn'] {
+  --place-bg: #8a3a24;
+  --place-header: #571f14;
+  --place-accent: #d9951f;
+}
+
 [data-place='plan'] {
   --place-bg: #5c6b2a;
   --place-header: #3b4618;

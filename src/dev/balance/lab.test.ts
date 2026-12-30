@@ -52,7 +52,7 @@ describe('power', () => {
     state.bestWave = WAVES.length;
     for (const boss of Object.values(BOSSES)) recordBossVictory(state, boss.id);
     for (const id of ALL_UPGRADE_IDS) {
-      const trial = copyAtBest(state, new Map([['scythe_damage', 40], ['mill_crit', 1], ['giant_chance', 5]]));
+      const trial = copyAtBest(state, new Map([['scythe_damage', 40], ['mill_crit', 1], ['giant_chance', 5], ['barn_plot', 20]]));
       expect(getLevelGain(trial, id, 1), id).not.toBeNull();
     }
   });

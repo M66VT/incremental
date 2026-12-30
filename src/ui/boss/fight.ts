@@ -23,6 +23,7 @@ export const OUTLOOK_STYLES: Record<BossOutlook, { button: string; text: string;
 /** One tip per boss: what is new, or what makes it special. */
 export const BOSS_TIPS: Record<BossId, string> = {
   amber_marmot: `Glisse le pouce sur les points dorés : dégâts ×${WEAK_POINT_MULTIPLIER}.`,
+  barn_ram: 'Vise le point doré. À mi-combat, il se balance : suis-le.',
   orchard_boar: `Sors des zones rouges avant le choc, ou ton pouce est étourdi ${String(STUN_SECONDS).replace('.', ',')} s.`,
   copper_fox: 'Les points violets sont des leurres : ils vident la jauge.',
   golden_crow: 'Attrape les cœurs verts avant qu’il les avale.',

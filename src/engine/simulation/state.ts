@@ -1,6 +1,7 @@
 /** Plot factories, initial state and wave navigation. */
 import {
   ACTIVE_ITEM_ORDER,
+  BARN_UPGRADE_ORDER,
   BEE_UPGRADE_ORDER,
   CROP_ORDER,
   CROPS,
@@ -155,6 +156,7 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     prestigeUpgrades: emptyCounts(PRESTIGE_UPGRADE_ORDER),
     shopUpgrades: emptyCounts(SHOP_UPGRADE_ORDER),
     millUpgrades: emptyCounts(MILL_UPGRADE_ORDER),
+    barnUpgrades: emptyCounts(BARN_UPGRADE_ORDER),
     plots: [],
     lifetime: {
       harvests: 0,
@@ -206,7 +208,7 @@ export function toggleAutoAdvanceWave(state: GameState): void {
   state.autoAdvanceWave = !state.autoAdvanceWave;
 }
 
-/** Plants the plots that a Boss or a Prestige upgrade has just opened. */
+/** Plants the plots that the Barn has just opened. */
 export function openNewPlots(
   state: GameState,
   events: FieldEvent[] = [],

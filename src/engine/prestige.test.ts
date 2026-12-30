@@ -8,9 +8,6 @@ import {
   GLOW_AMBER_UNIT,
   MAX_WAVE,
   MEMORY_LEVELS,
-  PLOT_COUNT,
-  PLOT_EXPANSION_ORDER,
-  PLOT_UPGRADES,
   PRESTIGE_AMBER_STEP_PCT,
   PRESTIGE_SWEEP_STEP_PCT,
   PRESTIGE_TIERS,
@@ -20,7 +17,6 @@ import {
   UPGRADE_ORDER,
   getPrestigeTierUpgrades,
 } from './config';
-import { deserializeState, serializeState } from './save';
 import {
   PRESTIGE_TIER_BOSS,
   buyPrestigeUpgrade,
@@ -35,14 +31,12 @@ import {
   getRememberedLevels,
   getScytheDamage,
   getScytheSweepRadiusPx,
-  getUnlockedPlotCount,
   getWaterSurge,
   getWaveQuota,
   getXpMultiplier,
   hasAnyPrestigeAction,
   isPrestigeWorthwhile,
   isPrestigeTierUnlocked,
-  isPrestigeUpgradeUnlocked,
   isRushWave,
   performPrestige,
   recordBossVictory,
@@ -244,9 +238,6 @@ describe('Prestige tiers', () => {
     const boss = PRESTIGE_TIER_BOSS[tier];
     const state = stateAfter(BOSS_ORDER[BOSS_ORDER.indexOf(boss) - 1]);
     state.amber = 1e18;
-    for (const id of PLOT_UPGRADES.slice(0, tier - 1)) {
-      state.prestigeUpgrades[id] = PRESTIGE_UPGRADES[id].maxLevel;
-    }
     const ids = getPrestigeTierUpgrades(tier);
     expect(ids.length).toBeGreaterThan(0);
     expect(isPrestigeTierUnlocked(state, tier)).toBe(false);
@@ -255,31 +246,6 @@ describe('Prestige tiers', () => {
     recordBossVictory(state, boss);
     expect(isPrestigeTierUnlocked(state, tier)).toBe(true);
     for (const id of ids) expect(buyPrestigeUpgrade(state, id), id).toBe(true);
-  });
-
-  it('adds plots one by one up to the whole field, those won from Bosses included', () => {
-    const state = stateAfter('frost_bear');
-    let count = getUnlockedPlotCount(state);
-    expect(count).toBeGreaterThan(1);
-    expect(openPlots(state)).toHaveLength(count);
-    state.amber = 1e18;
-    PLOT_UPGRADES.forEach((id, tier) => {
-      const next = PLOT_UPGRADES[tier + 1];
-      for (let level = 0; level < PRESTIGE_UPGRADES[id].maxLevel; level++) {
-        if (next) expect(isPrestigeUpgradeUnlocked(state, next)).toBe(false);
-        const events: FieldEvent[] = [];
-        expect(buyPrestigeUpgrade(state, id, events)).toBe(true);
-        count += 1;
-        expect(events).toContainEqual({ kind: 'unlock_plots', indices: [PLOT_EXPANSION_ORDER[count - 1]] });
-        const expected = PLOT_EXPANSION_ORDER.slice(0, count).sort((a, b) => a - b);
-        expect(openPlots(state)).toEqual(expected);
-      }
-    });
-    expect(count).toBe(PLOT_COUNT);
-    expect(openPlots(deserializeState(serializeState(state))!)).toHaveLength(PLOT_COUNT);
-    state.maxWaveUnlocked = 90;
-    performPrestige(state);
-    expect(openPlots(state)).toHaveLength(PLOT_COUNT);
   });
 
   it('strengthens what each upgrade announces', () => {

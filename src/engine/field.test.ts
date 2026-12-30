@@ -32,7 +32,7 @@ import {
   strikePlot,
   waterPlot,
 } from './simulation';
-import { openPlots, ripen, stateAfter } from './testStates';
+import { openBarnPlots, openPlots, ripen, stateAfter } from './testStates';
 import type { FieldEvent } from './types';
 
 const noLuck = () => 0.99;
@@ -77,7 +77,7 @@ describe('First minutes', () => {
 
 describe('Watering', () => {
   it('grows the plot, and its neighbors once the splash is bought', () => {
-    const state = stateAfter('orchard_boar');
+    const state = openBarnPlots(stateAfter('orchard_boar'), 3);
     const [first] = openPlots(state);
     const second = getOrthogonalNeighbors(first).find((i) => state.plots[i].unlocked)!;
     for (const i of [first, second]) {
@@ -107,7 +107,7 @@ describe('Watering', () => {
 
 describe('Clearing the field', () => {
   it('replants only once every open plot is cut', () => {
-    const state = stateAfter('orchard_boar');
+    const state = openBarnPlots(stateAfter('orchard_boar'), 3);
     state.bestWave = 1; // No rush: the field stays the same
     const open = openPlots(state);
     expect(open.length).toBeGreaterThan(1);

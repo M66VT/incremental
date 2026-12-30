@@ -9,6 +9,7 @@ import {
   getWaveCrops,
 } from '../../engine/config';
 import {
+  getBarnPrice,
   getBeeActionInterval,
   getBeeDps,
   getBlockingBoss,
@@ -19,6 +20,7 @@ import {
   getUnlockedPlotCount,
   getUpgradeCost,
   getWaveQuota,
+  isBarnUnlocked,
   isBeeActive,
   isMillUnlocked,
   strikePlot,
@@ -125,6 +127,12 @@ function getWantedCrop(state: GameState): CropId {
     for (let wave = 1; wave <= state.maxWaveUnlocked; wave++) if (getWaveCropShare(wave, crop) > 0) return true;
     return false;
   });
+  // An older crop is all that the next plot still misses: a short trip back is worth it
+  if (isBarnUnlocked(state)) {
+    const missing = getBarnPrice(state, 'barn_plot').filter(({ amount, have }) => have < amount);
+    const [only] = missing;
+    if (missing.length === 1 && only.resource !== 'gold' && open.includes(only.resource)) return only.resource;
+  }
   const next = getUpgradeCost(state, 'scythe_damage')?.crop;
   return next && open.includes(next) ? next : open[open.length - 1];
 }

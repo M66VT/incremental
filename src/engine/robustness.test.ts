@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BARN_UPGRADES,
+  BARN_UPGRADE_ORDER,
   BEE_ORDER,
   BEE_UPGRADES,
   BEE_UPGRADE_ORDER,
@@ -23,6 +25,7 @@ import { deserializeState, serializeState } from './save';
 import {
   activateItem,
   buyAllUpgrades,
+  buyBarnUpgrade,
   buyBeeUpgradeBulk,
   buyMillUpgradeBulk,
   buyPrestigeUpgradeBulk,
@@ -59,6 +62,7 @@ function endGame(): GameState {
   for (const id of SHOP_UPGRADE_ORDER) state.shopUpgrades[id] = SHOP_UPGRADES[id].maxLevel;
   for (const id of BEE_UPGRADE_ORDER) state.beeUpgrades[id] = BEE_UPGRADES[id].maxLevel;
   for (const id of MILL_UPGRADE_ORDER) state.millUpgrades[id] = MILL_UPGRADES[id].maxLevel;
+  for (const id of BARN_UPGRADE_ORDER) state.barnUpgrades[id] = BARN_UPGRADES[id].maxLevel;
   for (const id of BOSS_ORDER) recordBossStars(state, id, MAX_BOSS_STARS);
   for (const id of BEE_ORDER) state.bees[id] = { unlocked: true, deployed: true };
   for (const id of MILL_GOOD_ORDER) state.millActive[id] = true;
@@ -120,7 +124,8 @@ describe('Random play', () => {
     const events: FieldEvent[] = [];
     const actions: (() => void)[] = [
       () => void buyAllUpgrades(state, events),
-      () => void buyPrestigeUpgradeBulk(state, pick(PRESTIGE_UPGRADE_ORDER), pick(modes), events, rng),
+      () => void buyPrestigeUpgradeBulk(state, pick(PRESTIGE_UPGRADE_ORDER), pick(modes), events),
+      () => void buyBarnUpgrade(state, pick(BARN_UPGRADE_ORDER), events, rng),
       () => void buyShopUpgradeBulk(state, pick(SHOP_UPGRADE_ORDER), pick(modes), events),
       () => void buyBeeUpgradeBulk(state, pick(BEE_UPGRADE_ORDER), pick(modes), events),
       () => void buyMillUpgradeBulk(state, pick(MILL_UPGRADE_ORDER), pick(modes), events),

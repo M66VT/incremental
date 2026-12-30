@@ -1,5 +1,6 @@
 import type {
   ActiveItemId,
+  BarnUpgradeId,
   BeeId,
   BeeUpgradeId,
   BossId,
@@ -34,6 +35,7 @@ import {
   drawCopperFoxIcon,
   drawGoldenCrowIcon,
   drawGranaryRatKingIcon,
+  drawBarnRamIcon,
   drawOrchardBoarIcon,
 } from './icons/bosses';
 import {
@@ -53,7 +55,6 @@ import {
 import {
   drawGleanerShareIcon,
   drawGoldenPlotIcon,
-  drawLatePlotIcon,
   drawPrestigeAmberIcon,
   drawPrestigeBeeIcon,
   drawPrestigeFrenzyIcon,
@@ -92,6 +93,7 @@ import {
   drawMarketIcon,
   drawMillHubIcon,
   drawPearlIcon,
+  drawBarnIcon,
   drawPlanIcon,
   drawSettingsIcon,
   drawStatsIcon,
@@ -133,6 +135,7 @@ const HUB_DRAWERS: Record<MenuIconId, () => string> = {
   hive: drawHiveHubIcon,
   market: drawMarketIcon,
   mill: drawMillHubIcon,
+  barn: drawBarnIcon,
   plan: drawPlanIcon,
   stats: drawStatsIcon,
   settings: drawSettingsIcon,
@@ -158,7 +161,6 @@ const UPGRADE_DRAWERS: Record<UpgradeId, () => string> = {
 };
 
 const PRESTIGE_UPGRADE_DRAWERS: Record<PrestigeUpgradeId, () => string> = {
-  extra_plot: drawExtraPlotIcon,
   prestige_combo: drawPrestigeComboIcon,
   prestige_damage: drawPrestigeDamageIcon,
   prestige_water: drawPrestigeWaterIcon,
@@ -166,18 +168,18 @@ const PRESTIGE_UPGRADE_DRAWERS: Record<PrestigeUpgradeId, () => string> = {
   prestige_giant: drawGiantCropIcon,
   prestige_butterfly: drawButterflyIcon,
   prestige_splash: drawWaterSplashIcon,
-  extra_plot_2: drawExtraPlotIcon,
   prestige_sweep: drawPrestigeSweepIcon,
   prestige_yield: drawPrestigeYieldIcon,
   prestige_memory: drawPrestigeMemoryIcon,
-  extra_plot_3: () => drawLatePlotIcon(3),
   prestige_golden: drawPrestigeGoldenIcon,
   prestige_frenzy: drawPrestigeFrenzyIcon,
-  extra_plot_4: () => drawLatePlotIcon(4),
   prestige_bee: drawPrestigeBeeIcon,
   prestige_amber: drawPrestigeAmberIcon,
-  extra_plot_5: () => drawLatePlotIcon(5),
   prestige_golden_plot: drawGoldenPlotIcon,
+};
+
+const BARN_UPGRADE_DRAWERS: Record<BarnUpgradeId, () => string> = {
+  barn_plot: drawExtraPlotIcon,
 };
 
 const SHOP_UPGRADE_DRAWERS: Record<ShopUpgradeId, () => string> = {
@@ -206,6 +208,7 @@ const BEE_DRAWERS: Record<BeeId, () => string> = {
 
 const BOSS_ICON_DRAWERS: Record<BossId, () => string> = {
   amber_marmot: drawBossIcon,
+  barn_ram: drawBarnRamIcon,
   orchard_boar: drawOrchardBoarIcon,
   copper_fox: drawCopperFoxIcon,
   golden_crow: drawGoldenCrowIcon,
@@ -282,6 +285,10 @@ export function getUpgradeIconUrl(id: UpgradeId): string {
 
 export function getPrestigeUpgradeIconUrl(id: PrestigeUpgradeId): string {
   return cachedIcon(`prestige:${id}`, PRESTIGE_UPGRADE_DRAWERS[id]);
+}
+
+export function getBarnUpgradeIconUrl(id: BarnUpgradeId): string {
+  return cachedIcon(`barn:${id}`, BARN_UPGRADE_DRAWERS[id]);
 }
 
 export function getShopUpgradeIconUrl(id: ShopUpgradeId): string {

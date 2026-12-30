@@ -84,6 +84,7 @@ function drawPixelTree(
 
 const DEFAULT_SKY: SkyColors = ['#4f92c9', '#a8d6c2', '#fae3ae'];
 const BOSS_SKIES: Partial<Record<BossId, SkyColors>> = {
+  barn_ram: ['#6b8fb5', '#e0b98a', '#ffe9b8'],
   orchard_boar: ['#5e3c6b', '#c96f53', '#ffd485'],
   ember_salamander: ['#5a2438', '#c2542f', '#ffbf5e'],
   copper_fox: ['#2e6b5e', '#7cb88c', '#f7d894'],

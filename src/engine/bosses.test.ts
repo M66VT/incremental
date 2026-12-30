@@ -41,8 +41,8 @@ import { stateAfter } from './testStates';
 import type { FieldEvent } from './types';
 
 describe('Boss table', () => {
-  it('sets twenty Bosses along the road, each tougher than the last', () => {
-    expect(BOSS_ORDER).toHaveLength(20);
+  it('sets twenty-one Bosses along the road, each tougher than the last', () => {
+    expect(BOSS_ORDER).toHaveLength(21);
     expect(Object.keys(BOSSES)).toHaveLength(BOSS_ORDER.length);
     for (const [i, id] of BOSS_ORDER.entries()) {
       expect(BOSSES[id]).toMatchObject({ id, order: i + 1 });
@@ -70,8 +70,9 @@ describe('Boss order', () => {
     expect(recordBossVictory(state, 'amber_marmot', events)).toBe(true);
     expect(recordBossVictory(state, 'amber_marmot', events)).toBe(false);
     expect(events.filter((e) => e.kind === 'boss_defeat')).toHaveLength(1);
-    expect(getActiveBossId(state)).toBe('orchard_boar');
-    expect(isBossUnlocked(state, 'orchard_boar')).toBe(true);
+    expect(getActiveBossId(state)).toBe('barn_ram');
+    expect(isBossUnlocked(state, 'barn_ram')).toBe(true);
+    expect(isBossUnlocked(state, 'orchard_boar')).toBe(false);
   });
 
   it('opens the next wave at once when the Boss falls with the quota met', () => {
@@ -101,6 +102,7 @@ describe('Boss order', () => {
     expect(getScreenLockBoss(state, 'stats')).toBeNull();
     for (const [screen, boss] of [
       ['shop', 'amber_marmot'],
+      ['barn', 'barn_ram'],
       ['hive', 'golden_crow'],
       ['mill', 'granary_rat_king'],
       ['prestige', 'bramble_hedgehog'],

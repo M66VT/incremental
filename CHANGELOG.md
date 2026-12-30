@@ -13,13 +13,15 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 **Les parties en cours repartent de zéro** : l’ancienne sauvegarde n’est plus lue, mais une copie reste téléchargeable.
 
 - **100 vagues et sept cultures** : après le Blé, la Pomme et la Baie viennent la Citrouille-Lanterne, le Raisin de Lune, le Champi-Foudre et le Lotus d’Étoile. Chacune a son décor.
-- **20 Boss**, dont douze nouveaux. Chacun barre la route à sa vague et ouvre un système.
+- **21 Boss**, dont treize nouveaux. Chacun barre la route à sa vague et ouvre un système.
 - **Vrais combats de Boss** : points faibles, zones de danger, garde à briser, soins à intercepter, leurres, et une **Rupture** qui étourdit le Boss. Chaque Boss a son style ; le Dragon d’Ambre a trois phases.
 - **Étoiles de Boss** : 1 à 3 par combat, avec un bonus permanent. Revanche possible à tout moment.
-- **Prestige plus tardif et bien plus fort** (Boss 6) : l’**Aura d’Ambre** multiplie les dégâts et la récolte pour toujours, et les vagues déjà franchies se retraversent en sprint. Cinq paliers, jusqu’aux 25 cases.
+- **Prestige plus tardif et bien plus fort** (Boss 7) : l’**Aura d’Ambre** multiplie les dégâts et la récolte pour toujours, et les vagues déjà franchies se retraversent en sprint. Cinq paliers.
 - **L’Ambre mûrit** : une nouvelle vague paie tout de suite, celles déjà récompensées redonnent leur Ambre en 24 h, même absent.
+- **Grange** : le **Bélier du Portail** (Boss 2, vague 4) en ouvre les portes. Les 24 cases du champ s’y achètent une par une, en récoltes puis avec de l’Or, et restent pour toujours. Elles ne viennent plus des Boss ni du Prestige ; une partie en cours garde les siennes.
+- **Établi** : les séries en Blé et en Pommes deviennent plus chères sur leurs derniers niveaux, pour que la récolte serve toujours.
 - L’**Or**, les produits et les postes du **Moulin** ne sont plus perdus au Prestige.
-- **Frénésie** : le Combo, ouvert dès le Boss 2, remplit une jauge ; pleine, tout s’accélère pendant quelques secondes.
+- **Frénésie** : le Combo, ouvert dès le Boss 3, remplit une jauge ; pleine, tout s’accélère pendant quelques secondes.
 - **Cultures dorées** (récolte ×10) et **parcelles dorées** que tu places toi-même dans le nouveau **Plan du champ**.
 - **Papillons** : le premier est garanti ; plus tard ils portent des Perles, arrivent en essaim, puis deviennent Dorés.
 - **Abeille Glaneuse** (rapporte aussi les anciennes cultures) et **Reine des Abeilles** (renforce toute la Ruche).

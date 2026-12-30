@@ -23,7 +23,6 @@ import {
   getPrestigeXpBonusPct,
   getPrestigeYieldBonusPct,
   getRememberedLevels,
-  getUnlockedPlotCount,
   isPrestigeTierUnlocked,
   isPrestigeUnlocked,
   isPrestigeUpgradeUnlocked,
@@ -54,12 +53,6 @@ function formatPrestigeStat(state: GameState, id: PrestigeUpgradeId, level: numb
   // Effects that add up with others are read from the whole farm at that level
   const farm: GameState = { ...state, prestigeUpgrades: { ...state.prestigeUpgrades, [id]: level } };
   switch (id) {
-    case 'extra_plot':
-    case 'extra_plot_2':
-    case 'extra_plot_3':
-    case 'extra_plot_4':
-    case 'extra_plot_5':
-      return `${getUnlockedPlotCount(farm)}`;
     case 'prestige_damage':
       return bonus(getPrestigeDamageBonusPct(level));
     case 'prestige_yield':

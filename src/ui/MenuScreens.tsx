@@ -1,4 +1,5 @@
 import type { BossId, BuyMode, GameState, MenuIconId } from '../engine/types';
+import { BarnScreen } from './BarnScreen';
 import { BenchScreen } from './BenchScreen';
 import { HiveScreen } from './HiveScreen';
 import { MarketScreen } from './MarketScreen';
@@ -104,6 +105,16 @@ export function MenuScreens({
         onChangeBuyMode={onChangeBuyMode}
         onToggleRecipe={actions.toggleMillRecipe}
         onBuyMillUpgrade={actions.buyMillUpgrade}
+        onGoToBoss={onGoToBoss}
+      />
+    );
+  }
+  if (screen === 'barn') {
+    return (
+      <BarnScreen
+        state={state}
+        popped={actions.poppedBarn}
+        onBuyBarnUpgrade={actions.buyBarnUpgrade}
         onGoToBoss={onGoToBoss}
       />
     );

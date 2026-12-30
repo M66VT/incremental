@@ -1,5 +1,6 @@
 /** Tuning values that a simulation can multiply without touching the code. */
 import {
+  BARN_UPGRADES,
   BEE_UPGRADES,
   BOSSES,
   BOSS_ORDER,
@@ -56,6 +57,14 @@ for (const table of [PRESTIGE_UPGRADES, SHOP_UPGRADES, BEE_UPGRADES]) {
 }
 for (const { id, name, costs } of Object.values(MILL_UPGRADES)) {
   PRICES.set(id, { name, slots: Object.values(costs).flatMap(slotsOf) });
+}
+
+for (const { id, name, costs } of Object.values(BARN_UPGRADES)) {
+  const slots = costs.flatMap((cost) => [
+    ...CROP_ORDER.flatMap((crop) => (cost.crops[crop] ? [slot(cost.crops, crop)] : [])),
+    ...(cost.gold ? [slot(cost, 'gold')] : []),
+  ]);
+  PRICES.set(id, { name, slots });
 }
 
 const zoneSlots = (from: number, to: number, key: 'baseHp' | 'quota') =>

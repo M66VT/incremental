@@ -128,8 +128,8 @@ function getOrInitSessionId(): string {
 
 function buildProgress(state: GameState): RunLogProgress {
   const levels: Record<string, number> = {};
-  const { upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades } = state;
-  for (const table of [upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades]) {
+  const { upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades } = state;
+  for (const table of [upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades]) {
     for (const [id, level] of Object.entries(table)) if (level > 0) levels[id] = level;
   }
   return {
@@ -365,6 +365,9 @@ export function logFieldEvents(
         break;
       case 'prestige_upgrade':
         emit('prestige_upgrade', state, { id: ev.id, level: ev.level }, timeScale);
+        break;
+      case 'barn_upgrade':
+        emit('barn_upgrade', state, { id: ev.id, level: ev.level }, timeScale);
         break;
       case 'mill_upgrade':
         emit('mill_upgrade', state, { id: ev.id, level: ev.level }, timeScale);

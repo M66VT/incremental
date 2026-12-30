@@ -26,7 +26,7 @@ import {
   stepSimulation,
   strikePlot,
 } from './simulation';
-import { openPlots, ripen, stateAfter } from './testStates';
+import { openBarnPlots, openPlots, ripen, stateAfter } from './testStates';
 import type { ActionSource, FieldEvent, GameState } from './types';
 
 function reap(state: GameState, index: number, events: FieldEvent[] = [], source: ActionSource = 'player'): void {
@@ -36,7 +36,7 @@ function reap(state: GameState, index: number, events: FieldEvent[] = [], source
 
 /** Reaps two plots in turn. The wave is an old one, so that the field is never replaced. */
 function comboState(): { state: GameState; a: number; b: number } {
-  const state = stateAfter('orchard_boar');
+  const state = openBarnPlots(stateAfter('orchard_boar'), 2);
   state.maxWaveUnlocked = 2;
   const [a, b] = openPlots(state);
   return { state, a, b };
@@ -159,7 +159,7 @@ describe('Harvest Frenzy', () => {
     state.prestigeUpgrades.prestige_frenzy = 5;
     expect(getFrenzySeconds(state)).toBeCloseTo(seconds + 5 * FRENZY_LEVEL_SECONDS, 6);
     const target = getFrenzyTarget(state);
-    state.prestigeUpgrades.extra_plot = PRESTIGE_UPGRADES.extra_plot.maxLevel;
+    openBarnPlots(state, 10);
     expect(getFrenzyTarget(state)).toBeGreaterThan(target);
   });
 });

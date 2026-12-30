@@ -14,7 +14,6 @@ import {
 import type { BossId, BossOutlook, FieldEvent, GameState } from '../types';
 import { openWaveIfReady } from './field';
 import { addWaitingButterfly, getItemStock } from './items';
-import { openNewPlots } from './state';
 import { getEstimatedBossDps } from './stats';
 import { isBossDefeated, isBossUnlocked } from './unlocks';
 
@@ -42,7 +41,6 @@ export function recordBossVictory(
     // The first Butterfly is a gift: the player meets it right away
     addWaitingButterfly(state);
   }
-  openNewPlots(state, events);
   for (const id of BEE_ORDER) {
     if (BEES[id].boss === bossId) state.bees[id] = { unlocked: true, deployed: true };
   }

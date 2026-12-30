@@ -1,6 +1,9 @@
 import {
   ACTIVE_ITEM_ORDER,
+  BARN_UPGRADE_ORDER,
+  BARN_UPGRADES,
   BEE_ORDER,
+  BOSSES,
   BEE_UPGRADE_ORDER,
   BEE_UPGRADES,
   BOSS_ORDER,
@@ -26,7 +29,6 @@ import {
 import {
   createInitialState,
   getButterflyStockCapacity,
-  getExtraPlotCount,
   getFrenzyTarget,
   getGoldenPlotCapacity,
   getWaveQuota,
@@ -48,6 +50,15 @@ const VALID_PLOT_STAGES = new Set<PlotStage>(['growing', 'mature', 'stubble']);
 
 function finiteOr(raw: unknown, fallback: number): number {
   return typeof raw === 'number' && Number.isFinite(raw) ? raw : fallback;
+}
+
+/** Plots that Bosses and Prestige tiers gave before the Barn existed. */
+function countOlderPlots(defeatedBosses: readonly BossId[], rawPrestige: Record<string, unknown> | undefined): number {
+  const won = (['orchard_boar', 'golden_crow'] as const).filter((id) => defeatedBosses.includes(id)).length * 2;
+  return ['extra_plot', 'extra_plot_2', 'extra_plot_3', 'extra_plot_4', 'extra_plot_5'].reduce(
+    (sum, id) => sum + Math.max(0, Math.min(4, Math.floor(finiteOr(rawPrestige?.[id], 0)))),
+    won,
+  );
 }
 
 function readCrop(raw: unknown): CropId {
@@ -126,6 +137,23 @@ export function deserializeState(raw: string): GameState | null {
           ),
         )
       : [];
+    const rawBarn = parsed.barnUpgrades as Record<string, unknown> | undefined;
+    const barnUpgrades = { ...fresh.barnUpgrades };
+    for (const id of BARN_UPGRADE_ORDER) {
+      const n = Math.floor(finiteOr(rawBarn?.[id], 0));
+      barnUpgrades[id] = Math.max(0, Math.min(BARN_UPGRADES[id].maxLevel, n));
+    }
+    // Saves from before the Barn keep their plots, and the Ram they never met counts as beaten
+    if (!rawBarn) {
+      barnUpgrades.barn_plot = Math.min(
+        BARN_UPGRADES.barn_plot.maxLevel,
+        countOlderPlots(defeatedBosses, rawPrestige),
+      );
+      const passedRam = finiteOr(parsed.bestWave, 1) > BOSSES.barn_ram.wave;
+      if (passedRam && defeatedBosses.includes('amber_marmot') && !defeatedBosses.includes('barn_ram')) {
+        defeatedBosses.splice(1, 0, 'barn_ram');
+      }
+    }
 
     const bees = { ...fresh.bees };
     const rawBees = parsed.bees as Record<string, Record<string, unknown>> | undefined;
@@ -209,7 +237,7 @@ export function deserializeState(raw: string): GameState | null {
       lifetime[key] = Math.max(0, finiteOr(rawLifetime?.[key], 0));
     }
 
-    const unlockedSet = getUnlockedSet(getExtraPlotCount({ defeatedBosses, prestigeUpgrades }));
+    const unlockedSet = getUnlockedSet(barnUpgrades.barn_plot);
     const plots =
       Array.isArray(parsed.plots) && parsed.plots.length === PLOT_COUNT
         ? parsed.plots.map((p, i) => {
@@ -283,6 +311,7 @@ export function deserializeState(raw: string): GameState | null {
       prestigeUpgrades,
       shopUpgrades,
       millUpgrades,
+      barnUpgrades,
       plots,
       lifetime,
       settings: {

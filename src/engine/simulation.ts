@@ -4,6 +4,7 @@
  */
 export * from './simulation/unlocks';
 export * from './simulation/bench';
+export * from './simulation/barn';
 export * from './simulation/items';
 export * from './simulation/mill';
 export * from './simulation/pearls';

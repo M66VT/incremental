@@ -18,7 +18,8 @@ const TO_FIELD = { screen: null, tone: 'ui-btn-buy' } as const;
 /** What the victory button offers: where to enjoy what the boss has just unlocked. */
 const VICTORY_REWARDS: Record<BossId, VictoryReward> = {
   amber_marmot: { screen: 'shop', label: 'Ouvrir la Boutique', tone: 'ui-btn-pearl' },
-  orchard_boar: { ...TO_FIELD, label: 'Voir mes cases' },
+  barn_ram: { screen: 'barn', label: 'Ouvrir la Grange', tone: 'ui-btn-amber' },
+  orchard_boar: { ...TO_FIELD, label: 'Tenter un Combo' },
   copper_fox: { ...TO_FIELD, label: 'Tester la Besace' },
   golden_crow: { screen: 'hive', label: 'Ouvrir la Ruche', tone: 'ui-btn-amber' },
   granary_rat_king: { screen: 'mill', label: 'Ouvrir le Moulin', tone: 'ui-btn-amber' },

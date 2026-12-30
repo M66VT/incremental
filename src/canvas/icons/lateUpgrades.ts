@@ -13,34 +13,6 @@ function drawWheatEar(p: PixelPainter, x: number, y: number, dark: string, main:
   p.px(x, y - 1, light);
 }
 
-const PLOT_LOOKS = {
-  3: { rim: '#4b4f8f', soil: '#6d72b8', furrow: '#3a3d73', crop: '#a9c1ff', shine: '#eef2ff' },
-  4: { rim: '#1f6b66', soil: '#2f938a', furrow: '#174d4a', crop: '#7dffe8', shine: '#f0fffc' },
-  5: { rim: '#a8620f', soil: '#e0982a', furrow: '#8a4d12', crop: '#ff9bd6', shine: '#fff0fa' },
-} as const;
-
-/** Extra plot in the colours of the regions reached at that tier, with one shoot per tier. */
-export function drawLatePlotIcon(tier: keyof typeof PLOT_LOOKS): string {
-  const look = PLOT_LOOKS[tier];
-  const p = new PixelPainter(24);
-  p.rect(3, 6, 15, 14, look.rim);
-  p.rect(4, 7, 13, 12, look.soil);
-  p.rect(5, 11, 11, 2, look.furrow);
-  p.rect(5, 16, 11, 2, look.furrow);
-  const shoots = [[5, 8], [9, 8], [13, 8], [5, 13], [9, 13]].slice(0, tier);
-  for (const [x, y] of shoots) {
-    p.rect(x, y, 3, 2, look.crop);
-    p.rect(x + 1, y - 1, 1, 1, look.crop);
-    p.px(x, y, look.shine);
-    p.px(x + 1, y + 2, '#8cf578');
-  }
-  p.rect(14, 15, 7, 3, '#f5b82e');
-  p.rect(16, 13, 3, 7, '#f5b82e');
-  p.rect(16, 15, 3, 1, '#fff5b8');
-  p.outline();
-  return p.toDataUrl();
-}
-
 export function drawPrestigeYieldIcon(): string {
   const p = new PixelPainter(24);
   // Sheaf bound with an amber clasp

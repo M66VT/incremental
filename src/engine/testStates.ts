@@ -1,6 +1,7 @@
 /** States and dice shared by the engine tests. Never imported by the game. */
 import { BOSS_ORDER, BOSSES, CROP_ORDER, PLOT_COUNT } from './config';
 import { createInitialState, recordBossVictory } from './simulation';
+import { openNewPlots } from './simulation/state';
 import type { BossId, CropId, GameState } from './types';
 
 /** Repeatable dice (LCG). */
@@ -25,6 +26,13 @@ export function beatBosses(state: GameState, last: BossId): GameState {
 export function stateAfter(last?: BossId): GameState {
   const state = createInitialState(() => 0.5);
   return last ? beatBosses(state, last) : state;
+}
+
+/** Opens this many more plots, as if they had been bought at the Barn. */
+export function openBarnPlots(state: GameState, count: number): GameState {
+  state.barnUpgrades.barn_plot += count;
+  openNewPlots(state, [], () => 0.5);
+  return state;
 }
 
 export function cropCounts(amounts: Partial<Record<CropId, number>>): Record<CropId, number> {

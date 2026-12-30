@@ -2,6 +2,7 @@
 export * from './config/constants';
 export * from './config/field';
 export * from './config/upgrades';
+export * from './config/barn';
 export * from './config/companions';
 export * from './config/mill';
 export * from './config/bosses';

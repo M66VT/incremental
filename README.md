@@ -6,10 +6,10 @@ Jeu incrémental de moisson **Néo-Pixel Art mobile-first** (PWA hors-ligne), d�
 
 - **Champ tactile 5×5** : arroser puis faucher au pouce, de 1 à 25 cases, avec Combo, Frénésie, cultures géantes et dorées.
 - **100 vagues, sept cultures** : Blé, Pomme, Baie, Citrouille-Lanterne, Raisin de Lune, Champi-Foudre et Lotus d’Étoile, chacune avec son décor.
-- **20 Boss** : chacun barre la route à sa vague et ouvre un système. Points faibles, zones de danger, garde à briser, Rupture, et jusqu’à 3 étoiles.
+- **21 Boss** : chacun barre la route à sa vague et ouvre un système. Points faibles, zones de danger, garde à briser, Rupture, et jusqu’à 3 étoiles.
 - **Progression** : Établi (par cycle), puis Boutique (Perles de Rosée), Ruche, Moulin et Prestige (Ambre), qui restent.
-- **Prestige** : dès le Boss 6, l’Aura d’Ambre renforce chaque cycle et les vagues déjà connues se retraversent en sprint.
-- **Marché** : vente des récoltes contre de l’Or, dès le Boss 8.
+- **Prestige** : dès le Boss 7, l’Aura d’Ambre renforce chaque cycle et les vagues déjà connues se retraversent en sprint.
+- **Marché** : vente des récoltes contre de l’Or, dès le Boss 9.
 - **Mode hors ligne** : la ferme continue seule, seconde par seconde, avec les mêmes règles que le jeu en direct.
 - **Rendu & audio 100 % procéduraux** : sprites pixel-art générés sur canvas offscreen, synthèse audio Web Audio API et vibrations mobiles (`navigator.vibrate`).
 

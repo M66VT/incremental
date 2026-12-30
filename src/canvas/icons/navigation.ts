@@ -178,6 +178,27 @@ export function drawStatsIcon(): string {
   return p.toDataUrl();
 }
 
+export function drawBarnIcon(): string {
+  const p = new PixelPainter(24);
+  // Red barn with a gambrel roof, white-trimmed doors and hay in the loft
+  p.rect(4, 11, 16, 10, '#a8341f');
+  p.rect(5, 12, 14, 8, '#c94a2c');
+  for (let i = 0; i < 4; i++) p.rect(4 + i, 10 - i, 16 - i * 2, 1, '#b5402a');
+  p.rect(9, 5, 6, 2, '#b5402a');
+  p.line(3, 11, 7, 6, '#5b4a48');
+  p.line(20, 11, 16, 6, '#5b4a48');
+  p.line(7, 6, 11, 3, '#8a7a76');
+  p.line(16, 6, 12, 3, '#8a7a76');
+  p.rect(10, 7, 4, 3, '#3b1a10');
+  p.rect(10, 9, 4, 1, '#ffd35a');
+  p.rect(8, 14, 8, 7, '#fff0d2');
+  p.rect(9, 15, 6, 6, '#8c2d1a');
+  p.line(9, 15, 14, 20, '#fff0d2');
+  p.line(14, 15, 9, 20, '#fff0d2');
+  p.outline('#2a120b');
+  return p.toDataUrl();
+}
+
 export function drawPlanIcon(): string {
   const p = new PixelPainter(24);
   // Field seen from above, one plot gilded

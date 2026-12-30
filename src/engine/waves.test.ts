@@ -9,6 +9,7 @@ import {
   RUSH_MARGIN,
   TRANSITION_CROP_WAVE_YIELD,
   WAVES,
+  getWaveBoss,
   getWaveConfig,
   getWaveCropShare,
   getWaveCrops,
@@ -144,7 +145,7 @@ describe('Wave progress', () => {
     expect(state).toMatchObject({ maxWaveUnlocked: wave, currentWave: wave, waveProgress: quota });
 
     expect(recordBossVictory(state, boss)).toBe(true);
-    expect(getBlockingBoss(state)).toBeNull();
+    expect(getBlockingBoss(state)).toBe(getWaveBoss(wave + 1)); // The first Bosses stand one wave apart
     expect(state).toMatchObject({ maxWaveUnlocked: wave + 1, currentWave: wave + 1, waveProgress: 0 });
   });
 
