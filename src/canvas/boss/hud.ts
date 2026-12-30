@@ -1,11 +1,10 @@
 /** Boss HP bar, countdown and Rupture gauge, drawn outside the camera shake. */
 import type { BossFight } from '../../engine/bossFight';
-import { BOSS_FIGHT_SECONDS } from '../../engine/config';
 import { RUPTURE_SECONDS } from '../../engine/config/bossFights';
 import { formatDecimal, formatNumber } from '../../engine/format';
 
 const FONT = '"SF Pro Rounded", "Nunito", system-ui, sans-serif';
-const LOW_TIME_SECONDS = 6;
+const LOW_TIME_SECONDS = 10;
 
 function outlinedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, color: string): void {
   ctx.strokeText(text, x, y);
@@ -80,7 +79,7 @@ export function drawBossHud(
   ctx.fillRect(barX - 2, timeY - 2, barW + 4, timeH + 4);
   ctx.fillStyle = '#1a1008';
   ctx.fillRect(barX, timeY, barW, timeH);
-  const timeW = Math.round((barW * fight.timeLeft) / BOSS_FIGHT_SECONDS);
+  const timeW = Math.round((barW * fight.timeLeft) / fight.duration);
   ctx.fillStyle = fight.timeLeft < LOW_TIME_SECONDS ? '#ff5942' : '#f5b832';
   ctx.fillRect(barX, timeY, timeW, timeH);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';

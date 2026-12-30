@@ -3,11 +3,11 @@ import {
   ACTIVE_ITEM_ORDER,
   BEE_ORDER,
   BEES,
-  BOSS_FIGHT_SECONDS,
   BOSS_READY_MARGIN,
   BOSS_SKILL_FACTOR,
   MAX_BOSS_STARS,
   SATCHEL_STARTER_PACK,
+  getBossFightSeconds,
   getBossMaxHp,
   getBossRegenPerSecond,
 } from '../config';
@@ -65,7 +65,7 @@ export function recordBossStars(
 
 /** Damage per second needed to beat a boss before its timer runs out. */
 export function getBossRequiredDps(bossId: BossId): number {
-  return getBossMaxHp(bossId) / BOSS_FIGHT_SECONDS + getBossRegenPerSecond(bossId);
+  return getBossMaxHp(bossId) / getBossFightSeconds(bossId) + getBossRegenPerSecond(bossId);
 }
 
 /** `ready`: holding the thumb is enough. `tight`: weak points make the difference. */

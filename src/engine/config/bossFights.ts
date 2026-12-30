@@ -6,12 +6,13 @@ import { BODY_SPOTS, CLOCK_SPOTS } from './bossSpots';
 export * from './bossFightRules';
 
 export const BOSS_FIGHTS: Record<BossId, BossFightConfig> = {
-  // --- Lessons: one new idea each ---
+  // --- Lessons: one new idea each, met alone once the fight is under way ---
   amber_marmot: {
     region: 'orchard',
     rupture: { hits: 12, multiplier: 3 },
     phases: [
       { below: 1, weak: { count: 1, hits: 5, gap: 0.3, life: 6, spots: BODY_SPOTS.amber_marmot, radius: 0.19 } },
+      { below: 0.5, weak: { count: 2, hits: 4, gap: 0.3, life: 6, spots: BODY_SPOTS.amber_marmot, radius: 0.19 } },
     ],
   },
   // Lowers its head behind the gate: strike the weak points as they move
@@ -32,8 +33,9 @@ export const BOSS_FIGHTS: Record<BossId, BossFightConfig> = {
     region: 'orchard',
     rupture: { hits: 12, multiplier: 3 },
     phases: [
+      { below: 1, weak: { count: 1, hits: 5, gap: 0.3, life: 5, spots: BODY_SPOTS.orchard_boar, radius: 0.19 } },
       {
-        below: 1,
+        below: 0.85,
         weak: { count: 1, hits: 5, gap: 0.3, life: 5, spots: BODY_SPOTS.orchard_boar, radius: 0.19 },
         zones: [{ shape: { kind: 'band', half: 0.2, direction: 'row' }, every: 7, aim: 'mix', telegraph: 1.2 }],
       },
@@ -49,7 +51,8 @@ export const BOSS_FIGHTS: Record<BossId, BossFightConfig> = {
     region: 'orchard',
     rupture: { hits: 12, multiplier: 3 },
     phases: [
-      { below: 1, weak: { count: 1, hits: 5, gap: 0.3, life: 5, spots: BODY_SPOTS.copper_fox, decoys: 1 } },
+      { below: 1, weak: { count: 1, hits: 5, gap: 0.3, life: 5, spots: BODY_SPOTS.copper_fox } },
+      { below: 0.85, weak: { count: 1, hits: 5, gap: 0.3, life: 5, spots: BODY_SPOTS.copper_fox, decoys: 1 } },
       {
         below: 0.5,
         weak: { count: 1, hits: 5, gap: 0.25, life: 5, spots: BODY_SPOTS.copper_fox, decoys: 2 },
@@ -62,8 +65,9 @@ export const BOSS_FIGHTS: Record<BossId, BossFightConfig> = {
     region: 'orchard',
     rupture: { hits: 12, multiplier: 3 },
     phases: [
+      { below: 1, weak: { count: 1, hits: 5, gap: 0.3, life: 5, spots: BODY_SPOTS.golden_crow, radius: 0.15 } },
       {
-        below: 1,
+        below: 0.85,
         weak: { count: 1, hits: 5, gap: 0.3, life: 5, spots: BODY_SPOTS.golden_crow, radius: 0.15 },
         morsels: { every: 6, count: 2, heal: 0.01 },
       },
@@ -79,8 +83,9 @@ export const BOSS_FIGHTS: Record<BossId, BossFightConfig> = {
     region: 'orchard',
     rupture: { hits: 13, multiplier: 3 },
     phases: [
+      { below: 1, weak: { count: 1, hits: 5, gap: 0.3, life: 5, spots: BODY_SPOTS.granary_rat_king } },
       {
-        below: 1,
+        below: 0.85,
         weak: { count: 1, hits: 5, gap: 0.3, life: 5, spots: BODY_SPOTS.granary_rat_king },
         guard: { hits: 9, every: 6 },
       },
@@ -318,7 +323,7 @@ export const BOSS_FIGHTS: Record<BossId, BossFightConfig> = {
         below: 0.55,
         weak: { count: 2, hits: 4, gap: 0.2, life: 6, spots: BODY_SPOTS.cursed_scarecrow, decoys: 2, disguiseAfter: 0.8 },
         zones: [{ shape: { kind: 'band', half: 0.2, direction: 'row' }, every: 6, aim: 'mix' }],
-        morsels: { every: 5.5, count: 3, heal: 0.01 },
+        morsels: { every: 5.5, count: 2, heal: 0.01 },
       },
     ],
   },

@@ -1,4 +1,4 @@
-import { BOSS_FIGHT_SECONDS, BOSS_ORDER, BOSSES, MAX_BOSS_STARS } from '../../engine/config';
+import { BOSS_ORDER, BOSSES, getBossFightSeconds, MAX_BOSS_STARS } from '../../engine/config';
 import { FAST_WIN_SHARE } from '../../engine/config/bossFights';
 import { formatDecimal } from '../../engine/format';
 import {
@@ -84,7 +84,7 @@ export function BossActionStrip({
 function BossBrief({ bossId, state }: { bossId: BossId; state: GameState }) {
   const outlook = OUTLOOK_STYLES[getBossOutlook(state, bossId)];
   const stars = state.bossStars[bossId] ?? 0;
-  const secondsAhead = Math.round(BOSS_FIGHT_SECONDS * FAST_WIN_SHARE);
+  const secondsAhead = Math.round(getBossFightSeconds(bossId) * FAST_WIN_SHARE);
   return (
     <div className="ui-card px-3 py-2 max-w-[310px] text-center text-balance space-y-1">
       {isBossDefeated(state, bossId) ? (

@@ -1,5 +1,4 @@
 /** Simulated thumbs used to measure what skill brings to a Boss fight. Tests only. */
-import { BOSS_FIGHT_SECONDS } from '../config';
 import { MORSEL_FLIGHT_SECONDS } from '../config/bossFights';
 import { createInitialState, getEstimatedBossDps } from '../simulation';
 import type { BossId } from '../types';
@@ -102,7 +101,7 @@ export function measureFactor(
     state.upgrades.scythe_damage = 20;
     const base = getEstimatedBossDps(state);
     const fight = createBossFight(bossId);
-    fight.maxHp = base * BOSS_FIGHT_SECONDS * expected;
+    fight.maxHp = base * fight.duration * expected;
     fight.hp = fight.maxHp;
     fight.regenPerSecond = 0;
     const thumb = createPlayer(createRng(seed * 7919));
@@ -114,7 +113,7 @@ export function measureFactor(
         if (event.kind === 'morsel_eaten') net -= event.healed;
       }
     }
-    total += net / (base * (BOSS_FIGHT_SECONDS - fight.timeLeft));
+    total += net / (base * (fight.duration - fight.timeLeft));
   }
   return total / runs;
 }

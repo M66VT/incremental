@@ -61,6 +61,7 @@ export interface BossFight {
   hp: number;
   maxHp: number;
   regenPerSecond: number;
+  duration: number;
   timeLeft: number;
   phaseIndex: number;
   phaseAge: number;

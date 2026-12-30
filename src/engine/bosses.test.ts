@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOSSES,
-  BOSS_FIGHT_SECONDS,
   BOSS_ORDER,
   BOSS_READY_MARGIN,
   BOSS_SKILL_FACTOR,
@@ -14,6 +13,7 @@ import {
   STAR_BONUS_PCT,
   UPGRADES,
   UPGRADE_ORDER,
+  getBossFightSeconds,
   getBossMaxHp,
   getBossRegenPerSecond,
   getWaveBoss,
@@ -118,7 +118,7 @@ describe('Boss order', () => {
 describe('Boss outlook', () => {
   it('requires enough damage to outpace regeneration within the timer', () => {
     for (const id of BOSS_ORDER) {
-      const expected = getBossMaxHp(id) / BOSS_FIGHT_SECONDS + getBossRegenPerSecond(id);
+      const expected = getBossMaxHp(id) / getBossFightSeconds(id) + getBossRegenPerSecond(id);
       expect(getBossRequiredDps(id) / expected).toBeCloseTo(1, 6);
     }
   });

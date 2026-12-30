@@ -272,45 +272,55 @@ export const BOSS_ORDER: readonly BossId[] = [
   'amber_dragon',
 ];
 
-export const BOSS_FIGHT_SECONDS = 30;
+/** The Bosses that teach the fight are shorter than the others. */
+const LESSON_FIGHT_SECONDS = 60;
+const FULL_FIGHT_SECONDS = 90;
+const LAST_LESSON_BOSS_ORDER = 6;
 /** What weak points and stuns add to a held thumb, for a decent player. */
 export const BOSS_SKILL_FACTOR = 2;
 /** Margin a thumb held still needs: it cannot dodge what the Boss throws. */
 export const BOSS_READY_MARGIN = 1.25;
 export const MAX_BOSS_STARS = 3;
-export const BOSS_REGEN_SHARE = 0.004; // Of its full HP, each second
+export const BOSS_REGEN_SHARE = 0.12; // Of its full HP, over a whole fight
 
-/** HP of a boss compared with one crop of its wave: the lever that sets when it falls. */
+/**
+ * HP of a boss compared with one crop of its wave: the lever that sets when it falls. The first
+ * ones are set for a player who arrives with everything the Bench sells, and aims.
+ */
 export const BOSS_TOUGHNESS: Record<BossId, number> = {
-  amber_marmot: 20,
-  barn_ram: 20,
-  orchard_boar: 20,
-  copper_fox: 20,
-  golden_crow: 20,
-  granary_rat_king: 20,
-  bramble_hedgehog: 18,
-  pond_toad: 18,
-  merchant_badger: 18,
-  ember_salamander: 16,
-  silk_spider: 16,
-  hourglass_owl: 16,
-  gilded_stag: 16,
-  stone_tortoise: 16,
-  mist_wolf: 16,
-  hornet_queen: 16,
-  iron_mole: 16,
-  cursed_scarecrow: 16,
-  storm_heron: 16,
-  frost_bear: 16,
-  amber_dragon: 24,
+  amber_marmot: 120,
+  barn_ram: 112,
+  orchard_boar: 104,
+  copper_fox: 64,
+  golden_crow: 40,
+  granary_rat_king: 80,
+  bramble_hedgehog: 54,
+  pond_toad: 54,
+  merchant_badger: 54,
+  ember_salamander: 48,
+  silk_spider: 48,
+  hourglass_owl: 48,
+  gilded_stag: 48,
+  stone_tortoise: 48,
+  mist_wolf: 48,
+  hornet_queen: 48,
+  iron_mole: 48,
+  cursed_scarecrow: 48,
+  storm_heron: 48,
+  frost_bear: 48,
+  amber_dragon: 72,
 };
+
+export function getBossFightSeconds(bossId: BossId): number {
+  return BOSSES[bossId].order <= LAST_LESSON_BOSS_ORDER ? LESSON_FIGHT_SECONDS : FULL_FIGHT_SECONDS;
+}
 
 export function getBossMaxHp(bossId: BossId): number {
   return Math.round(getWaveConfig(BOSSES[bossId].wave).baseHp * BOSS_TOUGHNESS[bossId]);
 }
 
 export function getBossRegenPerSecond(bossId: BossId): number {
-  return getBossMaxHp(bossId) * BOSS_REGEN_SHARE;
+  return (getBossMaxHp(bossId) * BOSS_REGEN_SHARE) / getBossFightSeconds(bossId);
 }
 
 /** Boss that holds the way out of this wave, if any. */

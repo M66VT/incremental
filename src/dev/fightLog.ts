@@ -1,6 +1,5 @@
 /** Everything that decides a Boss fight, summed up in one line of the run log. */
 import { getFightStars, type BossFight, type BossFightEvent, type StrikeKind } from '../engine/bossFight';
-import { BOSS_FIGHT_SECONDS } from '../engine/config';
 import { getBossRequiredDps, getEstimatedBossDps } from '../engine/simulation';
 import type { GameState } from '../engine/types';
 import { logFight } from './runLogger';
@@ -51,7 +50,7 @@ export function endFightLog(state: GameState, timeScale: number): void {
       bossId,
       remainingHp: Math.max(0, Math.round(fight.hp)),
       maxHp: fight.maxHp,
-      elapsedSec: Number((BOSS_FIGHT_SECONDS - fight.timeLeft).toFixed(1)),
+      elapsedSec: Number((fight.duration - fight.timeLeft).toFixed(1)),
       stars: getFightStars(fight),
       phase: fight.phaseIndex + 1,
       zoneHits: fight.zoneHits,

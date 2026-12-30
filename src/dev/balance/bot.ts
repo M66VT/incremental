@@ -2,7 +2,7 @@
  * Simulated player: runs the real engine with a plain, repeatable way of playing.
  * It is a yardstick to compare two balances, not a forecast to the minute.
  */
-import { BOSS_FIGHT_SECONDS, BOSS_ORDER } from '../../engine/config';
+import { BOSS_ORDER, getBossFightSeconds } from '../../engine/config';
 import {
   activateItem,
   createInitialState,
@@ -186,7 +186,7 @@ function play(options: BotOptions, name: string, watcher: Watcher): Progression 
     const id = getActiveBossId(state);
     watcher.onBoss?.('before', id, state, now());
     if (plan === 'blade') activateItem(state, 'wide_scythe', events);
-    t += BOSS_FIGHT_SECONDS; // The field waits during the fight
+    t += getBossFightSeconds(id); // The field waits during the fight
     if (!recordBossVictory(state, id, events)) return;
     recordBossStars(state, id, Math.max(1, getStarsInReach(state, id, options.bossStyle)), events);
     add(bossStep(id));
@@ -201,7 +201,7 @@ function play(options: BotOptions, name: string, watcher: Watcher): Progression 
     for (const id of BOSS_ORDER) {
       if (fights >= STAR_FIGHTS || !isBossDefeated(state, id)) return;
       if (!recordBossStars(state, id, getStarsInReach(state, id, options.bossStyle), events)) continue;
-      t += BOSS_FIGHT_SECONDS;
+      t += getBossFightSeconds(id);
       fights += 1;
     }
   };

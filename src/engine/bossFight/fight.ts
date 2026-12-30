@@ -1,5 +1,5 @@
 /** One Boss fight, step by step. Pure: the thumb and the dice come in, events come out. */
-import { BOSS_FIGHT_SECONDS, BOSS_HOLD_STRIKE_MS, getBossMaxHp, getBossRegenPerSecond } from '../config';
+import { BOSS_HOLD_STRIKE_MS, getBossFightSeconds, getBossMaxHp, getBossRegenPerSecond } from '../config';
 import {
   BOSS_FIGHTS,
   DECOY_GAUGE_LOSS,
@@ -53,13 +53,15 @@ function restartPhase(fight: BossFight): void {
 export function createBossFight(bossId: BossId): BossFight {
   const maxHp = getBossMaxHp(bossId);
   const config = BOSS_FIGHTS[bossId];
+  const duration = getBossFightSeconds(bossId);
   const fight: BossFight = {
     bossId,
     status: 'fighting',
     hp: maxHp,
     maxHp,
     regenPerSecond: getBossRegenPerSecond(bossId),
-    timeLeft: BOSS_FIGHT_SECONDS,
+    duration,
+    timeLeft: duration,
     phaseIndex: 0,
     phaseAge: 0,
     phases: config.phases,
@@ -93,7 +95,7 @@ export function createBossFight(bossId: BossId): BossFight {
 /** 1: won. 2: with a third of the time left. 3: and without a single blow taken. */
 export function getFightStars(fight: BossFight): number {
   if (fight.status !== 'victory') return 0;
-  if (fight.timeLeft < BOSS_FIGHT_SECONDS * FAST_WIN_SHARE) return 1;
+  if (fight.timeLeft < fight.duration * FAST_WIN_SHARE) return 1;
   return fight.zoneHits > 0 ? 2 : 3;
 }
 

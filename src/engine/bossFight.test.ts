@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BOSS_FIGHT_SECONDS,
   BOSS_HOLD_STRIKE_MS,
   BOSS_ORDER,
   BOSS_SKILL_FACTOR,
   BOSSES,
+  getBossFightSeconds,
   getBossMaxHp,
 } from './config';
 import {
@@ -59,6 +59,19 @@ function createQuietFight(bossId: BossId = 'amber_marmot'): BossFight {
   fight.maxHp = 1e6;
   fight.hp = 1e6;
   fight.regenPerSecond = 0;
+  fight.weakWait = 1e6;
+  fight.guardWait = 1e6;
+  fight.morselWait = 1e6;
+  for (const timer of fight.zoneTimers) timer.wait = 1e6;
+  return fight;
+}
+
+/** Second phase, where the lesson bosses use their new idea, just as quiet. */
+function createQuietSecondPhase(bossId: BossId): BossFight {
+  const fight = createQuietFight(bossId);
+  fight.hp = fight.maxHp * fight.phases[1].below * 0.95;
+  run(fight, LIFTED, 0.01, 0.01);
+  expect(fight.phaseIndex).toBe(1);
   fight.weakWait = 1e6;
   fight.guardWait = 1e6;
   fight.morselWait = 1e6;
@@ -140,8 +153,16 @@ describe('Boss fight content', () => {
 
   it('teaches weak points alone with the first boss', () => {
     const { phases } = BOSS_FIGHTS.amber_marmot;
-    expect(phases).toHaveLength(1);
-    expect(Object.keys(phases[0]).sort()).toEqual(['below', 'weak']);
+    for (const phase of phases) expect(Object.keys(phase).sort()).toEqual(['below', 'weak']);
+  });
+
+  it('opens the other lesson bosses with weak points alone, before the new idea', () => {
+    for (const id of BOSS_ORDER.slice(1, 6)) {
+      const [first, second] = BOSS_FIGHTS[id].phases;
+      expect(Object.keys(first).sort(), id).toEqual(['below', 'weak']);
+      expect(first.weak.decoys, id).toBeUndefined();
+      expect(second.below, id).toBeGreaterThanOrEqual(0.5);
+    }
   });
 });
 
@@ -244,13 +265,13 @@ describe('Danger zones', () => {
 describe('Morsels, Rupture and phases', () => {
   it('heals the boss unless the thumb catches the morsel', () => {
     const morsel = () => ({ id: 1, x: -1, y: 0, origin: { x: -1, y: 0 }, age: 0 });
-    const missed = createQuietFight('golden_crow');
-    missed.hp = missed.maxHp * 0.8;
+    const missed = createQuietSecondPhase('golden_crow');
+    const before = missed.hp;
     missed.morsels = [morsel()];
     expect(run(missed, LIFTED, 3).some((e) => e.kind === 'morsel_eaten')).toBe(true);
-    expect(missed.hp).toBeGreaterThan(missed.maxHp * 0.8);
+    expect(missed.hp).toBeGreaterThan(before);
 
-    const caught = createQuietFight('golden_crow');
+    const caught = createQuietSecondPhase('golden_crow');
     caught.morsels = [morsel()];
     const events = run(caught, { x: -0.8, y: -0.1, holding: true }, 3);
     expect(events.some((e) => e.kind === 'morsel_caught')).toBe(true);
@@ -274,7 +295,7 @@ describe('Morsels, Rupture and phases', () => {
   });
 
   it('delays the attacks of a dazed boss without cancelling them', () => {
-    const fight = createQuietFight('orchard_boar');
+    const fight = createQuietSecondPhase('orchard_boar');
     fight.zoneTimers[0].wait = 1;
     fight.gauge = fight.gaugeMax;
     run(fight, LIFTED, RUPTURE_SECONDS + 0.5);
@@ -299,7 +320,7 @@ describe('Morsels, Rupture and phases', () => {
 describe('End of a fight', () => {
   it('is lost when the timer runs out', () => {
     const fight = createBossFight('amber_marmot');
-    expect(run(fight, LIFTED, BOSS_FIGHT_SECONDS + 0.1).at(-1)).toEqual({ kind: 'defeat' });
+    expect(run(fight, LIFTED, fight.duration + 0.1).at(-1)).toEqual({ kind: 'defeat' });
     expect(getFightStars(fight)).toBe(0);
     expect(run(fight, PRESSED, 1)).toEqual([]);
   });
@@ -312,9 +333,9 @@ describe('End of a fight', () => {
       expect(fight.status).toBe('victory');
       return getFightStars(fight);
     };
-    expect(win(BOSS_FIGHT_SECONDS * 0.2, 0)).toBe(1);
-    expect(win(BOSS_FIGHT_SECONDS * 0.5, 1)).toBe(2);
-    expect(win(BOSS_FIGHT_SECONDS * 0.5, 0)).toBe(3);
+    expect(win(getBossFightSeconds('orchard_boar') * 0.2, 0)).toBe(1);
+    expect(win(getBossFightSeconds('orchard_boar') * 0.5, 1)).toBe(2);
+    expect(win(getBossFightSeconds('orchard_boar') * 0.5, 0)).toBe(3);
   });
 
   it('starts from the HP of the config and plays the same with the same dice', () => {
