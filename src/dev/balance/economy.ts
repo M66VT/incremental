@@ -1,13 +1,8 @@
 /** Resources, purchases, Prestige cycles and absences, read from the checkpoints of a run. */
 import { DAY } from './journey';
-import type { MechanicId } from './mechanics';
-import { POWER_ORDER, type LevelGain, type PowerId } from './power';
-import type { Checkpoint, PrestigeCycle, Progression, ResourceId } from './types';
+import { POWER_ORDER, type LevelGain, type PowerId, type PowerSourceId } from './power';
+import { RESOURCE_IDS, type Checkpoint, type PrestigeCycle, type Progression, type ResourceId } from './types';
 import { getLastBefore, getWait } from './walls';
-
-export const RESOURCE_IDS: readonly ResourceId[] = [
-  'wheat', 'apple', 'berry', 'gold', 'amber', 'pearls', 'flour', 'bread', 'compote', 'tart', 'turnover',
-];
 
 export interface Period {
   from: number; // Seconds since the start
@@ -129,7 +124,7 @@ export function getPurchaseValues(run: Progression, clock: number): PurchaseValu
 export interface PowerPoint {
   clock: number;
   /** Part of each mechanic in the total, from 0 to 100. */
-  shares: Partial<Record<MechanicId, number>>;
+  shares: Partial<Record<PowerSourceId, number>>;
   /** Product of every mechanic: how much stronger than at the start. */
   total: number;
 }
@@ -140,7 +135,7 @@ export function getPowerHistory(run: Progression): Record<PowerId, PowerPoint[]>
   for (const { clock, factors } of run.checkpoints ?? []) {
     if (!factors) continue;
     for (const power of POWER_ORDER) {
-      const entries = Object.entries(factors[power]) as [MechanicId, number][];
+      const entries = Object.entries(factors[power]) as [PowerSourceId, number][];
       const sum = entries.reduce((acc, [, factor]) => acc + Math.log(factor), 0);
       const shares: PowerPoint['shares'] = {};
       for (const [id, factor] of entries) shares[id] = sum > 0 ? (Math.log(factor) / sum) * 100 : 0;

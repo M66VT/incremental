@@ -1,26 +1,49 @@
 /** What makes the player strong: the part of each mechanic, and what one more level brings. */
 import {
+  ACTIVE_ITEM_ORDER,
+  FRENZY_YIELD_MULTIPLIER,
+  GOLDEN_PLOT_YIELD_MULTIPLIER,
+  GOLDEN_YIELD_MULTIPLIER,
+  PLOT_EXPANSION_ORDER,
+} from '../../engine/config';
+import {
+  getAmberBonusPct,
   getBaseHarvestYield,
   getBeeActionInterval,
   getBeeDps,
+  getBeePowerMultiplier,
   getBeeSweepChanceAtLevel,
   getButterflyChance,
+  getButterflyStockCapacity,
+  getComboWindowSeconds,
   getComboYieldMultiplier,
   getCropSellPrice,
   getEstimatedBossDps,
+  getFrenzySeconds,
+  getFrenzyTarget,
   getGiantChance,
   getGiantYieldMultiplierAtLevel,
-  getMillAmberBonusPct,
+  getGleanerShareAtLevel,
+  getGoldenChance,
+  getGoldenPlotCapacity,
+  getItemDurationSeconds,
+  getMaxPearlCharges,
   getMillDoubleChanceAtLevel,
   getMillSpeedMultiplier,
+  getOfflineMaxSeconds,
+  getPermanentYieldMultiplier,
+  getRememberedLevels,
   getScytheSweepRadiusPx,
   getUnlockedPlotCount,
   getWaterSplashRatio,
   getWaterSurge,
   getWatererSurge,
+  getWetnessDecayPerSecond,
   getWheatPerFlourAtLevel,
   getWideCutChanceAtLevel,
   getXpMultiplier,
+  isBeeActive,
+  isHarvestComboUnlocked,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { MECHANICS, type MechanicId } from './mechanics';
@@ -32,12 +55,21 @@ export type MetricId =
   | PowerId
   | 'plots'
   | 'reach'
+  | 'frenzy'
+  | 'combo'
   | 'reaper'
   | 'waterer'
+  | 'gleaner'
   | 'xp'
   | 'amber'
+  | 'memory'
   | 'butterfly'
+  | 'shelter'
+  | 'items'
+  | 'damp'
   | 'gold'
+  | 'pearls'
+  | 'absence'
   | 'mill';
 
 export const METRIC_NAMES: Record<MetricId, string> = {
@@ -46,32 +78,64 @@ export const METRIC_NAMES: Record<MetricId, string> = {
   water: 'Arrosage',
   plots: 'Cases',
   reach: 'Portée',
+  frenzy: 'Frénésie',
+  combo: 'Durée du Combo',
   reaper: 'Abeille Faucheuse',
   waterer: 'Abeille Arroseuse',
+  gleaner: 'Abeille Glaneuse',
   xp: 'XP',
   amber: 'Ambre',
+  memory: 'Niveaux gardés',
   butterfly: 'Papillons',
+  shelter: 'Abri à Papillons',
+  items: 'Durée des objets',
+  damp: 'Terre humide',
   gold: 'Or',
+  pearls: 'Réserve de Perles',
+  absence: 'Absence comptée',
   mill: 'Moulin',
 };
 
-const TYPICAL_COMBO = 5;
+const TYPICAL_COMBO = 15;
+
+/** Average yield of a reap next to a plain crop: giants, golden crops and golden plots together. */
+function getLuckFactor(s: GameState): number {
+  const giant = 1 + getGiantChance(s) * (getGiantYieldMultiplierAtLevel(s.millUpgrades.mill_giant) - 1);
+  const golden = (tile?: number) => 1 + getGoldenChance(s, tile) * (GOLDEN_YIELD_MULTIPLIER - 1);
+  const gilded = Math.min(1, getGoldenPlotCapacity(s) / getUnlockedPlotCount(s));
+  // `copyAtBest` gilds the central plot
+  const onPlot = golden(PLOT_EXPANSION_ORDER[0]) * GOLDEN_PLOT_YIELD_MULTIPLIER;
+  return giant * ((1 - gilded) * golden() + gilded * onPlot);
+}
 
 const METRICS: Record<MetricId, (state: GameState) => number> = {
   damage: (s) => getEstimatedBossDps(s),
   harvest: (s) =>
     getBaseHarvestYield(s) *
-    (1 + getGiantChance(s) * (getGiantYieldMultiplierAtLevel(s.millUpgrades.mill_giant) - 1)) *
-    getComboYieldMultiplier(TYPICAL_COMBO, s.prestigeUpgrades.prestige_combo),
+    getPermanentYieldMultiplier(s) *
+    getLuckFactor(s) *
+    getComboYieldMultiplier(isHarvestComboUnlocked(s) ? TYPICAL_COMBO : 1, s.prestigeUpgrades.prestige_combo),
   water: (s) => getWaterSurge(s) * (1 + getWaterSplashRatio(s)),
   plots: getUnlockedPlotCount,
   reach: (s) => getScytheSweepRadiusPx(s, 1) ** 2 * (1 + getWideCutChanceAtLevel(s.upgrades.wide_cut)),
+  // Bonus harvest that Frenzies bring for each reap that charges them
+  frenzy: (s) =>
+    isHarvestComboUnlocked(s) ? (getFrenzySeconds(s) * (FRENZY_YIELD_MULTIPLIER - 1)) / getFrenzyTarget(s) : 0,
+  combo: getComboWindowSeconds,
   reaper: (s) => getBeeDps(s) * (1 + getBeeSweepChanceAtLevel(s.millUpgrades.mill_bee)),
   waterer: (s) => getWatererSurge(s) / (getBeeActionInterval(s, 'waterer') ?? Infinity),
+  gleaner: (s) =>
+    isBeeActive(s, 'gleaner') ? getGleanerShareAtLevel(s.beeUpgrades.gleaner_share) * getBeePowerMultiplier(s) : 0,
   xp: getXpMultiplier,
-  amber: (s) => 1 + getMillAmberBonusPct(s.millUpgrades.mill_amber) / 100,
+  amber: (s) => 1 + getAmberBonusPct(s) / 100,
+  memory: (s) => 1 + getRememberedLevels(s),
   butterfly: getButterflyChance,
+  shelter: getButterflyStockCapacity,
+  items: (s) => getItemDurationSeconds(s, ACTIVE_ITEM_ORDER[0]),
+  damp: (s) => 1 / getWetnessDecayPerSecond(s),
   gold: (s) => getCropSellPrice(s, 'apple'),
+  pearls: getMaxPearlCharges,
+  absence: getOfflineMaxSeconds,
   mill: (s) =>
     (getMillSpeedMultiplier(s) * (1 + getMillDoubleChanceAtLevel(s.millUpgrades.mill_double))) /
     getWheatPerFlourAtLevel(s.millUpgrades.mill_saving),
@@ -93,15 +157,18 @@ function setLevel(state: GameState, id: string, level: number): void {
   }
 }
 
+/** Ids that no longer exist, as in old logs, are left out. */
 export function setLevels(state: GameState, levels: Iterable<readonly [string, number]>): void {
   for (const [id, level] of levels) setLevel(state, id, level);
 }
 
-/** Copy to try levels on: no item running, and the Bench at its best, whenever the last Prestige was. */
+/** Copy to try levels on: nothing temporary running, and the Bench at its best, whenever the last Prestige was. */
 export function copyAtBest(state: GameState, best: ReadonlyMap<string, number>): GameState {
   const copy: GameState = {
     ...state,
     itemActiveTimers: { wide_scythe: 0, sun_hourglass: 0, giant_dew: 0, royal_nectar: 0 },
+    frenzyTimer: 0,
+    goldenPlots: [PLOT_EXPANSION_ORDER[0]],
     upgrades: { ...state.upgrades },
     prestigeUpgrades: { ...state.prestigeUpgrades },
     shopUpgrades: { ...state.shopUpgrades },
@@ -112,15 +179,50 @@ export function copyAtBest(state: GameState, best: ReadonlyMap<string, number>):
   return copy;
 }
 
-export type PowerFactors = Record<PowerId, Partial<Record<MechanicId, number>>>;
+/** Mechanics, then what makes the player stronger without any upgrade to buy. */
+export type PowerSourceId = MechanicId | 'glow' | 'trophies';
 
-/** By how much each mechanic multiplies each kind of power, compared with never improving it. */
+interface PowerSource {
+  id: PowerSourceId;
+  name: string;
+  /** Takes away from the state all that this source gave. */
+  remove: (state: GameState) => void;
+}
+
+export const POWER_SOURCES: readonly PowerSource[] = [
+  ...MECHANICS.map(({ id, name, upgrades }) => ({
+    id,
+    name,
+    remove: (state: GameState) => {
+      for (const upgrade of upgrades) setLevel(state, upgrade, 0);
+    },
+  })),
+  {
+    id: 'glow',
+    name: 'Aura d’Ambre',
+    remove: (state) => {
+      state.totalAmber = 0;
+    },
+  },
+  {
+    id: 'trophies',
+    name: 'Étoiles et Couronne',
+    remove: (state) => {
+      state.bossStars = {};
+      state.defeatedBosses = state.defeatedBosses.filter((id) => id !== 'amber_dragon');
+    },
+  },
+];
+
+export type PowerFactors = Record<PowerId, Partial<Record<PowerSourceId, number>>>;
+
+/** By how much each source multiplies each kind of power, compared with never improving it. */
 export function getPowerFactors(state: GameState, best: ReadonlyMap<string, number>): PowerFactors {
   const factors: PowerFactors = { damage: {}, harvest: {}, water: {} };
   const full = copyAtBest(state, best);
-  for (const { id, upgrades } of MECHANICS) {
+  for (const { id, remove } of POWER_SOURCES) {
     const without = copyAtBest(state, best);
-    for (const upgrade of upgrades) setLevel(without, upgrade, 0);
+    remove(without);
     for (const power of POWER_ORDER) {
       const factor = METRICS[power](full) / METRICS[power](without);
       if (factor > 1.001) factors[power][id] = Number(factor.toFixed(3));

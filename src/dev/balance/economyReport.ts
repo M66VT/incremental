@@ -10,12 +10,11 @@ import {
   formatWait,
   listPeriods,
 } from './labels';
-import { MECHANICS } from './mechanics';
-import { POWER_ORDER } from './power';
+import { POWER_ORDER, POWER_SOURCES } from './power';
 import { table } from './report';
 import { formatNumberFr } from './targets';
 import type { Progression } from './types';
-import { RESOURCE_NAMES } from './walls';
+import { getResourceName } from './walls';
 
 const VALUES_SHOWN = 4; // Best and worst
 
@@ -25,7 +24,7 @@ export function formatEconomy(run: Progression): string {
 
   for (const period of periods) {
     const flows = getFlows(run, period).map((f) => [
-      RESOURCE_NAMES[f.resource],
+      getResourceName(f.resource),
       `${formatAmount(f.perDay)}/j`,
       formatPct(f.spentPct),
       formatPct(f.lostPct),
@@ -54,7 +53,7 @@ export function formatEconomy(run: Progression): string {
         ...shown.map((v) => [
           v.label,
           formatGain(v.gain),
-          `${formatWait(v.waitSeconds)} (${RESOURCE_NAMES[v.resource]})`,
+          `${formatWait(v.waitSeconds)} (${getResourceName(v.resource)})`,
           `${formatNumberFr(v.perHour!)} %`,
           VALUE_VERDICTS[v.verdict],
         ]),
@@ -66,7 +65,7 @@ export function formatEconomy(run: Progression): string {
   for (const power of POWER_ORDER) {
     const points = spans.flatMap(({ to }) => history[power].filter(({ clock }) => clock <= to).at(-1) ?? []);
     if (points.length === 0) continue;
-    const rows = MECHANICS.filter(({ id }) => points.some(({ shares }) => shares[id])).map(({ id, name }) => [
+    const rows = POWER_SOURCES.filter(({ id }) => points.some(({ shares }) => shares[id])).map(({ id, name }) => [
       name,
       ...points.map(({ shares }) => formatPct(shares[id] ?? 0)),
     ]);
@@ -74,7 +73,7 @@ export function formatEconomy(run: Progression): string {
       `ORIGINE DE LA PUISSANCE : ${POWER_NAMES[power]}\n${table([
         ['', ...spans.slice(0, points.length).map(({ name }) => name)],
         ...rows,
-        ['Total', ...points.map(({ total }) => `×${formatNumberFr(total)}`)],
+        ['Total', ...points.map(({ total }) => `×${formatAmount(total)}`)],
       ])}`,
     );
   }
@@ -84,7 +83,7 @@ export function formatEconomy(run: Progression): string {
     `${Math.round(c.minutes)} min`,
     c.bestMinutes === null ? '-' : `${Math.round(c.bestMinutes)} min`,
     formatAmount(c.amber),
-    formatNumberFr(c.amberPerMinute),
+    formatAmount(c.amberPerMinute),
     formatPct(c.efficiency),
     formatNumberFr(c.wave),
   ]);
@@ -99,7 +98,7 @@ export function formatEconomy(run: Progression): string {
 
   for (const period of periods.slice(-1)) {
     const presence = getPresence(run, period).map((p) => [
-      RESOURCE_NAMES[p.resource],
+      getResourceName(p.resource),
       formatPct(p.awayPct),
       formatAmount(p.perActiveMinute),
       formatAmount(p.perAwayMinute),

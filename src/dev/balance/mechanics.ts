@@ -1,10 +1,12 @@
 /** Every mechanic of the game, the upgrades that finish it, and what opens it. */
 import {
   BEE_UPGRADES,
+  CROPS,
   MILL_UPGRADES,
   PRESTIGE_UPGRADES,
   SHOP_UPGRADES,
   UPGRADES,
+  WAVES,
 } from '../../engine/config';
 import type {
   BeeUpgradeId,
@@ -13,20 +15,28 @@ import type {
   ShopUpgradeId,
   UpgradeId,
 } from '../../engine/types';
+import { getBossMilestone } from './steps';
 
 export type AnyUpgradeId = UpgradeId | PrestigeUpgradeId | ShopUpgradeId | BeeUpgradeId | MillUpgradeId;
 
 export type MechanicId =
   | 'bench'
   | 'shop'
-  | 'prestige1'
+  | 'combo'
   | 'butterflies'
+  | 'orchard'
   | 'reaper'
   | 'mill'
-  | 'orchard'
-  | 'prestige2'
+  | 'prestige1'
   | 'waterer'
-  | 'market';
+  | 'market'
+  | 'prestige2'
+  | 'gleaner'
+  | 'golden'
+  | 'prestige3'
+  | 'queen'
+  | 'prestige4'
+  | 'prestige5';
 
 export interface Mechanic {
   id: MechanicId;
@@ -38,56 +48,51 @@ export interface Mechanic {
   upgrades: readonly AnyUpgradeId[];
 }
 
+const FIRST_APPLE_WAVE = WAVES.find(({ mix }) => mix.apple)?.wave ?? CROPS.apple.startWave;
+
 /** Each upgrade belongs to exactly one mechanic. */
 export const MECHANICS: readonly Mechanic[] = [
   {
     id: 'bench',
-    name: 'Établi (Blé)',
+    name: 'Établi',
     opensWith: null,
     upgrades: ['scythe_damage', 'water_power', 'harvest_yield', 'giant_chance', 'water_splash'],
   },
   {
     id: 'shop',
     name: 'Boutique',
-    opensWith: 'Boss 1',
+    opensWith: getBossMilestone('amber_marmot'),
     apart: true,
-    upgrades: ['shop_damage', 'shop_water', 'shop_capacity'],
+    upgrades: ['shop_damage', 'shop_yield', 'shop_water', 'shop_gold', 'shop_capacity'],
   },
   {
-    id: 'prestige1',
-    name: 'Prestige, Palier 1',
-    opensWith: 'Boss 2',
-    upgrades: [
-      'extra_plot',
-      'prestige_combo',
-      'prestige_damage',
-      'prestige_water',
-      'prestige_xp',
-      'prestige_giant',
-    ],
+    id: 'combo',
+    name: 'Combo et Frénésie',
+    opensWith: getBossMilestone('orchard_boar'),
+    upgrades: ['prestige_combo', 'combo_window', 'prestige_frenzy'],
   },
   {
     id: 'butterflies',
     name: 'Papillons',
-    opensWith: 'Boss 3',
-    upgrades: [
-      'butterfly_chance',
-      'apple_butterfly',
-      'prestige_butterfly',
-      'mill_butterfly',
-      'mill_items',
-    ],
+    opensWith: getBossMilestone('copper_fox'),
+    upgrades: ['butterfly_chance', 'apple_butterfly', 'prestige_butterfly', 'mill_butterfly', 'mill_items'],
+  },
+  {
+    id: 'orchard',
+    name: 'Établi (Pommes)',
+    opensWith: `Vague ${FIRST_APPLE_WAVE}`,
+    upgrades: ['apple_xp', 'apple_crit', 'relentless', 'wide_cut'],
   },
   {
     id: 'reaper',
     name: 'Abeille Faucheuse',
-    opensWith: 'Boss 4',
+    opensWith: getBossMilestone('golden_crow'),
     upgrades: ['bee_damage', 'bee_speed', 'mill_bee'],
   },
   {
     id: 'mill',
     name: 'Moulin',
-    opensWith: 'Boss 5',
+    opensWith: getBossMilestone('granary_rat_king'),
     upgrades: [
       'mill_crit',
       'mill_crit_dmg',
@@ -101,28 +106,71 @@ export const MECHANICS: readonly Mechanic[] = [
     ],
   },
   {
-    id: 'orchard',
-    name: 'Établi (Pommes)',
-    opensWith: 'Vague 8',
-    upgrades: ['apple_xp', 'apple_crit', 'relentless', 'wide_cut', 'combo_window'],
-  },
-  {
-    id: 'prestige2',
-    name: 'Prestige, Palier 2',
-    opensWith: 'Boss 6',
-    upgrades: ['extra_plot_2', 'prestige_sweep', 'prestige_splash'],
+    id: 'prestige1',
+    name: 'Prestige, Palier 1',
+    opensWith: getBossMilestone('bramble_hedgehog'),
+    upgrades: [
+      'extra_plot',
+      'prestige_damage',
+      'prestige_yield',
+      'prestige_water',
+      'prestige_xp',
+      'prestige_giant',
+    ],
   },
   {
     id: 'waterer',
     name: 'Abeille Arroseuse',
-    opensWith: 'Boss 7',
+    opensWith: getBossMilestone('pond_toad'),
     upgrades: ['waterer_power', 'waterer_speed', 'damp_soil'],
   },
   {
     id: 'market',
     name: 'Marché (Établi en Or)',
-    opensWith: 'Boss 8',
+    opensWith: getBossMilestone('merchant_badger'),
     upgrades: ['blade_temper', 'orchard_harvest', 'sale_gold'],
+  },
+  {
+    id: 'prestige2',
+    name: 'Prestige, Palier 2',
+    opensWith: getBossMilestone('ember_salamander'),
+    upgrades: ['extra_plot_2', 'prestige_memory', 'prestige_sweep', 'prestige_splash'],
+  },
+  {
+    id: 'gleaner',
+    name: 'Abeille Glaneuse',
+    opensWith: getBossMilestone('hourglass_owl'),
+    upgrades: ['gleaner_share'],
+  },
+  {
+    id: 'golden',
+    name: 'Cultures et parcelles dorées',
+    opensWith: getBossMilestone('gilded_stag'),
+    upgrades: ['prestige_golden', 'prestige_golden_plot'],
+  },
+  {
+    id: 'prestige3',
+    name: 'Prestige, Palier 3',
+    opensWith: getBossMilestone('stone_tortoise'),
+    upgrades: ['extra_plot_3'],
+  },
+  {
+    id: 'queen',
+    name: 'Reine des Abeilles',
+    opensWith: getBossMilestone('hornet_queen'),
+    upgrades: ['queen_power'],
+  },
+  {
+    id: 'prestige4',
+    name: 'Prestige, Palier 4',
+    opensWith: getBossMilestone('iron_mole'),
+    upgrades: ['extra_plot_4', 'prestige_bee', 'prestige_amber'],
+  },
+  {
+    id: 'prestige5',
+    name: 'Prestige, Palier 5',
+    opensWith: getBossMilestone('frost_bear'),
+    upgrades: ['extra_plot_5'],
   },
 ];
 

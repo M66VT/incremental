@@ -1,4 +1,4 @@
-import { ACTIVE_ITEM_ORDER, BEE_ORDER, MILL_GOOD_ORDER } from '../engine/config';
+import { ACTIVE_ITEM_ORDER, BEE_ORDER, CROP_ORDER, MILL_GOOD_ORDER, SAVE_VERSION } from '../engine/config';
 import { getScytheDamage, getUnlockedPlotCount, getWaterSurge } from '../engine/simulation';
 import type { BeeId, BossId, CropId, FieldEvent, GameState, MillGoodId, OfflineSummary } from '../engine/types';
 import { getBossReadinessPct } from './balance/bossReadiness';
@@ -25,10 +25,15 @@ export interface RunLogProgress {
   bosses: BossId[];
   bees: BeeId[];
   mill: MillGoodId[]; // Stations running
-  goods: Record<MillGoodId, number>;
+  goods: Partial<Record<MillGoodId, number>>;
+  // Missing from logs older than the hundred waves
+  crops?: Record<CropId, number>;
+  stars?: Partial<Record<BossId, number>>;
+  bestWave?: number;
   totals: {
-    crops: Record<CropId, number>;
-    goods: Record<MillGoodId, number>;
+    // Older logs know fewer crops and goods
+    crops: Partial<Record<CropId, number>>;
+    goods: Partial<Record<MillGoodId, number>>;
     gold: number;
     amber: number;
     pearls: number;
@@ -44,8 +49,8 @@ export interface RunLogSnapshot {
   dmg: number;
   water: number;
   wheat: number;
-  apple: number;
-  berry: number;
+  apple?: number; // Only in logs older than the hundred waves
+  berry?: number;
   gold: number;
   amber: number;
   pearls: number;
@@ -54,12 +59,13 @@ export interface RunLogSnapshot {
   scale: number;
   // Missing from logs older than the balance page
   totalWheat?: number;
-  totalApple?: number;
   bossPct?: number | null;
   full?: RunLogProgress;
 }
 
 export interface RunLogEntry {
+  /** Save version of the game that wrote it. Missing from older logs. */
+  v?: number;
   ts: string;
   tSec: number;
   runSec: number;
@@ -132,6 +138,9 @@ function buildProgress(state: GameState): RunLogProgress {
     bees: BEE_ORDER.filter((id) => state.bees[id].unlocked),
     mill: MILL_GOOD_ORDER.filter((id) => state.millActive[id]),
     goods: { ...state.millGoods },
+    crops: { ...state.crops },
+    stars: { ...state.bossStars },
+    bestWave: state.bestWave,
     totals: {
       crops: { ...state.totalCrops },
       goods: { ...state.totalMillGoods },
@@ -158,8 +167,6 @@ function buildSnapshot(state: GameState, timeScale = 1): RunLogSnapshot {
     dmg: getScytheDamage(state),
     water: Number(getWaterSurge(state).toFixed(2)),
     wheat: Math.floor(state.crops.wheat),
-    apple: Math.floor(state.crops.apple),
-    berry: Math.floor(state.crops.berry),
     gold: Math.floor(state.gold),
     amber: Math.floor(state.amber),
     pearls: Math.floor(state.pearls),
@@ -167,7 +174,6 @@ function buildSnapshot(state: GameState, timeScale = 1): RunLogSnapshot {
     activeItems,
     scale: timeScale,
     totalWheat: Math.floor(state.totalCrops.wheat),
-    totalApple: Math.floor(state.totalCrops.apple),
     bossPct: getBossReadinessPct(state),
   };
 }
@@ -182,6 +188,7 @@ function emit(
 
   const now = Date.now();
   const entry: RunLogEntry = {
+    v: SAVE_VERSION,
     ts: new Date(now).toISOString(),
     tSec: Math.round((now - sessionStartedAt) / 1000),
     runSec: Math.round((now - runStartedAt) / 1000),
@@ -288,9 +295,7 @@ export function logOfflineSummary(
       elapsedSeconds: summary.elapsedSeconds,
       simulatedSeconds: summary.simulatedSeconds,
       beeActive: summary.beeActive,
-      wheat: summary.cropsGained.wheat,
-      apple: summary.cropsGained.apple,
-      berry: summary.cropsGained.berry,
+      crops: Object.fromEntries(CROP_ORDER.map((id) => [id, Math.floor(summary.cropsGained[id])])),
       levelsGained: summary.levelsGained,
       wavesUnlocked: summary.wavesUnlocked,
       pearlsStacked: summary.pearlsStacked,
@@ -368,7 +373,15 @@ export function logFieldEvents(
         emit('bee_upgrade', state, { id: ev.id, level: ev.level }, timeScale);
         break;
       case 'butterfly_catch':
-        emit('butterfly_catch', state, { rewardItem: ev.rewardItem }, timeScale);
+        emit(
+          'butterfly_catch',
+          state,
+          { rewardItem: ev.rewardItem, amount: ev.amount, pearls: ev.pearls, golden: ev.golden },
+          timeScale,
+        );
+        break;
+      case 'boss_stars':
+        emit('boss_stars', state, { bossId: ev.bossId, stars: ev.stars }, timeScale);
         break;
       default:
         break;

@@ -1,7 +1,6 @@
 /** Levels the player has never reached and could work toward, with their price. */
 import {
   BEE_UPGRADES,
-  CROPS,
   MILL_GOOD_ORDER,
   MILL_UPGRADE_ORDER,
   MILL_UPGRADES,
@@ -12,8 +11,6 @@ import {
   UPGRADE_ORDER,
   UPGRADES,
   getWaveConfig,
-  getWaveCropShare,
-  getWaveCrops,
 } from '../../engine/config';
 import {
   areBeeUpgradesUnlocked,
@@ -22,11 +19,11 @@ import {
   isBenchUpgradeRevealed,
   isMillUpgradeUnlocked,
   isPrestigeUpgradeUnlocked,
-  isShopUnlocked,
+  isShopUpgradeUnlocked,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { copyAtBest, getLevelGain, getPowerFactors } from './power';
-import type { Checkpoint, OpenPurchase, ResourceId } from './types';
+import { RESOURCE_IDS, type Checkpoint, type OpenPurchase, type ResourceId } from './types';
 
 /** `best`: highest level ever reached of each upgrade, since the Bench starts over. */
 export function listOpenPurchases(
@@ -66,11 +63,11 @@ export function listOpenPurchases(
       add('Prestige', PRESTIGE_UPGRADES[id], level, { amber: costs[level] });
     }
   }
-  if (isShopUnlocked(state)) {
-    for (const id of SHOP_UPGRADE_ORDER.filter(allows)) {
-      const level = state.shopUpgrades[id];
-      const { costs, maxLevel } = SHOP_UPGRADES[id];
-      if (level < maxLevel) add('Boutique', SHOP_UPGRADES[id], level, { pearls: costs[level] });
+  for (const id of SHOP_UPGRADE_ORDER.filter(allows)) {
+    const level = state.shopUpgrades[id];
+    const { costs, maxLevel } = SHOP_UPGRADES[id];
+    if (level < maxLevel && isShopUpgradeUnlocked(state, id)) {
+      add('Boutique', SHOP_UPGRADES[id], level, { pearls: costs[level] });
     }
   }
   if (areBeeUpgradesUnlocked(state)) {
@@ -115,23 +112,11 @@ export function getStock(state: GameState): Amounts {
 
 export function mapAmounts(amounts: Amounts, map: (amount: number, id: ResourceId) => number): Amounts {
   const result = { ...amounts };
-  for (const id of Object.keys(result) as ResourceId[]) result[id] = map(result[id], id);
+  for (const id of RESOURCE_IDS) result[id] = map(result[id], id);
   return result;
 }
 
-export const NO_AMOUNTS: Amounts = {
-  wheat: 0,
-  apple: 0,
-  berry: 0,
-  gold: 0,
-  amber: 0,
-  pearls: 0,
-  flour: 0,
-  bread: 0,
-  compote: 0,
-  tart: 0,
-  turnover: 0,
-};
+export const NO_AMOUNTS: Amounts = Object.fromEntries(RESOURCE_IDS.map((id) => [id, 0])) as Amounts;
 
 /** Running totals that the game itself does not keep. */
 export interface Ledger {
@@ -147,10 +132,6 @@ export function makeCheckpoint(
   ledger: Ledger,
 ): Checkpoint {
   const wave = state.maxWaveUnlocked;
-  const mainCrop = getWaveCrops(wave).reduce((a, b) =>
-    getWaveCropShare(wave, b) > getWaveCropShare(wave, a) ? b : a,
-  );
-  const hp = getWaveConfig(wave).baseHp * CROPS[mainCrop].hpMultiplier;
   return {
     t: Math.round(time.t),
     clock: Math.round(time.clock),
@@ -160,6 +141,6 @@ export function makeCheckpoint(
     away: { ...ledger.away },
     factors: getPowerFactors(state, best),
     open: listOpenPurchases(state, best, allows),
-    hitsPerCrop: Math.ceil(hp / (getScytheDamage(state) * getExpectedCritFactor(state))),
+    hitsPerCrop: Math.ceil(getWaveConfig(wave).baseHp / (getScytheDamage(state) * getExpectedCritFactor(state))),
   };
 }

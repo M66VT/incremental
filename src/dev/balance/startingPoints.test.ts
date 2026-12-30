@@ -3,17 +3,24 @@ import { deserializeState } from '../../engine/save';
 import { getActiveBossId, isBossDefeated } from '../../engine/simulation';
 import { planBossFight } from './botChoices';
 import { readGames } from './logs';
-import { makeStartingPoint } from './startingPoints';
+import { playToBoss, type StartingPoint } from './startingPoints';
 
 describe('starting points', () => {
   it('stop right before a boss the player can beat, or right after its defeat', () => {
-    const request = { profile: 'average', boss: 'orchard_boar' } as const;
-    const before = makeStartingPoint({ ...request, moment: 'before' })!;
-    const after = makeStartingPoint({ ...request, moment: 'after' })!;
+    const points: StartingPoint[] = [];
+    playToBoss({ profile: 'average', boss: 'orchard_boar' }, { onPoint: (point) => points.push(point) });
+    // The bosses met on the way come too
+    expect(points.map(({ boss, moment }) => `${boss} ${moment}`)).toEqual([
+      'amber_marmot before',
+      'amber_marmot after',
+      'orchard_boar before',
+      'orchard_boar after',
+    ]);
+    const [, , before, after] = points;
     const ready = deserializeState(before.save)!;
     expect(getActiveBossId(ready)).toBe('orchard_boar');
     expect(isBossDefeated(ready, 'amber_marmot')).toBe(true);
-    expect(planBossFight(ready, 'hold')).not.toBeNull();
+    expect(planBossFight(ready, 'aim')).not.toBeNull();
     expect(ready.upgrades.scythe_damage).toBeGreaterThan(0);
     expect(isBossDefeated(deserializeState(after.save)!, 'orchard_boar')).toBe(true);
     expect(after.t).toBeGreaterThan(before.t);

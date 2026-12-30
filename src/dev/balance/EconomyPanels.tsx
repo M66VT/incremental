@@ -20,11 +20,10 @@ import {
   listPeriods,
 } from './labels';
 import { MECHANIC_COLORS } from './mechanicColors';
-import { MECHANICS } from './mechanics';
-import { POWER_ORDER, type PowerId } from './power';
+import { POWER_ORDER, POWER_SOURCES, type PowerId } from './power';
 import { formatNumberFr } from './targets';
 import type { Progression } from './types';
-import { RESOURCE_NAMES } from './walls';
+import { getResourceName } from './walls';
 
 const FLOW_COLORS: Record<FlowVerdict, string> = {
   ok: '#7fd069',
@@ -108,7 +107,7 @@ export function EconomyPanels({ run }: { run: Progression }) {
               <tbody>
                 {flows.map((f) => (
                   <tr key={f.resource}>
-                    <th scope="row">{RESOURCE_NAMES[f.resource]}</th>
+                    <th scope="row">{getResourceName(f.resource)}</th>
                     <td>{formatAmount(f.perDay)}</td>
                     <td>{formatPct(f.spentPct)}</td>
                     <td>{formatPct(f.lostPct)}</td>
@@ -142,7 +141,7 @@ export function EconomyPanels({ run }: { run: Progression }) {
                 <tbody>
                   {presence.map((p) => (
                     <tr key={p.resource}>
-                      <th scope="row">{RESOURCE_NAMES[p.resource]}</th>
+                      <th scope="row">{getResourceName(p.resource)}</th>
                       <td>{formatPct(p.awayPct)}</td>
                       <td>{formatAmount(p.perActiveMinute)}</td>
                       <td>{formatAmount(p.perAwayMinute)}</td>
@@ -181,7 +180,7 @@ export function EconomyPanels({ run }: { run: Progression }) {
                   <tr key={v.id}>
                     <th scope="row">{v.label}</th>
                     <td>{formatGain(v.gain)}</td>
-                    <td>{`${formatWait(v.waitSeconds)} (${RESOURCE_NAMES[v.resource]})`}</td>
+                    <td>{`${formatWait(v.waitSeconds)} (${getResourceName(v.resource)})`}</td>
                     <td>{v.perHour === null ? '-' : `${formatNumberFr(v.perHour)} %`}</td>
                     <td style={{ color: VALUE_COLORS[v.verdict] }}>{VALUE_VERDICTS[v.verdict]}</td>
                   </tr>
@@ -195,7 +194,7 @@ export function EconomyPanels({ run }: { run: Progression }) {
       <LineChart
         title={`Origine de la puissance : ${POWER_NAMES[power]}`}
         hint="Part de chaque mécanique dans le total. Une mécanique qui reste près de 0 % ne sert pas de levier."
-        series={MECHANICS.flatMap(({ id, name }) => {
+        series={POWER_SOURCES.flatMap(({ id, name }) => {
           const points = history[power].map((p) => ({ t: p.clock, value: p.shares[id] ?? 0 }));
           return points.some(({ value }) => value > 0) ? [{ name, color: MECHANIC_COLORS[id], points }] : [];
         })}
@@ -234,7 +233,7 @@ export function EconomyPanels({ run }: { run: Progression }) {
                     <td>{`${Math.round(c.minutes)} min`}</td>
                     <td>{c.bestMinutes === null ? '-' : `${Math.round(c.bestMinutes)} min`}</td>
                     <td>{formatAmount(c.amber)}</td>
-                    <td>{formatNumberFr(c.amberPerMinute)}</td>
+                    <td>{formatAmount(c.amberPerMinute)}</td>
                     <td>{formatPct(c.efficiency)}</td>
                     <td>{formatNumberFr(c.wave)}</td>
                   </tr>

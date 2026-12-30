@@ -2,6 +2,7 @@
 import {
   BEE_UPGRADES,
   BOSSES,
+  BOSS_ORDER,
   MILL_UPGRADES,
   PRESTIGE_UPGRADES,
   SHOP_UPGRADES,
@@ -27,9 +28,14 @@ export const STEP_LABELS: Record<StepKind, string> = {
   prestige: 'Prestiges',
 };
 
+export const getBossMilestone = (id: BossId): string => `Boss ${BOSSES[id].order}`;
+
+/** Past it, nothing new happens. */
+export const LAST_MILESTONE = getBossMilestone(BOSS_ORDER[BOSS_ORDER.length - 1]);
+
 export function bossStep(id: BossId): StepBody {
-  const { order, shortName } = BOSSES[id];
-  return { kind: 'boss', label: `Boss ${order} (${shortName})`, milestone: `Boss ${order}` };
+  const milestone = getBossMilestone(id);
+  return { kind: 'boss', label: `${milestone} (${BOSSES[id].shortName})`, milestone };
 }
 
 export function waveStep(wave: number): StepBody {

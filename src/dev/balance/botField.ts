@@ -1,14 +1,26 @@
 /** Where the simulated player goes, and what the thumb does there. */
-import { CROPS, getWaveConfig, getWaveCropShare, getWaveCrops } from '../../engine/config';
 import {
+  CROPS,
+  CROP_ORDER,
+  MILL_GOODS,
+  MILL_GOOD_ORDER,
+  getWaveConfig,
+  getWaveCropShare,
+  getWaveCrops,
+} from '../../engine/config';
+import {
+  getBeeActionInterval,
   getBeeDps,
+  getBlockingBoss,
   getCropWaveBaseYield,
   getExpectedCritFactor,
   getScytheDamage,
   getScytheSweepRadiusPx,
   getUnlockedPlotCount,
-  goToWave,
-  simulateOfflineProgress,
+  getUpgradeCost,
+  getWaveQuota,
+  isBeeActive,
+  isMillUnlocked,
   strikePlot,
   waterPlot,
 } from '../../engine/simulation';
@@ -16,12 +28,9 @@ import type { CropId, FieldEvent, GameState, PlotState } from '../../engine/type
 
 type Rng = () => number;
 
-const NIGHT_TRIAL_SECONDS = 900;
-const WAVES_TRIED = 7;
-const LAST_WHEAT_WAVE = 10;
-const FIRST_APPLE_WAVE = 8;
-const PUSH_MAX_SECONDS = 2700; // Longer than this for one wave: better farm a lower one first
-const WATERED_GROWTH = 3; // Rough speed-up of the regrowth once watered
+const PUSH_MAX_SECONDS = 600; // Longer than this for one wave: farms first, for as long as pushing would take
+const WATERED_GROWTH = 3; // Rough speed-up of the regrowth once watered by hand
+const WATERER_GROWTH = 1.5; // The same with the Waterer Bee alone
 
 /** Plots under the thumb, on average. */
 function getPlotsPerGesture(state: GameState): number {
@@ -35,76 +44,128 @@ export function touchField(state: GameState, events: FieldEvent[], rng: Rng): vo
   let count = Math.floor(touched);
   if (rng() < touched - count) count += 1;
 
-  const ripe: PlotState[] = [];
-  const sprouts: PlotState[] = [];
-  for (const plot of state.plots) {
-    if (!plot.unlocked) continue;
-    if (plot.stage === 'mature') ripe.push(plot);
-    else if (plot.stage === 'growing') sprouts.push(plot);
+  const picked = new Set<PlotState>();
+  for (; count > 0; count--) {
+    let best: PlotState | null = null;
+    for (const plot of state.plots) {
+      if (!plot.unlocked || plot.stage === 'stubble' || picked.has(plot)) continue;
+      if (!best || isMoreUrgent(plot, best)) best = plot;
+    }
+    if (!best) break;
+    picked.add(best);
   }
-  ripe.sort((a, b) => a.hp - b.hp);
-  sprouts.sort((a, b) => a.growth - b.growth);
-  for (const plot of [...ripe, ...sprouts].slice(0, count)) {
+  for (const plot of picked) {
+    // An earlier hit may have opened the next wave, and replanted the field
+    if (state.plots[plot.index] !== plot) break;
     if (plot.stage === 'mature') strikePlot(state, plot.index, 1, 0, events, rng);
-    else waterPlot(state, plot.index, events, rng);
+    else if (plot.stage === 'growing') waterPlot(state, plot.index, events, rng);
   }
 }
 
-/** Average HP of a crop on this wave. */
-function getWaveHp(wave: number): number {
-  return getWaveCrops(wave).reduce(
-    (sum, crop) => sum + getWaveConfig(wave).baseHp * CROPS[crop].hpMultiplier * getWaveCropShare(wave, crop),
-    0,
-  );
+/** Ripe crops first, from the weakest, then the sprouts that are the furthest behind. */
+function isMoreUrgent(a: PlotState, b: PlotState): boolean {
+  if (a.stage !== b.stage) return a.stage === 'mature';
+  return a.stage === 'mature' ? a.hp < b.hp : a.growth < b.growth;
 }
 
-function getSecondsToNextWave(state: GameState, dps: number): number {
-  const { quota } = getWaveConfig(state.maxWaveUnlocked);
-  if (quota <= 0 || dps <= 0) return Infinity;
-  return ((quota - state.waveProgress) * getWaveHp(state.maxWaveUnlocked)) / dps;
+/** How fast a field is worked, by the player with the bees or by the bees alone. */
+interface Workforce {
+  dps: number;
+  hitsPerSecond: number;
+  growthSpeed: number;
 }
 
-/** Units of this crop per second, mowing time and regrowth included. */
-function estimateIncome(state: GameState, wave: number, crop: CropId, dps: number): number {
-  const regrowth = CROPS[crop].growthSeconds / WATERED_GROWTH / getUnlockedPlotCount(state);
-  const yieldPerCrop = getWaveCropShare(wave, crop) * getCropWaveBaseYield(crop, wave);
-  return yieldPerCrop / (getWaveHp(wave) / dps + regrowth);
-}
-
-/** Pushes the highest wave while it moves, otherwise farms Apples where they come the fastest. */
-export function pickActiveWave(state: GameState, strikesPerSecond: number, wantsApples: boolean): number {
-  const highest = state.maxWaveUnlocked;
+function getPlayerForce(state: GameState, strikesPerSecond: number): Workforce {
+  const hitsPerSecond = strikesPerSecond * getPlotsPerGesture(state);
   const damage = getScytheDamage(state) * getExpectedCritFactor(state);
-  const dps = damage * strikesPerSecond * getPlotsPerGesture(state) + getBeeDps(state);
-  if (highest <= FIRST_APPLE_WAVE || !wantsApples) return highest;
-  if (getSecondsToNextWave(state, dps) <= PUSH_MAX_SECONDS) return highest;
-  let best = highest;
+  return { dps: damage * hitsPerSecond + getBeeDps(state), hitsPerSecond, growthSpeed: WATERED_GROWTH };
+}
+
+function getBeeForce(state: GameState): Workforce {
+  const interval = getBeeActionInterval(state);
+  return {
+    dps: getBeeDps(state),
+    hitsPerSecond: interval === null ? 0 : 1 / interval,
+    growthSpeed: isBeeActive(state, 'waterer') ? WATERER_GROWTH : 1,
+  };
+}
+
+/** Mowing time and regrowth of one crop of this wave. */
+function getSecondsPerHarvest(state: GameState, wave: number, force: Workforce): number {
+  if (force.dps <= 0) return Infinity;
+  const crops = getWaveCrops(wave);
+  const growth = crops.reduce((sum, id) => sum + CROPS[id].growthSeconds * getWaveCropShare(wave, id), 0);
+  const mowing = Math.max(getWaveConfig(wave).baseHp / force.dps, 1 / force.hitsPerSecond);
+  return mowing + growth / force.growthSpeed / getUnlockedPlotCount(state);
+}
+
+function getSecondsToNextWave(state: GameState, force: Workforce): number {
+  const wave = state.maxWaveUnlocked;
+  const quota = getWaveQuota(state, wave);
+  if (quota <= 0 || getBlockingBoss(state)) return Infinity;
+  return (quota - state.waveProgress) * getSecondsPerHarvest(state, wave, force);
+}
+
+/** Wave open so far that brings this crop the fastest. The highest one when none grows it. */
+function pickFarmWave(state: GameState, crop: CropId, force: Workforce): number {
+  let best = state.maxWaveUnlocked;
   let bestIncome = 0;
-  for (let wave = FIRST_APPLE_WAVE; wave <= highest; wave++) {
-    const income = estimateIncome(state, wave, 'apple', dps);
+  for (let wave = 1; wave <= state.maxWaveUnlocked; wave++) {
+    const share = getWaveCropShare(wave, crop);
+    if (share <= 0) continue;
+    const income = (share * getCropWaveBaseYield(crop, wave)) / getSecondsPerHarvest(state, wave, force);
     if (income > bestIncome) [best, bestIncome] = [wave, income];
   }
   return best;
 }
 
-/**
- * Leaves the Bee on the highest wave when it can finish it, otherwise on Wheat and on Apples in
- * turn, on the wave that pays the most.
- */
-export function pickAwayWave(state: GameState, absence: number, seconds: number): number {
-  const highest = state.maxWaveUnlocked;
-  if (getSecondsToNextWave(state, getBeeDps(state)) <= seconds) return highest;
-  const onWheat = absence % 2 === 0 || highest < FIRST_APPLE_WAVE;
-  const crop = onWheat ? 'wheat' : 'apple';
-  const last = onWheat ? Math.min(LAST_WHEAT_WAVE, highest) : highest;
-  let best = highest;
-  let bestGain = 0;
-  for (let wave = Math.max(1, last - WAVES_TRIED + 1); wave <= last; wave++) {
-    const trial = structuredClone(state);
-    goToWave(trial, wave, () => 0.5);
-    trial.autoAdvanceWave = false;
-    const gain = simulateOfflineProgress(trial, NIGHT_TRIAL_SECONDS, () => 0.5)?.cropsGained[crop] ?? 0;
-    if (gain > bestGain) [best, bestGain] = [wave, gain];
+/** What the next Scythe level asks for, or the most advanced crop when it cannot be grown yet. */
+function getWantedCrop(state: GameState): CropId {
+  const open = CROP_ORDER.filter((crop) => {
+    for (let wave = 1; wave <= state.maxWaveUnlocked; wave++) if (getWaveCropShare(wave, crop) > 0) return true;
+    return false;
+  });
+  const next = getUpgradeCost(state, 'scythe_damage')?.crop;
+  return next && open.includes(next) ? next : open[open.length - 1];
+}
+
+/** Crop that keeps the fewest batches of the Mill going. */
+function getScarcestMillCrop(state: GameState): CropId | null {
+  let scarcest: CropId | null = null;
+  let fewest = Infinity;
+  for (const id of MILL_GOOD_ORDER) {
+    for (const input of MILL_GOODS[id].inputs) {
+      if (input.kind !== 'crop' || state.totalCrops[input.id] <= 0) continue;
+      const batches = state.crops[input.id] / input.amount;
+      if (batches < fewest) [scarcest, fewest] = [input.id, batches];
+    }
   }
-  return best;
+  return scarcest;
+}
+
+export interface WaveChoice {
+  wave: number;
+  advance: boolean; // Goes on by itself when a wave opens
+}
+
+/** Pushes the highest wave while it moves, otherwise farms what the Scythe needs. */
+export function pickActiveWave(state: GameState, strikesPerSecond: number, stalledSeconds: number): WaveChoice {
+  const force = getPlayerForce(state, strikesPerSecond);
+  const highest = state.maxWaveUnlocked;
+  const pushes = getSecondsToNextWave(state, force) <= Math.max(PUSH_MAX_SECONDS, stalledSeconds);
+  const wave = pushes ? highest : pickFarmWave(state, getWantedCrop(state), force);
+  return { wave, advance: wave === highest };
+}
+
+/**
+ * Leaves the bees on the highest wave when they can finish it, otherwise farming: for the Scythe
+ * and for the Mill in turn.
+ */
+export function pickAwayWave(state: GameState, absence: number, seconds: number): WaveChoice {
+  const force = getBeeForce(state);
+  const toNext = getSecondsToNextWave(state, force);
+  // Bees that finish the wave with time to spare may go on to the next ones
+  if (toNext <= seconds) return { wave: state.maxWaveUnlocked, advance: toNext <= seconds / 4 };
+  const forMill = absence % 2 === 1 && isMillUnlocked(state) ? getScarcestMillCrop(state) : null;
+  return { wave: pickFarmWave(state, forMill ?? getWantedCrop(state), force), advance: false };
 }

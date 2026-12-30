@@ -1,8 +1,16 @@
 import type { MutableRefObject } from 'react';
 import { FastForward, RotateCcw } from 'lucide-react';
-import { BOSS_ORDER, BOSSES, MAX_WAVE } from '../../engine/config';
+import {
+  BOSS_ORDER,
+  BOSSES,
+  CROP_ORDER,
+  CROPS,
+  MAX_BOSS_STARS,
+  MAX_WAVE,
+  MILL_GOOD_ORDER,
+} from '../../engine/config';
 import { saveToLocalStorage } from '../../engine/save';
-import { goToWave, isBossDefeated, recordBossVictory } from '../../engine/simulation';
+import { goToWave, isBossDefeated, recordBossStars, recordBossVictory } from '../../engine/simulation';
 import type { BossId, GameState } from '../../engine/types';
 import { DevStartsSection } from './DevStartsSection';
 
@@ -19,7 +27,18 @@ interface DevGameTabProps {
   onStatus: (status: string) => void;
 }
 
+/** What a tap on a resource gives: at least `least`, otherwise ten times the stock. */
+const boost = (stock: number, least: number) => Math.max(least, Math.floor(stock) * 9);
+
+function openWave(s: GameState, wave: number) {
+  s.maxWaveUnlocked = wave;
+  s.bestWave = Math.max(s.bestWave, wave);
+  s.waveProgress = 0;
+  goToWave(s, wave);
+}
+
 const SPEED_OPTIONS = [1, 3, 10, 25] as const;
+const WAVE_JUMPS = [1, 10] as const;
 
 /** Speed multiplier, time warp, instant resources and progression jumps. */
 export function DevGameTab({
@@ -44,13 +63,15 @@ export function DevGameTab({
 
   const unlockUpToBoss = (target: BossId) => {
     mutate((s) => {
+      // A Boss can only be beaten once its wave has been reached
+      s.bestWave = Math.max(s.bestWave, BOSSES[target].wave);
       for (const id of BOSS_ORDER) {
         if (!isBossDefeated(s, id)) {
           recordBossVictory(s, id);
         }
         if (id === target) break;
       }
-    }, `Boss débloqué jusqu’à ${target}`);
+    }, `Boss vaincus jusqu’au ${BOSSES[target].shortName}`);
   };
 
   const state = stateRef.current;
@@ -149,83 +170,90 @@ export function DevGameTab({
       {/* 3. Instant Resources */}
       <div className="space-y-1.5">
         <div className="text-[10px] font-black uppercase tracking-wider text-[#cbb3eb]">
-          Ressources
+          Ressources (×10)
         </div>
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-4 gap-1.5">
+          {CROP_ORDER.map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() =>
+                mutate((s) => {
+                  const n = boost(s.crops[id], 1000);
+                  s.crops[id] += n;
+                  s.totalCrops[id] += n;
+                }, `${CROPS[id].shortName} ×10`)
+              }
+              className="h-8 rounded-lg bg-black/30 border text-[11px] font-black active:scale-95"
+              style={{ borderColor: CROPS[id].orbColor, color: CROPS[id].textColor }}
+            >
+              {CROPS[id].shortName}
+            </button>
+          ))}
           <button
             type="button"
             onClick={() =>
               mutate((s) => {
-                s.crops.wheat += 500;
-                s.runCropsHarvested.wheat += 500;
-                s.totalCrops.wheat += 500;
-              }, '+500 Blé')
+                for (const id of MILL_GOOD_ORDER) {
+                  const n = boost(s.millGoods[id], 100);
+                  s.millGoods[id] += n;
+                  s.totalMillGoods[id] += n;
+                }
+              }, 'Produits du Moulin ×10')
             }
-            className="h-8 rounded-lg bg-[#3b2c15] border border-[#d99d38] text-[11px] font-black text-[#ffe7a3] active:scale-95"
+            className="h-8 rounded-lg bg-[#3b2c15] border border-[#d9b48a] text-[#ffe7c9] text-[11px] font-black active:scale-95"
           >
-            +500 Blé
+            Moulin
           </button>
           <button
             type="button"
             onClick={() =>
               mutate((s) => {
-                s.crops.wheat += 50_000;
-                s.runCropsHarvested.wheat += 50_000;
-                s.totalCrops.wheat += 50_000;
-              }, '+50k Blé')
+                const n = boost(s.gold, 5000);
+                s.gold += n;
+                s.totalGold += n;
+              }, 'Or ×10')
             }
-            className="h-8 rounded-lg bg-[#3b2c15] border border-[#d99d38] text-[11px] font-black text-[#ffe7a3] active:scale-95"
+            className="h-8 rounded-lg bg-[#423212] border border-[#f5c23b] text-[#fff0a6] text-[11px] font-black active:scale-95"
           >
-            +50k Blé
+            Or
           </button>
           <button
             type="button"
             onClick={() =>
               mutate((s) => {
-                s.crops.apple += 100;
-                s.runCropsHarvested.apple += 100;
-                s.totalCrops.apple += 100;
-              }, '+100 Pommes')
+                const n = boost(s.pearls, 20);
+                s.pearls += n;
+                s.totalPearls += n;
+              }, 'Perles ×10')
             }
-            className="h-8 rounded-lg bg-[#421b18] border border-[#e05b4c] text-[11px] font-black text-[#ffd0c7] active:scale-95"
+            className="h-8 rounded-lg bg-[#133242] border border-[#3cc7eb] text-[#b5f5ff] text-[11px] font-black active:scale-95"
           >
-            +100 Pommes
+            Perles
           </button>
           <button
             type="button"
             onClick={() =>
               mutate((s) => {
-                s.gold += 5_000;
-                s.totalGold += 5_000;
-              }, '+5k Or')
+                const n = boost(s.amber, 50);
+                s.amber += n;
+                s.totalAmber += n;
+              }, 'Ambre ×10')
             }
-            className="h-8 rounded-lg bg-[#423212] border border-[#f5c23b] text-[11px] font-black text-[#fff0a6] active:scale-95"
+            className="h-8 rounded-lg bg-[#422810] border border-[#eb9828] text-[#ffe0a8] text-[11px] font-black active:scale-95"
           >
-            +5k Or
+            Ambre
           </button>
           <button
             type="button"
             onClick={() =>
               mutate((s) => {
-                s.pearls += 20;
-                s.totalPearls += 20;
-              }, '+20 Perles')
+                for (const id of BOSS_ORDER) recordBossStars(s, id, MAX_BOSS_STARS);
+              }, 'Toutes les étoiles des Boss vaincus')
             }
-            className="h-8 rounded-lg bg-[#133242] border border-[#3cc7eb] text-[11px] font-black text-[#b5f5ff] active:scale-95"
+            className="h-8 rounded-lg bg-[#2c2040] border border-[#cfa8ff] text-[#efe2ff] text-[11px] font-black active:scale-95"
           >
-            +20 Perles
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              mutate((s) => {
-                s.amber += 50;
-                s.totalAmber += 50;
-              }, '+50 Ambre')
-            }
-            className="h-8 rounded-lg bg-[#422810] border border-[#eb9828] text-[11px] font-black text-[#ffe0a8] active:scale-95"
-          >
-            +50 Ambre
+            Étoiles
           </button>
         </div>
       </div>
@@ -247,42 +275,27 @@ export function DevGameTab({
           >
             +5 Niv.
           </button>
-          <button
-            type="button"
-            onClick={() =>
-              mutate((s) => {
-                const next = Math.min(MAX_WAVE, s.maxWaveUnlocked + 1);
-                s.maxWaveUnlocked = next;
-                s.waveProgress = 0;
-                goToWave(s, next);
-              }, 'Vague suivante débloquée')
-            }
-            className="h-8 rounded-lg bg-[#273d24] border border-[#6bd455] text-[11px] font-black text-[#d9ffd1] active:scale-95"
-          >
-            Vague +1
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              mutate((s) => {
-                s.maxWaveUnlocked = MAX_WAVE;
-                s.waveProgress = 0;
-                goToWave(s, MAX_WAVE);
-              }, 'Toutes les vagues 1→20')
-            }
-            className="h-8 rounded-lg bg-[#273d24] border border-[#6bd455] text-[11px] font-black text-[#d9ffd1] active:scale-95"
-          >
-            V.{MAX_WAVE}
-          </button>
+          {WAVE_JUMPS.map((jump) => (
+            <button
+              key={jump}
+              type="button"
+              onClick={() =>
+                mutate((s) => openWave(s, Math.min(MAX_WAVE, s.maxWaveUnlocked + jump)), `Vagues +${jump}`)
+              }
+              className="h-8 rounded-lg bg-[#273d24] border border-[#6bd455] text-[11px] font-black text-[#d9ffd1] active:scale-95"
+            >
+              Vague +{jump}
+            </button>
+          ))}
         </div>
 
-        <div className="grid grid-cols-3 gap-1.5 pt-0.5">
+        <div className="grid grid-cols-4 gap-1.5 pt-0.5">
           {BOSS_ORDER.map((id) => (
             <button
               key={id}
               type="button"
               onClick={() => unlockUpToBoss(id)}
-              className="h-8 rounded-lg bg-[#422810] border border-[#eb9828] text-[10px] font-black text-[#ffe0a8] active:scale-95"
+              className="h-8 rounded-lg bg-[#422810] border border-[#eb9828] text-[9px] font-black text-[#ffe0a8] truncate px-0.5 active:scale-95"
             >
               {BOSSES[id].order}. {BOSSES[id].shortName}
             </button>

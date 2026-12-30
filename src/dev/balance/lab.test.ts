@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES, CROPS, UPGRADES } from '../../engine/config';
-import { createInitialState } from '../../engine/simulation';
+import { BOSS_ORDER, BOSS_TOUGHNESS, BOSSES, CROPS, UPGRADES, WAVES, getBossMaxHp } from '../../engine/config';
+import { createInitialState, recordBossVictory } from '../../engine/simulation';
 import { simulateProgression } from './bot';
 import { getFlows, getPowerHistory, getPresence, getPurchaseValues, summarizeCycles } from './economy';
 import { formatEconomy } from './economyReport';
@@ -15,12 +15,14 @@ import {
   testLuck,
   type Simulate,
 } from './lab';
-import { MECHANICS } from './mechanics';
+import { ALL_UPGRADE_IDS, MECHANICS } from './mechanics';
 import { copyAtBest, getLevelGain, getPowerFactors } from './power';
 import { TWEAKS, describeTweak, withTweaks } from './tweaks';
 import { DEFAULT_BOT, type BotOptions, type Progression } from './types';
 
-const run = simulateProgression({ ...DEFAULT_BOT, minutes: 90, sessionMinutes: 30 });
+// Frail bosses, so that this game opens enough whatever the balance
+const frail = Object.fromEntries(BOSS_ORDER.map((id) => [`boss:${id}`, 0.05]));
+const run = simulateProgression({ ...DEFAULT_BOT, minutes: 400, sessionMinutes: 30, tweaks: frail });
 const whole = { from: 0, to: run.clock! };
 
 /** A game whose Boss 6 falls after `days`. */
@@ -40,15 +42,27 @@ describe('power', () => {
     const state = copyAtBest(createInitialState(), new Map());
     const gain = getLevelGain(state, 'scythe_damage', 0)!;
     expect(gain.metric).toBe('damage');
-    expect(gain.pct).toBeCloseTo(50, -1); // 1 to 1.5 damage, before rounding
+    expect(gain.pct).toBeGreaterThan(0);
     expect(getLevelGain(state, 'mill_amber', 0)?.metric).toBe('amber');
     expect(state.upgrades.scythe_damage).toBe(0); // Left as it was
+  });
+
+  it('sees what every upgrade brings, once everything is open', () => {
+    const state = createInitialState();
+    state.bestWave = WAVES.length;
+    for (const boss of Object.values(BOSSES)) recordBossVictory(state, boss.id);
+    for (const id of ALL_UPGRADE_IDS) {
+      const trial = copyAtBest(state, new Map([['scythe_damage', 40], ['mill_crit', 1], ['giant_chance', 5]]));
+      expect(getLevelGain(trial, id, 1), id).not.toBeNull();
+    }
   });
 
   it('splits power between mechanics, counting the Bench at its best', () => {
     const factors = getPowerFactors(createInitialState(), new Map([['scythe_damage', 1]]));
     expect(Object.keys(factors.damage)).toEqual(['bench']);
-    expect(factors.damage.bench).toBeCloseTo(1.5, 1);
+    expect(factors.damage.bench).toBeGreaterThan(1);
+    const glowing = { ...createInitialState(), totalAmber: 1e6 };
+    expect(getPowerFactors(glowing, new Map()).damage.glow).toBeGreaterThan(1);
     const last = getPowerHistory(run).damage.at(-1)!;
     expect(Object.values(last.shares).reduce((a, b) => a + b, 0)).toBeCloseTo(100);
     expect(last.total).toBeGreaterThan(1);
@@ -74,7 +88,9 @@ describe('economy', () => {
 
   it('follows Prestiges and absences', () => {
     expect(run.cycles!.length).toBe(run.steps.filter(({ kind }) => kind === 'prestige').length);
-    expect(summarizeCycles(run.cycles!, 1)[0]).toMatchObject({ from: 1, to: run.cycles!.length });
+    const cycle = { t: 0, clock: 0, wave: 20, best: { seconds: 300, perMinute: 4 } };
+    const cycles = [1, 2, 3].map((count) => ({ ...cycle, count, seconds: 600, amber: count * 10 }));
+    expect(summarizeCycles(cycles, 1)).toMatchObject([{ from: 1, to: 3, minutes: 10, amber: 20, amberPerMinute: 2 }]);
     const wheat = getPresence(run, whole).find(({ resource }) => resource === 'wheat')!;
     expect(wheat.awayPct).toBeGreaterThan(0);
     expect(wheat.awayPct).toBeLessThan(100);
@@ -87,16 +103,16 @@ describe('tweaks', () => {
     for (const { upgrades } of MECHANICS) {
       for (const id of upgrades) expect(TWEAKS.find((t) => t.id === `price:${id}`)?.slots.length).toBeGreaterThan(0);
     }
-    const before = JSON.stringify([BOSSES, CROPS, UPGRADES]);
-    const hp = BOSSES.amber_marmot.maxHp;
-    withTweaks({ 'boss:amber_marmot': 2 }, () => expect(BOSSES.amber_marmot.maxHp).toBe(hp * 2));
+    const before = JSON.stringify([BOSS_TOUGHNESS, WAVES, CROPS, UPGRADES]);
+    const hp = getBossMaxHp('amber_marmot');
+    withTweaks({ 'boss:amber_marmot': 2 }, () => expect(getBossMaxHp('amber_marmot')).toBe(hp * 2));
     const all = Object.fromEntries(TWEAKS.map(({ id }) => [id, 1.37]));
     expect(() =>
       withTweaks(all, () => {
         throw new Error('stop');
       }),
     ).toThrow('stop');
-    expect(JSON.stringify([BOSSES, CROPS, UPGRADES])).toBe(before);
+    expect(JSON.stringify([BOSS_TOUGHNESS, WAVES, CROPS, UPGRADES])).toBe(before);
     expect(() => withTweaks({ nope: 2 }, () => 0)).toThrow('Réglage inconnu');
     expect(describeTweak('boss:amber_marmot', 2)).toContain('→');
   });

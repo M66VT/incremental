@@ -1,4 +1,6 @@
 /** Shared shapes of the balance tools: a real run and a simulated one read the same way. */
+import { CROP_ORDER, MILL_GOOD_ORDER } from '../../engine/config';
+import type { CropId, MillGoodId } from '../../engine/types';
 import type { MechanicId } from './mechanics';
 import type { LevelGain, PowerFactors } from './power';
 import type { TweakFactors } from './tweaks';
@@ -26,18 +28,8 @@ export interface ProgressionSample {
   bossPct: number | null; // Share of the next boss's required damage reached with the thumb held down
 }
 
-export type ResourceId =
-  | 'wheat'
-  | 'apple'
-  | 'berry'
-  | 'gold'
-  | 'amber'
-  | 'pearls'
-  | 'flour'
-  | 'bread'
-  | 'compote'
-  | 'tart'
-  | 'turnover';
+export type ResourceId = CropId | MillGoodId | 'gold' | 'amber' | 'pearls';
+export const RESOURCE_IDS: readonly ResourceId[] = [...CROP_ORDER, 'gold', 'amber', 'pearls', ...MILL_GOOD_ORDER];
 
 /** A level never reached so far, and what it costs. */
 export interface OpenPurchase {
@@ -61,7 +53,7 @@ export interface Checkpoint {
   away?: Record<ResourceId, number>; // Part of `earned` that came during absences
   factors?: PowerFactors;
   open: OpenPurchase[];
-  hitsPerCrop: number | null; // Player hits to reap the main crop of the highest wave
+  hitsPerCrop: number | null; // Player hits to reap a crop of the highest wave
 }
 
 /** From one Prestige to the next. */
@@ -90,18 +82,20 @@ export interface Progression {
   cycles?: PrestigeCycle[];
   /** Seconds with the thumb at work, for real games that log it. */
   handsOn?: number;
+  /** Real game logged with the rules of another version: its pace says nothing about this one. */
+  outdated?: boolean;
 }
 
 export interface BotOptions {
   minutes: number; // Active play time
   strikesPerSecond: number; // Thumb pace on the field
-  /** `hold`: thumb held down. `swipe`: fast swipe. */
-  bossStyle: 'hold' | 'swipe';
+  /** `hold`: thumb held down, no more. `aim`: goes for the weak points, so tight fights are won too. */
+  bossStyle: 'hold' | 'aim';
   /** Length of a session, or 0 for one single sitting without any absence. */
   sessionMinutes: number;
   /** Sessions spread over the day, the last one followed by a night of 8 h. */
   sessionsPerDay: number;
-  /** Active minutes without a new wave before the player goes for a Prestige. */
+  /** Active minutes without a new wave before the player thinks of a Prestige. */
   prestigePatience: number;
   /** Mechanic whose upgrades are never bought, to measure what it brings. */
   without: MechanicId | null;
@@ -115,7 +109,7 @@ export interface BotOptions {
 export const DEFAULT_BOT: BotOptions = {
   minutes: 60,
   strikesPerSecond: 3.5,
-  bossStyle: 'hold',
+  bossStyle: 'aim',
   sessionMinutes: 0,
   sessionsPerDay: 3,
   prestigePatience: 4,

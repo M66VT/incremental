@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import baselineFile from './baseline.json';
 import { LUCK_VERDICTS, formatFactor, formatIndicator } from './labels';
 import {
+  MILESTONES,
   checkBaseline,
   searchFactor,
   testLuck,
@@ -13,7 +14,8 @@ import {
 import { listMainShifts } from './labReport';
 import { createPool } from './pool';
 import { ShiftTable, TweakPicker } from './SandboxPanel';
-import { MILESTONE_WINDOWS, PROFILES, PROFILE_ORDER } from './targets';
+import { getBossMilestone } from './steps';
+import { PROFILES, PROFILE_ORDER } from './targets';
 import { describeTweak, getTweak, type TweakFactors } from './tweaks';
 import type { BotOptions } from './types';
 
@@ -37,7 +39,7 @@ interface LabPanelProps {
 export function LabPanel({ options, onApply }: LabPanelProps) {
   const [picked, setPicked] = useState('boss:bramble_hedgehog');
   const [change, setChange] = useState('20');
-  const [milestone, setMilestone] = useState(MILESTONE_WINDOWS[1].milestone);
+  const [milestone, setMilestone] = useState(getBossMilestone('bramble_hedgehog'));
   const [day, setDay] = useState('3');
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -212,14 +214,14 @@ export function LabPanel({ options, onApply }: LabPanelProps) {
           <label>
             Étape visée
             <select value={milestone} onChange={(e) => setMilestone(e.target.value)}>
-              {MILESTONE_WINDOWS.map((w) => (
-                <option key={w.milestone}>{w.milestone}</option>
+              {MILESTONES.map((name) => (
+                <option key={name}>{name}</option>
               ))}
             </select>
           </label>
           <label>
             Au jour
-            <input type="number" min={0.5} max={30} step={0.5} value={day} onChange={(e) => setDay(e.target.value)} />
+            <input type="number" min={0.5} max={270} step={0.5} value={day} onChange={(e) => setDay(e.target.value)} />
           </label>
           <button type="button" disabled={busy || !(goalDays > 0)} onClick={search}>
             Recherche : trouver la valeur

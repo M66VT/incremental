@@ -1,20 +1,16 @@
 /** Why nothing new comes for a while: which resource holds back the levels still to buy. */
+import { CROPS, CROP_ORDER, MILL_GOODS, MILL_GOOD_ORDER } from '../../engine/config';
 import { DAY, getDroughts, type Drought } from './journey';
 import type { Checkpoint, Progression, ResourceId } from './types';
 
-export const RESOURCE_NAMES: Record<ResourceId, string> = {
-  wheat: 'Blé',
-  apple: 'Pommes',
-  berry: 'Baies',
-  gold: 'Or',
-  amber: 'Ambre',
-  pearls: 'Perles',
-  flour: 'Farine',
-  bread: 'Pain',
-  compote: 'Compote',
-  tart: 'Tarte',
-  turnover: 'Chausson',
-};
+const NAMES = new Map<ResourceId, string>([
+  ...CROP_ORDER.map((id): [ResourceId, string] => [id, CROPS[id].shortName]),
+  ...MILL_GOOD_ORDER.map((id): [ResourceId, string] => [id, MILL_GOODS[id].shortName]),
+  ['gold', 'Or'],
+  ['amber', 'Ambre'],
+  ['pearls', 'Perles'],
+]);
+export const getResourceName = (id: ResourceId): string => NAMES.get(id) ?? id;
 
 export interface Blocker {
   resource: ResourceId | 'level';

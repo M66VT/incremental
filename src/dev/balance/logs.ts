@@ -1,7 +1,7 @@
 /** Rebuilds real games from the run logs of `.dev-logs/`. */
-import { BEE_ORDER, BOSS_ORDER } from '../../engine/config';
+import { BEE_ORDER, BOSS_ORDER, CROP_ORDER, MILL_GOOD_ORDER, SAVE_VERSION } from '../../engine/config';
 import { createInitialState } from '../../engine/simulation';
-import type { BossId, GameState } from '../../engine/types';
+import type { BossId, CropId, GameState } from '../../engine/types';
 import type { RunLogEntry, RunLogProgress, RunLogSnapshot } from '../runLogger';
 import { setLevels } from './power';
 import { getEarned, getStock, makeCheckpoint, mapAmounts, NO_AMOUNTS, type Ledger } from './purchases';
@@ -38,7 +38,7 @@ function isFreshGame({ snap }: RunLogEntry): boolean {
 function continues(previous: RunLogEntry, next: RunLogEntry): boolean {
   const a = previous.snap;
   const b = next.snap;
-  return a.p === b.p && a.dmg === b.dmg && a.water === b.water && b.maxW >= a.maxW && b.lvl >= a.lvl;
+  return previous.v === next.v && a.p === b.p && a.dmg === b.dmg && a.water === b.water && b.maxW >= a.maxW && b.lvl >= a.lvl;
 }
 
 function splitGames(files: readonly RunLogFile[]): RunLogEntry[][] {
@@ -92,13 +92,21 @@ function rebuildState(snap: RunLogSnapshot, full: RunLogProgress): GameState {
     plot.unlocked = i < snap.plots;
   });
   setLevels(state, Object.entries(full.levels));
-  state.defeatedBosses = [...full.bosses];
+  state.bestWave = full.bestWave ?? snap.maxW;
+  state.defeatedBosses = BOSS_ORDER.filter((id) => full.bosses.includes(id));
+  state.bossStars = { ...full.stars };
   for (const id of BEE_ORDER) state.bees[id].unlocked = full.bees.includes(id);
-  state.crops = { wheat: snap.wheat, apple: snap.apple, berry: snap.berry };
-  state.millGoods = { ...full.goods };
+  // Old logs know fewer crops and goods, and kept the stocks elsewhere
+  const old: Partial<Record<CropId, number>> = { wheat: snap.wheat, apple: snap.apple, berry: snap.berry };
+  for (const id of CROP_ORDER) {
+    state.crops[id] = full.crops?.[id] ?? old[id] ?? 0;
+    state.totalCrops[id] = full.totals.crops[id] ?? 0;
+  }
+  for (const id of MILL_GOOD_ORDER) {
+    state.millGoods[id] = full.goods[id] ?? 0;
+    state.totalMillGoods[id] = full.totals.goods[id] ?? 0;
+  }
   Object.assign(state, { gold: snap.gold, amber: snap.amber, pearls: snap.pearls });
-  state.totalCrops = { ...full.totals.crops };
-  state.totalMillGoods = { ...full.totals.goods };
   state.totalGold = full.totals.gold;
   state.totalAmber = full.totals.amber;
   state.totalPearls = full.totals.pearls;
@@ -210,6 +218,7 @@ function toProgression(entries: readonly RunLogEntry[]): Progression {
 
   tracker.finish();
 
+  const outdated = entries.some(({ v }) => v !== SAVE_VERSION);
   const started = new Date(entries[0].ts);
   const when = started.toLocaleString('fr-FR', {
     day: '2-digit',
@@ -218,7 +227,8 @@ function toProgression(entries: readonly RunLogEntry[]): Progression {
     minute: '2-digit',
   });
   return {
-    name: `Partie du ${when}`,
+    name: `Partie du ${when}${outdated ? ' (ancienne version)' : ''}`,
+    ...(outdated ? { outdated } : {}),
     duration: Math.round(t),
     steps,
     samples,

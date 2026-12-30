@@ -1,4 +1,5 @@
 /** French wording shared by the page and the terminal. */
+import { formatNumber } from '../../engine/format';
 import type { FlowVerdict, Period, ValueVerdict } from './economy';
 import { DAY } from './journey';
 import type { LuckVerdict, Shift } from './lab';
@@ -36,10 +37,9 @@ export const POWER_NAMES: Record<PowerId, string> = {
 
 export const formatPct = (value: number | null) => (value === null ? '-' : `${Math.round(value)} %`);
 export const formatAmount = (value: number) =>
-  value.toLocaleString('fr-FR', {
-    maximumFractionDigits: value < 10 ? 2 : value >= 1e6 ? 1 : 0,
-    notation: value >= 1e6 ? 'compact' : 'standard',
-  });
+  value >= 1e6
+    ? formatNumber(value)
+    : value.toLocaleString('fr-FR', { maximumFractionDigits: value < 10 ? 2 : 0 });
 export const formatGain = (gain: LevelGain | null) =>
   gain ? `${METRIC_NAMES[gain.metric]} +${formatNumberFr(gain.pct)} %` : '-';
 export const formatWait = (seconds: number | null) =>
@@ -56,7 +56,7 @@ export function formatShift({ delta, before, after, unit, real }: Shift): string
 
 export const formatFactor = (factor: number) => `${Math.round(factor * 100)} %`;
 
-const BOUNDS = [1, 3, 7, 14, 21, 30, 45, 60];
+const BOUNDS = [1, 3, 7, 14, 30, 45, 65, 100, 140, 180, 240, 365];
 
 /** Stretches of a run that behave alike: the first day, the first days, then week by week. */
 export function listPeriods(clock: number): (Period & { name: string })[] {

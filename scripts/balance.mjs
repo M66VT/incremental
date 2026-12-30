@@ -5,10 +5,11 @@
  *   npm run balance -- --game                adds the latest real game, at its own pace
  *   npm run balance -- --ref "Avant refonte" adds a saved reference
  *   npm run balance -- --save "Avant X"      saves the simulation as a reference
- *   Options: --minutes 60 --pace 3.5 --boss hold|swipe --session 30 --sessions-per-day 3 --seed 5
+ *   Options: --minutes 60 --pace 3.5 --boss hold|aim --session 30 --sessions-per-day 3 --seed 5
  *
  * Long run, against the targets of `src/dev/balance/targets.ts`:
- *   npm run balance -- --profile average     casual, average, optimized or all
+ *   npm run balance -- --profile average     casual, average, optimized or all (30 days)
+ *   npm run balance -- --profile average --days 180          the whole game, in a minute or two
  *   npm run balance -- --economy             resources, prices, power, Prestige and absences
  *   npm run balance -- --levers              what each mechanic brings, by taking it away
  *
@@ -18,7 +19,7 @@
  *   npm run balance -- --sensitivity [--change 20]           which values matter
  *   npm run balance -- --find boss:pond_toad --goal "Boss 7=5"   value that puts Boss 7 on day 5
  *   npm run balance -- --luck 10             the same player with other dice
- *   Options: --days 30 --without shop --seeds 3 --profile, and the ones above
+ *   Options: --days 180 --without shop --seeds 3 --profile, and the ones above
  *
  * Regression, against `src/dev/balance/baseline.json`:
  *   npm run balance:check                    exit code 1 when the pace moved
@@ -162,7 +163,7 @@ function makeReaders(values, lib) {
     if (at < 1 || !Number.isFinite(value) || value <= 0) throw new Error(`--${name} attend nom=nombre`);
     return [text.slice(0, at), value];
   };
-  if (values.boss && !['hold', 'swipe'].includes(values.boss)) throw new Error('--boss attend hold ou swipe');
+  if (values.boss && !['hold', 'aim'].includes(values.boss)) throw new Error('--boss attend hold ou aim');
   if (values.without !== undefined && !lib.isMechanicId(values.without)) {
     throw new Error(`--without attend : ${lib.MECHANICS.map(({ id }) => id).join(', ')}`);
   }
@@ -187,7 +188,8 @@ function makeReaders(values, lib) {
     if (options.sessionMinutes <= 0 || options.sessionsPerDay < 1) {
       throw new Error('Un profil demande --session et --sessions-per-day supérieurs à 0');
     }
-    return { ...options, minutes: days * options.sessionMinutes * options.sessionsPerDay };
+    const minutes = days * options.sessionMinutes * options.sessionsPerDay;
+    return { ...options, minutes, until: lib.LAST_MILESTONE };
   };
   return { readNumber, readCount, readPair, readBot, tweaks };
 }
@@ -196,8 +198,9 @@ function reportFirstHours(values, lib, { readBot }) {
   const options = readBot(lib.DEFAULT_BOT, null);
   const runs = [];
   if (values.game) {
-    const [game] = lib.readGames(readTexts(LOG_DIR, '.jsonl'));
-    if (!game) throw new Error('Aucune partie complète dans .dev-logs/');
+    // Games of older versions follow other rules
+    const game = lib.readGames(readTexts(LOG_DIR, '.jsonl')).find(({ outdated }) => !outdated);
+    if (!game) throw new Error('Aucune partie complète de cette version dans .dev-logs/');
     if (values.pace === undefined) {
       options.strikesPerSecond = lib.fitPace(game, options) ?? options.strikesPerSecond;
     }
@@ -243,7 +246,7 @@ function reportFirstHours(values, lib, { readBot }) {
   }
 }
 
-/** One month or so with the profiles of `targets.ts`. */
+/** A month, or the whole game, with the profiles of `targets.ts`. */
 async function reportLongRun(values, lib, simulate, { readNumber, readCount, readPair, readBot, tweaks }) {
   const wanted = values.profile ?? 'average';
   if (wanted !== 'all' && !lib.PROFILE_ORDER.includes(wanted)) {

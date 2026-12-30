@@ -2,34 +2,38 @@
  * Simulated player: runs the real engine with a plain, repeatable way of playing.
  * It is a yardstick to compare two balances, not a forecast to the minute.
  */
-import { BOSSES } from '../../engine/config';
+import { BOSS_FIGHT_SECONDS, BOSS_ORDER } from '../../engine/config';
 import {
   activateItem,
   createInitialState,
   getActiveBossId,
   getPendingAmber,
   getScytheDamage,
-  isPrestigeUnlocked,
   goToWave,
+  isBossDefeated,
+  isPrestigeUnlocked,
   performPrestige,
+  recordBossStars,
   recordBossVictory,
-  simulateOfflineProgress,
   stepSimulation,
 } from '../../engine/simulation';
 import type { BossId, FieldEvent, GameState } from '../../engine/types';
+import { spendAbsence } from './botAbsence';
 import {
   cashIn,
+  getStarsInReach,
+  gildPlots,
   isPrestigeWorthIt,
   planBossFight,
   runMill,
+  sellSpareCrops,
   shopAtBench,
+  shopAtHive,
   shopWithPearls,
   spendAmber,
-  spendApples,
   useSatchel,
-  wantsApples,
 } from './botChoices';
-import { pickActiveWave, pickAwayWave, touchField } from './botField';
+import { pickActiveWave, pickAwayWave, touchField, type WaveChoice } from './botField';
 import { getBossReadinessPct } from './bossReadiness';
 import { getMechanic } from './mechanics';
 import {
@@ -52,14 +56,17 @@ import type {
 } from './types';
 
 const DAY_SECONDS = 86_400;
-const TICK_SECONDS = 0.1;
+const MAX_TICK_SECONDS = 0.4;
+const CHOICE_SECONDS = 5; // Between two looks at the menus
 const MIN_SAMPLE_SECONDS = 10;
 const MAX_SAMPLES = 2000;
 const CHECKPOINT_SECONDS = 1800; // Without absences, which make one each
-const WAVE_CHOICE_SECONDS = 300;
+const WAVE_CHOICE_SECONDS = 120;
 const NIGHT_SECONDS = 8 * 3600;
 const PRESTIGE_MIN_CYCLE_SECONDS = 480;
 const RETURN_GRACE_SECONDS = 240;
+const STAR_SESSIONS = 5; // Sessions between two rounds of beaten bosses
+const STAR_FIGHTS = 5; // At most, in one round
 
 function makeRng(seed: number): () => number {
   let value = Math.max(1, Math.floor(seed)) % 2147483647;
@@ -79,48 +86,56 @@ export function getSessionStart(index: number, sessionMinutes: number, sessionsP
   return day * DAY_SECONDS + (index % perDay) * between;
 }
 
-/** Told of each boss right before its fight and right after its defeat. Must not change the state. */
-export type BossWatcher = (
-  moment: 'before' | 'after',
-  boss: BossId,
-  state: GameState,
-  at: { t: number; clock: number },
-) => void;
+type Moment = { t: number; clock: number };
+
+/** Follows a game while it is played. Must not change the state. */
+export interface Watcher {
+  /** Right before the first victory over each boss, and right after. */
+  onBoss?: (moment: 'before' | 'after', boss: BossId, state: GameState, at: Moment) => void;
+  /** At the start of each session. */
+  onSession?: (state: GameState, at: Moment) => void;
+}
 
 export function simulateProgression(
   options: BotOptions,
   name = 'Simulation',
-  onBoss?: BossWatcher,
+  watcher: Watcher = {},
 ): Progression {
-  return withTweaks(options.tweaks, () => play(options, name, onBoss));
+  return withTweaks(options.tweaks, () => play(options, name, watcher));
 }
 
-function play(options: BotOptions, name: string, onBoss?: BossWatcher): Progression {
+function play(options: BotOptions, name: string, watcher: Watcher): Progression {
   const rng = makeRng(options.seed);
   const state = createInitialState(rng);
   const steps: ProgressionStep[] = [];
   const samples: ProgressionSample[] = [];
   const checkpoints: Checkpoint[] = [];
   const cycles: PrestigeCycle[] = [];
+  const events: FieldEvent[] = []; // Emptied at each tick
   const ledger: Ledger = { lost: { ...NO_AMOUNTS }, away: { ...NO_AMOUNTS } };
   let bestRate = { seconds: 0, perMinute: 0 };
   const best = new Map<string, number>(); // Highest level ever reached of each upgrade
   const skipped = new Set<string>(options.without ? getMechanic(options.without).upgrades : []);
   const allows = (id: string) => !skipped.has(id);
   const duration = options.minutes * 60;
+  // One gesture per step: finer steps would only cost time
+  const tick = Math.min(MAX_TICK_SECONDS, 1 / options.strikesPerSecond);
+  let strikes = 0;
   const sampleEvery = Math.max(MIN_SAMPLE_SECONDS, duration / MAX_SAMPLES);
   const sessionSeconds = options.sessionMinutes > 0 ? options.sessionMinutes * 60 : Infinity;
+  const patience = options.prestigePatience * 60;
   const reached = new Set<string>();
   let t = 0;
   let away = 0;
-  let strikes = 0;
   let cycleStart = 0;
   let lastWaveAt = 0;
-  let nextSecond = 1;
+  let prestigeAfter = 0;
+  let nextChoice = CHOICE_SECONDS;
   let nextWaveChoice = WAVE_CHOICE_SECONDS;
   let sessions = 1;
   let sessionStart = 0;
   let done = false;
+  const now = (): Moment => ({ t, clock: t + away });
 
   const add = (step: Omit<ProgressionStep, 't'>) => {
     // Waves climbed again after a Prestige are not news
@@ -132,7 +147,7 @@ function play(options: BotOptions, name: string, onBoss?: BossWatcher): Progress
     }
     steps.push({ t: Math.round(t), clock: Math.round(t + away), ...step });
   };
-  const record = (events: FieldEvent[]) => {
+  const record = () => {
     for (const event of events) {
       if (event.kind === 'wave_unlock') {
         lastWaveAt = t;
@@ -142,6 +157,7 @@ function play(options: BotOptions, name: string, onBoss?: BossWatcher): Progress
         if (step) add(step);
       }
     }
+    events.length = 0;
   };
   const sample = () => {
     samples.push({
@@ -152,17 +168,41 @@ function play(options: BotOptions, name: string, onBoss?: BossWatcher): Progress
       bossPct: getBossReadinessPct(state),
     });
   };
-  const checkpoint = () => checkpoints.push(makeCheckpoint(state, { t, clock: t + away }, best, allows, ledger));
+  const checkpoint = () => checkpoints.push(makeCheckpoint(state, now(), best, allows, ledger));
 
-  const fightBoss = (events: FieldEvent[]) => {
+  const goTo = ({ wave, advance }: WaveChoice) => {
+    goToWave(state, wave, rng);
+    state.autoAdvanceWave = advance;
+  };
+  const chooseWave = () => {
+    goTo(pickActiveWave(state, options.strikesPerSecond, t - lastWaveAt));
+    nextWaveChoice = t + WAVE_CHOICE_SECONDS;
+  };
+
+  const fightBoss = () => {
     const plan = planBossFight(state, options.bossStyle);
     if (!plan) return;
     const id = getActiveBossId(state);
-    onBoss?.('before', id, state, { t, clock: t + away });
+    watcher.onBoss?.('before', id, state, now());
     if (plan === 'blade') activateItem(state, 'wide_scythe', events);
-    t += BOSSES[id].durationSeconds; // The field waits during the fight
-    if (recordBossVictory(state, id, events)) add(bossStep(id));
-    onBoss?.('after', id, state, { t, clock: t + away });
+    t += BOSS_FIGHT_SECONDS; // The field waits during the fight
+    if (!recordBossVictory(state, id, events)) return;
+    recordBossStars(state, id, Math.max(1, getStarsInReach(state, id, options.bossStyle)), events);
+    add(bossStep(id));
+    watcher.onBoss?.('after', id, state, now());
+    spendAmber(state, events, rng, allows); // A tier may have opened
+    chooseWave();
+  };
+
+  /** Goes back to beaten bosses for the stars left behind. */
+  const collectStars = () => {
+    let fights = 0;
+    for (const id of BOSS_ORDER) {
+      if (fights >= STAR_FIGHTS || !isBossDefeated(state, id)) return;
+      if (!recordBossStars(state, id, getStarsInReach(state, id, options.bossStyle), events)) continue;
+      t += BOSS_FIGHT_SECONDS;
+      fights += 1;
+    }
   };
 
   /** Amber per minute if the player stopped the cycle now. */
@@ -173,12 +213,12 @@ function play(options: BotOptions, name: string, onBoss?: BossWatcher): Progress
     if (perMinute > bestRate.perMinute) bestRate = { seconds, perMinute };
   };
 
-  const prestige = (events: FieldEvent[]) => {
-    if (t - lastWaveAt < options.prestigePatience * 60 || t - cycleStart < PRESTIGE_MIN_CYCLE_SECONDS) return;
-    if (!isPrestigeWorthIt(state, allows)) return;
+  const prestige = () => {
+    if (t < prestigeAfter || t - cycleStart < PRESTIGE_MIN_CYCLE_SECONDS) return;
+    if (!isPrestigeWorthIt(state, t - lastWaveAt, patience, allows)) return;
     cashIn(state, events, allows);
     const wave = state.maxWaveUnlocked;
-    // Amber and Pearls outlive the Prestige: only what drops was lost
+    // Gold, goods, Amber and Pearls outlive the Prestige: only what drops was lost
     const before = getStock(state);
     const amber = performPrestige(state, events, rng);
     const after = getStock(state);
@@ -197,13 +237,7 @@ function play(options: BotOptions, name: string, onBoss?: BossWatcher): Progress
     cycleStart = t;
     lastWaveAt = t;
     spendAmber(state, events, rng, allows);
-  };
-
-  const chooseWave = () => {
-    const wave = pickActiveWave(state, options.strikesPerSecond, wantsApples(state, allows));
-    goToWave(state, wave, rng);
-    state.autoAdvanceWave = wave === state.maxWaveUnlocked;
-    nextWaveChoice = t + WAVE_CHOICE_SECONDS;
+    chooseWave();
   };
 
   const leave = () => {
@@ -211,51 +245,54 @@ function play(options: BotOptions, name: string, onBoss?: BossWatcher): Progress
     const next = getSessionStart(sessions, options.sessionMinutes, options.sessionsPerDay);
     const absence = Math.max(0, next - (t + away));
     const highest = state.maxWaveUnlocked;
-    goToWave(state, pickAwayWave(state, sessions, absence), rng);
-    state.autoAdvanceWave = false;
-    // Everything turns while nobody shops
-    state.millActive.flour = state.defeatedBosses.includes('granary_rat_king');
+    goTo(pickAwayWave(state, sessions, absence));
     const before = getEarned(state);
-    simulateOfflineProgress(state, absence, rng);
+    spendAbsence(state, absence, rng);
     const after = getEarned(state);
     ledger.away = mapAmounts(ledger.away, (n, id) => n + after[id] - before[id]);
     away += absence;
-    if (state.maxWaveUnlocked > highest) {
+    for (let wave = highest + 1; wave <= state.maxWaveUnlocked; wave++) {
       lastWaveAt = t;
-      add(waveStep(state.maxWaveUnlocked));
+      add(waveStep(wave));
     }
     chooseWave();
+    if (sessions % STAR_SESSIONS === 0) collectStars();
     sessions += 1;
     sessionStart = t;
     // Time to put the harvest of the absence to use before giving up on this cycle
-    lastWaveAt = Math.max(lastWaveAt, t + RETURN_GRACE_SECONDS - options.prestigePatience * 60);
+    prestigeAfter = t + RETURN_GRACE_SECONDS;
+    watcher.onSession?.(state, now());
   };
 
   sample();
   checkpoint();
   while (t < duration && !done) {
-    t += TICK_SECONDS;
-    const events: FieldEvent[] = [];
-    stepSimulation(state, TICK_SECONDS, events, rng);
-    strikes += TICK_SECONDS * options.strikesPerSecond;
-    for (; strikes >= 1; strikes -= 1) touchField(state, events, rng);
+    t += tick;
+    stepSimulation(state, tick, events, rng);
+    strikes += tick * options.strikesPerSecond;
+    for (; strikes >= 0.999; strikes -= 1) touchField(state, events, rng);
 
-    if (t >= nextSecond) {
-      nextSecond = Math.floor(t) + 1;
+    if (t >= nextChoice) {
+      nextChoice = t + CHOICE_SECONDS;
       useSatchel(state, events);
+      runMill(state, t - cycleStart, events, allows);
+      sellSpareCrops(state, events, allows);
+      shopAtHive(state, events, allows);
       shopAtBench(state, events, allows);
       shopWithPearls(state, events, allows);
-      runMill(state, t - cycleStart, t - lastWaveAt, events, allows);
-      spendApples(state, events, allows);
-      fightBoss(events);
+      gildPlots(state);
+      fightBoss();
       watchAmber();
-      prestige(events);
+      prestige();
       if (t >= nextWaveChoice) chooseWave();
-      if (t - sessionStart >= sessionSeconds) leave();
+      if (t - sessionStart >= sessionSeconds) {
+        record();
+        leave();
+      }
       if (t - samples[samples.length - 1].t >= sampleEvery) sample();
       if (sessionSeconds === Infinity && t - (checkpoints.at(-1)?.t ?? 0) >= CHECKPOINT_SECONDS) checkpoint();
     }
-    record(events);
+    record();
   }
   checkpoint();
   return {

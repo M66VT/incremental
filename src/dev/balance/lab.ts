@@ -1,7 +1,9 @@
 /** Experiments that play many games: chance, sensitivity, search for a value, drift since a baseline. */
+import { BOSS_ORDER } from '../../engine/config';
 import { DAY, classifySteps, getClock, getDroughts } from './journey';
 import { getMilestones } from './metrics';
 import { MILESTONE_WINDOWS, PROFILE_ORDER, PROFILES, type ProfileId } from './targets';
+import { LAST_MILESTONE, getBossMilestone } from './steps';
 import { SENSITIVITY_TWEAKS, getTweak } from './tweaks';
 import { DEFAULT_BOT, type BotOptions, type Progression } from './types';
 
@@ -14,9 +16,15 @@ export interface Indicator {
   read: (run: Progression) => number | null;
 }
 
+/** Every Boss, then the waves with a target. */
+export const MILESTONES: readonly string[] = [
+  ...BOSS_ORDER.map(getBossMilestone),
+  ...MILESTONE_WINDOWS.map(({ milestone }) => milestone),
+];
+
 /** What a change of balance is judged on. Times are in days, absences included. */
 export const INDICATORS: readonly Indicator[] = [
-  ...MILESTONE_WINDOWS.map(({ milestone }) => ({
+  ...MILESTONES.map((milestone) => ({
     id: milestone,
     unit: 'j' as const,
     read: (run: Progression) => {
@@ -115,7 +123,11 @@ export interface Shift {
 }
 
 export function compareSummaries(before: Summary, after: Summary): Shift[] {
-  return INDICATORS.filter(({ id }) => before[id] && after[id]).map(({ id, unit }) => {
+  // What neither side reaches says nothing
+  return INDICATORS.filter(({ id }) => {
+    const [a, b] = [before[id], after[id]];
+    return a && b && (a.median !== null || b.median !== null);
+  }).map(({ id, unit }) => {
     const [a, b] = [before[id], after[id]];
     if (a.median === null || b.median === null) {
       return { id, unit, before: a.median, after: b.median, delta: null, real: a.median !== b.median };
@@ -248,12 +260,13 @@ export interface DriftRow extends Shift {
   profile: ProfileId;
 }
 
-export const BASELINE_DAYS = 14;
+export const BASELINE_DAYS = 30;
 export const BASELINE_SEEDS = 3;
 
 export function getProfileBot(id: ProfileId, days: number): BotOptions {
   const { options } = PROFILES[id];
-  return { ...DEFAULT_BOT, ...options, minutes: days * options.sessionMinutes * options.sessionsPerDay };
+  const minutes = days * options.sessionMinutes * options.sessionsPerDay;
+  return { ...DEFAULT_BOT, ...options, minutes, until: LAST_MILESTONE };
 }
 
 export async function makeBaseline(simulate: Simulate, days: number, seeds: number): Promise<Baseline> {

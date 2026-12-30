@@ -3,6 +3,8 @@ import {
   BEE_UPGRADES,
   BOSSES,
   BOSS_ORDER,
+  BOSS_TOUGHNESS,
+  MAX_WAVE,
   CROPS,
   CROP_ORDER,
   MILL_GOODS,
@@ -57,19 +59,41 @@ for (const { id, name, costs } of Object.values(MILL_UPGRADES)) {
 }
 
 const zoneSlots = (from: number, to: number, key: 'baseHp' | 'quota') =>
-  WAVES.filter(({ wave }) => wave >= from && wave <= to).map((wave) => slot(wave, key));
+  WAVES.filter(({ wave }) => wave >= from && wave <= to).flatMap((wave) => (wave[key] > 0 ? [slot(wave, key)] : []));
+
+const ZONE_SIZE = 10;
+const ZONES = Array.from({ length: Math.ceil(MAX_WAVE / ZONE_SIZE) }, (_, i) => ({
+  from: i * ZONE_SIZE + 1,
+  to: Math.min(MAX_WAVE, (i + 1) * ZONE_SIZE),
+}));
 
 export const TWEAKS: readonly Tweak[] = [
   ...BOSS_ORDER.map((id) => ({
     id: `boss:${id}`,
     group: 'Boss',
     label: `Boss ${BOSSES[id].order}, résistance`,
-    slots: [slot(BOSSES[id], 'maxHp'), slot(BOSSES[id], 'regenPerSecond')],
+    slots: [slot(BOSS_TOUGHNESS, id, false)],
   })),
-  { id: 'waves:1', group: 'Vagues', label: 'PV des vagues 1 à 10', slots: zoneSlots(1, 10, 'baseHp') },
-  { id: 'waves:2', group: 'Vagues', label: 'PV des vagues 11 à 20', slots: zoneSlots(11, 20, 'baseHp') },
-  { id: 'quota:1', group: 'Vagues', label: 'Quotas des vagues 1 à 10', slots: zoneSlots(1, 10, 'quota') },
-  { id: 'quota:2', group: 'Vagues', label: 'Quotas des vagues 11 à 19', slots: zoneSlots(11, 19, 'quota') },
+  ...ZONES.flatMap(({ from, to }) => [
+    {
+      id: `waves:${from}`,
+      group: 'Vagues',
+      label: `PV des vagues ${from} à ${to}`,
+      slots: zoneSlots(from, to, 'baseHp'),
+    },
+    {
+      id: `waves-from:${from}`,
+      group: 'Vagues',
+      label: `PV à partir de la vague ${from}`,
+      slots: zoneSlots(from, MAX_WAVE, 'baseHp'),
+    },
+    {
+      id: `quota:${from}`,
+      group: 'Vagues',
+      label: `Quotas des vagues ${from} à ${to}`,
+      slots: zoneSlots(from, to, 'quota'),
+    },
+  ]),
   ...MECHANICS.map(({ id, name, upgrades }) => ({
     id: `prices:${id}`,
     group: 'Prix par mécanique',
@@ -94,12 +118,6 @@ export const TWEAKS: readonly Tweak[] = [
       group: 'Valeurs',
       label: `Temps de pousse : ${CROPS[id].shortName}`,
       slots: [slot(CROPS[id], 'growthSeconds', false)],
-    },
-    {
-      id: `amber:${id}`,
-      group: 'Valeurs',
-      label: `Poids dans l’Ambre : ${CROPS[id].shortName}`,
-      slots: [slot(CROPS[id], 'amberWeight', false)],
     },
   ]),
   ...MILL_GOOD_ORDER.map((id) => ({

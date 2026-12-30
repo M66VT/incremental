@@ -1,49 +1,60 @@
 /** What the simulated player buys, crafts, sells and uses. */
 import {
   ACTIVE_ITEM_ORDER,
-  ACTIVE_ITEMS,
   BEE_UPGRADE_ORDER,
-  BEE_UPGRADES,
-  BOSS_FAST_STRIKES_PER_SECOND,
+  BOSS_SKILL_FACTOR,
   CROP_ORDER,
+  MILL_GOODS,
+  MILL_GOOD_ORDER,
   MILL_UPGRADE_ORDER,
+  PLOT_EXPANSION_ORDER,
+  PLOT_UPGRADES,
   PRESTIGE_UPGRADE_ORDER,
   SHOP_UPGRADE_ORDER,
+  UPGRADES,
   UPGRADE_ORDER,
 } from '../../engine/config';
 import {
   activateItem,
-  areBeeUpgradesUnlocked,
+  buyAllUpgrades,
   buyBeeUpgradeBulk,
   buyMillUpgrade,
   buyPrestigeUpgrade,
   buyShopUpgrade,
-  buyUpgrade,
   canActivateItem,
   canBuyMillUpgrade,
-  canBuyUpgrade,
   canPrestige,
   catchButterfly,
   claimPearls,
   getActiveBossId,
   getBeeBulkQuote,
+  getBossOutlook,
   getBossRequiredDps,
-  getCropSellPrice,
   getEstimatedBossDps,
+  getGlowMultipliers,
+  getGoldenPlotCapacity,
   getItemStock,
+  getMillSpeedMultiplier,
+  getOfflineMaxSeconds,
   getPendingAmber,
   getPrestigeUpgradeCost,
   getShopUpgradeCost,
   getUpgradeCost,
   isBenchUpgradeUnlocked,
   isBossDefeated,
+  isBossUnlocked,
   isItemActive,
+  isMarketUnlocked,
   isMillUnlocked,
   isPrestigeUpgradeUnlocked,
   isShopUnlocked,
+  isShopUpgradeUnlocked,
+  sellAllCrops,
   sellCrop,
+  toggleGoldenPlot,
 } from '../../engine/simulation';
-import type { FieldEvent, GameState } from '../../engine/types';
+import { FAST_WIN_SHARE } from '../../engine/config/bossFightRules';
+import type { BossId, CropId, FieldEvent, GameState, PrestigeUpgradeId } from '../../engine/types';
 import type { BotOptions } from './types';
 
 type Rng = () => number;
@@ -51,8 +62,6 @@ type Rng = () => number;
 export type Allows = (id: string) => boolean;
 
 const BENCH_MILL_DELAY_SECONDS = 300; // Wheat goes to the Bench first at the start of a cycle
-const BENCH_MILL_STALL_SECONDS = 120; // Then to the Mill once waves stop coming
-const PERMANENT_WEIGHT = 0.5; // A level kept for good is worth twice its price
 
 /** Catches every Butterfly, then uses items at once. One wide blade is kept for the next boss. */
 export function useSatchel(state: GameState, events: FieldEvent[]): void {
@@ -63,69 +72,50 @@ export function useSatchel(state: GameState, events: FieldEvent[]): void {
   }
 }
 
-/** Wheat upgrades: Scythe as soon as possible, the rest only while it stays cheap next to it. */
+/** The « Tout acheter » button of the Bench, without the upgrades that this player leaves aside. */
 export function shopAtBench(state: GameState, events: FieldEvent[], allows: Allows): void {
-  const order = UPGRADE_ORDER.filter(allows);
+  const levels = UPGRADE_ORDER.filter((id) => !allows(id)).map((id) => [id, state.upgrades[id]] as const);
+  // At their last level, nothing is left to buy
+  for (const [id] of levels) state.upgrades[id] = UPGRADES[id].maxLevel;
+  buyAllUpgrades(state, events);
+  for (const [id, level] of levels) state.upgrades[id] = level;
+}
+
+/** Bee upgrades last for good: the cheapest one goes before the Gold part of the Bench. */
+export function shopAtHive(state: GameState, events: FieldEvent[], allows: Allows): void {
   for (;;) {
-    const scythe = getUpgradeCost(state, 'scythe_damage')?.amount ?? Infinity;
-    const id = order.find((candidate) => {
-      const cost = getUpgradeCost(state, candidate);
-      if (cost?.crop !== 'wheat' || cost.gold || !canBuyUpgrade(state, candidate)) return false;
-      return candidate === 'scythe_damage' || cost.amount <= scythe / 2;
-    });
-    if (!id || !buyUpgrade(state, id, events)) return;
-  }
-}
-
-interface AppleOption {
-  apples: number;
-  gold: number;
-  /** Price in Apples, the Gold part counted at its selling price. */
-  worth: number;
-  buy: () => boolean;
-}
-
-/** Everything Apples can pay for, at the Bench or at the Hive once sold. */
-function listAppleOptions(state: GameState, events: FieldEvent[], allows: Allows): AppleOption[] {
-  const price = getCropSellPrice(state, 'apple');
-  const options: AppleOption[] = [];
-  for (const id of UPGRADE_ORDER) {
-    const cost = getUpgradeCost(state, id);
-    if (!cost || !allows(id) || !isBenchUpgradeUnlocked(state, id)) continue;
-    const gold = cost.gold ?? 0;
-    if (cost.crop === 'wheat' && (gold === 0 || state.crops.wheat < cost.amount)) continue;
-    const apples = cost.crop === 'apple' ? cost.amount : 0;
-    options.push({ apples, gold, worth: apples + gold / price, buy: () => buyUpgrade(state, id, events) });
-  }
-  for (const id of BEE_UPGRADE_ORDER) {
-    const { totalCost, maxed } = getBeeBulkQuote(state, id, '1');
-    if (maxed || !allows(id) || !areBeeUpgradesUnlocked(state) || !state.bees[BEE_UPGRADES[id].bee].unlocked) {
-      continue;
+    let next: (typeof BEE_UPGRADE_ORDER)[number] | null = null;
+    let lowest = Infinity;
+    for (const id of BEE_UPGRADE_ORDER) {
+      const { totalCost, canAfford } = getBeeBulkQuote(state, id, '1');
+      if (canAfford && totalCost < lowest && allows(id)) [next, lowest] = [id, totalCost];
     }
-    options.push({
-      apples: 0,
-      gold: totalCost,
-      worth: (totalCost / price) * PERMANENT_WEIGHT,
-      buy: () => buyBeeUpgradeBulk(state, id, '1', events) > 0,
-    });
+    if (!next || buyBeeUpgradeBulk(state, next, '1', events) === 0) return;
   }
-  return options.sort((a, b) => a.worth - b.worth);
 }
 
-export function wantsApples(state: GameState, allows: Allows): boolean {
-  return listAppleOptions(state, [], allows).length > 0;
+/** What the Mill can use up during the longest absence. */
+function getMillReserve(state: GameState, crop: CropId): number {
+  if (!isMillUnlocked(state)) return 0;
+  const seconds = getOfflineMaxSeconds(state) * getMillSpeedMultiplier(state);
+  return MILL_GOOD_ORDER.reduce((sum, id) => {
+    const { inputs, craftSeconds } = MILL_GOODS[id];
+    const input = inputs.find((i) => i.kind === 'crop' && i.id === crop);
+    return input ? sum + (input.amount * seconds) / craftSeconds : sum;
+  }, 0);
 }
 
-/** Saves for the cheapest option, and sells just enough Apples to pay its Gold. */
-export function spendApples(state: GameState, events: FieldEvent[], allows: Allows): void {
-  sellCrop(state, 'berry', state.crops.berry); // No other use so far
-  for (;;) {
-    const [next] = listAppleOptions(state, events, allows);
-    if (!next) return;
-    const toSell = Math.ceil(Math.max(0, next.gold - state.gold) / getCropSellPrice(state, 'apple'));
-    if (state.crops.apple < next.apples + toSell) return;
-    sellCrop(state, 'apple', toSell);
-    if (!next.buy()) return;
+/** Sells the crops that no Bench upgrade asks for any more, beyond what the Mill needs. */
+export function sellSpareCrops(state: GameState, events: FieldEvent[], allows: Allows): void {
+  if (!isMarketUnlocked(state)) return;
+  const wanted = new Set<CropId>();
+  for (const id of UPGRADE_ORDER) {
+    const cost = allows(id) && isBenchUpgradeUnlocked(state, id) ? getUpgradeCost(state, id) : null;
+    if (cost) wanted.add(cost.crop);
+  }
+  for (const crop of CROP_ORDER) {
+    const spare = wanted.has(crop) ? 0 : state.crops[crop] - getMillReserve(state, crop);
+    if (spare >= 1) sellCrop(state, crop, spare, events);
   }
 }
 
@@ -133,45 +123,57 @@ export function shopWithPearls(state: GameState, events: FieldEvent[], allows: A
   if (!isShopUnlocked(state)) return;
   claimPearls(state, events);
   const price = (id: (typeof SHOP_UPGRADE_ORDER)[number]) => getShopUpgradeCost(state, id) ?? Infinity;
-  const [cheapest] = SHOP_UPGRADE_ORDER.filter(allows).sort((a, b) => price(a) - price(b));
+  const [cheapest] = SHOP_UPGRADE_ORDER.filter((id) => allows(id) && isShopUpgradeUnlocked(state, id)).sort(
+    (a, b) => price(a) - price(b),
+  );
   if (cheapest) buyShopUpgrade(state, cheapest, events);
 }
 
-export function runMill(
-  state: GameState,
-  cycleSeconds: number,
-  stallSeconds: number,
-  events: FieldEvent[],
-  allows: Allows,
-): void {
+/** Every station runs. The ones fed by other goods leave half of them for the upgrades. */
+export function runMill(state: GameState, cycleSeconds: number, events: FieldEvent[], allows: Allows): void {
   if (!isMillUnlocked(state)) return;
-  const { millGoods, millActive } = state;
-  millActive.flour =
-    cycleSeconds > BENCH_MILL_DELAY_SECONDS && stallSeconds > BENCH_MILL_STALL_SECONDS;
-  millActive.compote = state.crops.apple > 0;
-  // Second-step goods only take what is left once enough of the first ones is in stock
-  millActive.bread = millGoods.flour > millGoods.bread;
-  millActive.tart = millGoods.compote > millGoods.tart * 2;
-  millActive.turnover = millGoods.compote > millGoods.turnover;
-  for (const id of MILL_UPGRADE_ORDER.filter(allows)) {
-    while (canBuyMillUpgrade(state, id)) buyMillUpgrade(state, id, events);
+  for (const id of MILL_GOOD_ORDER) {
+    state.millActive[id] = MILL_GOODS[id].inputs.every((input) =>
+      input.kind === 'crop'
+        ? input.id !== 'wheat' || cycleSeconds > BENCH_MILL_DELAY_SECONDS
+        : state.millGoods[input.id] > state.millGoods[id],
+    );
+  }
+  for (const id of MILL_UPGRADE_ORDER) {
+    while (allows(id) && canBuyMillUpgrade(state, id)) buyMillUpgrade(state, id, events);
   }
 }
 
-/** Crops and Gold are lost at the Prestige: turns them into Bee upgrades first. */
-export function cashIn(state: GameState, events: FieldEvent[], allows: Allows): void {
-  for (const crop of CROP_ORDER) sellCrop(state, crop, state.crops[crop]);
-  for (const id of BEE_UPGRADE_ORDER.filter(allows)) buyBeeUpgradeBulk(state, id, 'max', events);
+/** The most central plots first. They are all worth the same once the field is mown entirely. */
+export function gildPlots(state: GameState): void {
+  const capacity = getGoldenPlotCapacity(state);
+  for (const index of PLOT_EXPANSION_ORDER) {
+    if (state.goldenPlots.length >= capacity) return;
+    if (!state.goldenPlots.includes(index)) toggleGoldenPlot(state, index);
+  }
 }
 
-/** Next Prestige upgrade wanted. Plots first: they weigh less than their price. */
-function pickPrestigeUpgrade(state: GameState, allows: Allows) {
-  const weight = (id: (typeof PRESTIGE_UPGRADE_ORDER)[number]) =>
-    (getPrestigeUpgradeCost(state, id) ?? Infinity) * (id.startsWith('extra_plot') ? 0.4 : 1);
-  return PRESTIGE_UPGRADE_ORDER.filter(
-    (id) =>
-      allows(id) && isPrestigeUpgradeUnlocked(state, id) && getPrestigeUpgradeCost(state, id) !== null,
-  ).sort((a, b) => weight(a) - weight(b))[0];
+/** Crops are lost at the Prestige, Gold is not. */
+export function cashIn(state: GameState, events: FieldEvent[], allows: Allows): void {
+  sellAllCrops(state, events);
+  shopAtHive(state, events, allows);
+}
+
+const isPlotUpgrade = (id: PrestigeUpgradeId) => PLOT_UPGRADES.some((plot) => plot === id);
+/** While saving for a plot, only upgrades this much cheaper are bought. */
+const SIDE_PURCHASE_SHARE = 0.25;
+
+/** Plots first, then the cheapest. Returns `null` when it is better to save. */
+function pickPrestigeUpgrade(state: GameState, allows: Allows): PrestigeUpgradeId | null {
+  const priced = PRESTIGE_UPGRADE_ORDER.flatMap((id) => {
+    const cost = allows(id) && isPrestigeUpgradeUnlocked(state, id) ? getPrestigeUpgradeCost(state, id) : null;
+    return cost === null ? [] : [{ id, cost }];
+  }).sort((a, b) => a.cost - b.cost);
+  const plot = priced.find(({ id }) => isPlotUpgrade(id));
+  if (plot && plot.cost <= state.amber) return plot.id;
+  const [cheapest] = priced.filter(({ id }) => !isPlotUpgrade(id));
+  const limit = plot ? Math.min(state.amber, plot.cost * SIDE_PURCHASE_SHARE) : state.amber;
+  return cheapest && cheapest.cost <= limit ? cheapest.id : null;
 }
 
 export function spendAmber(state: GameState, events: FieldEvent[], rng: Rng, allows: Allows): void {
@@ -181,27 +183,58 @@ export function spendAmber(state: GameState, events: FieldEvent[], rng: Rng, all
   }
 }
 
-const WORTHWHILE_SHARE = 0.25;
+/** Growth of the Glow worth a Prestige: the longer the player is stuck, the less it takes. */
+const GLOW_GROWTHS = [
+  { stalledSeconds: 5400, growth: 1.02 },
+  { stalledSeconds: 2700, growth: 1.15 },
+  { stalledSeconds: 0, growth: 1.6 },
+] as const;
+const STUCK_SECONDS = 2700; // Then any upgrade it pays for is a good reason too
 
-/** A Prestige is worth it when it pays for the next upgrade wanted, or for a good part of it. */
-export function isPrestigeWorthIt(state: GameState, allows: Allows): boolean {
-  if (!canPrestige(state)) return false;
-  const next = pickPrestigeUpgrade(state, allows);
-  const cost = next ? getPrestigeUpgradeCost(state, next) : null;
-  if (cost === null) return false;
-  const pending = getPendingAmber(state);
-  return state.amber + pending >= cost || pending >= cost * WORTHWHILE_SHARE;
+/** Whether the Amber of a Prestige would buy something, plots included. */
+function paysForUpgrade(state: GameState, allows: Allows): boolean {
+  return pickPrestigeUpgrade({ ...state, amber: state.amber + getPendingAmber(state) }, allows) !== null;
+}
+
+/** By how much a Prestige would multiply the damage given by Amber's Glow. */
+function getGlowGrowth(state: GameState): number {
+  const after = getGlowMultipliers(state.totalAmber + getPendingAmber(state)).damage;
+  return after / getGlowMultipliers(state.totalAmber).damage;
+}
+
+export function isPrestigeWorthIt(
+  state: GameState,
+  stalledSeconds: number,
+  patienceSeconds: number,
+  allows: Allows,
+): boolean {
+  if (stalledSeconds < patienceSeconds || !canPrestige(state)) return false;
+  const wanted = GLOW_GROWTHS.find((step) => stalledSeconds >= step.stalledSeconds)?.growth ?? Infinity;
+  return getGlowGrowth(state) >= wanted || (stalledSeconds >= STUCK_SECONDS && paysForUpgrade(state, allows));
+}
+
+function canWin(state: GameState, boss: BossId, style: BotOptions['bossStyle']): boolean {
+  const outlook = getBossOutlook(state, boss);
+  return outlook === 'ready' || (outlook === 'tight' && style === 'aim');
 }
 
 /** How the player would win the next boss right now: as is, with a Wide Scythe, or not at all. */
 export function planBossFight(state: GameState, style: BotOptions['bossStyle']): 'ready' | 'blade' | null {
   const id = getActiveBossId(state);
-  if (isBossDefeated(state, id)) return null;
-  const dps = getEstimatedBossDps(state, style === 'swipe' ? BOSS_FAST_STRIKES_PER_SECOND : undefined);
-  const required = getBossRequiredDps(id);
-  if (dps >= required) return 'ready';
-  const boost = ACTIVE_ITEMS.wide_scythe.damageMultiplier ?? 1;
+  if (isBossDefeated(state, id) || !isBossUnlocked(state, id)) return null;
+  if (canWin(state, id, style)) return 'ready';
+  if (isItemActive(state, 'wide_scythe') || !canActivateItem(state, 'wide_scythe')) return null;
   // The field waits during a fight, so one blade lasts until its end
-  const helps = !isItemActive(state, 'wide_scythe') && dps * boost >= required;
-  return helps && canActivateItem(state, 'wide_scythe') ? 'blade' : null;
+  const armed: GameState = { ...state, itemActiveTimers: { ...state.itemActiveTimers, wide_scythe: 1 } };
+  return canWin(armed, id, style) ? 'blade' : null;
+}
+
+/** Strength over what the boss requires, for one, two and three stars. The third is a guess: it takes a fight without a blow. */
+const STAR_MARGINS = [1, 1 / (1 - FAST_WIN_SHARE), 2.5] as const;
+
+/** Stars this player would get now: an estimate, since the arena alone decides. */
+export function getStarsInReach(state: GameState, boss: BossId, style: BotOptions['bossStyle']): number {
+  const skill = style === 'aim' ? BOSS_SKILL_FACTOR : 1;
+  const margin = (getEstimatedBossDps(state) * skill) / getBossRequiredDps(boss);
+  return STAR_MARGINS.filter((needed) => margin >= needed).length;
 }

@@ -1,12 +1,12 @@
-/** Saves made by the simulated player around a boss, to try a moment of the game without playing up to it. */
+/** Saves made by the simulated player around each boss, to try a moment of the game without playing up to it. */
 import { serializeState } from '../../engine/save';
 import type { BossId } from '../../engine/types';
 import { simulateProgression } from './bot';
-import { bossStep } from './steps';
+import { getBossMilestone } from './steps';
 import { PROFILES, type ProfileId } from './targets';
 import { DEFAULT_BOT } from './types';
 
-const MAX_DAYS = 60;
+const MAX_DAYS = 270; // Half as long again as the game should last
 
 export interface StartRequest {
   profile: ProfileId;
@@ -15,26 +15,33 @@ export interface StartRequest {
 }
 
 export interface StartingPoint {
+  boss: BossId;
+  moment: StartRequest['moment'];
   save: string;
   t: number; // Seconds of active play
   clock: number; // Absences included
 }
 
-/** `null` when this player never beats the boss. */
-export function makeStartingPoint({ profile, boss, moment }: StartRequest): StartingPoint | null {
+interface PlayListener {
+  /** Every boss met on the way, the wanted one included: the next requests may need them. */
+  onPoint: (point: StartingPoint) => void;
+  onProgress?: (progress: { clock: number; wave: number }) => void;
+}
+
+/** Plays up to a boss. It never comes up when this player does not beat it. */
+export function playToBoss({ profile, boss }: Omit<StartRequest, 'moment'>, { onPoint, onProgress }: PlayListener): void {
   const { options } = PROFILES[profile];
-  let start: StartingPoint | null = null;
   simulateProgression(
     {
       ...DEFAULT_BOT,
       ...options,
       minutes: MAX_DAYS * options.sessionMinutes * options.sessionsPerDay,
-      until: bossStep(boss).milestone,
+      until: getBossMilestone(boss),
     },
     undefined,
-    (when, id, state, at) => {
-      if (when === moment && id === boss) start = { save: serializeState(state), ...at };
+    {
+      onBoss: (moment, id, state, at) => onPoint({ boss: id, moment, save: serializeState(state), ...at }),
+      onSession: (state, { clock }) => onProgress?.({ clock, wave: state.bestWave }),
     },
   );
-  return start;
 }

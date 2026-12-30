@@ -19,7 +19,7 @@ import { REFERENCES, useGames, useSimulation } from './useBalanceData';
 
 const COLORS = { game: '#f2b33d', simulation: '#46b8a6', before: '#8f8371', reference: '#b593f5' } as const;
 const GAPS_SHOWN = 5;
-const PROFILE_DAYS = [7, 14, 30, 45] as const;
+const PROFILE_DAYS = [7, 14, 30, 65, 100, 140, 180] as const;
 const DEFAULT_DAYS = 14;
 
 interface ColoredRun {
@@ -48,7 +48,7 @@ export function BalancePage() {
     update({ ...next, minutes: days * next.sessionMinutes * next.sessionsPerDay });
   };
 
-  const game = gameName === '' ? undefined : (games.find((g) => g.name === gameName) ?? games[0]);
+  const game = gameName === '' ? undefined : (games.find((g) => g.name === gameName) ?? games.find((g) => !g.outdated));
   const reference = REFERENCES.find((r) => r.name === referenceName);
 
   const runs: ColoredRun[] = [];
@@ -144,10 +144,10 @@ export function BalancePage() {
           Face aux Boss
           <select
             value={options.bossStyle}
-            onChange={(e) => update({ bossStyle: e.target.value === 'swipe' ? 'swipe' : 'hold' })}
+            onChange={(e) => update({ bossStyle: e.target.value === 'aim' ? 'aim' : 'hold' })}
           >
             <option value="hold">Pouce maintenu</option>
-            <option value="swipe">Balayage rapide</option>
+            <option value="aim">Points faibles visés</option>
           </select>
         </label>
         {!profile && (

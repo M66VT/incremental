@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SAVE_VERSION } from '../../engine/config';
 import { simulateProgression } from './bot';
 import { readGames } from './logs';
 import { fitPace, getLongestGaps, getMilestones, getStepBuckets, getWheatRate } from './metrics';
@@ -9,7 +10,7 @@ const run = simulateProgression({ ...DEFAULT_BOT, minutes: 20 });
 function line(type: string, simSec: number, snap: object, data?: object, minute = 0): string {
   const base = { w: 1, maxW: 1, lvl: 1, p: 0, plots: 1, dmg: 1, water: 0.58, wheat: 0 };
   const ts = `2026-12-29T10:${String(minute).padStart(2, '0')}:00.000Z`;
-  return JSON.stringify({ ts, simSec, type, data, snap: { ...base, ...snap } });
+  return JSON.stringify({ v: SAVE_VERSION, ts, simSec, type, data, snap: { ...base, ...snap } });
 }
 
 describe('simulated player', () => {
@@ -19,13 +20,12 @@ describe('simulated player', () => {
     expect(getMilestones(fast).get('Vague 4')).toBeLessThan(getMilestones(run).get('Vague 4')!);
   });
 
-  it('reaches the first Prestige, and sleeps when asked to', () => {
-    expect(getMilestones(run).has('Prestige 1')).toBe(true);
-    const wheat = (p: Progression) => p.samples[p.samples.length - 1].wheat ?? 0;
-    const options = { ...DEFAULT_BOT, minutes: 150 };
-    const rested = simulateProgression({ ...options, sessionMinutes: 30 });
-    expect(rested.duration).toBeLessThan(151 * 60);
-    expect(wheat(rested)).toBeGreaterThan(wheat(simulateProgression(options)));
+  it('beats Bosses, and sleeps when asked to', () => {
+    expect(getMilestones(run).has('Boss 1')).toBe(true);
+    const rested = simulateProgression({ ...DEFAULT_BOT, minutes: 300, sessionMinutes: 30 });
+    expect(rested.duration).toBeLessThan(301 * 60);
+    expect(rested.clock).toBeGreaterThan(rested.duration * 2);
+    expect(rested.checkpoints!.at(-1)!.away!.wheat).toBeGreaterThan(0);
   });
 });
 
@@ -86,6 +86,19 @@ describe('run logs', () => {
       [line(type, 0, snap, undefined, minute), line('snapshot', 90, snap, undefined, minute + 1)].join('\n');
     expect(readGames([{ file: 'a', text: `${game('save_reset', 0)}\n${game('save_reset', 5)}` }])).toHaveLength(2);
     expect(readGames([{ file: 'b', text: game('session_start', 0, { maxW: 9, dmg: 40 }) }])).toEqual([]);
+  });
+
+  it('of older versions are read, set apart, and never joined with a game of today', () => {
+    const old = [line('save_reset', 0, {}), line('snapshot', 90, {}, undefined, 1)].map((text) => {
+      const { v: _, ...entry } = JSON.parse(text);
+      return JSON.stringify(entry);
+    });
+    const today = [line('session_start', 0, {}, undefined, 2), line('snapshot', 90, {}, undefined, 3)];
+    const games = readGames([
+      { file: 'a', text: old.join('\n') },
+      { file: 'b', text: today.join('\n') },
+    ]);
+    expect(games.map(({ outdated }) => outdated ?? false)).toEqual([false, true]);
   });
 
   it('rebuild income, Prestige losses, absences and presence from the full entries', () => {

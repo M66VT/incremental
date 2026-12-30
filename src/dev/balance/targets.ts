@@ -31,29 +31,26 @@ export const PROFILES: Record<ProfileId, Profile> = {
     id: 'average',
     name: 'Moyen',
     hint: '2 h 30 par jour',
-    options: { strikesPerSecond: 3.5, bossStyle: 'hold', sessionMinutes: 30, sessionsPerDay: 5, prestigePatience: 10 },
+    options: { strikesPerSecond: 3.5, bossStyle: 'aim', sessionMinutes: 30, sessionsPerDay: 5, prestigePatience: 10 },
     scale: 1,
   },
   optimized: {
     id: 'optimized',
     name: 'Optimisé',
     hint: '5 h par jour',
-    options: { strikesPerSecond: 5, bossStyle: 'swipe', sessionMinutes: 30, sessionsPerDay: 10, prestigePatience: 4 },
+    options: { strikesPerSecond: 5, bossStyle: 'aim', sessionMinutes: 30, sessionsPerDay: 10, prestigePatience: 4 },
     scale: 0.7,
   },
 };
 export const PROFILE_ORDER: readonly ProfileId[] = ['casual', 'average', 'optimized'];
 
-/** Bosses 1 to 5 are tutorials (D-49), then one mechanic every few days, up to wave 20 in a month. */
+/** Six months from wave 1 to wave 100. The first month may go faster: nothing is lost by a lively start. */
 export const MILESTONE_WINDOWS: readonly { milestone: string; from: number; to: number }[] = [
-  { milestone: 'Boss 5', from: 0.4, to: 2 },
-  { milestone: 'Boss 6', from: 2, to: 4 },
-  { milestone: 'Boss 7', from: 4, to: 7 },
-  { milestone: 'Boss 8', from: 7, to: 10 },
-  { milestone: 'Vague 12', from: 9, to: 13 },
-  { milestone: 'Vague 15', from: 14, to: 19 },
-  { milestone: 'Vague 18', from: 21, to: 27 },
-  { milestone: 'Vague 20', from: 26, to: 34 },
+  { milestone: 'Vague 20', from: 0, to: 30 },
+  { milestone: 'Vague 40', from: 55, to: 75 },
+  { milestone: 'Vague 60', from: 88, to: 112 },
+  { milestone: 'Vague 80', from: 125, to: 155 },
+  { milestone: 'Vague 100', from: 162, to: 198 },
 ];
 
 /** A mechanic finished sooner than this after it opens did not have time to matter. */
@@ -61,7 +58,7 @@ export const MIN_DAYS_TO_FULL = 7;
 /** Share of a mechanic done when the next one opens: started, but far from over. */
 export const RELAY_WINDOW = { from: 20, to: 90 } as const;
 /** Longest wait accepted, in days, for any profile. */
-export const MAX_DAYS_WITHOUT = { novelty: 1, major: 2 } as const;
+export const MAX_DAYS_WITHOUT = { novelty: 1, major: 3 } as const;
 
 export type Verdict = 'ok' | 'early' | 'late' | 'unknown';
 
