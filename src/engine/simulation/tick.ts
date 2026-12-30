@@ -5,7 +5,7 @@ import { getBeeActionInterval } from './bees';
 import { advanceGrowth, strikePlot, waterPlot } from './field';
 import { advanceActiveItems, stepButterflies } from './items';
 import { stepMillCrafting } from './mill';
-import { advanceBarrel, advancePearlTimer } from './pearls';
+import { advancePearlTimer } from './pearls';
 import { rollWaveCrop, createPlotForWave } from './state';
 import { getGrowthSpeedMultiplier, getWetGrowthMultiplier, getWetnessDecayPerSecond } from './stats';
 
@@ -201,7 +201,6 @@ export function stepSimulation(
   state.lifetime.activeSeconds += dt;
 
   advancePearlTimer(state, dt, events);
-  advanceBarrel(state, dt);
   advanceActiveItems(state, dt, events, true);
 
   stepComboTimers(state, dt);

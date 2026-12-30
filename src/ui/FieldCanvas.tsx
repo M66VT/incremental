@@ -8,7 +8,6 @@ import {
   maybeLogPeriodicSnapshot,
 } from '../dev/runLogger';
 import { FieldRenderer } from '../canvas/FieldRenderer';
-import type { LandmarkId } from '../canvas/field/landmarks';
 import {
   catchButterfly,
   interactPlot,
@@ -27,7 +26,6 @@ interface FieldCanvasProps {
   onXpPulse: (leveledUp: boolean) => void;
   onSyncUi: () => void;
   onOpenScreen?: (screen: MenuIconId) => void;
-  onClaimBarrel: () => void;
 }
 
 const HIT_COOLDOWN_MS = 195;
@@ -42,7 +40,6 @@ export function FieldCanvas({
   onXpPulse,
   onSyncUi,
   onOpenScreen,
-  onClaimBarrel,
 }: FieldCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rendererRef = useRef<FieldRenderer | null>(null);
@@ -51,7 +48,7 @@ export function FieldCanvas({
   const pointerIdRef = useRef<number | null>(null);
   const pointerPosRef = useRef<{ x: number; y: number } | null>(null);
   const lastSwipePosRef = useRef<{ x: number; y: number } | null>(null);
-  const landmarkTapRef = useRef<{ id: LandmarkId; x: number; y: number } | null>(null);
+  const landmarkTapRef = useRef<{ screen: MenuIconId; x: number; y: number } | null>(null);
   const swipeVelRef = useRef<{ dx: number; dy: number }>({ dx: 1, dy: 0 });
   const tileCooldownRef = useRef<Map<number, number>>(new Map());
   const simTimeMsRef = useRef(0);
@@ -60,8 +57,8 @@ export function FieldCanvas({
   const coveredRef = useRef(covered);
   coveredRef.current = covered;
 
-  const callbacksRef = useRef({ onHudPulse, onXpPulse, onSyncUi, onOpenScreen, onClaimBarrel });
-  callbacksRef.current = { onHudPulse, onXpPulse, onSyncUi, onOpenScreen, onClaimBarrel };
+  const callbacksRef = useRef({ onHudPulse, onXpPulse, onSyncUi, onOpenScreen });
+  callbacksRef.current = { onHudPulse, onXpPulse, onSyncUi, onOpenScreen };
 
   if (!rendererRef.current) {
     rendererRef.current = new FieldRenderer();
@@ -347,7 +344,7 @@ export function FieldCanvas({
             renderer && renderer.hitTestPrimaryTile(lx, ly) === null
               ? renderer.hitTestLandmark(lx, ly, stateRef.current)
               : null;
-          landmarkTapRef.current = lm ? { id: lm, x: lx, y: ly } : null;
+          landmarkTapRef.current = lm ? { screen: lm, x: lx, y: ly } : null;
           try {
             e.currentTarget.setPointerCapture(e.pointerId);
           } catch {
@@ -373,9 +370,9 @@ export function FieldCanvas({
         onPointerUp={(e) => {
           const tap = landmarkTapRef.current;
           resetPointer(e.pointerId);
-          if (!tap) return;
-          if (tap.id === 'barrel') callbacksRef.current.onClaimBarrel();
-          else callbacksRef.current.onOpenScreen?.(tap.id);
+          if (tap && callbacksRef.current.onOpenScreen) {
+            callbacksRef.current.onOpenScreen(tap.screen);
+          }
         }}
         onPointerCancel={(e) => resetPointer(e.pointerId)}
       />

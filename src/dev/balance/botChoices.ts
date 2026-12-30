@@ -23,7 +23,6 @@ import {
   canBuyUpgrade,
   canPrestige,
   catchButterfly,
-  claimBarrel,
   claimPearls,
   getActiveBossId,
   getBeeBulkQuote,
@@ -132,7 +131,6 @@ export function spendApples(state: GameState, events: FieldEvent[], allows: Allo
 export function shopWithPearls(state: GameState, events: FieldEvent[], allows: Allows): void {
   if (!isShopUnlocked(state)) return;
   claimPearls(state, events);
-  claimBarrel(state, events);
   const price = (id: (typeof SHOP_UPGRADE_ORDER)[number]) => getShopUpgradeCost(state, id) ?? Infinity;
   const [cheapest] = SHOP_UPGRADE_ORDER.filter(allows).sort((a, b) => price(a) - price(b));
   if (cheapest) buyShopUpgrade(state, cheapest, events);

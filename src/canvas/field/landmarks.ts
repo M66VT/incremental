@@ -1,25 +1,18 @@
-/** Tappable field landmarks (Mill, Hive, Market, Amber Stone, Dew Barrel): placement, badges and drawing. */
+/** Tappable field landmarks (Mill, Hive, Market, Amber Stone): placement, badges and drawing. */
 import {
-  getBarrelFillFraction,
-  getBarrelPearls,
   hasAnyHiveAction,
   hasAnyMillAction,
   hasAnyPrestigeAction,
-  isBarrelFull,
   isHiveUnlocked,
   isMarketUnlocked,
   isMillUnlocked,
   isPrestigeUnlocked,
-  isShopUnlocked,
 } from '../../engine/simulation';
 import type { GameState, MenuIconId } from '../../engine/types';
 import type { FieldLayout } from '../backdrop';
 
-/** A landmark opens its menu screen, except the Barrel, which is emptied on the spot. */
-export type LandmarkId = MenuIconId | 'barrel';
-
 interface Landmark {
-  id: LandmarkId;
+  screen: MenuIconId;
   x: number;
   y: number;
   w: number;
@@ -37,7 +30,7 @@ export function getLandmarks(layout: FieldLayout, state: GameState): Landmark[] 
   const millX = Math.min(width - millSize - 4, fenceX + fenceW - millSize + 10);
   const millY = Math.max(2, fenceY - 58);
   list.push({
-    id: 'mill',
+    screen: 'mill',
     x: millX,
     y: millY,
     w: millSize,
@@ -50,7 +43,7 @@ export function getLandmarks(layout: FieldLayout, state: GameState): Landmark[] 
     const treeX = Math.max(4, fenceX - 10);
     const treeY = Math.max(4, fenceY - 56);
     list.push({
-      id: 'hive',
+      screen: 'hive',
       x: treeX + 46,
       y: treeY + 34,
       w: 28,
@@ -64,7 +57,7 @@ export function getLandmarks(layout: FieldLayout, state: GameState): Landmark[] 
   // 3. Village Market Stall (bottom-left of footpath, appears once Market unlocked)
   if (isMarketUnlocked(state)) {
     list.push({
-      id: 'market',
+      screen: 'market',
       x: Math.max(10, fenceX + 2),
       y: southY,
       w: 40,
@@ -76,7 +69,7 @@ export function getLandmarks(layout: FieldLayout, state: GameState): Landmark[] 
   // 4. Amber Obelisk Stone (bottom-right of footpath, appears once Prestige unlocked)
   if (isPrestigeUnlocked(state)) {
     list.push({
-      id: 'prestige',
+      screen: 'prestige',
       x: Math.min(width - 46, fenceX + fenceW - 38),
       y: southY - 2,
       w: 32,
@@ -85,66 +78,7 @@ export function getLandmarks(layout: FieldLayout, state: GameState): Landmark[] 
     });
   }
 
-  // 5. Dew Barrel (right of the footpath, near the vial, appears once the Dew Shop is unlocked)
-  if (isShopUnlocked(state)) {
-    list.push({
-      id: 'barrel',
-      ...getBarrelRect(layout),
-      badge: isBarrelFull(state),
-    });
-  }
-
   return list;
-}
-
-export function getBarrelRect(layout: FieldLayout): { x: number; y: number; w: number; h: number } {
-  const { height, fenceY, fenceH, pathCx } = layout;
-  return { x: pathCx + 40, y: Math.min(height - 52, fenceY + fenceH + 6), w: 28, h: 34 };
-}
-
-function drawBarrel(ctx: CanvasRenderingContext2D, x: number, y: number, state: GameState): void {
-  // Ground shadow
-  ctx.fillStyle = 'rgba(20, 12, 6, 0.25)';
-  ctx.fillRect(x + 2, y + 30, 25, 4);
-  // Staves
-  ctx.fillStyle = '#24140a';
-  ctx.fillRect(x + 3, y + 5, 22, 27);
-  ctx.fillRect(x + 1, y + 11, 26, 15);
-  ctx.fillStyle = '#7d4d27';
-  ctx.fillRect(x + 4, y + 6, 20, 25);
-  ctx.fillRect(x + 2, y + 12, 24, 13);
-  ctx.fillStyle = '#a86b38';
-  ctx.fillRect(x + 6, y + 8, 5, 22);
-  ctx.fillStyle = '#5c361a';
-  ctx.fillRect(x + 19, y + 8, 5, 22);
-  // Glass gauge: the dew rises with the wait
-  const level = Math.round(16 * getBarrelFillFraction(state));
-  ctx.fillStyle = '#24140a';
-  ctx.fillRect(x + 10, y + 11, 8, 18);
-  ctx.fillStyle = '#123a4d';
-  ctx.fillRect(x + 11, y + 12, 6, 16);
-  ctx.fillStyle = '#2cc0eb';
-  ctx.fillRect(x + 11, y + 28 - level, 6, level);
-  ctx.fillStyle = '#b9f6ff';
-  if (level > 1) ctx.fillRect(x + 11, y + 28 - level, 6, 1);
-  // Iron hoops and rim
-  ctx.fillStyle = '#8d97a0';
-  ctx.fillRect(x + 4, y + 8, 20, 2);
-  ctx.fillRect(x + 4, y + 29, 20, 2);
-  ctx.fillStyle = '#24140a';
-  ctx.fillRect(x + 4, y + 3, 20, 3);
-  ctx.fillStyle = '#c98a4b';
-  ctx.fillRect(x + 5, y + 4, 18, 1);
-
-  const pearls = getBarrelPearls(state);
-  if (pearls <= 0) return;
-  ctx.font = '800 12px "SF Pro Rounded", "Nunito", ui-rounded, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.lineWidth = 3.2;
-  ctx.strokeStyle = 'rgba(10, 32, 46, 0.9)';
-  ctx.strokeText(`+${pearls}`, x + 13, y);
-  ctx.fillStyle = '#aef6ff';
-  ctx.fillText(`+${pearls}`, x + 13, y);
 }
 
 export function drawLandmarks(
@@ -158,9 +92,7 @@ export function drawLandmarks(
   const bob = reduced ? 0 : Math.round(Math.sin(elapsed * 4.5) * 1.5);
 
   for (const lm of landmarks) {
-    if (lm.id === 'barrel') {
-      drawBarrel(ctx, Math.round(lm.x), Math.round(lm.y), state);
-    } else if (lm.id === 'hive') {
+    if (lm.screen === 'hive') {
       const x = Math.round(lm.x);
       const y = Math.round(lm.y);
       // Ground shadow
@@ -190,7 +122,7 @@ export function drawLandmarks(
       // Entrance hole
       ctx.fillStyle = '#24140a';
       ctx.fillRect(x + 12, y + 14, 4, 5);
-    } else if (lm.id === 'market') {
+    } else if (lm.screen === 'market') {
       const x = Math.round(lm.x);
       const y = Math.round(lm.y);
       // Ground shadow
@@ -218,7 +150,7 @@ export function drawLandmarks(
         ctx.fillStyle = s % 2 === 0 ? '#c43729' : '#f5ebd6';
         ctx.fillRect(x + 2 + s * 6, y + 3, 6, 8);
       }
-    } else if (lm.id === 'prestige') {
+    } else if (lm.screen === 'prestige') {
       const x = Math.round(lm.x);
       const y = Math.round(lm.y);
       // Warm amber ground aura when ready

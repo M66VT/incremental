@@ -1,4 +1,4 @@
-/** Announcements for new waves, levels, Prestige and the Dew Barrel. */
+/** Announcements for new waves, levels and Prestige. */
 import { getWaveConfig, getWaveCropShare } from '../../engine/config';
 import { formatNumber } from '../../engine/format';
 import { MAX_PARTICLES, MAX_RINGS, pushCapped, pushFloatingText, type EffectPools } from './pools';
@@ -137,47 +137,5 @@ export function spawnPrestige(fx: EffectPools, ev: EventOf<'prestige'>, view: Sp
     scale: 1.5,
     life: 2.4,
     maxLife: 2.4,
-  });
-}
-
-export function spawnBarrelClaim(fx: EffectPools, ev: EventOf<'barrel_claim'>, view: SpawnView): void {
-  const { barrel, reduced } = view;
-  if (!reduced) {
-    for (let i = 0; i < 18; i++) {
-      const life = 0.5 + Math.random() * 0.5;
-      const size = 2 + Math.random() * 3;
-      pushCapped(
-        fx.particles,
-        {
-          x: barrel.cx,
-          y: barrel.cy,
-          vx: (Math.random() - 0.5) * 130,
-          vy: -60 - Math.random() * 110,
-          rot: 0,
-          vrot: 0,
-          w: size,
-          h: size,
-          color: i % 3 === 0 ? '#e9fdff' : '#2cc0eb',
-          life,
-          maxLife: life,
-          gravity: 320,
-        },
-        MAX_PARTICLES,
-      );
-    }
-  }
-  pushFloatingText(fx, {
-    kind: 'callout',
-    x: barrel.cx,
-    y: barrel.cy - 24,
-    vx: 0,
-    vy: -26,
-    drag: 1.4,
-    text: `+${formatNumber(ev.amount)}`,
-    color: '#aef6ff',
-    glowColor: 'rgba(76, 232, 255, 0.8)',
-    scale: 1.6,
-    life: 1.5,
-    maxLife: 1.5,
   });
 }

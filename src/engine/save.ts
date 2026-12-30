@@ -1,6 +1,5 @@
 import {
   ACTIVE_ITEM_ORDER,
-  BARREL_FILL_SECONDS,
   BEE_ORDER,
   BEE_UPGRADE_ORDER,
   BEE_UPGRADES,
@@ -251,7 +250,6 @@ export function deserializeState(raw: string): GameState | null {
       totalPearls,
       pearlCharges,
       pearlTimer,
-      barrelTimer: Math.max(0, Math.min(BARREL_FILL_SECONDS, finiteOr(parsed.barrelTimer, 0))),
       beeTimer: 0,
       beeTargetTile: null,
       watererTimer: 0,

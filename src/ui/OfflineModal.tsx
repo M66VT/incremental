@@ -6,7 +6,7 @@ import {
   getPearlIconUrl,
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
-import { BARREL_MAX_PEARLS, BASE_PEARL_CHARGES, CROP_ORDER, CROPS, MILL_GOOD_ORDER, MILL_GOODS, SHOP_UPGRADES } from '../engine/config';
+import { BASE_PEARL_CHARGES, CROP_ORDER, CROPS, MILL_GOOD_ORDER, MILL_GOODS, SHOP_UPGRADES } from '../engine/config';
 import { formatDuration, formatNumber } from '../engine/format';
 import type { OfflineSummary } from '../engine/types';
 import { Clock, Moon, Sparkles, Sprout, TrendingUp } from './shared/icons';
@@ -29,7 +29,6 @@ export function OfflineModal({
   const pearlIcon = getPearlIconUrl();
   const maxPossiblePearls = BASE_PEARL_CHARGES + SHOP_UPGRADES.shop_capacity.maxLevel;
   const vialFull = summary.pearlChargesAfter >= summary.maxPearlCharges;
-  const pearlsToClaim = summary.pearlChargesAfter + summary.barrelPearlsAfter;
   const canUpgradeVial = summary.maxPearlCharges < maxPossiblePearls;
   const hasCropsOrXp =
     CROP_ORDER.some((id) => summary.cropsGained[id] > 0 || summary.cropsMilled[id] > 0) ||
@@ -111,15 +110,6 @@ export function OfflineModal({
                 {summary.pearlChargesAfter}/{summary.maxPearlCharges}
               </span>
             </div>
-
-            {summary.barrelPearlsAfter > 0 && (
-              <div className="flex items-center justify-between text-xs font-black text-[#0e5a75] tabular-nums">
-                <span>+{formatNumber(summary.barrelPearlsAfter)} au tonneau</span>
-                <span>
-                  {summary.barrelPearlsAfter}/{BARREL_MAX_PEARLS}
-                </span>
-              </div>
-            )}
 
             {vialFull && canUpgradeVial && (
               <div className="text-[10px] font-bold text-[var(--ui-text-sub)]">
@@ -263,7 +253,7 @@ export function OfflineModal({
 
         {/* Footer CTA */}
         <footer className="px-3 pb-3 pt-1 space-y-1.5 shrink-0">
-          {pearlsToClaim > 0 ? (
+          {summary.pearlChargesAfter > 0 ? (
             <>
               <button
                 type="button"
@@ -272,7 +262,7 @@ export function OfflineModal({
               >
                 <img src={pearlIcon} alt="" aria-hidden="true" className="w-4 h-4 pixelated" />
                 <span>
-                  Récolter la Rosée (+{formatNumber(pearlsToClaim)}) &amp; Jouer
+                  Récolter la Rosée (+{formatNumber(summary.pearlChargesAfter)}) &amp; Jouer
                 </span>
               </button>
               <button
@@ -280,7 +270,7 @@ export function OfflineModal({
                 onClick={onClose}
                 className="ui-btn ui-btn-wood w-full min-h-[36px] text-[11px]"
               >
-                Plus tard
+                Garder en fiole
               </button>
             </>
           ) : (

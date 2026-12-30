@@ -1,10 +1,10 @@
 import { BEE_ORDER, GRID_SIZE, getWaveConfig, getWaveCropShare } from '../engine/config';
 import { getScytheSweepRadiusPx, isItemActive } from '../engine/simulation';
-import type { ButterflyState, FieldEvent, GameState } from '../engine/types';
+import type { ButterflyState, FieldEvent, GameState, MenuIconId } from '../engine/types';
 import { PastoralBackdrop, type FieldLayout } from './backdrop';
 import { TactileEffects } from './effects';
 import { BeeCompanion, drawButterflies } from './field/companions';
-import { drawLandmarks, getBarrelRect, getLandmarks, type LandmarkId } from './field/landmarks';
+import { drawLandmarks, getLandmarks } from './field/landmarks';
 import { computeLayout, getTileCenter } from './field/layout';
 import { drawPlot } from './field/plots';
 
@@ -52,9 +52,7 @@ export class FieldRenderer {
     pointerPos: { x: number; y: number } | null = null,
   ): void {
     for (const bee of this.bees) bee.pushEvents(events, this.layout, reduced);
-    const barrel = getBarrelRect(this.layout);
     this.effects.pushEvents(events, {
-      barrel: { cx: barrel.x + barrel.w / 2, cy: barrel.y + barrel.h / 2 },
       getCenter: (idx) => this.getTileCenter(idx),
       tileSize: this.layout.tileSize,
       reduced,
@@ -84,7 +82,7 @@ export class FieldRenderer {
     return best;
   }
 
-  public hitTestLandmark(localX: number, localY: number, state: GameState): LandmarkId | null {
+  public hitTestLandmark(localX: number, localY: number, state: GameState): MenuIconId | null {
     const landmarks = getLandmarks(this.layout, state);
     for (const lm of landmarks) {
       if (
@@ -93,7 +91,7 @@ export class FieldRenderer {
         localY >= lm.y - 4 &&
         localY <= lm.y + lm.h + 4
       ) {
-        return lm.id;
+        return lm.screen;
       }
     }
     return null;

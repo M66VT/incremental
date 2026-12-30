@@ -104,7 +104,6 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     totalPearls: 0,
     pearlCharges: 0,
     pearlTimer: 0,
-    barrelTimer: 0,
     beeTimer: 0,
     beeTargetTile: null,
     watererTimer: 0,
