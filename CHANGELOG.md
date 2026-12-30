@@ -8,73 +8,44 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 
 ## [Unreleased]
 
+### Refonte « six mois jusqu’à la vague 100 »
+
+**Les parties en cours repartent de zéro** : l’ancienne sauvegarde n’est plus lue, mais une copie reste téléchargeable.
+
+- **100 vagues et sept cultures** : après le Blé, la Pomme et la Baie viennent la Citrouille-Lanterne, le Raisin de Lune, le Champi-Foudre et le Lotus d’Étoile. Chacune a son décor.
+- **20 Boss**, dont douze nouveaux. Chacun barre la route à sa vague et ouvre un système.
+- **Vrais combats de Boss** : points faibles, zones de danger, garde à briser, soins à intercepter, leurres, et une **Rupture** qui étourdit le Boss. Chaque Boss a son style ; le Dragon d’Ambre a trois phases.
+- **Étoiles de Boss** : 1 à 3 par combat, avec un bonus permanent. Revanche possible à tout moment.
+- **Prestige plus tardif et bien plus fort** (Boss 6) : l’**Aura d’Ambre** multiplie les dégâts et la récolte pour toujours, et les vagues déjà franchies se retraversent en sprint. Cinq paliers, jusqu’aux 25 cases.
+- **L’Ambre mûrit** : une nouvelle vague paie tout de suite, celles déjà récompensées redonnent leur Ambre en 24 h, même absent.
+- L’**Or**, les produits et les postes du **Moulin** ne sont plus perdus au Prestige.
+- **Frénésie** : le Combo, ouvert dès le Boss 2, remplit une jauge ; pleine, tout s’accélère pendant quelques secondes.
+- **Cultures dorées** (récolte ×10) et **parcelles dorées** que tu places toi-même dans le nouveau **Plan du champ**.
+- **Papillons** : le premier est garanti ; plus tard ils portent des Perles, arrivent en essaim, puis deviennent Dorés.
+- **Abeille Glaneuse** (rapporte aussi les anciennes cultures) et **Reine des Abeilles** (renforce toute la Ruche).
+- **Fin du jeu** : la victoire contre le Dragon affiche le bilan de tout le voyage.
+- **Établi** : la Faux, l’Arrosage et la Récolte continuent avec chaque nouvelle culture. Bouton **Tout acheter**.
+- **Moulin** : Confiture, Soupe et Sirop. **Boutique** : récolte et prix de vente.
+- **Écran de Prestige** : l’Aura avant et après, ce qui est gardé ou perdu, et une nouvelle cérémonie.
+
 ### Ajouté
+- **Champ** : les cases récoltées restent fauchées jusqu’à la dernière, puis tout le champ repousse ensemble.
+- **Papillons** à attraper sur le champ : ils apportent des **objets** à durée limitée (Lame Élargie, Sablier Solaire, Rosée d’Abondance, Nectar Royal), gardés au Prestige.
+- **Ruche** : l’Abeille Faucheuse et l’Abeille Arroseuse travaillent aussi hors ligne, et s’améliorent avec l’Or.
+- **Moulin** : des recettes en chaîne et des améliorations permanentes.
+- **Marché** : vends tes récoltes contre de l’Or.
+- **Mode hors ligne** : le jeu avance pendant ton absence, avec un bilan au retour dès une minute.
+- **Écran Statistiques** : toutes les valeurs et ce qui les compose.
 - **Points de départ** (outil de développement) : le panneau DEV fait jouer le robot jusqu’avant ou après un Boss, puis ouvre cette partie. La vraie partie est mise de côté et se reprend d’un appui.
 - **Nombres plus lisibles** : écrits en entier jusqu’aux millions (1 000 000), puis 1,23b, 1,23t, 1,23q, 1,23qi et ainsi de suite. Toujours arrondis vers le bas.
-- **Établi plus court** : les améliorations en Blé passent de 25 à 50 niveaux à 15 (10 pour la Chance de Papillon), avec des premiers niveaux rapides à obtenir.
-- **Boss plus résistants**, surtout à partir du 6 : chaque système a le temps d’être découvert avant le suivant, sans bloquer le premier Prestige.
-- **Début de partie plus fluide** : le Boss 1 est un peu moins résistant et tombe dès la Faux niveau 6.
-- **Moulin plus long à finir** : 36 Blé par Farine. Le Blé garde son intérêt après l’arrivée des Pommes.
-- **Chausson de Braise** au Moulin (1 Pain + 1 Compote) : il paie les derniers niveaux de cinq améliorations, qui demandent donc du Blé **et** des Pommes.
-- **Abeilles plus faibles au départ, aussi fortes à la fin** : elles prennent le relais une fois améliorées avec l’Or des Pommes.
-- **La Pomme se vend 100 Or** et la Baie 400 : elles deviennent les cultures qui rapportent. Prix de la Ruche, de la Lame Dorée et de la Récolte du Verger recalés.
 - **Barre du bas repensée** : Établi et Menu deviennent de petits boutons fixes, les objets prennent place au centre et ne couvrent plus le champ. Dans un menu ou face à un Boss, un bouton **Champ** ramène à la récolte.
 - La pastille verte du **Marché** disparaît : elle restait allumée en permanence.
 - **Menu** : les améliorations du cycle (Établi) et les lieux permanents (Prestige, Boutique, Ruche, Moulin, Marché) sont séparés.
-- **Boss 8, le Blaireau Colporteur**, ouvre le **Marché** : vends tes récoltes contre de l’Or et améliore tes Abeilles. Les anciens Contrats sont retirés : les objets ne viennent plus que des Papillons.
-- **Établi** : **Lame Dorée** et **Récolte du Verger** (en Or) s’ouvrent avec le Marché, ainsi que **Sens du commerce** (Niv. 50, jusqu’à +50 % d’Or à la vente).
-- **Boss 7, le Crapaud de Rosée**, amène l’**Abeille Arroseuse** : elle arrose seule la case la plus sèche, en jeu comme hors ligne. Elle s’améliore à la Ruche, en Or.
 - **Terre humide** (Établi, Niv. 55) : le sol reste mouillé jusqu’à deux fois plus longtemps.
-- **Boss 6, le Hérisson des Ronces**, ouvre le **Palier 2 du Prestige** : quatre cases de plus (carré 3×3), une Faux jusqu’à 50 % plus large, plus d’Éclaboussure et de Papillons.
-- **Zone 2, vagues 11 à 20** : le Grand Verger ne donne que des Pommes, puis la **Baie de Rosée** arrive aux vagues 18 à 20. C’est le premier vrai mur du jeu.
-- **Ruche en deux onglets** :
-  - **Améliorations** : Dégâts (20 → 200 % de la Faux) et Cadence (4 → 0,5 s) de l’Abeille Faucheuse, en 10 niveaux, permanentes et payées en Or. Elles s’ouvrent avec le Marché.
-  - **XP** : verrouillé pour l’instant. L’Abeille ne gagne plus d’XP et garde sa force de départ.
-- **Compote et Tarte au Moulin** : deux nouveaux postes, le Chaudron (4 Pommes → 1 Compote) et le Four à Tartes (3 Compotes → 1 Tarte), visibles dès la première Pomme récoltée.
-- **Huit améliorations permanentes du Moulin**, dont quatre au prix mélangeant plusieurs produits :
-  - **Meule économe** (36 → 20 Blé par Farine), **Terreau riche** (pousse jusqu’à +50 %), **Long dard** (jusqu’à 25 % de chance que l’Abeille touche aussi une voisine), **Géantes généreuses** (récolte ×5 → ×7,5).
-  - **Provisions** (hors ligne 8 → 12 h), **Conserves** (objets jusqu’à +25 % plus longs), **Double fournée** (jusqu’à 20 % de chance de produire en double), **Banquet** (jusqu’à +20 % d’Ambre au Prestige).
-- **Améliorations d’Établi en Pommes** : six nouvelles, tous les 5 niveaux de 20 à 45, visibles dès la première Pomme récoltée et remises à zéro au Prestige.
-  - **Gain d’XP** (Niv. 20, jusqu’à +100 %) et **Verger aux Papillons** (Niv. 25, jusqu’à +2 % de chance de Papillon).
-  - **Fil tranchant** (Niv. 30, après le Coup Critique du Moulin) : jusqu’à +10 % de chance et +50 % de dégâts critiques.
-  - **Acharnement** (Niv. 35) : chaque coup sur la même cible ajoute 1 % de dégâts, jusqu’à +15 %, Boss compris.
-  - **Taille large** (Niv. 40) : jusqu’à 10 % de chance de toucher aussi une culture mûre voisine.
-  - **Élan** (Niv. 45, après le Combo du Prestige) : le Combo dure jusqu’à 3,6 s au lieu de 2,4 s.
-- **Barre d’objets rapide en bas d’écran & Écran Statistiques** :
-  - Suppression du menu Besace : les 4 objets consommables sont directement accessibles en bas du champ (et en haut de l’arène Boss) sous forme d’icônes compactes.
-  - Nouvel écran **Stats** (`StatsScreen.tsx`) dans le menu *Divers*, affichant en temps réel tous les pourcentages et multiplicateurs débloqués (Dégâts, Critiques, Arrosage, Éclaboussure, Récolte, Géantes, XP, Combo, Abeille, Moulin, bilan global).
-- **La Ruche (Boss #4 — Le Corbeau Doré)** : remplace temporairement le Marché (décalé en Zone 2) pour introduire les **Abeilles** :
-  - **Abeille Faucheuse** active dès l’ouverture de la Ruche : elle fauche seule, en jeu comme hors ligne.
-  - Les 3 anciennes lignes d’abeille de la Boutique de Rosée disparaissent.
-- **Papillons de champ & compteur de vague chiffré** :
-  - Dès la Besace débloquée (Boss #3), chaque culture fauchée a une petite chance (**0,5 %** au départ) de faire apparaître un **Papillon** sur le champ — un tap l’attrape et offre **+1 objet Tier 1** dans la Besace.
-  - Le rail de vagues (`WaveRail.tsx`) affiche désormais le compteur exact **`récoltes/quota`** (ex. `34/70`) au lieu d’une simple barre verte.
-  - Sauvegarde **v216** avec migration automatique des anciens niveaux d’abeille Boutique vers la Ruche.
-- **Boss #5 — Le Rat-Roi du Grenier & Le Moulin** :
-  - Nouveau Boss #5 (V.9, 4 600 PV) avec sprite pixel-art 32×32 dédié débloquant **Le Moulin**.
-  - **HUD de crafting animé** (`MillCraftStage.tsx` + `MillScreen.tsx`) : Meule à Grain rotative (**20 Blés → 1 Farine Dorée**) et Four du Moulin crépitant (**3 Farines → 1 Pain Doré**), également actifs en Mode Hors Ligne.
-  - **Améliorations permanentes du Moulin** (conservées au Prestige, tandis que Farine & Pain repartent à 0) : **Coup Critique** (0 % → 25 % en 10 niveaux, 100 % Farine, base ×2 dégâts sur champ & Boss), **Puissance Critique** (×2,0 → ×3,5 en 10 niveaux, 100 % Pain), et **Vitesse de Meule** (×1,0 → ×2,6 en 8 niveaux, 100 % Farine).
-  - Sauvegarde **v215** avec migration transparente.
-- **Marché — Contrats du Village** : 2 contrats actifs simultanés offrant **50 % de la valeur en Or** des récoltes livrées + **1 objet consommable Tier 1** (remplacés immédiatement après livraison, à côté de la vente directe à 100 % Or).
-- **Besace consommable & 4 objets Tier 1** (façon *Obelisk Miner*) : suppression de la recharge automatique au profit d’un stock consommable **conservé au Prestige** et **cumulable en durée** :
-  - **Lame Élargie** (15 s) : portée ×2,2 et dégâts de faux +50 %.
-  - **Sablier Solaire** (20 s) : vitesse de pousse naturelle et arrosage ×3.
-  - **Rosée d’Abondance** (25 s) : +25 % de chance de Culture Géante.
-  - **Nectar Royal** (30 s) : vitesse de l’Abeille ×2 et fenêtre de Combo ×2,5 (+50 % arrosage sans Abeille).
-  - Vaincre **Le Renard de Cuivre** (Boss #3) offre un pack de départ (`2× Lame Élargie` et `1× Sablier Solaire`).
-- **Mode Hors Ligne** : débloqué dès l’accès à la goutte de rosée (Boss #1 — La Marmotte d’Ambre) avec un bilan à partir de **1 minute** d’absence (`OFFLINE_REPORT_MIN_SECONDS = 60`, plafonné à 8 h).
-  - Empile automatiquement les **Perles de Rosée** dans la fiole jusqu’à sa capacité actuelle (1 à 5 charges via *Réserve de Rosée*).
-  - Simule l’**Abeille Butineuse** hors ligne (arrosage, récoltes Blé/Pommes, XP, montée de niveaux et progression des vagues) et fait mûrir les cultures naturellement.
-  - Nouvelle modale récapitulative **Mode Hors Ligne** (`OfflineModal.tsx`) avec récolte directe de la Rosée empilée ou retour au champ, et raccourcis de simulation hors ligne dans les outils Dev.
 - **Export & import de sauvegarde** dans les Options, et copie de secours automatique : une sauvegarde illisible ou issue d’une autre version n’est plus écrasée sans recours.
 
 ### Modifié
 - **Haut du champ** : seules les cultures de la vague en cours sont affichées. Les menus montrent toutes les ressources.
-- **Les parties en cours sont remises à zéro** : les sauvegardes des versions précédentes ne sont plus lues. Une copie de l’ancienne reste téléchargeable dans les Options.
-- **Nettoyage complet du champ** : les cases récoltées restent fauchées (`stubble`) tant que toutes les cases débloquées du champ n’ont pas été récoltées ; dès que la dernière tombe, tout le champ se replante d’un coup (empêche le camping sur une seule case).
-- **Équilibrage & réétalement V.1–V.10** : Boss #2 (Sanglier-Braise), Boss #3 (Renard de Cuivre) et Boss #4 (Corbeau Doré / Marché) réétalés sur V.6 / V.7 / V.8 ; *Lame Dorée* abaissée à Niv. 15 et *Récolte du Verger* à Niv. 20 (avec libellés explicites `Dégâts +…%` / `Récolte +…%`), coûts des cases supplémentaires (`extra_plot`) ramenés à `[4, 12, 32, 85]` Ambre, `prestige_damage` monté à +20 %/niv, `shop_damage` ajusté à +20 %/niv, et quotas/PV V.5–V.10 lissés.
-- **Sauvegarde v214** : migration transparente de `itemCharges` vers `itemStock` et initialisation des 2 Contrats du Marché.
-- **Moulin en pause au Prestige** : la Meule et le Four s’arrêtent à chaque Prestige pour laisser le Blé à l’Établi ; c’est au joueur de les relancer. La confirmation de Prestige indique aussi la perte de la Farine et du Pain.
 - **Changement de vague** : le champ repart de jeunes pousses quand on change de vague à la main, au lieu d’être déjà poussé de 20 à 75 %. L’avance automatique garde sa pousse d’avance.
 - **Le Moulin ne démarre plus tout seul** après la victoire contre le Rat-Roi : c’est au joueur de lancer la Meule.
 - **Commandes du Moulin et de la Ruche plus claires** : l’état (« En marche », « Attend : 3/20 Blé », « À l’arrêt ») est affiché à part, et le bouton annonce l’action (« Démarrer » / « Arrêter », « Envoyer » / « Rappeler »).
@@ -88,7 +59,6 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Achats plus vivants** : le coût s’échappe du compteur et la stat bondit à chaque niveau, y compris en achat maintenu. Un bouton trop cher se remplit selon tes ressources, tremble et sonne si on le touche.
 - **Cérémonie de Prestige** : le menu se ferme et l’Ambre gagné éclate sur le champ.
 - **Style pixel art jusqu’aux détails** : titres en lettres pixel et icônes redessinées sur grille, à la place des icônes lisses.
-- **Chance de Papillon à améliorer** : jusqu’à 3 % avec l’Établi (Niv. 10, remise à zéro au Prestige), puis 5 % avec le Palier 2 du Prestige (à venir). Les Papillons apparaissent aussi sur la dernière vague.
 - **Papillons gardés hors ligne** : ceux que l’Abeille libère en ton absence t’attendent sur le champ, tous en même temps, jusqu’à ce que tu les attrapes. Un seul au départ, jusqu’à 5 avec l’« Abri à Papillons » du Moulin (Pain).
 - **Statistiques détaillées** : un onglet par système (Faux, Arrosage, Récolte, Cultures géantes, Vague, Papillons, Abeille, Rosée, Prestige, Moulin, Bilan). Un appui sur une ligne explique la valeur, d’où elle vient et son maximum ; les bonus d’objets en cours ressortent en couleur.
 - **Compteurs à vie** : géantes fauchées, critiques, Papillons vus et attrapés, objets utilisés, temps de jeu et hors ligne.
@@ -97,6 +67,10 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - Sons discrets pour la navigation et les interrupteurs ; l’option « Animations réduites » s’applique à toutes les animations des menus.
 
 ### Corrigé
+- Les huit premiers Boss étaient dessinés coupés en bas et étirés.
+- Toucher le Boss à la barrière ouvre son combat ; attraper un Papillon n’ouvre plus le lieu dessiné derrière.
+- La vague suivante s’ouvre dès la victoire contre le Boss, sans attendre une récolte de plus.
+- Le retour après une longue absence charge environ trois fois plus vite et affiche le titre du jeu au lieu d’un écran vide.
 - **Achat accidentel** : faire défiler une liste avec le doigt posé sur un bouton n’achète plus rien. L’achat part au relâchement, et le maintien achète toujours en série.
 - **Mode Hors Ligne avec Abeille + Moulin** : les absences de plus de 30 minutes ne font plus passer le Blé en négatif et ne sous-estiment plus les récoltes. Les 8 h sont désormais simulées seconde par seconde, à l’identique du jeu en direct.
 - **Objets actifs hors ligne** : un objet qui se termine pendant l’absence agit désormais jusqu’à sa fin, au lieu d’être consommé sans effet.

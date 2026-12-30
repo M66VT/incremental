@@ -18,7 +18,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  A["unlocks"] --> B["items · bench · mill · pearls · state"] --> C["bees · market"] --> D["stats · prestige"] --> E["field · bosses"] --> F["tick"] --> G["offline"]
+  A["unlocks"] --> B["items · bench · mill · pearls · state"] --> C["bees · market"] --> D["stats"] --> H["prestige"] --> E["field · bosses"] --> F["tick"] --> G["offline"]
 ```
 
 ## 2. Boucle de jeu
@@ -30,7 +30,7 @@ flowchart LR
 3. React est resynchronisé environ 7 fois par seconde, et aussitôt après une action du joueur.
 4. Sous un menu ou l’arène de boss, la simulation continue mais le champ n’est plus dessiné.
 
-`BossOverlay` possède sa propre boucle pendant un combat.
+`BossOverlay` possède sa propre boucle pendant un combat. Les règles du combat (points faibles, zones, garde, Rupture, étoiles) sont dans `src/engine/bossFight/`, pur lui aussi : l’arène lui passe la position du pouce et transforme ses `BossFightEvent` en sons, vibrations et effets. Le combat attend quand une fenêtre couvre l’arène.
 
 ## 3. Mode hors ligne
 
@@ -43,7 +43,13 @@ Chaque seconde est simulée avec les mêmes fonctions que le jeu en direct, avec
 
 ## 4. Prestige
 
-`performPrestige` remet à zéro la run (vague, niveau, cultures, Or, Établi, produits du Moulin) et arrête le Moulin, afin que le Blé aille d’abord à l’Établi. Le Moulin est aussi à l’arrêt quand on le débloque : c’est toujours le joueur qui le démarre.
+`performPrestige` remet à zéro le cycle : vague, niveau, récoltes et Établi, moins les niveaux retenus par la Mémoire des outils. Tout le reste demeure : Boss et étoiles, cases, parcelles dorées, Abeilles, Moulin avec ses produits et ses postes en marche, Or, Perles et objets.
+
+L’Ambre gagné nourrit aussi l’Aura (`getGlowMultipliers(totalAmber)`), même une fois dépensé. Jusqu’à `bestWave - RUSH_MARGIN`, une vague se franchit en un seul nettoyage du champ (`isRushWave`) et la suivante arrive mûre.
+
+L’Ambre mûrit : les vagues jamais récompensées (au-delà de `harvestedDepth`) paient tout de suite, les autres redonnent leur Ambre au fil du temps réel (`ripenSeconds`, `getAmberRipeness`), absences comprises.
+
+Le Moulin est à l’arrêt quand on le débloque : c’est toujours le joueur qui démarre un poste la première fois.
 
 ## 5. Sauvegarde
 

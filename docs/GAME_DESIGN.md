@@ -2,7 +2,7 @@
 
 Référence des mécaniques **en place** et registre des **décisions**. À lire avant de proposer ou de modifier une mécanique.
 
-- **§1 à §4** : ce que fait le jeu aujourd’hui, vérifié dans le code le 2026-12-28.
+- **§1 à §4** : ce que fait le jeu aujourd’hui, réécrit avec la refonte du 2026-12-30.
 - **§5** : ce qui est tranché. On n’y revient que si le joueur-concepteur le demande.
 - **§6** : ce qui a été refusé. Ne pas le reproposer.
 - **§7** : ce qui n’est pas tranché. Ne pas le coder sans décision.
@@ -13,113 +13,95 @@ Les valeurs ci-dessous sont des repères (départ → maximum). Les coûts et le
 
 ## 1. Boucle de jeu
 
-1. **Arroser** les cultures au pouce pour accélérer leur pousse.
-2. **Faucher** les cultures mûres : elles ont des PV, la Faux des dégâts.
-3. Dépenser le Blé à l’**Établi**, monter de vague, battre un **Boss** qui ouvre un nouveau système.
-4. Quand la progression ralentit, faire un **Prestige** : le cycle repart de zéro contre de l’Ambre, qui achète du permanent.
+1. **Arroser** les cultures au pouce pour accélérer leur pousse, puis **faucher** les mûres : elles ont des PV, la Faux des dégâts.
+2. Enchaîner des cases différentes : le **Combo** monte, puis la **Frénésie** éclate (dégâts, pousse et récolte dopés quelques secondes).
+3. Dépenser la récolte à l’**Établi**, passer les vagues, battre le **Boss** qui barre la route : il ouvre un système.
+4. Face à un mur, faire un **Prestige** : l’**Aura d’Ambre** grandit pour toujours, et le chemin déjà fait se retraverse en **sprint**.
 
-### Ordre de déblocage
+Objectif : **six mois jusqu’à la vague 100** pour le joueur moyen (2 h 30 par jour), voir `src/dev/balance/targets.ts`.
 
-Les Boss s’enchaînent dans l’ordre, **sans condition de vague**. Seuls les dégâts comptent.
+### Les 20 Boss
 
-| Boss | DPS nécessaire | Ouvre |
+Chaque Boss se tient à une vague et **barre la route** tant qu’il n’a pas été battu une fois. Il reste battu après un Prestige.
+
+| Boss | Vague | Ouvre |
 |---|---|---|
-| 1. Marmotte d’Ambre | 34 | Boutique de Rosée, mode hors ligne |
-| 2. Sanglier-Braise | 55,7 | Prestige (Palier 1) |
-| 3. Renard de Cuivre | 113,7 | Besace (2 Lames Élargies, 1 Sablier Solaire offerts), Papillons |
-| 4. Corbeau Doré | 199,3 | Ruche (Abeille Faucheuse) |
-| 5. Rat-Roi du Grenier | 325 | Moulin |
-| 6. Hérisson des Ronces | 718,7 | Prestige, Palier 2 |
-| 7. Crapaud de Rosée | 950,7 | Ruche : Abeille Arroseuse |
-| 8. Blaireau Colporteur | 1 249,7 | Marché, et avec lui l’Or |
+| 1. Marmotte d’Ambre | 3 | Boutique de Rosée, hors ligne |
+| 2. Sanglier-Braise | 5 | 2 cases, Combo et Frénésie |
+| 3. Renard de Cuivre | 8 | Besace et Papillons ; le premier Papillon est garanti |
+| 4. Corbeau Doré | 11 | Ruche (Abeille Faucheuse), 2 cases |
+| 5. Rat-Roi du Grenier | 14 | Moulin |
+| 6. Hérisson des Ronces | 18 | Prestige, Palier 1 |
+| 7. Crapaud de Rosée | 22 | Abeille Arroseuse |
+| 8. Blaireau Colporteur | 26 | Marché et Or |
+| 9. Salamandre des Braises | 30 | Palier 2 |
+| 10. Araignée de Soie | 35 | Papillons à Perles |
+| 11. Chouette du Temps | 40 | Abeille Glaneuse |
+| 12. Cerf Doré | 45 | Cultures dorées |
+| 13. Tortue de Pierre | 50 | Palier 3 |
+| 14. Loup des Brumes | 55 | Essaims de Papillons |
+| 15. Reine Frelon | 60 | Reine des Abeilles |
+| 16. Taupe de Fer | 66 | Palier 4 |
+| 17. Épouvantail Maudit | 72 | Parcelles dorées (Plan du champ) |
+| 18. Héron d’Orage | 80 | Papillons Dorés |
+| 19. Ours de Givre | 90 | Palier 5 |
+| 20. Dragon d’Ambre | 100 | Couronne d’Ambre : dégâts et récolte ×2 |
 
-DPS nécessaire = PV ÷ durée + régénération. Un Boss vaincu le reste après un Prestige ; le réaffronter ne rapporte rien.
+### Le combat
+
+30 secondes, au pouce. PV d’un Boss = PV d’une culture de sa vague × sa résistance.
+- **Points faibles** (×3) : fixes, mobiles, ou à toucher dans l’ordre.
+- **Rupture** : les points faibles remplissent une jauge ; pleine, elle étourdit le Boss, qui prend beaucoup plus de dégâts.
+- **Zones de danger** annoncées, qui immobilisent le pouce ; **garde** à briser ; **bouchées** de soin à intercepter ; **leurres** ; **rage** à la moitié des PV.
+- Chaque Boss a son propre mélange (`config/bossFights.ts`). Les cinq premiers apprennent une chose chacun ; le Dragon a trois phases.
+- Un joueur correct fait environ deux fois mieux qu’un pouce immobile. Couleurs : vert (le pouce suffit), orange (il faut viser), rouge (trop fort).
+- **Étoiles**, 1 à 3 : gagner, garder un tiers du temps, n’être touché par aucune zone. Chacune donne +3 % de dégâts et de récolte, pour toujours. Revanche possible à tout moment.
 
 ## 2. Monnaies et ressources
 
 | Ressource | Source | Sert à | Au Prestige |
 |---|---|---|---|
-| Blé | Champ | Établi, Farine | Perdu |
-| Pomme-Braise | Champ, dès la V.8 | Établi (niveaux 20 à 45) ; pèse ×5 dans le volume d’Ambre | Perdue |
-| Baie de Rosée | Champ, dès la V.18 | Vente au Marché (Q-21) ; pèse ×25 dans le volume d’Ambre | Perdue |
-| Farine, Pain, Compote, Tarte | Moulin | Améliorations du Moulin | Perdus |
-| Or | Marché, dès le Boss 8 | Abeilles (Ruche), Lame Dorée et Récolte du Verger (Établi) | Perdu |
-| Ambre | Prestige | Améliorations de Prestige | Conservé |
-| Perles de Rosée | Fiole, 1 toutes les 2 min | Boutique | Conservées |
+| Sept récoltes : Blé (V.1), Pomme-Braise (V.10), Baie de Rosée (V.20), Citrouille-Lanterne (V.32), Raisin de Lune (V.46), Champi-Foudre (V.62), Lotus d’Étoile (V.80) | Champ, annoncées deux vagues avant | Établi, Moulin, Marché | Perdues |
+| Produits du Moulin | Moulin | Améliorations du Moulin | **Conservés** |
+| Or | Marché | Abeilles, Lame Dorée, Récolte du Verger | **Conservé** |
+| Ambre | Prestige | Améliorations permanentes ; tout l’Ambre **gagné** nourrit l’Aura, même dépensé | Conservé |
+| Perles de Rosée | Fiole, puis Papillons dès le Boss 10 | Boutique | Conservées |
 
-### Ce que le Prestige remet à zéro
-
-| Perdu | Conservé |
-|---|---|
-| Vague, niveau et XP du cycle | Boss vaincus, donc les systèmes ouverts |
-| Niveaux d’Établi | Améliorations de Prestige, de Boutique, du Moulin et de l’Abeille |
-| Récoltes, produits du Moulin, Or | Ambre, Perles, fiole |
-| Postes du Moulin : arrêtés | |
-| Papillon de passage | Objets de la Besace (et leur durée en cours), Papillons gardés |
+Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi (moins ce que retient la **Mémoire des outils**). Tout le reste demeure, postes du Moulin en marche compris.
 
 ## 3. Systèmes
 
 ### Champ
-- Grille 5×5, **1 case au départ, 9 au maximum** aujourd’hui (Prestige : 5 au Palier 1, un carré 3×3 au Palier 2). Rien n’ouvre encore les 16 autres.
-- Pousse naturelle : Blé 11,5 s, Pomme 15,5 s, Baie 20 s. Le sol mouillé accélère aussi la pousse.
-- **Replantation d’un bloc** : une case fauchée reste vide jusqu’à ce que toutes les cases ouvertes le soient.
-- **Culture Géante** : tirée à la maturité. PV ×3, récolte ×5, XP ×4. Chance : 0 % → 10 % (Établi) + 20 % (Prestige) = 30 %, et +25 % avec la Rosée d’Abondance.
-- **Éclaboussure** : une part de l’arrosage touche les cases voisines, 0 % → 30 % (Établi), +20 % au Palier 2 du Prestige. Elle permet aussi les éclosions en chaîne.
-- **Combo de récolte** (Prestige) : faucher une case *différente* de la précédente en moins de 2,4 s. Jusqu’à +100 % de récolte. Actif seulement : l’Abeille n’y contribue pas.
+- Grille 5×5 : 1 case, +2 au Boss 2, +2 au Boss 4, puis +4 par palier de Prestige : 9, 13, 17, 21, 25.
+- **Replantation d’un bloc** : une case fauchée reste vide jusqu’à ce que toutes le soient.
+- **Culture Géante** : PV ×3, récolte ×5, XP ×4. **Culture dorée** (Boss 12) : récolte ×10, XP ×5. Les deux se cumulent.
+- **Parcelles dorées** (Boss 17) : le joueur choisit 3 à 9 cases. Récolte ×3, chance de culture dorée ×3.
+- **Combo** (Boss 2) : faucher une case *différente* de la précédente. +4 % par case, jusqu’à +100 % ; davantage avec le Prestige. L’Abeille n’y contribue pas.
+- **Frénésie** : chaque culture fauchée à la main remplit une jauge, deux fois plus vite pendant un Combo. Elle s’allonge quand le champ grandit. Dégâts ×3, pousse ×4, récolte ×2 pendant 8 s ou plus. Sur le champ seulement, jamais contre un Boss.
 
 ### Vagues
-- **Zone 1** : Val Doré (1–7, Blé), Lisière du Verger (8–9) et Porte du Verger (10), où la Pomme arrive.
-- **Zone 2** : Grand Verger (11–17, Pommes seules), Lisière des Ronces (18–19) et Porte des Ronces (20, **fin du contenu actuel**), où la Baie arrive.
-- En Zone 2, les PV sont multipliés par 1,9 à chaque vague : 2 200 en V.10, 1 350 000 en V.20, avant le facteur de la culture (Pomme ×3, Baie ×6).
-- La vague suivante s’ouvre après un quota de récoltes faites sur la plus haute vague ouverte.
-- Récolte de base = rang de la vague dans le palier de la culture : Blé 1 en V.1, 10 en V.10 ; Pomme 0,5 en V.8–9 puis 1 en V.10 ; Baie 0,5 en V.18–19 puis 1 en V.20.
-- Deux modes : rester sur la vague ou avancer automatiquement.
+- 100 vagues calculées : dix premières à la main, puis PV multipliés d’une vague à l’autre (`HP_CURVE`), le levier principal du rythme.
+- Récolte de base : 1 à 10 sur les dix premières vagues d’une culture, puis +20 % par vague. Chaque culture repart de 1.
+- **Sprint** : jusqu’à 2 vagues sous le record, un seul champ fauché suffit et la vague suivante arrive déjà mûre.
 
 ### Établi (par cycle)
-
-En Blé, **15 niveaux** chacune (sauf la Chance de Papillon, 10, et la Lame Dorée, 25) :
-
-| Amélioration | Niveau de cycle | Effet maximal |
-|---|---|---|
-| Dégâts de Faux | 1 | 1 → 23 dégâts ; portée du pouce accrue aux niv. 8 et 15 |
-| Puissance d’arrosage | 1 | +210 % |
-| Quantité récoltée | 5 | +165 % |
-| Culture Géante | 10 | +10,5 % |
-| Chance de Papillon (Besace requise) | 10 | 0,5 % → 3 % |
-| Éclaboussure d’eau | 15 | 30 % |
-| Lame Dorée (Marché requis, Blé et Or) | 15 | +200 % de dégâts |
-
-En Pommes, visibles dès la première Pomme récoltée :
-
-| Amélioration | Niveau de cycle | Effet maximal |
-|---|---|---|
-| Récolte du Verger (Marché requis, Pommes et Or) | 20 | +150 % de récolte |
-| Gain d’XP | 20 | +100 %, multiplié par le bonus de Prestige |
-| Verger aux Papillons (Besace requise) | 25 | +2 % de chance de Papillon |
-| Fil tranchant (Coup Critique du Moulin requis) | 30 | +10 % de chance, +50 % de dégâts critiques |
-| Acharnement | 35 | +1 % de dégâts par coup déjà porté à la même cible, jusqu’à +15 %. Boss compris, Abeille exclue |
-| Taille large | 40 | 10 % de chance de toucher aussi une culture mûre voisine. Abeille exclue |
-| Élan (Combo requis) | 45 | Fenêtre de Combo de 2,4 à 3,6 s |
-| Sens du commerce (Marché requis) | 50 | +50 % d’Or à la vente |
-| Terre humide (Abeille Arroseuse requise) | 55 | Sol mouillé de 5,5 à 11 s |
+- **Dégâts de Faux, Arrosage et Récolte** se poursuivent pendant tout le jeu : quinze niveaux en Blé, puis une série dans chaque culture suivante. Un achat groupé ne mélange jamais deux cultures.
+- Les autres améliorations en Blé et en Pommes gardent leur rôle ; Lame Dorée et Récolte du Verger se paient en Baies et en Or.
+- **Tout acheter** : du moins cher au plus cher, pour relancer un cycle d’un appui.
 
 ### Prestige (permanent, en Ambre)
-- Ambre gagné = part de vague + part de volume récolté, arrondi vers le bas. À la V.10, la vague seule en donne 35.
-- **Palier 1** : cases (+4), Combo (exige 1 case achetée), dégâts (+200 %), arrosage (+150 %), XP (+100 %), Géantes (+20 %).
-- **Palier 2** (Boss 6) : cases (+4, une fois celles du Palier 1 achetées), portée de la Faux (+50 %), Éclaboussure (+20 %) et Chance de Papillon (+2 %).
+- **Ambre gagné** : uniquement selon la vague atteinte, multiplié d’une vague à la suivante ; la vague en cours compte au prorata.
+- **L’Ambre mûrit** : une vague jamais récompensée paie tout de suite ; celles déjà payées redonnent leur Ambre peu à peu, en entier après 24 h, absences comprises.
+- **Aura d’Ambre** : multiplie dégâts et récolte d’après tout l’Ambre gagné depuis le début. L’écran montre l’avant et l’après.
+- **Palier 1** : cases, dégâts, récolte, arrosage, XP, Géantes, Combo. **Palier 2** : cases, Mémoire des outils, portée, Éclaboussure, Papillons. **Palier 3** : cases, cultures dorées, Frénésie plus longue. **Palier 4** : cases, Abeilles, Ambre. **Palier 5** : cases, parcelles dorées.
 
 ### Boutique de Rosée (permanente, en Perles)
-- Dégâts +200 %, arrosage +250 %, Réserve de Rosée 1 → 5 charges.
-- La fiole pleine cesse de produire : il faut revenir la récolter. Tout acheter demande 501 Perles.
-
-Les bonus de dégâts et d’arrosage de l’Établi, du Prestige et de la Boutique **se multiplient entre eux**.
+Dégâts, récolte, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. Les premiers niveaux sont rapides ; les derniers durent tout le jeu. Tout s’obtient en jouant.
 
 ### Papillons et Besace
-- Chaque **culture fauchée**, par le joueur ou par l’Abeille, peut libérer un Papillon. L’attraper donne 1 objet au hasard.
-- Chance : 0,5 % au départ, 3 % avec l’Établi en Blé, 5 % avec les Pommes, 7 % avec le Palier 2.
-- Un seul Papillon de passage à la fois (12 s au plus), en plus de ceux qui attendent.
-- Hors ligne, ils sont gardés sur le champ : 1 au départ, 5 avec l’Abri à Papillons. Ils apparaissent tous ensemble et ne partent pas.
-- Les objets se consomment, sans recharge. Relancer le même objet prolonge sa durée, jusqu’à 10 min :
+- Chaque culture fauchée, par le joueur ou l’Abeille, peut libérer un Papillon : 0,5 % au départ, autour de 9 % à la fin.
+- Étapes : objets (Boss 3), Perles (Boss 10), essaims de quatre (Boss 14), Papillons Dorés au butin ×5 (Boss 18).
+- Hors ligne, ils attendent sur le champ : 1 au départ, 5 avec le Moulin.
 
 | Objet | Durée | Effet |
 |---|---|---|
@@ -128,51 +110,20 @@ Les bonus de dégâts et d’arrosage de l’Établi, du Prestige et de la Bouti
 | Rosée d’Abondance | 25 s | +25 % de chance de Géante |
 | Nectar Royal | 30 s | Abeille ×2, fenêtre de Combo ×2,5 ; arrosage +50 % si l’Abeille est inactive |
 
-### Ruche
-- **Abeille Faucheuse** : fauche seule, n’arrose jamais. Au départ : 20 % des dégâts de la Faux, un coup toutes les 4 s. Elle profite des critiques.
-- **Abeille Arroseuse** (Boss 7) : arrose seule la case la plus sèche. Au départ : 20 % de l’arrosage du joueur, toutes les 5 s. Elle mouille le sol et profite de l’Éclaboussure. Le Nectar Royal l’accélère aussi.
-- **Améliorations** (permanentes, en Or, dès l’ouverture du Marché), 10 niveaux chacune :
-
-| Amélioration | Effet maximal | Prix en Or |
-|---|---|---|
-| Faucheuse : dégâts | 200 % de la Faux | 300, puis ×1,55 par niveau (43 000 au total) |
-| Faucheuse : cadence | un coup toutes les 0,5 s | 400, puis ×1,55 par niveau (57 000 au total) |
-| Arroseuse : arrosage | 80 % de l’arrosage du joueur | 400, puis ×1,55 par niveau (57 000 au total) |
-| Arroseuse : cadence | un arrosage toutes les 1 s | 500, puis ×1,55 par niveau (72 000 au total) |
-
-- **XP** : onglet verrouillé, sans effet pour l’instant (Q-20).
+### Ruche (en Or, permanente)
+- **Faucheuse** (Boss 4) : fauche seule, 20 % des dégâts de la Faux au départ.
+- **Arroseuse** (Boss 7) : arrose la case la plus sèche.
+- **Glaneuse** (Boss 11) : chaque récolte rapporte aussi une part de toutes les cultures précédentes.
+- **Reine** (Boss 15) : rend toutes les Abeilles plus fortes.
 
 ### Moulin
-- Cinq postes, tous à l’arrêt par défaut : Meule (36 Blé → 1 Farine, 6 s), Four (3 Farines → 1 Pain, 10 s), Chaudron (4 Pommes → 1 Compote, 8 s), Four à Tartes (3 Compotes → 1 Tarte, 12 s), Four à Chaussons (1 Pain + 1 Compote → 1 Chausson, 14 s).
-- Compote, Tarte, Chausson et leurs améliorations restent cachées jusqu’à la première Pomme récoltée.
-
-Améliorations permanentes :
-
-| Amélioration | Prix | Effet maximal |
-|---|---|---|
-| Coup Critique | Farine, puis + Compote, puis + Chausson | 25 % de chance |
-| Puissance Critique | Pain, puis + Compote, puis + Chausson | ×2 → ×3,5 |
-| Vitesse de Meule | Farine, puis + Compote, puis + Chausson | ×2,6 sur tous les postes |
-| Meule économe | Farine, puis + Compote, puis + Chausson | 36 → 20 Blé par Farine |
-| Abri à Papillons | Pain, puis + Compote, puis + Chausson | 1 → 5 Papillons gardés |
-| Terreau riche | Compote | +50 % de vitesse de pousse, arrosage compris |
-| Long dard | Compote | 25 % de chance que l’Abeille touche aussi une culture mûre voisine |
-| Géantes généreuses | Tarte | Récolte d’une Géante ×5 → ×7,5 |
-| Provisions | Pain, Compote | Hors ligne 8 → 12 h |
-| Conserves | Pain, Tarte | Objets +25 % plus longs |
-| Double fournée | Farine, Compote | 20 % de chance de fabriquer deux produits |
-| Banquet | Farine, Compote, Tarte | +20 % d’Ambre au Prestige |
-
-- Les critiques valent sur le champ et contre les Boss.
+Huit postes : Farine, Pain, Compote, Tarte, Chausson, puis Confiture (Baie), Soupe (Citrouille) et Sirop (Raisin). Les produits et les postes survivent au Prestige. C’est le temps qui limite le Moulin : il avance en fil continu sous les cycles.
 
 ### Hors ligne
-- Toute absence compte, jusqu’à 8 h (12 h avec les Provisions), une fois le Boss 1 vaincu. Le bilan s’affiche à partir de 60 s.
-- **Avec l’Abeille active**, le champ est simulé comme en direct : récoltes, XP, vagues, Moulin et Papillons.
-- **Sans elle**, les cultures en place mûrissent sans être fauchées ; Moulin et Rosée avancent.
-- Les objets actifs se consomment et agissent jusqu’à leur fin, comme en direct.
+Toute absence compte, jusqu’à 8 h (12 h avec les Provisions), avec les mêmes règles qu’en direct. Combo et Frénésie demandent le joueur.
 
 ### Marché
-Vente des récoltes contre Or (Blé 1, Pomme 100, Baie 400). Ouvert par le Boss 8.
+Vente des récoltes contre de l’Or, dès le Boss 8.
 
 ## 4. Principes à respecter
 
@@ -261,6 +212,22 @@ Choix déjà présents dans le code, confirmés le 2026-12-28 :
 | D-70 | **Progression linéaire** : chaque mécanique met du temps à atteindre 100 %, et la précédente sert de levier pour faire avancer les suivantes | Les systèmes se relaient et se chevauchent, au lieu de se finir l’un après l’autre | Se mesure avec la maîtrise des mécaniques et `npm run balance -- --levers` |
 | D-71 | La **Boutique est à part** : elle accueillera le contenu payant | Elle ne fait pas partie du relais entre mécaniques (voir D-18) | La progression doit se juger aussi sans elle (`--without shop`) |
 
+### Refonte « six mois » (2026-12-30, carte blanche du concepteur)
+
+Choix faits par l’assistant dans ce cadre, tous **à éprouver** en jouant. En cas de contradiction avec une décision plus ancienne, ces lignes priment.
+
+| N° | Décision | Raison | Conséquence |
+|---|---|---|---|
+| D-90 | **100 vagues, 7 cultures, 20 Boss**, six mois pour le joueur moyen | Demande du concepteur | Remplace D-69 (un mois pour 20 vagues), D-30, D-34 et D-84 |
+| D-91 | Un Boss **barre la route** à sa vague | Chaque système se découvre à un moment choisi, et le Boss redevient un événement | Remplace l’enchaînement sans condition de vague |
+| D-92 | **Prestige au Boss 6**, avec une **Aura** qui multiplie dégâts et récolte, et un **sprint** jusqu’au record | Le Prestige précoce remettait à zéro pour très peu ; les parties réelles montraient le même temps à chaque cycle | Les cases 2 à 5 viennent des Boss 2 et 4 |
+| D-93 | L’Ambre ne dépend que de la **vague** | Une seule règle, facile à lire | Le volume récolté ne compte plus |
+| D-94 | **Or, produits et postes du Moulin conservés** au Prestige | Un Prestige ne doit pas freiner les fils de fond | Leurs prix visent la durée |
+| D-95 | **Frénésie** remplie par le Combo | Une raison de jouer activement sans interruption | Jamais contre un Boss |
+| D-96 | Combats à **points faibles, zones, garde et Rupture**, notés en étoiles | Demande du concepteur | Frotter vite n’aide plus : viser compte |
+| D-98 | **L’Ambre mûrit en 24 h** pour les vagues déjà payées | En simulation, enchaîner des Prestiges à +5 % toutes les 90 min était la meilleure tactique : l’inverse d’un Prestige marquant | Un bon Prestige par jour vaut plusieurs petits ; une nouvelle vague paie aussitôt. Aucun interdit, le délai ne fait que doser |
+| D-97 | Combo ouvert par le Boss 2, plus par le Prestige | Il doit accompagner les premières cases | Le Prestige l’améliore |
+
 ### À coder
 
 Décidées le 2026-12-28.
@@ -310,9 +277,10 @@ Décidées le 2026-12-28.
 
 | N° | Question | Pourquoi elle compte |
 |---|---|---|
-| Q-10 | Qu’ouvrent les **Boss 10 et 11** ? | Chaque Boss ouvre un système (§4) |
+| Q-10 | *Réglée par D-90.* Qu’ouvrent les **Boss 10 et 11** ? | Chaque Boss ouvre un système (§4) |
 | Q-21 | À quoi sert la **Baie**, en plus de la vente ? À traiter avec les **vagues 21 à 30** | Blé et Pomme ont chacun leurs améliorations d’Établi et leurs recettes du Moulin |
 | Q-20 | **XP des abeilles** : quel carburant, et quel bonus **nouveau** ? Piste : chance de **plants dorés** pour la Faucheuse (voir D-28). Trop tôt pour le carburant | L’Or donne déjà dégâts et cadence : l’XP ne doit pas faire doublon |
+| Q-25 | Que faire des **objets en trop** en fin de partie ? | Le joueur simulé en garde plus de mille de chaque au Dragon : ils ne sont plus un choix |
 | Q-24 | Comment jouer avec les **saisons**, le **choix des cultures** et leur **position** sur le champ ? | Donne une vraie stratégie aux 25 cases (D-23), et une suite aux parcelles dorées (D-85) |
 | Q-22 | Recaler la **Lame Dorée** (25 → 10 niveaux ?) et les **améliorations en Pommes** | L’Établi à 10 niveaux donne environ 2 fois plus de Pommes par cycle. La Ruche est recalée par D-65 |
 

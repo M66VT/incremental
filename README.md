@@ -4,12 +4,14 @@ Jeu incrémental de moisson **Néo-Pixel Art mobile-first** (PWA hors-ligne), d�
 
 ## Fonctionnalités clés
 
-- **Champ tactile 5×5** : arroser puis faucher au pouce, de 1 à 5 cases débloquées, combos et Cultures Géantes.
-- **Zone 1, 10 vagues** : du *Val Doré* (Épi de Soleil) à la *Porte du Verger* (Pomme-Braise).
-- **5 boss**, qui débloquent chacun un système : Boutique de Rosée et mode hors ligne, Prestige, Besace, Ruche, Moulin.
-- **Progression** : Établi (par run), Prestige (Ambre), Boutique (Perles de Rosée), Abeille Faucheuse et améliorations du Moulin (permanents).
+- **Champ tactile 5×5** : arroser puis faucher au pouce, de 1 à 25 cases, avec Combo, Frénésie, cultures géantes et dorées.
+- **100 vagues, sept cultures** : Blé, Pomme, Baie, Citrouille-Lanterne, Raisin de Lune, Champi-Foudre et Lotus d’Étoile, chacune avec son décor.
+- **20 Boss** : chacun barre la route à sa vague et ouvre un système. Points faibles, zones de danger, garde à briser, Rupture, et jusqu’à 3 étoiles.
+- **Progression** : Établi (par cycle), puis Boutique (Perles de Rosée), Ruche, Moulin et Prestige (Ambre), qui restent.
+- **Prestige** : dès le Boss 6, l’Aura d’Ambre renforce chaque cycle et les vagues déjà connues se retraversent en sprint.
 - **Marché** : vente des récoltes contre de l’Or, dès le Boss 8.
-- **Rendu & audio 100 % procéduraux** : sprites pixel-art générés sur canvas offscreen, synthèse audio Web Audio API, vibrations mobiles (`navigator.vibrate`), et simulation hors-ligne complète.
+- **Mode hors ligne** : la ferme continue seule, seconde par seconde, avec les mêmes règles que le jeu en direct.
+- **Rendu & audio 100 % procéduraux** : sprites pixel-art générés sur canvas offscreen, synthèse audio Web Audio API et vibrations mobiles (`navigator.vibrate`).
 
 ## Stack technique
 
@@ -37,8 +39,8 @@ npm run preview  # Prévisualisation du build production
 ├── src/
 │   ├── engine/           # Moteur pur (config, simulation, sauvegarde, formats, tests)
 │   ├── canvas/           # Rendu Canvas 2D : champ, arène de boss, sprites, icônes
-│   ├── audio/            # Synthétiseur Web Audio (sfx.ts) & haptique (haptics.ts)
-│   ├── dev/              # Journal de partie (mode développement uniquement)
+│   ├── audio/            # Synthétiseur Web Audio (sfx.ts, bossSfx.ts) & haptique (haptics.ts)
+│   ├── dev/              # Journal de partie, robot joueur et équilibrage (développement)
 │   └── ui/               # Interface React mobile-first (écrans, shared/, hooks/)
 ├── AGENTS.md             # Guide unifié (source de vérité unique pour Claude & Gemini)
 ├── CLAUDE.md             # Point d'entrée Claude Code (importe AGENTS.md)
