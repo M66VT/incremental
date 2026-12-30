@@ -3,15 +3,19 @@ import {
   ACTIVE_ITEM_ORDER,
   BEE_ORDER,
   BEES,
-  BOSSES,
-  BOSS_FAST_STRIKES_PER_SECOND,
+  BOSS_FIGHT_SECONDS,
+  BOSS_READY_MARGIN,
+  BOSS_SKILL_FACTOR,
+  MAX_BOSS_STARS,
   SATCHEL_STARTER_PACK,
+  getBossMaxHp,
+  getBossRegenPerSecond,
 } from '../config';
 import type { BossId, BossOutlook, FieldEvent, GameState } from '../types';
-import { getItemStock } from './items';
-import { stopMillStations } from './mill';
+import { addWaitingButterfly, getItemStock } from './items';
+import { openNewPlots } from './state';
 import { getEstimatedBossDps } from './stats';
-import { isBossUnlocked } from './unlocks';
+import { isBossDefeated, isBossUnlocked } from './unlocks';
 
 export function recordBossVictory(
   state: GameState,
@@ -33,10 +37,10 @@ export function recordBossVictory(
         state.itemStock[id] = getItemStock(state, id) + bonus;
       }
     }
-  } else if (bossId === 'granary_rat_king') {
-    // Unlock the Mill stopped: milling eats Wheat, so starting it is always the player's choice
-    stopMillStations(state);
+    // The first Butterfly is a gift: the player meets it right away
+    addWaitingButterfly(state);
   }
+  openNewPlots(state, events);
   for (const id of BEE_ORDER) {
     if (BEES[id].boss === bossId) state.bees[id] = { unlocked: true, deployed: true };
   }
@@ -44,16 +48,29 @@ export function recordBossVictory(
   return true;
 }
 
-/** Damage per second needed to beat a boss before its timer runs out. */
-export function getBossRequiredDps(bossId: BossId): number {
-  const { maxHp, durationSeconds, regenPerSecond } = BOSSES[bossId];
-  return Number((maxHp / durationSeconds + regenPerSecond).toFixed(1));
+/** Keeps the best rank reached against a Boss. Returns true when it improves. */
+export function recordBossStars(
+  state: GameState,
+  bossId: BossId,
+  stars: number,
+  events: FieldEvent[] = [],
+): boolean {
+  const rank = Math.max(1, Math.min(MAX_BOSS_STARS, Math.floor(stars)));
+  if (!isBossDefeated(state, bossId) || rank <= (state.bossStars[bossId] ?? 0)) return false;
+  state.bossStars[bossId] = rank;
+  events.push({ kind: 'boss_stars', bossId, stars: rank });
+  return true;
 }
 
-/** `ready`: holding the thumb is enough. `tight`: only a fast swipe can win. */
+/** Damage per second needed to beat a boss before its timer runs out. */
+export function getBossRequiredDps(bossId: BossId): number {
+  return getBossMaxHp(bossId) / BOSS_FIGHT_SECONDS + getBossRegenPerSecond(bossId);
+}
+
+/** `ready`: holding the thumb is enough. `tight`: weak points make the difference. */
 export function getBossOutlook(state: GameState, bossId: BossId): BossOutlook {
   const required = getBossRequiredDps(bossId);
-  if (getEstimatedBossDps(state) >= required) return 'ready';
-  if (getEstimatedBossDps(state, BOSS_FAST_STRIKES_PER_SECOND) >= required) return 'tight';
+  if (getEstimatedBossDps(state) >= required * BOSS_READY_MARGIN) return 'ready';
+  if (getEstimatedBossDps(state) * BOSS_SKILL_FACTOR >= required) return 'tight';
   return 'outmatched';
 }

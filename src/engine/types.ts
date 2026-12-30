@@ -1,5 +1,13 @@
-export type CropId = 'wheat' | 'apple' | 'berry';
-export type MillGoodId = 'flour' | 'bread' | 'compote' | 'tart' | 'turnover';
+export type CropId = 'wheat' | 'apple' | 'berry' | 'pumpkin' | 'grape' | 'mushroom' | 'lotus';
+export type MillGoodId =
+  | 'flour'
+  | 'bread'
+  | 'compote'
+  | 'tart'
+  | 'turnover'
+  | 'jam'
+  | 'soup'
+  | 'syrup';
 export type PlotStage = 'growing' | 'mature' | 'stubble';
 
 export type UpgradeId =
@@ -22,6 +30,16 @@ export type UpgradeId =
 
 export type PrestigeUpgradeId =
   | 'extra_plot'
+  | 'extra_plot_3'
+  | 'extra_plot_4'
+  | 'extra_plot_5'
+  | 'prestige_yield'
+  | 'prestige_memory'
+  | 'prestige_golden'
+  | 'prestige_frenzy'
+  | 'prestige_bee'
+  | 'prestige_amber'
+  | 'prestige_golden_plot'
   | 'prestige_combo'
   | 'prestige_damage'
   | 'prestige_water'
@@ -32,12 +50,18 @@ export type PrestigeUpgradeId =
   | 'extra_plot_2'
   | 'prestige_sweep';
 
-export type ShopUpgradeId = 'shop_damage' | 'shop_water' | 'shop_capacity';
+export type ShopUpgradeId = 'shop_damage' | 'shop_yield' | 'shop_water' | 'shop_gold' | 'shop_capacity';
 
-export type BeeId = 'reaper' | 'waterer';
+export type BeeId = 'reaper' | 'waterer' | 'gleaner' | 'queen';
 
-/** Hive upgrades of both bees, paid in Gold. */
-export type BeeUpgradeId = 'bee_damage' | 'bee_speed' | 'waterer_power' | 'waterer_speed';
+/** Hive upgrades of every bee, paid in Gold. */
+export type BeeUpgradeId =
+  | 'bee_damage'
+  | 'bee_speed'
+  | 'waterer_power'
+  | 'waterer_speed'
+  | 'gleaner_share'
+  | 'queen_power';
 
 export interface BeeState {
   unlocked: boolean;
@@ -51,6 +75,8 @@ export interface ButterflyState {
   vy: number;
   timeLeft: number;
   rewardItem: ActiveItemId;
+  pearls: number; // Dew Pearls carried, once the Silk Spider is beaten
+  golden: boolean; // Gives five times as much
   /** Kept while the player was away: flies around until caught. */
   waiting: boolean;
 }
@@ -77,7 +103,19 @@ export type BossId =
   | 'granary_rat_king'
   | 'bramble_hedgehog'
   | 'pond_toad'
-  | 'merchant_badger';
+  | 'merchant_badger'
+  | 'ember_salamander'
+  | 'silk_spider'
+  | 'hourglass_owl'
+  | 'gilded_stag'
+  | 'stone_tortoise'
+  | 'mist_wolf'
+  | 'hornet_queen'
+  | 'iron_mole'
+  | 'cursed_scarecrow'
+  | 'storm_heron'
+  | 'frost_bear'
+  | 'amber_dragon';
 
 export type ActiveItemId = 'wide_scythe' | 'sun_hourglass' | 'giant_dew' | 'royal_nectar';
 
@@ -91,6 +129,7 @@ export type MenuScreenId =
   | 'hive'
   | 'market'
   | 'mill'
+  | 'plan'
   | 'stats'
   | 'settings';
 export type MenuIconId = Exclude<MenuScreenId, 'hub'>;
@@ -112,6 +151,7 @@ export interface PlotState {
   hp: number;
   maxHp: number;
   giant: boolean; // True when bloomed as a towering Giant crop (3x HP, 5x yield, 4x XP)
+  golden: boolean; // Rolled when ripe, like giants: a rare crop worth ten times more
   playerHits: number; // Scythe hits taken from the player since it was planted
   stubbleTimer: number; // brief freshly-cut stubble phase before auto-replant
 }
@@ -158,6 +198,9 @@ export interface LifetimeCounters {
   crits: number;
   butterfliesSeen: number;
   butterfliesCaught: number;
+  goldens: number;
+  frenzies: number;
+  ruptures: number; // Bosses stunned by breaking their guard
   itemsUsed: number;
   activeSeconds: number;
   offlineSeconds: number;
@@ -165,20 +208,22 @@ export interface LifetimeCounters {
 
 export interface GameState {
   version: number;
-  currentWave: number; // 1..10 (Zone 1: Val Doré -> Lisière du Verger)
+  currentWave: number;
   maxWaveUnlocked: number;
+  bestWave: number; // Highest wave ever reached, across every cycle
   waveProgress: number; // harvests done on maxWaveUnlocked toward unlocking next wave
   autoAdvanceWave: boolean;
   crops: Record<CropId, number>;
-  runCropsHarvested: Record<CropId, number>; // resets on Prestige; feeds pending Amber from Wave 1
   totalCrops: Record<CropId, number>;
-  gold: number; // run currency earned by selling crops at the Market; resets on Prestige
+  gold: number; // run currency earned by selling crops at the Market; kept on Prestige
   totalGold: number;
   totalReaped: number;
   bestCombo: number;
   harvestCombo: number;
   harvestComboTimer: number;
   lastReapedTile: number | null;
+  frenzyCharge: number; // Player reaps toward the next Harvest Frenzy
+  frenzyTimer: number; // Seconds of Frenzy left
   bloomCombo: number;
   bloomComboTimer: number;
   runLevel: number; // resets to 1 on Prestige; unlocks Bench upgrades every 5 levels
@@ -199,11 +244,13 @@ export interface GameState {
   butterflies: ButterflyState[]; // On the field: at most one passing by, plus those waiting
   itemStock: Record<ActiveItemId, number>; // consumable stock per Satchel item (persists across Prestige!)
   itemActiveTimers: Record<ActiveItemId, number>; // remaining active buff duration in seconds (stacks!)
-  millGoods: Record<MillGoodId, number>; // resets on Prestige; crafted at the Mill
+  millGoods: Record<MillGoodId, number>; // crafted at the Mill, kept on Prestige
   totalMillGoods: Record<MillGoodId, number>; // lifetime crafted goods
   millActive: Record<MillGoodId, boolean>; // whether each Mill station is running
   millProgress: Record<MillGoodId, number>; // seconds elapsed toward the next crafted good
   defeatedBosses: BossId[];
+  bossStars: Partial<Record<BossId, number>>; // Best rank reached against each boss, 1 to 3
+  goldenPlots: number[]; // Plots the player chose to gild
   upgrades: Record<UpgradeId, number>;
   prestigeUpgrades: Record<PrestigeUpgradeId, number>;
   shopUpgrades: Record<ShopUpgradeId, number>;
@@ -223,6 +270,7 @@ export type FieldEvent =
       tileIndex: number;
       crop: CropId;
       giant: boolean;
+      golden: boolean;
       combo: number;
       splashedNeighbors: number[];
     }
@@ -244,6 +292,7 @@ export type FieldEvent =
       tileIndex: number;
       crop: CropId;
       giant: boolean;
+      golden: boolean;
       amount: number;
       xpGained: number;
       crit: boolean;
@@ -255,7 +304,8 @@ export type FieldEvent =
   | { kind: 'bee_act'; tileIndex: number; mode: 'water' | 'scythe' }
   | { kind: 'bee_upgrade'; id: BeeUpgradeId; level: number }
   | { kind: 'butterfly_spawn'; rewardItem: ActiveItemId }
-  | { kind: 'butterfly_catch'; rewardItem: ActiveItemId; x: number; y: number }
+  | { kind: 'butterfly_catch'; rewardItem: ActiveItemId; amount: number; pearls: number; golden: boolean; x: number; y: number }
+  | { kind: 'frenzy_start'; seconds: number }
   | { kind: 'replant'; tileIndex: number }
   | { kind: 'wave_unlock'; wave: number }
   | { kind: 'level_up'; level: number }
@@ -270,4 +320,5 @@ export type FieldEvent =
   | { kind: 'item_activate'; id: ActiveItemId; duration: number; totalRemaining: number }
   | { kind: 'sell'; crop: CropId; sold: number; goldEarned: number }
   | { kind: 'prestige'; amberEarned: number; prestigeCount: number }
-  | { kind: 'boss_defeat'; bossId: BossId };
+  | { kind: 'boss_defeat'; bossId: BossId }
+  | { kind: 'boss_stars'; bossId: BossId; stars: number };

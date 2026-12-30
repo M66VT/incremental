@@ -178,6 +178,7 @@ export function stepPlotsAndBee(
 }
 
 export function stepComboTimers(state: GameState, dt: number): void {
+  state.frenzyTimer = Math.max(0, state.frenzyTimer - dt);
   if (state.harvestComboTimer > 0) {
     state.harvestComboTimer = Math.max(0, state.harvestComboTimer - dt);
     if (state.harvestComboTimer <= 0) {

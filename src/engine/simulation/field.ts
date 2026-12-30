@@ -3,9 +3,7 @@ import {
   BLOOM_COMBO_WINDOW_SECONDS,
   GIANT_HP_MULTIPLIER,
   GRID_SIZE,
-  MAX_WAVE,
   STUBBLE_DURATION_SECONDS,
-  getWaveConfig,
 } from '../config';
 import type { ActionSource, FieldEvent, GameState, PlotState } from '../types';
 import { maybeSpawnButterfly } from './items';
@@ -19,12 +17,18 @@ import {
   getBloomSplashFraction,
   getComboWindowSeconds,
   getExpectedHarvestYield,
+  getFieldDamageMultiplier,
+  getFrenzySeconds,
+  getFrenzyTarget,
+  getGleanedCrops,
+  getGoldenChance,
   getXpForNextLevel,
   getHarvestXp,
   getWideCutChanceAtLevel,
+  isFrenzyActive,
   rollScytheStrike,
 } from './stats';
-import { isHarvestComboUnlocked } from './unlocks';
+import { getBlockingBoss, getWaveQuota, isHarvestComboUnlocked, isRushWave } from './unlocks';
 
 export function getOrthogonalNeighbors(index: number): number[] {
   const col = index % GRID_SIZE;
@@ -60,6 +64,8 @@ export function advanceGrowth(
       plot.maxHp = Math.max(1, Math.round(plot.maxHp * GIANT_HP_MULTIPLIER));
       plot.hp = plot.maxHp;
     }
+    const goldenChance = getGoldenChance(state, plot.index);
+    plot.golden = goldenChance > 0 && rng() < goldenChance;
 
     state.bloomCombo += 1;
     state.bloomComboTimer = BLOOM_COMBO_WINDOW_SECONDS;
@@ -89,6 +95,7 @@ export function advanceGrowth(
       tileIndex: plot.index,
       crop: plot.crop,
       giant: isGiant,
+      golden: plot.golden,
       combo: state.bloomCombo,
       splashedNeighbors,
     });
@@ -150,6 +157,35 @@ function grantRunXp(state: GameState, amount: number, events: FieldEvent[]): voi
   }
 }
 
+/** Every reap on another plot brings the Harvest Frenzy closer. It does not charge while it lasts. */
+function chargeFrenzy(state: GameState, events: FieldEvent[]): void {
+  if (state.harvestCombo < 2 || isFrenzyActive(state)) return;
+  state.frenzyCharge += 1;
+  if (state.frenzyCharge < getFrenzyTarget(state)) return;
+  state.frenzyCharge = 0;
+  state.frenzyTimer = getFrenzySeconds(state);
+  state.lifetime.frenzies += 1;
+  events.push({ kind: 'frenzy_start', seconds: state.frenzyTimer });
+}
+
+/** Counts one harvest toward the next wave, which opens unless a Boss holds the way. */
+function advanceWave(state: GameState, events: FieldEvent[], rng: () => number): void {
+  const quota = getWaveQuota(state, state.maxWaveUnlocked);
+  if (quota <= 0) return;
+  state.waveProgress = Math.min(quota, state.waveProgress + 1);
+  if (state.waveProgress < quota || getBlockingBoss(state)) return;
+
+  state.waveProgress = 0;
+  state.maxWaveUnlocked += 1;
+  state.bestWave = Math.max(state.bestWave, state.maxWaveUnlocked);
+  events.push({ kind: 'wave_unlock', wave: state.maxWaveUnlocked });
+  if (!state.autoAdvanceWave) return;
+  state.currentWave = state.maxWaveUnlocked;
+  // Waves crossed before come up ripe: after a Prestige, the player runs through them
+  const rush = isRushWave(state, state.currentWave);
+  state.plots = populateWavePlots(state, state.currentWave, rng, () => (rush ? 1 : 0.2 + rng() * 0.55));
+}
+
 /** Ripe neighbor closest to falling, or null. */
 function pickRipeNeighbor(state: GameState, tileIndex: number): number | null {
   let best: PlotState | null = null;
@@ -199,7 +235,9 @@ function strikeOnePlot(
   const ndx = mag > 0.001 ? dx / mag : 1;
   const ndy = mag > 0.001 ? dy / mag : 0;
 
-  const { damage, crit } = rollScytheStrike(state, rng, source, plot.playerHits);
+  const roll = rollScytheStrike(state, rng, source, plot.playerHits);
+  const { crit } = roll;
+  const damage = roll.damage * getFieldDamageMultiplier(state);
   if (source === 'player') plot.playerHits += 1;
 
   state.lifetime.strikes += 1;
@@ -241,6 +279,7 @@ function strikeOnePlot(
           state.bestCombo = state.harvestCombo;
         }
         activeComboForYield = state.harvestCombo;
+        chargeFrenzy(state, events);
       } else {
         state.harvestCombo = 0;
         state.harvestComboTimer = 0;
@@ -249,23 +288,33 @@ function strikeOnePlot(
     }
 
     const wasGiant = plot.giant;
-    const rawAmount = getExpectedHarvestYield(state, plot.crop, activeComboForYield, wasGiant);
+    const wasGolden = plot.golden;
+    const rawAmount = getExpectedHarvestYield(state, plot.crop, activeComboForYield, {
+      giant: wasGiant,
+      golden: wasGolden,
+      goldenPlot: state.goldenPlots.includes(tileIndex),
+    });
     const whole = Math.floor(rawAmount);
     const frac = rawAmount - whole;
     const amount = Math.max(1, whole + (frac > 0 && rng() < frac ? 1 : 0));
 
     state.crops[plot.crop] += amount;
-    state.runCropsHarvested[plot.crop] += amount;
     state.totalCrops[plot.crop] += amount;
     state.totalReaped += 1;
     state.lifetime.harvests += 1;
     if (wasGiant) state.lifetime.giants += 1;
+    if (wasGolden) state.lifetime.goldens += 1;
+    for (const gleaned of getGleanedCrops(state, plot.crop)) {
+      state.crops[gleaned.crop] += gleaned.amount;
+      state.totalCrops[gleaned.crop] += gleaned.amount;
+    }
 
-    const xpGained = getHarvestXp(state, plot.crop, wasGiant);
+    const xpGained = getHarvestXp(state, plot.crop, wasGiant, wasGolden);
     grantRunXp(state, xpGained, events);
 
     plot.stage = 'stubble';
     plot.giant = false;
+    plot.golden = false;
     plot.stubbleTimer = STUBBLE_DURATION_SECONDS;
 
     events.push({
@@ -273,6 +322,7 @@ function strikeOnePlot(
       tileIndex,
       crop: plot.crop,
       giant: wasGiant,
+      golden: wasGolden,
       amount,
       xpGained,
       crit,
@@ -283,23 +333,7 @@ function strikeOnePlot(
     });
     maybeSpawnButterfly(state, events, rng);
 
-    if (
-      state.currentWave === state.maxWaveUnlocked &&
-      state.maxWaveUnlocked < MAX_WAVE
-    ) {
-      const wCfg = getWaveConfig(state.maxWaveUnlocked);
-      state.waveProgress += 1;
-      if (wCfg.quota > 0 && state.waveProgress >= wCfg.quota) {
-        state.waveProgress = 0;
-        state.maxWaveUnlocked = Math.min(MAX_WAVE, state.maxWaveUnlocked + 1);
-        events.push({ kind: 'wave_unlock', wave: state.maxWaveUnlocked });
-
-        if (state.autoAdvanceWave) {
-          state.currentWave = state.maxWaveUnlocked;
-          state.plots = populateWavePlots(state, state.currentWave, rng, () => 0.2 + rng() * 0.55);
-        }
-      }
-    }
+    if (state.currentWave === state.maxWaveUnlocked) advanceWave(state, events, rng);
   }
 
   return true;

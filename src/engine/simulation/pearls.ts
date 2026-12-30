@@ -7,10 +7,10 @@ import {
   SHOP_UPGRADES,
 } from '../config';
 import type { BuyMode, FieldEvent, GameState, ShopUpgradeId } from '../types';
-import { isShopUnlocked } from './unlocks';
+import { isMarketUnlocked, isShopUnlocked } from './unlocks';
 
-export function isShopUpgradeUnlocked(state: GameState, _id: ShopUpgradeId): boolean {
-  return isShopUnlocked(state);
+export function isShopUpgradeUnlocked(state: GameState, id: ShopUpgradeId): boolean {
+  return isShopUnlocked(state) && (id !== 'shop_gold' || isMarketUnlocked(state));
 }
 
 export function getMaxPearlChargesAtLevel(level: number): number {

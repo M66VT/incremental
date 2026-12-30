@@ -18,9 +18,19 @@ export const BEES: Record<BeeId, BeeConfig> = {
     name: 'Abeille Arroseuse',
     boss: 'pond_toad',
   },
+  gleaner: {
+    id: 'gleaner',
+    name: 'Abeille Glaneuse',
+    boss: 'hourglass_owl',
+  },
+  queen: {
+    id: 'queen',
+    name: 'Reine des Abeilles',
+    boss: 'hornet_queen',
+  },
 };
 
-export const BEE_ORDER: readonly BeeId[] = ['reaper', 'waterer'];
+export const BEE_ORDER: readonly BeeId[] = ['reaper', 'waterer', 'gleaner', 'queen'];
 
 export interface ActiveItemConfig {
   id: ActiveItemId;

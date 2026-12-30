@@ -7,12 +7,23 @@ import {
   BUTTERFLY_BASE_STOCK,
   BUTTERFLY_BENCH_STEP,
   BUTTERFLY_DURATION_SECONDS,
+  BUTTERFLY_PEARL_CHANCE,
+  BUTTERFLY_PEARL_MAX,
   BUTTERFLY_PRESTIGE_STEP,
+  BUTTERFLY_SWARM_CHANCE,
+  BUTTERFLY_SWARM_SIZE,
+  GOLDEN_BUTTERFLY_CHANCE,
+  GOLDEN_BUTTERFLY_LOOT,
   ITEM_MAX_STACKED_DURATION_SECONDS,
   MILL_ITEM_DURATION_STEP_PCT,
 } from '../config';
 import type { ActiveItemId, ButterflyState, FieldEvent, GameState } from '../types';
-import { isSatchelUnlocked } from './unlocks';
+import {
+  areGoldenButterfliesUnlocked,
+  arePearlButterfliesUnlocked,
+  areSwarmsUnlocked,
+  isSatchelUnlocked,
+} from './unlocks';
 
 // Area where waiting Butterflies fly, in fractions of the field view
 const WAITING_MIN_X = 0.15;
@@ -57,16 +68,16 @@ export function getWaitingButterflyCount(state: GameState): number {
   return state.butterflies.filter((b) => b.waiting).length;
 }
 
-/** Makes the passing Butterfly wait for the player, or lets it go when there is no room. */
+/** Makes the passing Butterflies wait for the player, and lets go those without room. */
 export function keepPassingButterfly(state: GameState): void {
-  const passing = state.butterflies.find((b) => !b.waiting);
-  if (!passing) return;
-  if (getWaitingButterflyCount(state) >= getButterflyStockCapacity(state)) {
-    state.butterflies = state.butterflies.filter((b) => b.waiting);
-    return;
+  let room = getButterflyStockCapacity(state) - getWaitingButterflyCount(state);
+  for (const passing of state.butterflies) {
+    if (passing.waiting || room <= 0) continue;
+    passing.waiting = true;
+    passing.vx = Math.sign(passing.vx) * WAITING_SPEED;
+    room -= 1;
   }
-  passing.waiting = true;
-  passing.vx = Math.sign(passing.vx) * WAITING_SPEED;
+  state.butterflies = state.butterflies.filter((b) => b.waiting);
 }
 
 /** Spreads the waiting Butterflies across the field, so that each one can be seen and tapped. */
@@ -77,7 +88,19 @@ export function spreadWaitingButterflies(state: GameState): void {
   });
 }
 
-/** Rolled on every harvest. Only one passes by at a time, besides those waiting. */
+/** What a Butterfly carries, decided when it appears. */
+function rollButterflyLoot(state: GameState, rng: () => number): Pick<ButterflyState, 'rewardItem' | 'pearls' | 'golden'> {
+  const rewardItem =
+    ACTIVE_ITEM_ORDER[Math.floor(rng() * ACTIVE_ITEM_ORDER.length)] ?? ACTIVE_ITEM_ORDER[0];
+  const pearls =
+    arePearlButterfliesUnlocked(state) && rng() < BUTTERFLY_PEARL_CHANCE
+      ? 1 + Math.floor(rng() * BUTTERFLY_PEARL_MAX)
+      : 0;
+  const golden = areGoldenButterfliesUnlocked(state) && rng() < GOLDEN_BUTTERFLY_CHANCE;
+  return { rewardItem, pearls, golden };
+}
+
+/** Rolled on every harvest. Only one group passes by at a time, besides those waiting. */
 export function maybeSpawnButterfly(
   state: GameState,
   events: FieldEvent[] = [],
@@ -86,21 +109,39 @@ export function maybeSpawnButterfly(
   if (!isSatchelUnlocked(state) || state.butterflies.some((b) => !b.waiting)) return false;
   if (rng() >= getButterflyChance(state)) return false;
 
+  const count = areSwarmsUnlocked(state) && rng() < BUTTERFLY_SWARM_CHANCE ? BUTTERFLY_SWARM_SIZE : 1;
   const fromLeft = rng() < 0.5;
-  const rewardItem =
-    ACTIVE_ITEM_ORDER[Math.floor(rng() * ACTIVE_ITEM_ORDER.length)] ?? ACTIVE_ITEM_ORDER[0];
+  for (let i = 0; i < count; i++) {
+    const loot = rollButterflyLoot(state, rng);
+    state.butterflies.push({
+      ...loot,
+      x: fromLeft ? 0.06 + i * 0.05 : 0.94 - i * 0.05,
+      y: 0.24 + rng() * 0.44,
+      vx: (fromLeft ? 1 : -1) * (0.065 + rng() * 0.025),
+      vy: (rng() - 0.5) * 0.03,
+      timeLeft: BUTTERFLY_DURATION_SECONDS,
+      waiting: false,
+    });
+    state.lifetime.butterfliesSeen += 1;
+    events.push({ kind: 'butterfly_spawn', rewardItem: loot.rewardItem });
+  }
+  return true;
+}
+
+/** A Butterfly that stays until it is caught, whatever the shelter. */
+export function addWaitingButterfly(state: GameState): void {
   state.butterflies.push({
-    x: fromLeft ? 0.06 : 0.94,
-    y: 0.24 + rng() * 0.44,
-    vx: (fromLeft ? 1 : -1) * (0.065 + rng() * 0.025),
-    vy: (rng() - 0.5) * 0.03,
+    x: 0.5,
+    y: 0.4,
+    vx: WAITING_SPEED,
+    vy: 0.01,
     timeLeft: BUTTERFLY_DURATION_SECONDS,
-    rewardItem,
-    waiting: false,
+    rewardItem: ACTIVE_ITEM_ORDER[0],
+    pearls: 0,
+    golden: false,
+    waiting: true,
   });
   state.lifetime.butterfliesSeen += 1;
-  events.push({ kind: 'butterfly_spawn', rewardItem });
-  return true;
 }
 
 function stepWaitingButterfly(b: ButterflyState, dt: number): void {
@@ -137,11 +178,15 @@ export function catchButterfly(
 ): ActiveItemId | null {
   const index = state.butterflies.indexOf(butterfly);
   if (index < 0) return null;
-  const { rewardItem, x, y } = butterfly;
+  const { rewardItem, golden, x, y } = butterfly;
+  const amount = golden ? GOLDEN_BUTTERFLY_LOOT : 1;
+  const pearls = butterfly.pearls * amount;
   state.butterflies.splice(index, 1);
-  state.itemStock[rewardItem] = getItemStock(state, rewardItem) + 1;
+  state.itemStock[rewardItem] = getItemStock(state, rewardItem) + amount;
+  state.pearls += pearls;
+  state.totalPearls += pearls;
   state.lifetime.butterfliesCaught += 1;
-  events.push({ kind: 'butterfly_catch', rewardItem, x, y });
+  events.push({ kind: 'butterfly_catch', rewardItem, amount, pearls, golden, x, y });
   return rewardItem;
 }
 

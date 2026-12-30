@@ -7,9 +7,14 @@ export function getSaleGoldBonusPct(level: number): number {
   return Math.max(0, Math.floor(level)) * SALE_GOLD_STEP_PCT;
 }
 
+export function getShopGoldBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * 10;
+}
+
 /** Gold for one unit sold, Bench bonus included. */
 export function getCropSellPrice(state: GameState, crop: CropId): number {
-  return CROPS[crop].sellPrice * (1 + getSaleGoldBonusPct(state.upgrades.sale_gold) / 100);
+  const bench = 1 + getSaleGoldBonusPct(state.upgrades.sale_gold) / 100;
+  return CROPS[crop].sellPrice * bench * (1 + getShopGoldBonusPct(state.shopUpgrades.shop_gold) / 100);
 }
 
 export function getMarketSellValue(state: GameState, crop: CropId, quantity: number): number {

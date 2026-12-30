@@ -1,5 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  BEE_UPGRADES,
+  BEE_UPGRADE_ORDER,
+  BUTTERFLY_PEARL_MAX,
+  ITEM_MAX_STACKED_DURATION_SECONDS,
+  MAX_BOSS_STARS,
+  MAX_WAVE,
+  MILL_GOOD_ORDER,
+  MILL_UPGRADES,
+  MILL_UPGRADE_ORDER,
+  PRESTIGE_UPGRADES,
+  PRESTIGE_UPGRADE_ORDER,
+  SAVE_VERSION,
+  SHOP_UPGRADES,
+  SHOP_UPGRADE_ORDER,
+  UPGRADES,
+  UPGRADE_ORDER,
+} from './config';
+import {
   SAVE_STORAGE_KEY,
   deserializeState,
   loadBackupSave,
@@ -7,9 +25,166 @@ import {
   saveToLocalStorage,
   serializeState,
 } from './save';
-import { createInitialState } from './simulation';
+import {
+  createInitialState,
+  getFrenzyTarget,
+  getGoldenPlotCapacity,
+  getMaxPearlCharges,
+  getWaveQuota,
+  stepSimulation,
+} from './simulation';
+import { brokenNumbers, openPlots, stateAfter } from './testStates';
+import type { GameState } from './types';
 
-describe('Save safety', () => {
+/** Late game with something in every field. */
+function lateGame(): GameState {
+  const state = stateAfter('amber_dragon');
+  Object.assign(state, {
+    currentWave: 63, maxWaveUnlocked: 64, bestWave: 100, waveProgress: 7, autoAdvanceWave: false,
+    gold: 1e22, totalGold: 2e22, totalReaped: 123_456, bestCombo: 250, frenzyCharge: 11,
+    runLevel: 120, runXp: 5, amber: 1e13, totalAmber: 3e14, prestigeCount: 42,
+    pearls: 12, totalPearls: 900, pearlCharges: 1, pearlTimer: 0,
+  });
+  for (const id of UPGRADE_ORDER) state.upgrades[id] = UPGRADES[id].maxLevel;
+  for (const id of PRESTIGE_UPGRADE_ORDER) state.prestigeUpgrades[id] = 1;
+  for (const id of SHOP_UPGRADE_ORDER) state.shopUpgrades[id] = 2;
+  for (const id of BEE_UPGRADE_ORDER) state.beeUpgrades[id] = 3;
+  for (const id of MILL_UPGRADE_ORDER) state.millUpgrades[id] = 1;
+  for (const id of MILL_GOOD_ORDER) {
+    state.millGoods[id] = 5;
+    state.totalMillGoods[id] = 50;
+    state.millActive[id] = true;
+    state.millProgress[id] = 1.5;
+  }
+  state.crops.lotus = 1.25e25;
+  state.totalCrops.lotus = 2.5e25;
+  state.itemStock.giant_dew = 8;
+  state.itemActiveTimers.giant_dew = 33.5;
+  state.bees.queen.deployed = false;
+  state.bossStars = { amber_marmot: 3, amber_dragon: 1 };
+  state.lifetime.frenzies = 77;
+  state.lifetime.ruptures = 5;
+  state.settings.reducedMotion = true;
+  // Plots and golden plots as the game itself would leave them
+  const synced = deserializeState(serializeState(state))!;
+  synced.goldenPlots = openPlots(synced).slice(0, 3);
+  Object.assign(synced.plots[12], { stage: 'mature', golden: true, giant: true, playerHits: 4 });
+  return synced;
+}
+
+/** Loads the late game after changing its raw JSON. */
+function loadWith(change: (raw: Record<string, any>) => void): GameState {
+  const raw = JSON.parse(serializeState(lateGame()));
+  change(raw);
+  return deserializeState(JSON.stringify(raw))!;
+}
+
+describe('Save round trip', () => {
+  it('gives the same game back, new or late', () => {
+    for (const state of [createInitialState(), lateGame()]) {
+      const raw = serializeState(state); // Also dates the state itself
+      expect(deserializeState(raw)).toEqual(state);
+    }
+  });
+
+  it('ends what only lasts while playing', () => {
+    const loaded = loadWith((raw) => {
+      raw.frenzyTimer = 5;
+      raw.harvestCombo = 40;
+      raw.harvestComboTimer = 2;
+      raw.lastReapedTile = 3;
+    });
+    expect(loaded).toMatchObject({ frenzyTimer: 0, harvestCombo: 0, harvestComboTimer: 0, lastReapedTile: null });
+  });
+});
+
+describe('Save clamping', () => {
+  it('brings every level back within its limits', () => {
+    for (const [value, atMax] of [[1e9, true], [-5, false], ['oops', false], [null, false]] as const) {
+      const loaded = loadWith((raw) => {
+        for (const key of ['upgrades', 'prestigeUpgrades', 'shopUpgrades', 'beeUpgrades', 'millUpgrades']) {
+          for (const id of Object.keys(raw[key])) raw[key][id] = value;
+        }
+      });
+      for (const id of UPGRADE_ORDER) expect(loaded.upgrades[id]).toBe(atMax ? UPGRADES[id].maxLevel : 0);
+      for (const id of PRESTIGE_UPGRADE_ORDER) expect(loaded.prestigeUpgrades[id]).toBe(atMax ? PRESTIGE_UPGRADES[id].maxLevel : 0);
+      for (const id of SHOP_UPGRADE_ORDER) expect(loaded.shopUpgrades[id]).toBe(atMax ? SHOP_UPGRADES[id].maxLevel : 0);
+      for (const id of BEE_UPGRADE_ORDER) expect(loaded.beeUpgrades[id]).toBe(atMax ? BEE_UPGRADES[id].maxLevel : 0);
+      for (const id of MILL_UPGRADE_ORDER) expect(loaded.millUpgrades[id]).toBe(atMax ? MILL_UPGRADES[id].maxLevel : 0);
+    }
+  });
+
+  it('keeps waves in order: current, open, record', () => {
+    const high = loadWith((raw) => Object.assign(raw, { currentWave: 1e9, maxWaveUnlocked: 1e9, bestWave: 1e9 }));
+    expect(high).toMatchObject({ currentWave: MAX_WAVE, maxWaveUnlocked: MAX_WAVE, bestWave: MAX_WAVE });
+    const low = loadWith((raw) => Object.assign(raw, { currentWave: 30, maxWaveUnlocked: 20, bestWave: 2 }));
+    expect(low).toMatchObject({ currentWave: 20, maxWaveUnlocked: 20, bestWave: 20 });
+    expect(loadWith((raw) => delete raw.bestWave).bestWave).toBe(64);
+  });
+
+  it('keeps wave progress and Frenzy charge within what they ask for', () => {
+    const loaded = loadWith((raw) => Object.assign(raw, { waveProgress: 1e9, frenzyCharge: 1e9 }));
+    expect(loaded.waveProgress).toBeLessThanOrEqual(getWaveQuota(loaded, loaded.maxWaveUnlocked));
+    expect(loaded.frenzyCharge).toBeLessThanOrEqual(getFrenzyTarget(loaded));
+  });
+
+  it('drops unknown Bosses, and stars of Bosses still standing', () => {
+    const loaded = loadWith((raw) => {
+      raw.defeatedBosses = ['amber_marmot', 'amber_marmot', 'nobody', 'orchard_boar'];
+      raw.bossStars = { amber_marmot: 99, orchard_boar: -1, copper_fox: 3, nobody: 2 };
+    });
+    expect(loaded.defeatedBosses).toEqual(['amber_marmot', 'orchard_boar']);
+    expect(loaded.bossStars).toEqual({ amber_marmot: MAX_BOSS_STARS });
+  });
+
+  it('keeps golden plots open, unique and within the capacity', () => {
+    const loaded = loadWith((raw) => {
+      raw.goldenPlots = [12, 12, -1, 99, 'x', null, 13, 7, 11, 17, 8, 6, 16, 18];
+    });
+    const capacity = getGoldenPlotCapacity(loaded);
+    expect(loaded.goldenPlots).toEqual([12, 13, 7, 11, 17, 8, 6, 16, 18].slice(0, capacity));
+    expect(loadWith((raw) => (raw.defeatedBosses = ['amber_marmot'])).goldenPlots).toEqual([]);
+    expect(loadWith((raw) => (raw.goldenPlots = 'x')).goldenPlots).toEqual([]);
+  });
+
+  it('repairs Butterflies, vial and item timers', () => {
+    const loaded = loadWith((raw) => {
+      raw.butterflies = [
+        { rewardItem: 'nothing' },
+        null,
+        { rewardItem: 'giant_dew', x: 9, y: 'a', pearls: 1e9, golden: 1 },
+        { rewardItem: 'giant_dew', pearls: -4 },
+      ];
+      raw.pearlCharges = 1e9;
+      raw.itemActiveTimers.giant_dew = 1e9;
+    });
+    expect(loaded.butterflies).toEqual([
+      expect.objectContaining({ x: 1, y: 0.5, pearls: BUTTERFLY_PEARL_MAX, golden: true, waiting: true }),
+      expect.objectContaining({ pearls: 0, golden: false }),
+    ]);
+    expect(loaded.pearlCharges).toBe(getMaxPearlCharges(loaded));
+    expect(loaded.itemActiveTimers.giant_dew).toBe(ITEM_MAX_STACKED_DURATION_SECONDS);
+  });
+
+  it('repairs an unknown plot stage that would block the field forever', () => {
+    expect(loadWith((raw) => (raw.plots[12].stage = 'unknown')).plots[12].stage).toBe('growing');
+    expect(loadWith((raw) => (raw.plots = [])).plots).toHaveLength(25);
+  });
+
+  it('loads a playable game whatever single field is broken', () => {
+    const keys = Object.keys(createInitialState()).filter((key) => !['version', 'autoAdvanceWave'].includes(key));
+    for (const key of keys) {
+      for (const junk of [undefined, null, -1, 'oops', [], {}, [null], { a: 1 }]) {
+        const loaded = loadWith((raw) => (raw[key] = junk));
+        expect(loaded, `${key}=${JSON.stringify(junk)}`).not.toBeNull();
+        for (let i = 0; i < 5; i++) stepSimulation(loaded, 1);
+        expect(brokenNumbers(loaded), `${key}=${JSON.stringify(junk)}`).toEqual([]);
+      }
+    }
+  });
+});
+
+describe('Save slots', () => {
   beforeEach(() => {
     const store = new Map<string, string>();
     vi.stubGlobal('localStorage', {
@@ -21,9 +196,10 @@ describe('Save safety', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it.each([
-    ['corrupted', '{"version":217,"cro'],
-    ['from a newer version', JSON.stringify({ ...createInitialState(), version: 9999 })],
-    ['from before the reset', JSON.stringify({ ...createInitialState(), version: 216 })],
+    ['corrupted', `{"version":${SAVE_VERSION},"cro`],
+    ['from a newer version', JSON.stringify({ ...createInitialState(), version: SAVE_VERSION + 1 })],
+    ['from before the redesign', JSON.stringify({ ...createInitialState(), version: 217 })],
+    ['without a version', JSON.stringify({ ...createInitialState(), version: undefined })],
   ])('keeps a backup of a save that is %s', (_label, raw) => {
     localStorage.setItem(SAVE_STORAGE_KEY, raw);
     expect(loadFromLocalStorage()).toBeNull();
@@ -38,24 +214,5 @@ describe('Save safety', () => {
     saveToLocalStorage(createInitialState());
     expect(loadFromLocalStorage()).not.toBeNull();
     expect(loadBackupSave()).toBeNull();
-  });
-
-  it('repairs an unknown plot stage that would block the field forever', () => {
-    const parsed = JSON.parse(serializeState(createInitialState()));
-    parsed.plots[12].stage = 'unknown';
-    expect(deserializeState(JSON.stringify(parsed))?.plots[12].stage).toBe('growing');
-  });
-
-  it('keeps lifetime counters and restarts the unreadable ones at zero', () => {
-    const state = createInitialState();
-    state.lifetime.giants = 7;
-    const parsed = JSON.parse(serializeState(state));
-    expect(deserializeState(JSON.stringify(parsed))?.lifetime.giants).toBe(7);
-    parsed.lifetime.giants = 'oops';
-    expect(deserializeState(JSON.stringify(parsed))?.lifetime.giants).toBe(0);
-    delete parsed.lifetime;
-    expect(deserializeState(JSON.stringify(parsed))?.lifetime).toEqual(
-      createInitialState().lifetime,
-    );
   });
 });

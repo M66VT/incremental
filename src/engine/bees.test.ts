@@ -1,170 +1,244 @@
 import { describe, expect, it } from 'vitest';
-import { BEE_UPGRADE_ORDER, BEE_UPGRADES, BOSS_ORDER, UPGRADES } from './config';
-import { deserializeState, serializeState } from './save';
+import {
+  BEES,
+  BEE_BASE_DAMAGE_PCT,
+  BEE_ORDER,
+  BEE_UPGRADES,
+  BEE_UPGRADE_ORDER,
+  CROPS,
+  CROP_ORDER,
+  PRESTIGE_BEE_STEP_PCT,
+  QUEEN_POWER_STEP_PCT,
+  UPGRADES,
+} from './config';
 import {
   buyBeeUpgradeBulk,
-  getMarketSellValue,
-  getWaterSurge,
-  goToWave,
-  getWatererPowerPctAtLevel,
-  getWatererSurge,
-  getWetnessDecayPerSecond,
-  recordBossVictory,
-  simulateOfflineProgress,
-  stepSimulation,
-  createInitialState,
   getBeeActionInterval,
   getBeeActionIntervalAtLevel,
   getBeeBulkQuote,
+  getBeeDamage,
   getBeeDamagePctAtLevel,
+  getBeeDps,
+  getBeePowerMultiplier,
+  getDampSoilBonusPct,
+  getExpectedHarvestYield,
+  getGleanedCrops,
+  getGleanerShareAtLevel,
+  getMarketSellValue,
+  getScytheDamage,
+  getWatererPowerPctAtLevel,
+  getWatererSurge,
+  getWaterSurge,
+  getWetnessDecayPerSecond,
+  goToWave,
   hasAnyHiveAction,
-  performPrestige,
+  isBeeActive,
+  isHiveUnlocked,
+  pickBeeTarget,
+  recordBossVictory,
+  simulateOfflineProgress,
+  stepSimulation,
+  strikePlot,
+  toggleBeeDeployed,
 } from './simulation';
 import { pickWatererTarget } from './simulation/tick';
+import { beatBosses, openPlots, ripen, stateAfter } from './testStates';
 import type { CropId, FieldEvent, GameState } from './types';
 
-function hiveState(gold: number): GameState {
-  const state = createInitialState(() => 0.5);
-  state.defeatedBosses = [...BOSS_ORDER];
-  state.bees.reaper = { unlocked: true, deployed: true };
-  state.gold = gold;
+const noLuck = () => 0.99;
+
+function rest(state: GameState, ...bees: (keyof GameState['bees'])[]): GameState {
+  for (const id of bees) state.bees[id].deployed = false;
   return state;
 }
 
-describe('Reaper Bee upgrades', () => {
-  it('go from 20% to 200% of the Scythe and from 4s to 0.5s', () => {
-    const { bee_damage: damage, bee_speed: speed } = BEE_UPGRADES;
-    expect(getBeeDamagePctAtLevel(0)).toBe(20);
-    expect(getBeeDamagePctAtLevel(damage.maxLevel)).toBe(200);
-    expect(getBeeActionIntervalAtLevel(0)).toBe(4);
-    expect(getBeeActionIntervalAtLevel(speed.maxLevel)).toBe(0.5);
-    for (const id of BEE_UPGRADE_ORDER) {
-      expect(BEE_UPGRADES[id].costs).toHaveLength(BEE_UPGRADES[id].maxLevel);
-    }
+/** Only fresh, dry sprouts. */
+function sprout(state: GameState): GameState {
+  for (const plot of state.plots) Object.assign(plot, { stage: 'growing', growth: 0, wetness: 0 });
+  return state;
+}
+
+describe('Hive', () => {
+  it.each(BEE_ORDER)('welcomes the %s with its Boss, ready to work', (id) => {
+    const { boss } = BEES[id];
+    const state = stateAfter(boss);
+    expect(isHiveUnlocked(state)).toBe(true);
+    expect(isBeeActive(state, id)).toBe(true);
+    expect(toggleBeeDeployed(state, id)).toBe(false);
+    expect(isBeeActive(state, id)).toBe(false);
+    expect(toggleBeeDeployed(state, id)).toBe(true);
+    state.bees[id].unlocked = false;
+    expect(toggleBeeDeployed(state, id)).toBe(false);
   });
 
-  it('stay closed until the Market opens', () => {
-    const state = hiveState(1_000_000);
-    state.defeatedBosses = BOSS_ORDER.filter((id) => id !== 'merchant_badger');
+  it('sells upgrades for Gold, once the Market is open and the bee is there', () => {
+    const state = stateAfter('pond_toad');
+    state.gold = 1e30;
     expect(hasAnyHiveAction(state)).toBe(false);
     expect(buyBeeUpgradeBulk(state, 'bee_damage', 'max')).toBe(0);
-    recordBossVictory(state, 'merchant_badger');
+    beatBosses(state, 'merchant_badger');
     expect(hasAnyHiveAction(state)).toBe(true);
-  });
+    expect(buyBeeUpgradeBulk(state, 'queen_power', '1')).toBe(0);
 
-  it('take Gold for one, five or as many levels as possible', () => {
     const { costs, maxLevel } = BEE_UPGRADES.bee_speed;
-    const state = hiveState(costs[0] + costs[1] + 1);
+    state.gold = costs[0] + costs[1] + 1;
     expect(getBeeBulkQuote(state, 'bee_speed', '5').canAfford).toBe(false);
     expect(buyBeeUpgradeBulk(state, 'bee_speed', '5')).toBe(0);
     expect(buyBeeUpgradeBulk(state, 'bee_speed', 'max')).toBe(2);
     expect(state.gold).toBe(1);
-    expect(getBeeActionInterval(state)).toBe(3.3);
-    state.gold = 1_000_000;
+    state.gold = 1e30;
     expect(buyBeeUpgradeBulk(state, 'bee_speed', 'max')).toBe(maxLevel - 2);
     expect(buyBeeUpgradeBulk(state, 'bee_speed', '1')).toBe(0);
   });
 
-  it('survive Prestige and saves, unlike Gold', () => {
-    const state = hiveState(BEE_UPGRADES.bee_damage.costs[0] + 50);
-    expect(buyBeeUpgradeBulk(state, 'bee_damage', '1')).toBe(1);
-    state.maxWaveUnlocked = 6;
-    expect(performPrestige(state)).toBeGreaterThan(0);
-    expect(state.gold).toBe(0);
-    expect(state.beeUpgrades.bee_damage).toBe(1);
-
-    const raw = JSON.parse(serializeState(state));
-    raw.beeUpgrades = { bee_damage: 99 };
-    expect(deserializeState(JSON.stringify(raw))?.beeUpgrades).toEqual({
-      bee_damage: BEE_UPGRADES.bee_damage.maxLevel,
-      bee_speed: 0,
-      waterer_power: 0,
-      waterer_speed: 0,
-    });
+  it('never works so fast that the simulation loops for ever', () => {
+    for (const [id, bee] of [['bee_speed', 'reaper'], ['waterer_speed', 'waterer']] as const) {
+      const { maxLevel } = BEE_UPGRADES[id];
+      for (let level = 1; level <= maxLevel; level++) {
+        expect(getBeeActionIntervalAtLevel(level, bee)).toBeLessThan(getBeeActionIntervalAtLevel(level - 1, bee));
+      }
+      expect(getBeeActionIntervalAtLevel(maxLevel, bee)).toBeGreaterThanOrEqual(0.25);
+    }
   });
 });
 
-describe('Bee balance', () => {
+describe('Reaper Bee', () => {
+  it('cuts ripe crops for a share of the Scythe, and never waters', () => {
+    const state = sprout(stateAfter('golden_crow'));
+    state.upgrades.scythe_damage = 30;
+    expect(getBeeDamage(state)).toBeCloseTo((getScytheDamage(state) * BEE_BASE_DAMAGE_PCT) / 100, 0);
+    expect(getBeeDps(state)).toBeGreaterThan(0);
+    const interval = getBeeActionInterval(state)!;
+    const events: FieldEvent[] = [];
+    stepSimulation(state, interval, events, noLuck);
+    expect(pickBeeTarget(state)).toBeNull();
+    expect(events.some((e) => e.kind === 'bee_act' || e.kind === 'water')).toBe(false);
+
+    const [index] = openPlots(state);
+    ripen(state, index);
+    expect(pickBeeTarget(state)).toBe(index);
+    const wheat = state.crops.wheat;
+    stepSimulation(state, interval, events, noLuck);
+    expect(events).toContainEqual(expect.objectContaining({ kind: 'reap', source: 'bee', tileIndex: index }));
+    expect(state.crops.wheat).toBeGreaterThan(wheat);
+    expect(getBeeDamagePctAtLevel(1)).toBeGreaterThan(BEE_BASE_DAMAGE_PCT);
+  });
+
+  it('rests on demand', () => {
+    const state = rest(stateAfter('golden_crow'), 'reaper');
+    expect(getBeeActionInterval(state)).toBeNull();
+    expect(getBeeDps(state)).toBe(0);
+  });
+
   it('sells a night on Apples for more than one on early Wheat once upgraded', () => {
     const nightGold = (wave: number, crop: CropId) => {
-      const state = hiveState(0);
-      state.bees.waterer = { unlocked: true, deployed: true };
+      const state = stateAfter('merchant_badger');
       for (const id of BEE_UPGRADE_ORDER) state.beeUpgrades[id] = BEE_UPGRADES[id].maxLevel;
-      state.prestigeUpgrades.extra_plot = 4;
-      state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
-      state.maxWaveUnlocked = 11;
+      state.upgrades.scythe_damage = 30;
+      state.maxWaveUnlocked = CROPS.apple.startWave + 2;
       goToWave(state, wave);
       state.autoAdvanceWave = false;
       const report = simulateOfflineProgress(state, 3600, () => 0.5)!;
       return getMarketSellValue(state, crop, report.cropsGained[crop]);
     };
-    expect(nightGold(11, 'apple')).toBeGreaterThan(nightGold(7, 'wheat'));
+    expect(nightGold(CROPS.apple.startWave + 1, 'apple')).toBeGreaterThan(nightGold(7, 'wheat'));
   });
 });
 
 describe('Waterer Bee', () => {
-  /** Five plots of fresh sprouts, both bees resting. */
-  function sproutState(): GameState {
-    const state = hiveState(0);
-    state.prestigeUpgrades.extra_plot = 4;
-    state.bees.reaper.deployed = false;
-    state.plots.forEach((p) => {
-      p.unlocked = [7, 11, 12, 13, 17].includes(p.index);
-      Object.assign(p, { stage: 'growing', growth: 0, wetness: 0 });
-    });
-    return state;
-  }
-
-  it('joins the Hive with the Dew Toad and starts working', () => {
-    const state = createInitialState(() => 0.5);
-    state.defeatedBosses = BOSS_ORDER.slice(0, BOSS_ORDER.indexOf('pond_toad'));
-    expect(state.bees.waterer.unlocked).toBe(false);
-    recordBossVictory(state, 'pond_toad');
-    expect(state.bees.waterer).toEqual({ unlocked: true, deployed: true });
-  });
-
   it('waters the driest sprout, always less than the player', () => {
-    const state = sproutState();
-    state.bees.waterer = { unlocked: true, deployed: true };
-    for (const plot of state.plots) plot.wetness = plot.index === 13 ? 0.2 : 0.9;
-    expect(pickWatererTarget(state)).toBe(13);
-
-    expect(getWatererSurge(state)).toBeCloseTo(getWaterSurge(state) * 0.2, 6);
+    const state = sprout(rest(stateAfter('pond_toad'), 'reaper'));
+    const [driest, ...others] = openPlots(state);
+    for (const i of others) state.plots[i].wetness = 0.9;
+    expect(pickWatererTarget(state)).toBe(driest);
+    expect(getWatererSurge(state) / getWaterSurge(state)).toBeCloseTo(getWatererPowerPctAtLevel(0) / 100, 6);
     expect(getWatererPowerPctAtLevel(BEE_UPGRADES.waterer_power.maxLevel)).toBeLessThan(100);
 
     const events: FieldEvent[] = [];
-    stepSimulation(state, getBeeActionInterval(state, 'waterer')!, events, () => 0.99);
-    const acts = events.filter((e) => e.kind === 'bee_act');
-    expect(acts).toHaveLength(1);
-    expect(acts[0]).toMatchObject({ mode: 'water' });
-    // The Reaper Bee rests: nothing is cut
+    stepSimulation(state, getBeeActionInterval(state, 'waterer')!, events, noLuck);
+    expect(events.filter((e) => e.kind === 'bee_act')).toEqual([
+      expect.objectContaining({ mode: 'water' }),
+    ]);
     expect(events.some((e) => e.kind === 'hit')).toBe(false);
   });
 
   it('speeds up the field while the player is away too', () => {
     const harvest = (waterer: boolean) => {
-      const state = sproutState();
+      const state = sprout(stateAfter('pond_toad'));
       state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
-      state.bees.reaper.deployed = true;
-      state.bees.waterer = { unlocked: waterer, deployed: waterer };
-      return simulateOfflineProgress(state, 3600, () => 0.99)!.reapedCount;
+      state.autoAdvanceWave = false;
+      state.bees.waterer.deployed = waterer;
+      return simulateOfflineProgress(state, 3600, noLuck)!.reapedCount;
     };
     expect(harvest(true)).toBeGreaterThan(harvest(false));
   });
 
-  it('sells its upgrades only once it has joined', () => {
-    const state = hiveState(1_000_000);
-    expect(buyBeeUpgradeBulk(state, 'waterer_speed', '1')).toBe(0);
-    state.bees.waterer.unlocked = true;
-    expect(buyBeeUpgradeBulk(state, 'waterer_speed', 'max')).toBe(10);
-    state.bees.waterer.deployed = true;
-    expect(getBeeActionInterval(state, 'waterer')).toBe(1);
+  it('comes with a Bench upgrade that keeps the soil damp longer', () => {
+    const state = stateAfter('pond_toad');
+    const base = getWetnessDecayPerSecond(state);
+    const { maxLevel } = UPGRADES.damp_soil;
+    state.upgrades.damp_soil = maxLevel;
+    expect(base / getWetnessDecayPerSecond(state)).toBeCloseTo(1 + getDampSoilBonusPct(maxLevel) / 100, 6);
+  });
+});
+
+describe('Gleaner Bee', () => {
+  it('brings a share of the best harvest of every older crop, on each reap', () => {
+    const state = stateAfter('hourglass_owl');
+    state.maxWaveUnlocked = 40;
+    goToWave(state, 40);
+    const crop: CropId = 'pumpkin';
+    const gleaned = getGleanedCrops(state, crop);
+    const older = CROP_ORDER.slice(0, CROP_ORDER.indexOf(crop));
+    expect(gleaned.map((g) => g.crop)).toEqual(older);
+    gleaned.forEach((g, i) => {
+      const lastWave = CROPS[CROP_ORDER[i + 1]].startWave - 1;
+      const best = getExpectedHarvestYield(state, g.crop, 1, {}, lastWave);
+      expect(g.amount).toBeCloseTo(best * getGleanerShareAtLevel(0), 6);
+    });
+    expect(getGleanedCrops(state, 'wheat')).toEqual([]);
+
+    const [index] = openPlots(state);
+    ripen(state, index);
+    state.plots[index].crop = crop;
+    const before = { ...state.crops };
+    strikePlot(state, index, 1, 0, [], noLuck);
+    for (const g of gleaned) {
+      expect(state.crops[g.crop] - before[g.crop]).toBeCloseTo(g.amount, 6);
+      expect(state.totalCrops[g.crop]).toBeCloseTo(state.crops[g.crop], 6);
+    }
   });
 
-  it('comes with a Bench upgrade that keeps the soil damp twice as long', () => {
-    const state = hiveState(0);
-    const base = getWetnessDecayPerSecond(state);
-    state.upgrades.damp_soil = 10;
-    expect(getWetnessDecayPerSecond(state)).toBeCloseTo(base / 2, 6);
+  it('does nothing while it rests, and more with each level', () => {
+    const state = stateAfter('hourglass_owl');
+    const [first] = getGleanedCrops(state, 'apple');
+    state.beeUpgrades.gleaner_share = BEE_UPGRADES.gleaner_share.maxLevel;
+    expect(getGleanedCrops(state, 'apple')[0].amount).toBeGreaterThan(first.amount);
+    rest(state, 'gleaner');
+    expect(getGleanedCrops(state, 'apple')).toEqual([]);
+  });
+});
+
+describe('Queen Bee', () => {
+  it('strengthens every other bee, on top of Prestige', () => {
+    const state = stateAfter('hornet_queen');
+    state.upgrades.scythe_damage = 60;
+    const level = 5;
+    state.beeUpgrades.queen_power = level;
+    const read = () => [getBeeDamage(state), getWatererSurge(state), getGleanedCrops(state, 'apple')[0].amount];
+    rest(state, 'queen');
+    expect(getBeePowerMultiplier(state)).toBe(1);
+    const alone = read();
+    state.bees.queen.deployed = true;
+    const queen = 1 + ((level + 1) * QUEEN_POWER_STEP_PCT) / 100; // Helps from level 0
+    read().forEach((value, i) => expect(value / alone[i]).toBeCloseTo(queen, 2));
+    state.prestigeUpgrades.prestige_bee = 3;
+    expect(getBeePowerMultiplier(state)).toBeCloseTo(queen * (1 + (3 * PRESTIGE_BEE_STEP_PCT) / 100), 6);
+  });
+
+  it('is not there before her Boss', () => {
+    const state = stateAfter('mist_wolf');
+    expect(isBeeActive(state, 'queen')).toBe(false);
+    expect(recordBossVictory(state, 'hornet_queen')).toBe(false); // Wave not reached yet
   });
 });

@@ -13,6 +13,8 @@ import {
   PEARL_INTERVAL_SECONDS,
   PLOT_COUNT,
   BUTTERFLY_DURATION_SECONDS,
+  BUTTERFLY_PEARL_MAX,
+  MAX_BOSS_STARS,
   PRESTIGE_UPGRADE_ORDER,
   PRESTIGE_UPGRADES,
   SAVE_VERSION,
@@ -25,6 +27,9 @@ import {
   createInitialState,
   getButterflyStockCapacity,
   getExtraPlotCount,
+  getFrenzyTarget,
+  getGoldenPlotCapacity,
+  getWaveQuota,
   getMaxPearlChargesAtLevel,
   getUnlockedSet,
 } from './simulation';
@@ -122,10 +127,7 @@ export function deserializeState(raw: string): GameState | null {
         )
       : [];
 
-    const bees = {
-      reaper: { ...fresh.bees.reaper },
-      waterer: { ...fresh.bees.waterer },
-    };
+    const bees = { ...fresh.bees };
     const rawBees = parsed.bees as Record<string, Record<string, unknown>> | undefined;
     for (const id of BEE_ORDER) {
       const rb = rawBees?.[id];
@@ -152,13 +154,21 @@ export function deserializeState(raw: string): GameState | null {
       Math.min(maxWaveUnlocked, Math.floor(finiteOr(parsed.currentWave, 1))),
     );
 
+    const bestWave = Math.max(
+      maxWaveUnlocked,
+      Math.min(MAX_WAVE, Math.floor(finiteOr(parsed.bestWave, 1))),
+    );
+    const bossStars: GameState['bossStars'] = {};
+    for (const id of defeatedBosses) {
+      const stars = Math.floor(finiteOr(parsed.bossStars?.[id], 0));
+      if (stars > 0) bossStars[id] = Math.min(MAX_BOSS_STARS, stars);
+    }
+
     const crops = { ...fresh.crops };
     const totalCrops = { ...fresh.totalCrops };
-    const runCropsHarvested = { ...fresh.runCropsHarvested };
     for (const id of CROP_ORDER) {
-      crops[id] = Math.max(0, Math.floor(finiteOr(parsed.crops?.[id], 0)));
-      totalCrops[id] = Math.max(crops[id], Math.floor(finiteOr(parsed.totalCrops?.[id], 0)));
-      runCropsHarvested[id] = Math.max(0, Math.floor(finiteOr(parsed.runCropsHarvested?.[id], 0)));
+      crops[id] = Math.max(0, finiteOr(parsed.crops?.[id], 0));
+      totalCrops[id] = Math.max(crops[id], finiteOr(parsed.totalCrops?.[id], 0));
     }
 
     const amber = Math.max(0, Math.floor(finiteOr(parsed.amber, 0)));
@@ -199,7 +209,7 @@ export function deserializeState(raw: string): GameState | null {
       lifetime[key] = Math.max(0, finiteOr(rawLifetime?.[key], 0));
     }
 
-    const unlockedSet = getUnlockedSet(getExtraPlotCount(prestigeUpgrades));
+    const unlockedSet = getUnlockedSet(getExtraPlotCount({ defeatedBosses, prestigeUpgrades }));
     const plots =
       Array.isArray(parsed.plots) && parsed.plots.length === PLOT_COUNT
         ? parsed.plots.map((p, i) => {
@@ -215,6 +225,7 @@ export function deserializeState(raw: string): GameState | null {
               hp: Math.max(0, finiteOr(p?.hp, fresh.plots[i].maxHp)),
               maxHp: Math.max(1, finiteOr(p?.maxHp, fresh.plots[i].maxHp)),
               giant: Boolean(p?.giant),
+              golden: Boolean(p?.golden),
               growth: Math.max(0, finiteOr(p?.growth, 0)),
               maxGrowth: Math.max(0.5, finiteOr(p?.maxGrowth, fresh.plots[i].maxGrowth)),
               playerHits: Math.max(0, Math.floor(finiteOr(p?.playerHits, 0))),
@@ -227,10 +238,10 @@ export function deserializeState(raw: string): GameState | null {
       ...fresh,
       currentWave,
       maxWaveUnlocked,
+      bestWave,
       waveProgress: Math.max(0, Math.floor(finiteOr(parsed.waveProgress, 0))),
       autoAdvanceWave: parsed.autoAdvanceWave ?? true,
       crops,
-      runCropsHarvested,
       totalCrops,
       gold,
       totalGold,
@@ -239,6 +250,8 @@ export function deserializeState(raw: string): GameState | null {
       harvestCombo: 0,
       harvestComboTimer: 0,
       lastReapedTile: null,
+      frenzyCharge: Math.max(0, Math.floor(finiteOr(parsed.frenzyCharge, 0))),
+      frenzyTimer: 0,
       bloomCombo: 0,
       bloomComboTimer: 0,
       runLevel,
@@ -263,6 +276,7 @@ export function deserializeState(raw: string): GameState | null {
       millActive,
       millProgress,
       defeatedBosses,
+      bossStars,
       upgrades,
       prestigeUpgrades,
       shopUpgrades,
@@ -277,6 +291,18 @@ export function deserializeState(raw: string): GameState | null {
       lastSavedAt: Math.max(0, finiteOr(parsed.lastSavedAt, Date.now())),
     };
 
+    restored.waveProgress = Math.min(
+      restored.waveProgress,
+      getWaveQuota(restored, restored.maxWaveUnlocked),
+    );
+    restored.frenzyCharge = Math.min(restored.frenzyCharge, getFrenzyTarget(restored));
+
+    if (Array.isArray(parsed.goldenPlots)) {
+      restored.goldenPlots = [...new Set(parsed.goldenPlots)]
+        .filter((index) => unlockedSet.has(index))
+        .slice(0, getGoldenPlotCapacity(restored));
+    }
+
     // Those on the field when the game closed all wait, as when the game is only hidden
     if (Array.isArray(parsed.butterflies)) {
       restored.butterflies = parsed.butterflies
@@ -289,6 +315,8 @@ export function deserializeState(raw: string): GameState | null {
           vy: Math.max(-0.02, Math.min(0.02, finiteOr(b.vy, 0.01))),
           timeLeft: BUTTERFLY_DURATION_SECONDS,
           rewardItem: b.rewardItem,
+          pearls: Math.max(0, Math.min(BUTTERFLY_PEARL_MAX, Math.floor(finiteOr(b.pearls, 0)))),
+          golden: Boolean(b.golden),
           waiting: true,
         }));
     }

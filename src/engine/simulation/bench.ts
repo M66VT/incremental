@@ -69,7 +69,7 @@ export function getBenchBulkQuote(
   const cfg = UPGRADES[id];
   const lvl = state.upgrades[id];
   const remaining = cfg.maxLevel - lvl;
-  const baseCrop: CropId = cfg.costs[0]?.crop ?? 'wheat';
+  const baseCrop: CropId = (cfg.costs[lvl] ?? cfg.costs[cfg.costs.length - 1]).crop;
   if (remaining <= 0) {
     return {
       crop: baseCrop,
@@ -91,6 +91,7 @@ export function getBenchBulkQuote(
     let totalGoldCost = 0;
     while (lvl + count < cfg.maxLevel) {
       const next = cfg.costs[lvl + count];
+      if (next.crop !== baseCrop) break;
       const nextGold = next.gold ?? 0;
       if (totalCost + next.amount > availableCrop || totalGoldCost + nextGold > availableGold) {
         break;
@@ -112,7 +113,10 @@ export function getBenchBulkQuote(
     return { crop: baseCrop, count, totalCost, totalGoldCost, canAfford: unlocked, maxed: false };
   }
 
-  const targetCount = Math.min(remaining, mode === '5' ? 5 : 1);
+  let targetCount = 1;
+  while (mode === '5' && targetCount < Math.min(remaining, 5) && cfg.costs[lvl + targetCount].crop === baseCrop) {
+    targetCount += 1;
+  }
   let totalCost = 0;
   let totalGoldCost = 0;
   for (let i = 0; i < targetCount; i++) {
@@ -135,15 +139,38 @@ export function buyUpgradeBulk(
   mode: BuyMode,
   events: FieldEvent[] = [],
 ): number {
-  const quote = getBenchBulkQuote(state, id, mode);
-  if (!quote.canAfford || quote.count <= 0) return 0;
-
   let bought = 0;
-  for (let i = 0; i < quote.count; i++) {
-    if (!buyUpgrade(state, id, events)) break;
-    bought += 1;
+  let quote = getBenchBulkQuote(state, id, mode);
+  while (quote.canAfford && quote.count > 0) {
+    for (let i = 0; i < quote.count; i++) {
+      if (!buyUpgrade(state, id, events)) return bought;
+      bought += 1;
+    }
+    // The next levels may ask for the next crop
+    if (mode !== 'max') break;
+    quote = getBenchBulkQuote(state, id, mode);
   }
   return bought;
+}
+
+/** Buys all that the Bench can sell, cheapest first, so that a new cycle starts in one tap. */
+export function buyAllUpgrades(state: GameState, events: FieldEvent[] = []): number {
+  let bought = 0;
+  for (;;) {
+    let best: UpgradeId | null = null;
+    let bestShare = Infinity;
+    for (const id of UPGRADE_ORDER) {
+      const cost = canBuyUpgrade(state, id) ? getUpgradeCost(state, id) : null;
+      if (!cost) continue;
+      const share = Math.max(
+        cost.amount / state.crops[cost.crop],
+        cost.gold ? cost.gold / state.gold : 0,
+      );
+      if (share < bestShare) [best, bestShare] = [id, share];
+    }
+    if (!best || !buyUpgrade(state, best, events)) return bought;
+    bought += 1;
+  }
 }
 
 export function hasAnyUpgradeAffordable(state: GameState): boolean {

@@ -46,7 +46,7 @@ export function getOfflineMaxSeconds(state: GameState): number {
  * - Unlocked with the Dew Vial / Shop (Boss #1).
  * - Returns the recap to show, or `null` when there is none: mode locked, or absence shorter than
  *   OFFLINE_REPORT_MIN_SECONDS (which still counts).
- * - Steps every second exactly (12h stays well under a second): never extrapolate from a sample,
+ * - Steps every second exactly (12h takes about a second with a full field): never extrapolate from a sample,
  *   since Mill consumption, Bee level-ups and expiring items make sampled rates wrong.
  */
 export function simulateOfflineProgress(
@@ -105,7 +105,10 @@ export function simulateOfflineProgress(
   const cropsMilled = {} as Record<CropId, number>;
   for (const id of CROP_ORDER) {
     cropsGained[id] = state.totalCrops[id] - startHarvested[id];
-    cropsMilled[id] = Math.max(0, startCrops[id] + cropsGained[id] - state.crops[id]);
+    const had = startCrops[id] + cropsGained[id];
+    const milled = had - state.crops[id];
+    // Large fractional amounts leave rounding noise, which must not pass for milled crops
+    cropsMilled[id] = milled > had * 1e-9 ? milled : 0;
   }
   const millGoodsCrafted = {} as Record<MillGoodId, number>;
   for (const id of MILL_GOOD_ORDER) {

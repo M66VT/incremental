@@ -1,65 +1,56 @@
 /** Pending Amber, Prestige upgrades and the Prestige reset. */
 import {
+  AMBER_BASE,
+  AMBER_BASE_WAVE,
+  AMBER_WAVE_GROWTH,
   CROP_ORDER,
-  CROPS,
   MAX_WAVE,
-  MILL_GOOD_ORDER,
+  MEMORY_LEVELS,
+  PRESTIGE_AMBER_STEP_PCT,
   PRESTIGE_UPGRADE_ORDER,
   PRESTIGE_UPGRADES,
   UPGRADE_ORDER,
 } from '../config';
 import type { BuyMode, FieldEvent, GameState, PrestigeUpgradeId } from '../types';
-import { getMillAmberBonusPct, stopMillStations } from './mill';
-import { rollWaveCrop, createPlotForWave, populateWavePlots } from './state';
-import {
-  getExtraPlotCount,
-  getUnlockedSet,
-  isPrestigeUnlocked,
-  isPrestigeUpgradeUnlocked,
-} from './unlocks';
+import { getMillAmberBonusPct } from './mill';
+import { emptyCounts, openNewPlots, populateWavePlots } from './state';
+import { getWaveQuota, isPrestigeUnlocked, isPrestigeUpgradeUnlocked } from './unlocks';
 
 export interface PendingAmberBreakdown {
   total: number;
   wavePart: number;
-  volumePart: number;
-  banquetPct: number; // Mill bonus on the sum of both parts
+  bonusPct: number; // Mill and Prestige bonus
   nextWaveGain: number | null;
 }
 
-/**
- * Detailed breakdown for the Prestige help tooltip (single source of truth!).
- */
+/** Amber for reaching a wave: it grows by the same factor each time, so going further always pays. */
+function getWaveAmber(wave: number): number {
+  return AMBER_BASE * Math.pow(AMBER_WAVE_GROWTH, wave - AMBER_BASE_WAVE);
+}
+
+export function getAmberBonusPct(state: GameState): number {
+  const pure = state.prestigeUpgrades.prestige_amber * PRESTIGE_AMBER_STEP_PCT;
+  const banquet = getMillAmberBonusPct(state.millUpgrades.mill_amber);
+  return Number(((1 + pure / 100) * (1 + banquet / 100) * 100 - 100).toFixed(2));
+}
+
+/** Single source of truth of the Prestige screen. The current wave counts in proportion to its quota. */
 export function getPendingAmberBreakdown(state: GameState): PendingAmberBreakdown {
-  const runVolume = CROP_ORDER.reduce(
-    (sum, crop) => sum + state.runCropsHarvested[crop] * CROPS[crop].amberWeight,
-    0,
-  );
-  const volumePart = runVolume > 0 ? Math.pow(runVolume, 0.38) * 0.25 : 0;
-  const wavePart =
-    state.maxWaveUnlocked >= 2 ? Math.pow(state.maxWaveUnlocked - 1, 2.1) * 0.35 : 0;
-  const banquetPct = getMillAmberBonusPct(state.millUpgrades.mill_amber);
-  const toAmber = (raw: number) => Math.max(0, Math.floor(raw * (1 + banquetPct / 100)));
-  const total = toAmber(wavePart + volumePart);
-
-  let nextWaveGain: number | null = null;
-  if (state.maxWaveUnlocked < MAX_WAVE) {
-    const nextWavePart = Math.pow(state.maxWaveUnlocked, 2.1) * 0.35;
-    nextWaveGain = Math.max(0, toAmber(nextWavePart + volumePart) - total);
-  }
-
+  const wave = state.maxWaveUnlocked;
+  const quota = getWaveQuota(state, wave);
+  const wavePart = getWaveAmber(wave + (quota > 0 ? Math.min(1, state.waveProgress / quota) : 0));
+  const bonusPct = getAmberBonusPct(state);
+  const toAmber = (raw: number) => Math.floor(raw * (1 + bonusPct / 100));
+  const total = toAmber(wavePart);
   return {
     total,
-    wavePart: Number(wavePart.toFixed(1)),
-    volumePart: Number(volumePart.toFixed(1)),
-    banquetPct,
-    nextWaveGain,
+    wavePart: Math.floor(wavePart),
+    bonusPct,
+    nextWaveGain: wave < MAX_WAVE ? Math.max(0, toAmber(getWaveAmber(wave + 1)) - total) : null,
   };
 }
 
-/**
- * Pending Amber accumulates right from Wave 1 (combining highest wave pushed + run harvest volume),
- * and becomes claimable once Boss #2 (Le Sanglier-Braise) opens Prestige.
- */
+/** Amber a Prestige would give now. Claimable once the Hedgehog has opened the Sanctuary. */
 export function getPendingAmber(state: GameState): number {
   return getPendingAmberBreakdown(state).total;
 }
@@ -95,21 +86,7 @@ export function buyPrestigeUpgrade(
   state.prestigeUpgrades[id] += 1;
   events.push({ kind: 'prestige_upgrade', id, level: state.prestigeUpgrades[id] });
 
-  if (id === 'extra_plot' || id === 'extra_plot_2') {
-    const nextSet = getUnlockedSet(getExtraPlotCount(state.prestigeUpgrades));
-    const newlyUnlocked: number[] = [];
-    for (const plot of state.plots) {
-      if (!plot.unlocked && nextSet.has(plot.index)) {
-        const crop = rollWaveCrop(state.currentWave, rng);
-        Object.assign(plot, createPlotForWave(plot.index, true, state.currentWave, crop, 0.7));
-        newlyUnlocked.push(plot.index);
-      }
-    }
-    if (newlyUnlocked.length > 0) {
-      events.push({ kind: 'unlock_plots', indices: newlyUnlocked });
-    }
-  }
-
+  openNewPlots(state, events, rng);
   return true;
 }
 
@@ -181,12 +158,16 @@ export function buyPrestigeUpgradeBulk(
   return bought;
 }
 
+/** Levels of every Bench upgrade that a Prestige leaves in place. */
+export function getRememberedLevels(state: GameState): number {
+  return state.prestigeUpgrades.prestige_memory * MEMORY_LEVELS;
+}
+
 /**
  * Executes a Prestige reset:
- * - Awards pending Amber (already accumulating since Wave 1)
- * - Resets Run Level & XP to 1, Bench upgrades to 0, Crops & Mill goods to 0, Wave to 1
- * - Stops every Mill station
- * - Keeps Amber, Prestige upgrades (including permanent field plots!), and defeated Bosses
+ * - Awards pending Amber, which also feeds Amber's Glow
+ * - Resets the wave, Run Level and XP, crops, and the Bench down to the levels the tools remember
+ * - Keeps everything else: Bosses, plots, bees, Mill with its goods and stations, Gold, Pearls
  */
 export function performPrestige(
   state: GameState,
@@ -205,9 +186,7 @@ export function performPrestige(
   state.maxWaveUnlocked = 1;
   state.waveProgress = 0;
   state.autoAdvanceWave = true;
-  state.crops = { wheat: 0, apple: 0, berry: 0 };
-  state.runCropsHarvested = { wheat: 0, apple: 0, berry: 0 };
-  state.gold = 0;
+  state.crops = emptyCounts(CROP_ORDER);
   state.runLevel = 1;
   state.runXp = 0;
   state.harvestCombo = 0;
@@ -220,14 +199,11 @@ export function performPrestige(
   state.watererTimer = 0;
   state.watererTargetTile = null;
   state.butterflies = state.butterflies.filter((b) => b.waiting);
-  // Reset crafted Mill goods & progress on Prestige, while keeping permanent millUpgrades!
-  // Stations stay paused so Wheat goes to the Bench first, until the player restarts them.
-  stopMillStations(state);
-  for (const id of MILL_GOOD_ORDER) state.millGoods[id] = 0;
+  state.frenzyCharge = 0;
+  state.frenzyTimer = 0;
 
-  for (const id of UPGRADE_ORDER) {
-    state.upgrades[id] = 0;
-  }
+  const kept = getRememberedLevels(state);
+  for (const id of UPGRADE_ORDER) state.upgrades[id] = Math.min(state.upgrades[id], kept);
 
   state.plots = populateWavePlots(state, 1, rng, () => 1);
   events.push({ kind: 'prestige', amberEarned: earned, prestigeCount: state.prestigeCount });

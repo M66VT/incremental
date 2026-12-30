@@ -1,16 +1,14 @@
 /** Bosses and what they unlock. */
 import type { BossId } from '../types';
+import { getWaveConfig } from './field';
 
 export interface BossConfig {
   id: BossId;
   order: number;
+  wave: number; // Holds the way out of this wave until beaten once
   name: string;
   shortName: string;
   subtitle: string;
-  maxHp: number;
-  regenPerSecond: number;
-  durationSeconds: number;
-  requiresBoss?: BossId;
   unlocksLabel: string;
   victorySummary: string;
   fleeMessage: string;
@@ -20,120 +18,222 @@ export const BOSSES: Record<BossId, BossConfig> = {
   amber_marmot: {
     id: 'amber_marmot',
     order: 1,
+    wave: 3,
     name: 'La Marmotte d’Ambre',
     shortName: 'Marmotte',
     subtitle: 'Gardienne du Val Doré',
-    maxHp: 650, // Scythe level 6 is enough with the thumb held down
-    regenPerSecond: 8,
-    durationSeconds: 25,
-    unlocksLabel: 'Débloque la Boutique de Rosée & le Mode Hors Ligne',
-    victorySummary:
-      'La Boutique et le Mode Hors Ligne sont débloqués — ta première Perle de Rosée t’attend !',
-    fleeMessage: 'La Marmotte s’est enfuie !',
+    unlocksLabel: 'Débloque la Boutique de Rosée et le hors ligne',
+    victorySummary: 'La Boutique est ouverte, et ton champ avance même en ton absence !',
+    fleeMessage: 'La Marmotte s’est enfuie !',
   },
   orchard_boar: {
     id: 'orchard_boar',
     order: 2,
+    wave: 5,
     name: 'Le Sanglier-Braise',
     shortName: 'Sanglier',
     subtitle: 'Gardien du Verger',
-    maxHp: 1250,
-    regenPerSecond: 14,
-    durationSeconds: 30,
-    requiresBoss: 'amber_marmot',
-    unlocksLabel: 'Débloque le Prestige (Sanctuaire d’Ambre)',
-    victorySummary: 'Le Sanctuaire d’Ambre est ouvert — tu peux récolter ton Ambre et lancer un Prestige !',
-    fleeMessage: 'Le Sanglier-Braise a chargé hors de la clairière !',
+    unlocksLabel: 'Débloque 2 cases, le Combo et la Frénésie',
+    victorySummary: 'Deux cases de plus ! Fauche des cases différentes à la suite : le Combo monte, puis la Frénésie éclate.',
+    fleeMessage: 'Le Sanglier-Braise a chargé hors de la clairière !',
   },
   copper_fox: {
     id: 'copper_fox',
     order: 3,
+    wave: 8,
     name: 'Le Renard de Cuivre',
     shortName: 'Renard',
     subtitle: 'Voleur d’Outils',
-    maxHp: 2600,
-    regenPerSecond: 27,
-    durationSeconds: 30,
-    requiresBoss: 'orchard_boar',
-    unlocksLabel: 'Débloque la Besace & les Papillons (+3 objets)',
-    victorySummary:
-      'La Besace est débloquée (+2 Lames Élargies & 1 Sablier Solaire) et les Papillons peuvent surgir des cultures que tu fauches !',
-    fleeMessage: 'Le Renard de Cuivre a filé dans les fourrés !',
+    unlocksLabel: 'Débloque la Besace et les Papillons',
+    victorySummary: 'La Besace est à toi (2 Lames, 1 Sablier). Un premier Papillon t’attend sur le champ : attrape-le !',
+    fleeMessage: 'Le Renard de Cuivre a filé dans les fourrés !',
   },
   golden_crow: {
     id: 'golden_crow',
     order: 4,
+    wave: 11,
     name: 'Le Corbeau Doré',
     shortName: 'Corbeau',
     subtitle: 'Pilleur des Moissons',
-    maxHp: 4600,
-    regenPerSecond: 46,
-    durationSeconds: 30,
-    requiresBoss: 'copper_fox',
-    unlocksLabel: 'Débloque la Ruche (Abeille Faucheuse)',
-    victorySummary:
-      'La Ruche est ouverte — ton Abeille Faucheuse récolte seule, même en ton absence !',
-    fleeMessage: 'Le Corbeau Doré s’est envolé dans les nuages !',
+    unlocksLabel: 'Débloque la Ruche et 2 cases',
+    victorySummary: 'L’Abeille Faucheuse récolte seule, même en ton absence. Et le champ gagne deux cases !',
+    fleeMessage: 'Le Corbeau Doré s’est envolé dans les nuages !',
   },
   granary_rat_king: {
     id: 'granary_rat_king',
     order: 5,
+    wave: 14,
     name: 'Le Rat-Roi du Grenier',
     shortName: 'Rat-Roi',
     subtitle: 'Pilleur des Sacs de Farine',
-    maxHp: 7500,
-    regenPerSecond: 75,
-    durationSeconds: 30,
-    requiresBoss: 'golden_crow',
-    unlocksLabel: 'Débloque le Moulin (Farine, Pain & Coup Critique)',
-    victorySummary:
-      'Le Moulin est ouvert — démarre la Meule pour moudre ton Blé en Farine et débloquer les Coups Critiques !',
-    fleeMessage: 'Le Rat-Roi a détalé dans les combles du grenier !',
+    unlocksLabel: 'Débloque le Moulin',
+    victorySummary: 'Le Moulin est ouvert : ses améliorations sont permanentes. Démarre la Meule !',
+    fleeMessage: 'Le Rat-Roi a détalé dans les combles du grenier !',
   },
   bramble_hedgehog: {
     id: 'bramble_hedgehog',
     order: 6,
+    wave: 18,
     name: 'Le Hérisson des Ronces',
     shortName: 'Hérisson',
     subtitle: 'Rempart du Grand Verger',
-    maxHp: 16700,
-    regenPerSecond: 162,
-    durationSeconds: 30,
-    requiresBoss: 'granary_rat_king',
-    unlocksLabel: 'Débloque le Palier 2 du Prestige',
-    victorySummary:
-      'Le Palier 2 du Prestige est ouvert — plus de cases, une Faux plus large, et davantage de Papillons !',
-    fleeMessage: 'Le Hérisson des Ronces s’est roulé en boule jusqu’aux fourrés !',
+    unlocksLabel: 'Débloque le Prestige',
+    victorySummary: 'Le Sanctuaire d’Ambre est ouvert : recommence le chemin, bien plus fort et bien plus vite.',
+    fleeMessage: 'Le Hérisson des Ronces s’est roulé en boule jusqu’aux fourrés !',
   },
   pond_toad: {
     id: 'pond_toad',
     order: 7,
+    wave: 22,
     name: 'Le Crapaud de Rosée',
     shortName: 'Crapaud',
     subtitle: 'Gardien des Eaux du Verger',
-    maxHp: 22100,
-    regenPerSecond: 214,
-    durationSeconds: 30,
-    requiresBoss: 'bramble_hedgehog',
     unlocksLabel: 'Débloque l’Abeille Arroseuse',
-    victorySummary:
-      'L’Abeille Arroseuse rejoint la Ruche — elle arrose le champ toute seule, même en ton absence !',
-    fleeMessage: 'Le Crapaud de Rosée a plongé au fond de la mare !',
+    victorySummary: 'L’Abeille Arroseuse rejoint la Ruche : elle arrose toute seule, même en ton absence.',
+    fleeMessage: 'Le Crapaud de Rosée a plongé au fond de la mare !',
   },
   merchant_badger: {
     id: 'merchant_badger',
     order: 8,
+    wave: 26,
     name: 'Le Blaireau Colporteur',
     shortName: 'Blaireau',
     subtitle: 'Racketteur du Marché',
-    maxHp: 29000,
-    regenPerSecond: 283,
-    durationSeconds: 30,
-    requiresBoss: 'pond_toad',
     unlocksLabel: 'Débloque le Marché',
-    victorySummary:
-      'Le Marché est ouvert — vends tes récoltes contre de l’Or et améliore tes Abeilles à la Ruche !',
-    fleeMessage: 'Le Blaireau Colporteur a remballé son étal !',
+    victorySummary: 'Le Marché est ouvert : vends tes récoltes, et améliore tes Abeilles avec l’Or.',
+    fleeMessage: 'Le Blaireau Colporteur a remballé son étal !',
+  },
+  ember_salamander: {
+    id: 'ember_salamander',
+    order: 9,
+    wave: 30,
+    name: 'La Salamandre des Braises',
+    shortName: 'Salamandre',
+    subtitle: 'Gardienne du Foyer',
+    unlocksLabel: 'Débloque le Palier 2 du Prestige',
+    victorySummary: 'Le Palier 2 est ouvert : encore des cases, et des outils qui se souviennent.',
+    fleeMessage: 'La Salamandre a glissé sous les braises !',
+  },
+  silk_spider: {
+    id: 'silk_spider',
+    order: 10,
+    wave: 35,
+    name: 'L’Araignée de Soie',
+    shortName: 'Araignée',
+    subtitle: 'Geôlière des Papillons',
+    unlocksLabel: 'Les Papillons portent des Perles',
+    victorySummary: 'Les Papillons sont libres : certains portent maintenant des Perles de Rosée !',
+    fleeMessage: 'L’Araignée s’est hissée hors de vue !',
+  },
+  hourglass_owl: {
+    id: 'hourglass_owl',
+    order: 11,
+    wave: 40,
+    name: 'La Chouette du Temps',
+    shortName: 'Chouette',
+    subtitle: 'Mémoire des Moissons',
+    unlocksLabel: 'Débloque l’Abeille Glaneuse',
+    victorySummary: 'L’Abeille Glaneuse remonte le temps : chaque récolte rapporte aussi les cultures d’avant.',
+    fleeMessage: 'La Chouette s’est effacée dans la nuit !',
+  },
+  gilded_stag: {
+    id: 'gilded_stag',
+    order: 12,
+    wave: 45,
+    name: 'Le Cerf Doré',
+    shortName: 'Cerf',
+    subtitle: 'Seigneur des Clairières',
+    unlocksLabel: 'Débloque les cultures dorées',
+    victorySummary: 'Des cultures dorées peuvent pousser : elles rapportent dix fois plus !',
+    fleeMessage: 'Le Cerf Doré a bondi hors de la clairière !',
+  },
+  stone_tortoise: {
+    id: 'stone_tortoise',
+    order: 13,
+    wave: 50,
+    name: 'La Tortue de Pierre',
+    shortName: 'Tortue',
+    subtitle: 'Doyenne des Coteaux',
+    unlocksLabel: 'Débloque le Palier 3 du Prestige',
+    victorySummary: 'Le Palier 3 est ouvert : plus de cases, plus d’or, des Frénésies plus longues.',
+    fleeMessage: 'La Tortue est rentrée dans sa carapace !',
+  },
+  mist_wolf: {
+    id: 'mist_wolf',
+    order: 14,
+    wave: 55,
+    name: 'Le Loup des Brumes',
+    shortName: 'Loup',
+    subtitle: 'Ombre des Vignes',
+    unlocksLabel: 'Débloque les essaims de Papillons',
+    victorySummary: 'Les Papillons peuvent maintenant arriver par quatre !',
+    fleeMessage: 'Le Loup s’est dissous dans la brume !',
+  },
+  hornet_queen: {
+    id: 'hornet_queen',
+    order: 15,
+    wave: 60,
+    name: 'La Reine Frelon',
+    shortName: 'Frelon',
+    subtitle: 'Tyran des Ruches',
+    unlocksLabel: 'Débloque la Reine des Abeilles',
+    victorySummary: 'Ta Reine est de retour : elle rend toutes les Abeilles plus fortes.',
+    fleeMessage: 'La Reine Frelon a regagné son nid !',
+  },
+  iron_mole: {
+    id: 'iron_mole',
+    order: 16,
+    wave: 66,
+    name: 'La Taupe de Fer',
+    shortName: 'Taupe',
+    subtitle: 'Fouisseuse d’Orage',
+    unlocksLabel: 'Débloque le Palier 4 du Prestige',
+    victorySummary: 'Le Palier 4 est ouvert : des Abeilles permanentes plus fortes, et plus d’Ambre.',
+    fleeMessage: 'La Taupe a creusé une sortie !',
+  },
+  cursed_scarecrow: {
+    id: 'cursed_scarecrow',
+    order: 17,
+    wave: 72,
+    name: 'L’Épouvantail Maudit',
+    shortName: 'Épouvantail',
+    subtitle: 'Maître des Sillons',
+    unlocksLabel: 'Débloque les parcelles dorées',
+    victorySummary: 'Choisis tes parcelles dorées dans le Plan du champ : elles rapportent trois fois plus.',
+    fleeMessage: 'L’Épouvantail s’est effondré en paille !',
+  },
+  storm_heron: {
+    id: 'storm_heron',
+    order: 18,
+    wave: 80,
+    name: 'Le Héron d’Orage',
+    shortName: 'Héron',
+    subtitle: 'Veilleur de l’Étang',
+    unlocksLabel: 'Débloque les Papillons Dorés',
+    victorySummary: 'Des Papillons Dorés passent parfois : leur butin est cinq fois plus gros !',
+    fleeMessage: 'Le Héron s’est envolé avec l’orage !',
+  },
+  frost_bear: {
+    id: 'frost_bear',
+    order: 19,
+    wave: 90,
+    name: 'L’Ours de Givre',
+    shortName: 'Ours',
+    subtitle: 'Dernier Rempart',
+    unlocksLabel: 'Débloque le Palier 5 du Prestige',
+    victorySummary: 'Le Palier 5 est ouvert : le champ peut enfin être complet.',
+    fleeMessage: 'L’Ours est retourné à son long sommeil !',
+  },
+  amber_dragon: {
+    id: 'amber_dragon',
+    order: 20,
+    wave: 100,
+    name: 'Le Dragon d’Ambre',
+    shortName: 'Dragon',
+    subtitle: 'Cœur du Val',
+    unlocksLabel: 'La Couronne d’Ambre',
+    victorySummary: 'La Couronne d’Ambre est à toi : dégâts et récoltes doublés, pour toujours. Le Val est sauvé !',
+    fleeMessage: 'Le Dragon s’est rendormi dans l’ambre !',
   },
 };
 
@@ -146,4 +246,61 @@ export const BOSS_ORDER: readonly BossId[] = [
   'bramble_hedgehog',
   'pond_toad',
   'merchant_badger',
+  'ember_salamander',
+  'silk_spider',
+  'hourglass_owl',
+  'gilded_stag',
+  'stone_tortoise',
+  'mist_wolf',
+  'hornet_queen',
+  'iron_mole',
+  'cursed_scarecrow',
+  'storm_heron',
+  'frost_bear',
+  'amber_dragon',
 ];
+
+export const BOSS_FIGHT_SECONDS = 30;
+/** What weak points and stuns add to a held thumb, for a decent player. */
+export const BOSS_SKILL_FACTOR = 2;
+/** Margin a thumb held still needs: it cannot dodge what the Boss throws. */
+export const BOSS_READY_MARGIN = 1.25;
+export const MAX_BOSS_STARS = 3;
+export const BOSS_REGEN_SHARE = 0.004; // Of its full HP, each second
+
+/** HP of a boss compared with one crop of its wave: the lever that sets when it falls. */
+export const BOSS_TOUGHNESS: Record<BossId, number> = {
+  amber_marmot: 20,
+  orchard_boar: 20,
+  copper_fox: 20,
+  golden_crow: 20,
+  granary_rat_king: 20,
+  bramble_hedgehog: 18,
+  pond_toad: 18,
+  merchant_badger: 18,
+  ember_salamander: 16,
+  silk_spider: 16,
+  hourglass_owl: 16,
+  gilded_stag: 16,
+  stone_tortoise: 16,
+  mist_wolf: 16,
+  hornet_queen: 16,
+  iron_mole: 16,
+  cursed_scarecrow: 16,
+  storm_heron: 16,
+  frost_bear: 16,
+  amber_dragon: 24,
+};
+
+export function getBossMaxHp(bossId: BossId): number {
+  return Math.round(getWaveConfig(BOSSES[bossId].wave).baseHp * BOSS_TOUGHNESS[bossId]);
+}
+
+export function getBossRegenPerSecond(bossId: BossId): number {
+  return getBossMaxHp(bossId) * BOSS_REGEN_SHARE;
+}
+
+/** Boss that holds the way out of this wave, if any. */
+export function getWaveBoss(wave: number): BossId | null {
+  return BOSS_ORDER.find((id) => BOSSES[id].wave === wave) ?? null;
+}

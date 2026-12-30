@@ -24,6 +24,9 @@ describe('formatNumber', () => {
     [1.5e42, '1,50tdc'],
     [1e60, '1,00nvdc'],
     [1.5e63, '1,50e63'],
+    [4.3e29, '430oc'],
+    [NaN, '0'],
+    [Infinity, '0'],
     [-1_500_000, '-1\u202f500\u202f000'],
   ])('shows %d as %s', (value, text) => {
     expect(formatNumber(value)).toBe(text);

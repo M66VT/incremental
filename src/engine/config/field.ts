@@ -6,11 +6,9 @@ export interface CropConfig {
   id: CropId;
   name: string;
   shortName: string;
-  startWave: number; // First main wave of this crop's tier (yield=1 here, 0.5 on earlier transition waves)
+  startWave: number; // First main wave of this crop (yield 1 here, 0.5 on the waves that announce it)
   sellPrice: number; // Gold earned per unit sold at the Market
-  hpMultiplier: number; // Relative toughness compared to wave base HP
   xpMultiplier: number; // Bonus XP for tougher crops
-  amberWeight: number; // Worth of one unit in the harvest volume that gives Amber
   growthSeconds: number;
   particleColors: readonly [string, string, string];
   orbColor: string;
@@ -25,9 +23,7 @@ export const CROPS: Record<CropId, CropConfig> = {
     shortName: 'Blé',
     startWave: 1,
     sellPrice: 1,
-    hpMultiplier: 1,
     xpMultiplier: 1,
-    amberWeight: 1,
     growthSeconds: 11.5, // Longer base regrowth so Water Power really shines!
     particleColors: ['#fff5c2', '#f0b849', '#d9962b'],
     orbColor: '#f5be49',
@@ -40,9 +36,7 @@ export const CROPS: Record<CropId, CropConfig> = {
     shortName: 'Pomme',
     startWave: 10,
     sellPrice: 100, // High enough that a night of Bees on Apples outsells one on early Wheat
-    hpMultiplier: 3,
-    xpMultiplier: 2.5,
-    amberWeight: 5,
+    xpMultiplier: 1.6,
     growthSeconds: 15.5,
     particleColors: ['#ff8a73', '#e04235', '#78c24e'],
     orbColor: '#f25c4b',
@@ -55,62 +49,149 @@ export const CROPS: Record<CropId, CropConfig> = {
     shortName: 'Baie',
     startWave: 20,
     sellPrice: 400,
-    hpMultiplier: 6,
-    xpMultiplier: 5,
-    amberWeight: 25,
+    xpMultiplier: 1.6,
     growthSeconds: 20,
     particleColors: ['#c89bff', '#8a4fd6', '#5aa864'],
     orbColor: '#9b62e8',
     textColor: '#ead9ff',
     glowColor: 'rgba(150, 92, 230, 0.45)',
   },
+  pumpkin: {
+    id: 'pumpkin',
+    name: 'Citrouille-Lanterne',
+    shortName: 'Citrouille',
+    startWave: 32,
+    sellPrice: 1500,
+    xpMultiplier: 1.6,
+    growthSeconds: 24,
+    particleColors: ['#ffc46b', '#f08a24', '#5b8a3a'],
+    orbColor: '#f59a35',
+    textColor: '#ffe3bd',
+    glowColor: 'rgba(245, 150, 50, 0.45)',
+  },
+  grape: {
+    id: 'grape',
+    name: 'Raisin de Lune',
+    shortName: 'Raisin',
+    startWave: 46,
+    sellPrice: 5000,
+    xpMultiplier: 1.6,
+    growthSeconds: 28,
+    particleColors: ['#a9c1ff', '#4f6fd8', '#6fae72'],
+    orbColor: '#6d8cf0',
+    textColor: '#dfe7ff',
+    glowColor: 'rgba(100, 135, 240, 0.45)',
+  },
+  mushroom: {
+    id: 'mushroom',
+    name: 'Champi-Foudre',
+    shortName: 'Champi',
+    startWave: 62,
+    sellPrice: 16_000,
+    xpMultiplier: 1.6,
+    growthSeconds: 32,
+    particleColors: ['#b6fff2', '#2fc4b2', '#f7f0da'],
+    orbColor: '#3fd6c2',
+    textColor: '#d6fff8',
+    glowColor: 'rgba(60, 215, 195, 0.45)',
+  },
+  lotus: {
+    id: 'lotus',
+    name: 'Lotus d’Étoile',
+    shortName: 'Lotus',
+    startWave: 80,
+    sellPrice: 50_000,
+    xpMultiplier: 1.6,
+    growthSeconds: 36,
+    particleColors: ['#fff0fb', '#ff8fd0', '#ffd977'],
+    orbColor: '#ff9bd6',
+    textColor: '#ffe6f6',
+    glowColor: 'rgba(255, 150, 215, 0.45)',
+  },
 };
 
-export const CROP_ORDER: readonly CropId[] = ['wheat', 'apple', 'berry'];
+export const CROP_ORDER: readonly CropId[] = ['wheat', 'apple', 'berry', 'pumpkin', 'grape', 'mushroom', 'lotus'];
 
 export interface WaveConfig {
   wave: number;
   zoneName: string;
-  baseHp: number; // Before the crop's own HP multiplier
-  quota: number; // Harvests on this wave to unlock the next wave (0 on final gate)
+  baseHp: number;
+  quota: number; // Harvests on this wave to unlock the next one (0 on the last wave)
   mix: Partial<Record<CropId, number>>; // Chance of each crop, adding up to 1
-  isGate: boolean;
+}
+
+export const MAX_WAVE = 100;
+
+const ZONES: readonly { from: number; name: string }[] = [
+  { from: 1, name: 'Val Doré' },
+  { from: 8, name: 'Lisière du Verger' },
+  { from: 10, name: 'Grand Verger' },
+  { from: 18, name: 'Lisière des Ronces' },
+  { from: 20, name: 'Ronces de Rosée' },
+  { from: 30, name: 'Sentier des Lanternes' },
+  { from: 32, name: 'Potager Hanté' },
+  { from: 44, name: 'Coteau du Soir' },
+  { from: 46, name: 'Vignes de Lune' },
+  { from: 60, name: 'Orée des Spores' },
+  { from: 62, name: 'Sous-bois d’Orage' },
+  { from: 78, name: 'Rive des Reflets' },
+  { from: 80, name: 'Étang des Étoiles' },
+];
+
+/** HP of the first ten waves, set by hand so that the start stays lively. */
+const FIRST_WAVES_HP: readonly number[] = [3, 7, 15, 32, 66, 135, 270, 540, 1050, 2000];
+
+/** HP growth from one wave to the next, up to and including `to`. The main lever of the long run. */
+export const HP_GROWTH: readonly { to: number; ratio: number }[] = [
+  { to: 20, ratio: 1.85 },
+  { to: 32, ratio: 1.9 },
+  { to: 46, ratio: 1.95 },
+  { to: 62, ratio: 2 },
+  { to: 80, ratio: 2 },
+  { to: 100, ratio: 2 },
+];
+
+const FIRST_QUOTAS: readonly number[] = [12, 20, 32, 40, 50, 60, 70, 80, 90, 100];
+const MAX_QUOTA = 250;
+/** Share of the next crop on the two waves that announce it, then on its own first two. */
+const TRANSITION_SHARES: readonly number[] = [0.15, 0.35, 0.6, 0.8];
+
+function getWaveMix(wave: number): Partial<Record<CropId, number>> {
+  let main: CropId = 'wheat';
+  for (let i = 1; i < CROP_ORDER.length; i++) {
+    const crop = CROP_ORDER[i];
+    const step = wave - (CROPS[crop].startWave - 2);
+    if (step < 0) break;
+    const share = TRANSITION_SHARES[step];
+    if (share !== undefined) return { [CROP_ORDER[i - 1]]: 1 - share, [crop]: share };
+    main = crop;
+  }
+  return { [main]: 1 };
+}
+
+function buildWaves(): WaveConfig[] {
+  const waves: WaveConfig[] = [];
+  let hp = 0;
+  for (let wave = 1; wave <= MAX_WAVE; wave++) {
+    const ratio = HP_GROWTH.find(({ to }) => wave <= to)?.ratio ?? 2;
+    hp = FIRST_WAVES_HP[wave - 1] ?? hp * ratio;
+    const quota = FIRST_QUOTAS[wave - 1] ?? Math.min(MAX_QUOTA, 100 + (wave - 10) * 10);
+    waves.push({
+      wave,
+      zoneName: [...ZONES].reverse().find(({ from }) => wave >= from)?.name ?? ZONES[0].name,
+      baseHp: Math.round(hp),
+      quota: wave === MAX_WAVE ? 0 : quota,
+      mix: getWaveMix(wave),
+    });
+  }
+  return waves;
 }
 
 /**
- * Each zone lasts 10 waves and ends by mixing in the crop of the next one.
- * Zone 1 (Val Doré -> Porte du Verger) calibrated for 1 base damage start:
- * - Wave 1 = 3 HP (3 hits at Lv.0), climbing ~2.15x per wave so Waves 2-3 already require
- *   Bench upgrades and Waves 7-10 create a true wall for Prestige!
- * - Base harvest yield scales per wave within each crop's tier:
- *   Wheat: V.1 = 1, V.2 = 2, ..., V.9 = 9, V.10 = 10.
- *   Apple: V.8-9 transition = 0.5, then resets cleanly to 1 at V.10 (Porte du Verger)!
- * Zone 2 (Grand Verger -> Porte des Ronces) is the first real wall: HP climbs 1.9x per wave.
+ * A hundred waves, one crop after the other. Each crop is announced two waves ahead, and a Boss
+ * holds the way at the waves given in `bosses.ts`.
  */
-export const WAVES: readonly WaveConfig[] = [
-  { wave: 1, zoneName: 'Val Doré', baseHp: 3, quota: 12, mix: { wheat: 1 }, isGate: false },
-  { wave: 2, zoneName: 'Val Doré', baseHp: 7, quota: 20, mix: { wheat: 1 }, isGate: false },
-  { wave: 3, zoneName: 'Val Doré', baseHp: 15, quota: 32, mix: { wheat: 1 }, isGate: false },
-  { wave: 4, zoneName: 'Val Doré', baseHp: 32, quota: 45, mix: { wheat: 1 }, isGate: false },
-  { wave: 5, zoneName: 'Val Doré', baseHp: 68, quota: 55, mix: { wheat: 1 }, isGate: false },
-  { wave: 6, zoneName: 'Val Doré', baseHp: 145, quota: 70, mix: { wheat: 1 }, isGate: false },
-  { wave: 7, zoneName: 'Val Doré', baseHp: 300, quota: 85, mix: { wheat: 1 }, isGate: false },
-  { wave: 8, zoneName: 'Lisière du Verger', baseHp: 580, quota: 95, mix: { wheat: 0.85, apple: 0.15 }, isGate: false },
-  { wave: 9, zoneName: 'Lisière du Verger', baseHp: 1150, quota: 110, mix: { wheat: 0.65, apple: 0.35 }, isGate: false },
-  { wave: 10, zoneName: 'Porte du Verger', baseHp: 2200, quota: 125, mix: { wheat: 0.4, apple: 0.6 }, isGate: false },
-  { wave: 11, zoneName: 'Grand Verger', baseHp: 4_200, quota: 140, mix: { apple: 1 }, isGate: false },
-  { wave: 12, zoneName: 'Grand Verger', baseHp: 7_900, quota: 155, mix: { apple: 1 }, isGate: false },
-  { wave: 13, zoneName: 'Grand Verger', baseHp: 15_000, quota: 170, mix: { apple: 1 }, isGate: false },
-  { wave: 14, zoneName: 'Grand Verger', baseHp: 28_700, quota: 185, mix: { apple: 1 }, isGate: false },
-  { wave: 15, zoneName: 'Grand Verger', baseHp: 54_500, quota: 200, mix: { apple: 1 }, isGate: false },
-  { wave: 16, zoneName: 'Grand Verger', baseHp: 103_500, quota: 215, mix: { apple: 1 }, isGate: false },
-  { wave: 17, zoneName: 'Grand Verger', baseHp: 196_500, quota: 230, mix: { apple: 1 }, isGate: false },
-  { wave: 18, zoneName: 'Lisière des Ronces', baseHp: 373_500, quota: 245, mix: { apple: 0.85, berry: 0.15 }, isGate: false },
-  { wave: 19, zoneName: 'Lisière des Ronces', baseHp: 710_000, quota: 260, mix: { apple: 0.65, berry: 0.35 }, isGate: false },
-  { wave: 20, zoneName: 'Porte des Ronces', baseHp: 1_350_000, quota: 0, mix: { apple: 0.4, berry: 0.6 }, isGate: true },
-];
-
-export const MAX_WAVE = WAVES.length;
+export const WAVES: readonly WaveConfig[] = buildWaves();
 
 export function getWaveConfig(wave: number): WaveConfig {
   const idx = Math.max(0, Math.min(WAVES.length - 1, Math.floor(wave) - 1));

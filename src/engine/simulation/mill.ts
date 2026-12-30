@@ -13,7 +13,7 @@ import type { BuyMode, FieldEvent, GameState, MillGoodId, MillUpgradeId } from '
 import { isMillUnlocked } from './unlocks';
 
 export function getMillSpeedMultiplierAtLevel(level: number): number {
-  // x1.0 -> x2.6 across 8 levels (+20% per level)
+  // +20% per level
   return Number((1 + Math.max(0, Math.floor(level)) * 0.2).toFixed(2));
 }
 
@@ -56,9 +56,13 @@ export function hasMillRecipeInput(state: GameState, id: MillGoodId): boolean {
   return getMillRecipeInputs(state, id).every(({ have, amount }) => have >= amount);
 }
 
-/** Apple recipes stay hidden until the first Apple is harvested. */
+/** A recipe stays hidden until its first crop is harvested. */
 export function isMillGoodRevealed(state: GameState, id: MillGoodId): boolean {
-  return id === 'flour' || id === 'bread' || state.totalCrops.apple > 0;
+  return MILL_GOODS[id].inputs.every((input) =>
+    input.kind === 'crop'
+      ? input.id === 'wheat' || state.totalCrops[input.id] > 0
+      : isMillGoodRevealed(state, input.id),
+  );
 }
 
 export function getRevealedMillGoods(state: GameState): MillGoodId[] {
@@ -74,21 +78,13 @@ export function toggleMillRecipe(state: GameState, id: MillGoodId): boolean {
   return state.millActive[id];
 }
 
-/** Milling eats crops, so every station waits for the player to start it. */
-export function stopMillStations(state: GameState): void {
-  for (const id of MILL_GOOD_ORDER) {
-    state.millActive[id] = false;
-    state.millProgress[id] = 0;
-  }
-}
-
 export function stepMillCrafting(
   state: GameState,
   dt: number,
   events: FieldEvent[] = [],
   rng: () => number = Math.random,
 ): Record<MillGoodId, number> {
-  const crafted: Record<MillGoodId, number> = { flour: 0, bread: 0, compote: 0, tart: 0, turnover: 0 };
+  const crafted = Object.fromEntries(MILL_GOOD_ORDER.map((id) => [id, 0])) as Record<MillGoodId, number>;
   if (dt <= 0 || !isMillUnlocked(state)) return crafted;
 
   const speed = getMillSpeedMultiplier(state);

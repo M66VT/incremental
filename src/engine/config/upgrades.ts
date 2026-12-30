@@ -1,5 +1,6 @@
 /** Bench, Prestige and Shop upgrade tables. */
 import type { BeeId, BeeUpgradeId, CropId, PrestigeUpgradeId, ShopUpgradeId, UpgradeCost, UpgradeId } from '../types';
+import { CROP_ORDER } from './field';
 
 export interface UpgradeConfig {
   id: UpgradeId;
@@ -15,14 +16,28 @@ export interface UpgradeConfig {
   costs: UpgradeCost[];
 }
 
-function cropCosts(crop: CropId, count: number, base: number, ratio: number): UpgradeCost[] {
-  const out: UpgradeCost[] = [];
+/** Price level of each crop: the lever that sets how long the Bench of a crop lasts. */
+export const CROP_PRICE_SCALE: Record<CropId, number> = {
+  wheat: 1,
+  apple: 1,
+  berry: 3,
+  pumpkin: 10,
+  grape: 40,
+  mushroom: 200,
+  lotus: 1200,
+};
+
+/** Prices rising by `ratio`, always by at least 1. */
+function rising(count: number, base: number, ratio: number): number[] {
+  const out: number[] = [];
   for (let i = 0; i < count; i++) {
-    const raw = Math.round(base * Math.pow(ratio, i));
-    const prev = i > 0 ? out[i - 1].amount : 0;
-    out.push({ crop, amount: Math.max(prev + 1, raw) });
+    out.push(Math.max(i > 0 ? out[i - 1] + 1 : 1, Math.round(base * Math.pow(ratio, i))));
   }
   return out;
+}
+
+function cropCosts(crop: CropId, count: number, base: number, ratio: number): UpgradeCost[] {
+  return rising(count, base * CROP_PRICE_SCALE[crop], ratio).map((amount) => ({ crop, amount }));
 }
 
 function dualCosts(
@@ -33,32 +48,27 @@ function dualCosts(
   goldBase: number,
   goldRatio: number,
 ): UpgradeCost[] {
-  const out: UpgradeCost[] = [];
-  for (let i = 0; i < count; i++) {
-    const rawCrop = Math.round(cropBase * Math.pow(cropRatio, i));
-    const prevCrop = i > 0 ? out[i - 1].amount : 0;
-    const rawGold = Math.round(goldBase * Math.pow(goldRatio, i));
-    const prevGold = i > 0 ? (out[i - 1].gold ?? 0) : 0;
-    out.push({
-      crop,
-      amount: Math.max(prevCrop + 1, rawCrop),
-      gold: Math.max(prevGold + 1, rawGold),
-    });
-  }
-  return out;
+  const gold = rising(count, goldBase, goldRatio);
+  return cropCosts(crop, count, cropBase, cropRatio).map((cost, i) => ({ ...cost, gold: gold[i] }));
+}
+
+/** The core upgrades go on for the whole game: `perCrop` more levels with each crop after Wheat. */
+function laterCrops(perCrop: number, base: number, ratio: number): UpgradeCost[] {
+  return CROP_ORDER.slice(1).flatMap((crop) => cropCosts(crop, perCrop, base, ratio));
 }
 
 /** Eight cheap levels keep the start lively, then the price climbs fast. */
-const SCYTHE_COSTS: readonly number[] = [
+const SCYTHE_COSTS: UpgradeCost[] = [
   4, 6, 10, 22, 32, 45, 60, 90, 180, 380, 700, 1200, 1900, 2900, 4500,
-];
+].map((amount) => ({ crop: 'wheat', amount }));
+
+export const WHEAT_LEVELS = 15; // Of each core upgrade, before the next crops take over
 
 /**
- * Bench upgrades:
- * - 5 core Wheat upgrades of 15 levels, small and frequent at first, unlocked at Run Levels 1, 1, 5, 10, 15
- * - Butterfly chance at Run Level 10, once the Satchel is open
- * - 6 Apple upgrades at Run Levels 20 to 45, to push through the wall at the end of a run
- * - 2 dual-cost upgrades (Crop + Gold) at Run Levels 15 and 20, once the Market is open
+ * Bench upgrades, reset by each Prestige:
+ * - 3 core upgrades that go on with every crop: Scythe, Watering, Harvest
+ * - Wheat upgrades at Run Levels 10 and 15, Apple ones at Run Levels 20 to 45
+ * - 2 dual-cost upgrades (Crop + Gold), once the Market is open
  * - Later Apple upgrades at Run Levels 50 and 55
  */
 export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
@@ -66,22 +76,22 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     id: 'scythe_damage',
     name: 'Dégâts de Faux',
     minRunLevel: 1,
-    maxLevel: 15, // 1 -> 23 damage; the thumb reaches further at levels 8 and 15
-    costs: SCYTHE_COSTS.map((amount) => ({ crop: 'wheat', amount })),
+    maxLevel: 105, // 1 -> 23 damage with Wheat, then +25% per level; the thumb reaches further at 8 and 15
+    costs: [...SCYTHE_COSTS, ...laterCrops(15, 12, 1.34)],
   },
   water_power: {
     id: 'water_power',
     name: 'Puissance d’arrosage',
     minRunLevel: 1,
-    maxLevel: 15, // +14% / lvl -> +210%
-    costs: cropCosts('wheat', 15, 9, 1.27),
+    maxLevel: 45, // +14% / lvl
+    costs: [...cropCosts('wheat', 15, 9, 1.27), ...laterCrops(5, 20, 1.8)],
   },
   harvest_yield: {
     id: 'harvest_yield',
     name: 'Quantité récoltée',
     minRunLevel: 5,
-    maxLevel: 15, // +11% / lvl -> +165%
-    costs: cropCosts('wheat', 15, 18, 1.33),
+    maxLevel: 75, // +11% / lvl with Wheat, then +8% multiplied
+    costs: [...cropCosts('wheat', 15, 18, 1.33), ...laterCrops(10, 16, 1.5)],
   },
   giant_chance: {
     id: 'giant_chance',
@@ -108,18 +118,18 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   blade_temper: {
     id: 'blade_temper',
     name: 'Lame Dorée',
-    minRunLevel: 15,
+    minRunLevel: 30,
     requiresMarket: true,
-    maxLevel: 25, // +8% multiplicative Scythe damage per level -> +200% (x3!)
-    costs: dualCosts('wheat', 25, 180, 1.28, 600, 1.32),
+    maxLevel: 60, // +8% / lvl -> +480%
+    costs: dualCosts('berry', 60, 6, 1.4, 600, 2.4),
   },
   orchard_harvest: {
     id: 'orchard_harvest',
     name: 'Récolte du Verger',
-    minRunLevel: 20,
+    minRunLevel: 35,
     requiresMarket: true,
-    maxLevel: 25, // +6% multiplicative harvest yield per level -> +150% (x2.5!)
-    costs: dualCosts('apple', 25, 12, 1.26, 1000, 1.32),
+    maxLevel: 60, // +6% / lvl -> +360%
+    costs: dualCosts('berry', 60, 8, 1.4, 1000, 2.4),
   },
   apple_xp: {
     id: 'apple_xp',
@@ -209,119 +219,193 @@ export const UPGRADE_ORDER: readonly UpgradeId[] = [
   'damp_soil',
 ];
 
+export type PrestigeTier = 1 | 2 | 3 | 4 | 5;
+
 export interface PrestigeUpgradeConfig {
   id: PrestigeUpgradeId;
-  tier: 1 | 2;
+  tier: PrestigeTier;
   name: string;
   maxLevel: number;
   costs: number[]; // Costs in Amber (permanent Prestige currency)
 }
 
-/** Geometric price curve, always rising by at least 1. */
-function priceCurve(count: number, base: number, ratio: number): number[] {
-  const out: number[] = [];
-  for (let i = 0; i < count; i++) {
-    const raw = Math.round(base * Math.pow(ratio, i));
-    const prev = i > 0 ? out[i - 1] : 0;
-    out.push(Math.max(prev + 1, raw));
-  }
-  return out;
-}
-
-/**
- * Prestige — Palier 1 (Fondations, Waves 1-10):
- * Led by field expansion (1 -> 5 plots, 4 levels), followed by 4 focused 10-level upgrades
- * (Dégâts de Faux, Puissance d'arrosage, Gain d'XP, Culture Géante).
- * Palier 2 (Zone 2, after Boss #6): field up to 3x3, scythe reach, splash and butterflies.
- */
+/** Permanent upgrades. Each tier opens with a Boss and brings four more plots, up to the full field. */
 export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig> = {
   extra_plot: {
     id: 'extra_plot',
     tier: 1,
     name: 'Case supplémentaire',
-    maxLevel: 4, // 1 -> 5 plots (organic cross +)
-    costs: [4, 12, 32, 85],
-  },
-  prestige_combo: {
-    id: 'prestige_combo',
-    tier: 1,
-    name: 'Combo de Récolte',
-    maxLevel: 10, // Unlocks active multi-plot harvest combo: +2% / lvl per combo step (max +100% total)
-    costs: priceCurve(10, 4, 1.52),
+    maxLevel: 4, // 5 -> 9 plots, a clean 3x3
+    costs: [8, 20, 55, 150],
   },
   prestige_damage: {
     id: 'prestige_damage',
     tier: 1,
     name: 'Dégâts de Faux',
-    maxLevel: 10, // +20% / lvl -> +200%
-    costs: priceCurve(10, 2, 1.52),
+    maxLevel: 100, // x1.15 / lvl
+    costs: rising(100, 5, 1.55),
+  },
+  prestige_yield: {
+    id: 'prestige_yield',
+    tier: 1,
+    name: 'Récolte',
+    maxLevel: 100, // x1.12 / lvl
+    costs: rising(100, 5, 1.55),
   },
   prestige_water: {
     id: 'prestige_water',
     tier: 1,
     name: 'Puissance d’arrosage',
-    maxLevel: 10, // +15% / lvl -> +150%
-    costs: priceCurve(10, 2, 1.52),
+    maxLevel: 15, // +15% / lvl -> +225%
+    costs: rising(15, 4, 1.6),
   },
   prestige_xp: {
     id: 'prestige_xp',
     tier: 1,
     name: 'Gain d’XP',
-    maxLevel: 10, // +10% / lvl -> +100% (synergizes directly with Run Level reset!)
-    costs: priceCurve(10, 2, 1.52),
+    maxLevel: 20, // +10% / lvl -> +200%
+    costs: rising(20, 4, 1.7),
   },
   prestige_giant: {
     id: 'prestige_giant',
     tier: 1,
     name: 'Culture Géante',
-    maxLevel: 10, // +2% / lvl -> +20% permanent (combines with Bench 10% -> 30% max!)
-    costs: priceCurve(10, 4, 1.52),
+    maxLevel: 10, // +2% / lvl -> +20%
+    costs: rising(10, 8, 1.7),
+  },
+  prestige_combo: {
+    id: 'prestige_combo',
+    tier: 1,
+    name: 'Combo de Récolte',
+    maxLevel: 10, // +1% yield per step and +10% to its ceiling / lvl
+    costs: rising(10, 6, 1.7),
   },
   extra_plot_2: {
     id: 'extra_plot_2',
     tier: 2,
     name: 'Case supplémentaire',
-    maxLevel: 4, // 5 -> 9 plots (clean 3x3), once Palier 1 has given its own plots
-    costs: [150, 300, 600, 1200],
+    maxLevel: 4, // 9 -> 13 plots
+    costs: [2500, 6000, 15_000, 40_000],
+  },
+  prestige_memory: {
+    id: 'prestige_memory',
+    tier: 2,
+    name: 'Mémoire des outils',
+    maxLevel: 10, // 3 Bench levels kept through a Prestige / lvl
+    costs: rising(10, 1500, 2.6),
   },
   prestige_sweep: {
     id: 'prestige_sweep',
     tier: 2,
     name: 'Portée de la Faux',
-    maxLevel: 10, // +5% / lvl -> +50% thumb reach (on top of the Bench steps)
-    costs: priceCurve(10, 10, 1.52),
+    maxLevel: 10, // +5% / lvl -> +50% thumb reach
+    costs: rising(10, 900, 2.2),
   },
   prestige_splash: {
     id: 'prestige_splash',
     tier: 2,
     name: 'Éclaboussure d’eau',
-    maxLevel: 10, // +2% / lvl -> +20% permanent (combines with Bench 30% -> 50%)
-    costs: priceCurve(10, 10, 1.52),
+    maxLevel: 10, // +2% / lvl -> +20%
+    costs: rising(10, 900, 2),
   },
   prestige_butterfly: {
     id: 'prestige_butterfly',
     tier: 2,
     name: 'Chance de Papillon',
-    maxLevel: 10, // +0.2% / lvl -> +2% permanent (combines with Bench 3% -> 5%)
-    costs: priceCurve(10, 10, 1.52),
+    maxLevel: 20, // +0.2% / lvl -> +4%
+    costs: rising(20, 1200, 2),
+  },
+  extra_plot_3: {
+    id: 'extra_plot_3',
+    tier: 3,
+    name: 'Case supplémentaire',
+    maxLevel: 4, // 13 -> 17 plots
+    costs: [3e6, 1e7, 3e7, 1e8],
+  },
+  prestige_golden: {
+    id: 'prestige_golden',
+    tier: 3,
+    name: 'Cultures dorées',
+    maxLevel: 20, // +0.3% / lvl -> +6%
+    costs: rising(20, 2e6, 1.9),
+  },
+  prestige_frenzy: {
+    id: 'prestige_frenzy',
+    tier: 3,
+    name: 'Longue Frénésie',
+    maxLevel: 10, // +0.6s / lvl -> +6s
+    costs: rising(10, 2e6, 2.6),
+  },
+  extra_plot_4: {
+    id: 'extra_plot_4',
+    tier: 4,
+    name: 'Case supplémentaire',
+    maxLevel: 4, // 17 -> 21 plots
+    costs: [1e9, 4e9, 1.5e10, 6e10],
+  },
+  prestige_bee: {
+    id: 'prestige_bee',
+    tier: 4,
+    name: 'Force des Abeilles',
+    maxLevel: 20, // +20% / lvl -> +400%
+    costs: rising(20, 5e8, 2),
+  },
+  prestige_amber: {
+    id: 'prestige_amber',
+    tier: 4,
+    name: 'Ambre pur',
+    maxLevel: 20, // +5% / lvl -> +100% Amber
+    costs: rising(20, 8e8, 2),
+  },
+  extra_plot_5: {
+    id: 'extra_plot_5',
+    tier: 5,
+    name: 'Case supplémentaire',
+    maxLevel: 4, // 21 -> 25 plots, the whole field
+    costs: [5e12, 2e13, 6e13, 2e14],
+  },
+  prestige_golden_plot: {
+    id: 'prestige_golden_plot',
+    tier: 5,
+    name: 'Parcelle dorée',
+    maxLevel: 6, // 3 -> 9 golden plots
+    costs: rising(6, 4e12, 3),
   },
 };
 
 export const PRESTIGE_UPGRADE_ORDER: readonly PrestigeUpgradeId[] = [
   'extra_plot',
-  'prestige_combo',
   'prestige_damage',
+  'prestige_yield',
   'prestige_water',
   'prestige_xp',
   'prestige_giant',
+  'prestige_combo',
   'extra_plot_2',
+  'prestige_memory',
   'prestige_sweep',
   'prestige_splash',
   'prestige_butterfly',
+  'extra_plot_3',
+  'prestige_golden',
+  'prestige_frenzy',
+  'extra_plot_4',
+  'prestige_bee',
+  'prestige_amber',
+  'extra_plot_5',
+  'prestige_golden_plot',
 ];
 
-export type PrestigeTier = PrestigeUpgradeConfig['tier'];
-export const PRESTIGE_TIERS: readonly PrestigeTier[] = [1, 2];
+export const PRESTIGE_TIERS: readonly PrestigeTier[] = [1, 2, 3, 4, 5];
+
+/** The plots bought in each tier, first to last: one tier must be complete before the next. */
+export const PLOT_UPGRADES = [
+  'extra_plot',
+  'extra_plot_2',
+  'extra_plot_3',
+  'extra_plot_4',
+  'extra_plot_5',
+] as const satisfies readonly PrestigeUpgradeId[];
 
 export function getPrestigeTierUpgrades(tier: PrestigeTier): PrestigeUpgradeId[] {
   return PRESTIGE_UPGRADE_ORDER.filter((id) => PRESTIGE_UPGRADES[id].tier === tier);
@@ -334,35 +418,51 @@ export interface ShopUpgradeConfig {
   costs: number[]; // Costs in Perles de Rosée (permanent F2P / pay-to-fast currency)
 }
 
-/**
- * Boutique de Rosée (Obelisk-Miner-style permanent Gem Shop):
- * 100% farmable F2P (1 Perle every 2 min), never reset on Prestige,
- * with strong multiplicative boosts that smoothly cover early/mid damage walls.
- */
+/** Ten quick levels, then a long tail that lasts for the whole game. */
+const SHOP_LONG_COSTS: number[] = [
+  2, 3, 5, 8, 12, 18, 25, 35, 50, 70, 90, 115, 145, 180, 220, 265, 315, 370, 430, 500,
+  ...rising(20, 560, 1.07),
+];
+
+/** Dew Shop: everything can be earned by playing, and nothing is lost on Prestige. */
 export const SHOP_UPGRADES: Record<ShopUpgradeId, ShopUpgradeConfig> = {
   shop_damage: {
     id: 'shop_damage',
     name: 'Dégâts de Faux',
-    maxLevel: 10, // +20% / lvl -> +200% (x3 multiplicative permanent!)
-    costs: [2, 3, 5, 8, 12, 18, 25, 35, 50, 70],
+    maxLevel: 40, // +20% / lvl -> +800%
+    costs: SHOP_LONG_COSTS,
+  },
+  shop_yield: {
+    id: 'shop_yield',
+    name: 'Récolte',
+    maxLevel: 40, // +15% / lvl -> +600%
+    costs: SHOP_LONG_COSTS,
   },
   shop_water: {
     id: 'shop_water',
     name: 'Puissance d’arrosage',
-    maxLevel: 10, // +25% / lvl -> +250% (x3.5 multiplicative permanent!)
-    costs: [2, 3, 5, 8, 12, 18, 25, 35, 50, 70],
+    maxLevel: 10, // +25% / lvl -> +250%
+    costs: SHOP_LONG_COSTS.slice(0, 10),
+  },
+  shop_gold: {
+    id: 'shop_gold',
+    name: 'Prix de vente',
+    maxLevel: 20, // +10% / lvl -> +200% Gold
+    costs: SHOP_LONG_COSTS.slice(0, 20),
   },
   shop_capacity: {
     id: 'shop_capacity',
     name: 'Réserve de Rosée',
-    maxLevel: 4, // 1 -> 5 charges stored (stock x5!)
-    costs: [3, 6, 12, 24],
+    maxLevel: 9, // 1 -> 10 charges stored
+    costs: [3, 6, 12, 24, 45, 80, 130, 200, 300],
   },
 };
 
 export const SHOP_UPGRADE_ORDER: readonly ShopUpgradeId[] = [
   'shop_damage',
+  'shop_yield',
   'shop_water',
+  'shop_gold',
   'shop_capacity',
 ];
 
@@ -380,29 +480,43 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     id: 'bee_damage',
     bee: 'reaper',
     name: 'Dégâts',
-    maxLevel: 10, // +18% / lvl -> 20% to 200% of the Scythe damage
-    costs: priceCurve(10, 300, 1.55),
+    maxLevel: 20, // +15% / lvl -> 20% to 320% of the Scythe damage
+    costs: rising(20, 3000, 13),
   },
   bee_speed: {
     id: 'bee_speed',
     bee: 'reaper',
     name: 'Cadence',
-    maxLevel: 10, // -0.35s / lvl -> one hit every 4s to 0.5s
-    costs: priceCurve(10, 400, 1.55),
+    maxLevel: 15, // one hit every 4s to 0.5s
+    costs: rising(15, 4000, 25),
   },
   waterer_power: {
     id: 'waterer_power',
     bee: 'waterer',
     name: 'Arrosage',
-    maxLevel: 10, // +6% / lvl -> 20% to 80% of the player's watering
-    costs: priceCurve(10, 400, 1.55),
+    maxLevel: 15, // +4% / lvl -> 20% to 80% of the player's watering
+    costs: rising(15, 4000, 25),
   },
   waterer_speed: {
     id: 'waterer_speed',
     bee: 'waterer',
     name: 'Cadence d’arrosage',
-    maxLevel: 10, // -0.4s / lvl -> one watering every 5s to 1s
-    costs: priceCurve(10, 500, 1.55),
+    maxLevel: 15, // one watering every 5s to 0.8s
+    costs: rising(15, 5000, 25),
+  },
+  gleaner_share: {
+    id: 'gleaner_share',
+    bee: 'gleaner',
+    name: 'Glanage',
+    maxLevel: 20, // +4.5% / lvl -> 10% to 100%
+    costs: rising(20, 1e12, 7),
+  },
+  queen_power: {
+    id: 'queen_power',
+    bee: 'queen',
+    name: 'Gelée royale',
+    maxLevel: 20, // +15% / lvl -> every bee up to four times stronger
+    costs: rising(20, 1e18, 5),
   },
 };
 
@@ -411,4 +525,6 @@ export const BEE_UPGRADE_ORDER: readonly BeeUpgradeId[] = [
   'bee_speed',
   'waterer_power',
   'waterer_speed',
+  'gleaner_share',
+  'queen_power',
 ];

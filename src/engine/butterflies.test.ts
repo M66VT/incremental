@@ -1,0 +1,186 @@
+import { describe, expect, it } from 'vitest';
+import {
+  BUTTERFLY_BASE_CHANCE,
+  BUTTERFLY_BASE_STOCK,
+  BUTTERFLY_DURATION_SECONDS,
+  BUTTERFLY_PEARL_CHANCE,
+  BUTTERFLY_PEARL_MAX,
+  BUTTERFLY_SWARM_CHANCE,
+  BUTTERFLY_SWARM_SIZE,
+  GOLDEN_BUTTERFLY_CHANCE,
+  GOLDEN_BUTTERFLY_LOOT,
+  MAX_WAVE,
+  MILL_UPGRADES,
+  PRESTIGE_UPGRADES,
+  UPGRADES,
+} from './config';
+import { deserializeState, serializeState } from './save';
+import {
+  catchButterfly,
+  createInitialState,
+  getBenchButterflyChanceAtLevel,
+  getButterflyChance,
+  getButterflyStockCapacity,
+  getPrestigeButterflyChanceAtLevel,
+  getWaitingButterflyCount,
+  maybeSpawnButterfly,
+  simulateOfflineProgress,
+  stepSimulation,
+  strikePlot,
+} from './simulation';
+import { createRng, openPlots, ripen, stateAfter } from './testStates';
+import type { BossId, FieldEvent, GameState } from './types';
+
+/** After this Boss, with the gift of the Fox already caught. */
+function meadow(boss: BossId): GameState {
+  const state = stateAfter(boss);
+  state.butterflies = [];
+  state.lifetime.butterfliesSeen = 0;
+  return state;
+}
+
+function busyHive(): GameState {
+  const state = meadow('golden_crow');
+  state.beeUpgrades = { ...state.beeUpgrades, bee_damage: 9, bee_speed: 9 };
+  state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
+  return state;
+}
+
+describe('Butterflies', () => {
+  it('begin with a guaranteed one that waits after the Fox', () => {
+    const state = stateAfter('copper_fox');
+    expect(state.butterflies).toHaveLength(1);
+    expect(state.lifetime.butterfliesSeen).toBe(1);
+    for (let i = 0; i < BUTTERFLY_DURATION_SECONDS * 20; i++) stepSimulation(state, 0.1, [], () => 0.99);
+    expect(state.butterflies).toHaveLength(1);
+    const loaded = deserializeState(serializeState(state))!;
+    const [gift] = loaded.butterflies;
+    const stock = loaded.itemStock[gift.rewardItem];
+    expect(catchButterfly(loaded, gift)).toBe(gift.rewardItem);
+    expect(loaded.itemStock[gift.rewardItem]).toBe(stock + 1);
+    expect(catchButterfly(loaded, gift)).toBeNull();
+  });
+
+  it('come from harvests, more often with each upgrade', () => {
+    expect(maybeSpawnButterfly(createInitialState(), [], () => 0)).toBe(false);
+    const state = meadow('copper_fox');
+    expect(getButterflyChance(state)).toBeCloseTo(BUTTERFLY_BASE_CHANCE, 6);
+    state.upgrades.butterfly_chance = UPGRADES.butterfly_chance.maxLevel;
+    state.prestigeUpgrades.prestige_butterfly = PRESTIGE_UPGRADES.prestige_butterfly.maxLevel;
+    const chance =
+      BUTTERFLY_BASE_CHANCE +
+      getBenchButterflyChanceAtLevel(state.upgrades.butterfly_chance) +
+      getPrestigeButterflyChanceAtLevel(state.prestigeUpgrades.prestige_butterfly);
+    expect(getButterflyChance(state)).toBeCloseTo(chance, 6);
+    expect(maybeSpawnButterfly(state, [], () => chance)).toBe(false);
+    expect(maybeSpawnButterfly(state, [], () => chance - 0.001)).toBe(true);
+    expect(maybeSpawnButterfly(state, [], () => 0)).toBe(false); // One group at a time
+    for (let i = 0; i < BUTTERFLY_DURATION_SECONDS * 10 + 1; i++) stepSimulation(state, 0.1, [], () => 0.99);
+    expect(state.butterflies).toHaveLength(0);
+  });
+
+  it('come on the last wave too', () => {
+    const state = meadow('copper_fox');
+    state.currentWave = state.maxWaveUnlocked = MAX_WAVE;
+    const [index] = openPlots(state);
+    ripen(state, index);
+    strikePlot(state, index, 1, 0, [], () => 0);
+    expect(state.butterflies).toHaveLength(1);
+  });
+
+  it('carry Pearls after the Spider, fly in swarms after the Wolf, turn golden after the Heron', () => {
+    const before = meadow('ember_salamander');
+    maybeSpawnButterfly(before, [], () => 0);
+    expect(before.butterflies).toEqual([expect.objectContaining({ pearls: 0, golden: false })]);
+
+    const pearls = meadow('silk_spider');
+    maybeSpawnButterfly(pearls, [], () => 0);
+    expect(pearls.butterflies).toEqual([expect.objectContaining({ pearls: 1, golden: false })]);
+
+    const swarm = meadow('mist_wolf');
+    maybeSpawnButterfly(swarm, [], () => 0);
+    expect(swarm.butterflies).toHaveLength(BUTTERFLY_SWARM_SIZE);
+    expect(swarm.lifetime.butterfliesSeen).toBe(BUTTERFLY_SWARM_SIZE);
+
+    const golden = meadow('storm_heron');
+    maybeSpawnButterfly(golden, [], () => 0);
+    expect(golden.butterflies.every((b) => b.golden)).toBe(true);
+  });
+
+  it('give five times as much when golden, Pearls included', () => {
+    const state = meadow('storm_heron');
+    maybeSpawnButterfly(state, [], () => 0);
+    const [first] = state.butterflies;
+    const stock = state.itemStock[first.rewardItem];
+    const { pearls } = state;
+    const events: FieldEvent[] = [];
+    catchButterfly(state, first, events);
+    const gained = first.pearls * GOLDEN_BUTTERFLY_LOOT;
+    expect(gained).toBeGreaterThan(0);
+    expect(state.itemStock[first.rewardItem]).toBe(stock + GOLDEN_BUTTERFLY_LOOT);
+    expect(state.pearls).toBe(pearls + gained);
+    expect(state.totalPearls).toBe(state.pearls);
+    expect(events[0]).toMatchObject({ kind: 'butterfly_catch', amount: GOLDEN_BUTTERFLY_LOOT, pearls: gained, golden: true });
+    expect(state.butterflies).toHaveLength(BUTTERFLY_SWARM_SIZE - 1);
+  });
+
+  it('follow the announced odds', () => {
+    const state = meadow('storm_heron');
+    const rng = createRng(11);
+    const groups = 1500;
+    let seen = 0;
+    let swarms = 0;
+    let golden = 0;
+    let loaded = 0;
+    for (let i = 0; i < groups; i++) {
+      state.butterflies = [];
+      while (!maybeSpawnButterfly(state, [], rng));
+      seen += state.butterflies.length;
+      if (state.butterflies.length > 1) swarms += 1;
+      golden += state.butterflies.filter((b) => b.golden).length;
+      loaded += state.butterflies.filter((b) => b.pearls > 0).length;
+      expect(state.butterflies.every((b) => b.pearls <= BUTTERFLY_PEARL_MAX)).toBe(true);
+    }
+    expect(swarms / groups).toBeCloseTo(BUTTERFLY_SWARM_CHANCE, 1);
+    expect(golden / seen).toBeCloseTo(GOLDEN_BUTTERFLY_CHANCE, 1);
+    expect(loaded / seen).toBeCloseTo(BUTTERFLY_PEARL_CHANCE, 1);
+  });
+});
+
+describe('Butterflies while away', () => {
+  it('wait up to the capacity of the shelter, and only those are counted', () => {
+    const state = busyHive();
+    simulateOfflineProgress(state, 3600, () => 0);
+    expect(getWaitingButterflyCount(state)).toBe(BUTTERFLY_BASE_STOCK);
+
+    state.millUpgrades.mill_butterfly = MILL_UPGRADES.mill_butterfly.maxLevel;
+    const capacity = getButterflyStockCapacity(state);
+    expect(capacity).toBeGreaterThan(BUTTERFLY_BASE_STOCK);
+    const summary = simulateOfflineProgress(state, 3600, () => 0);
+    expect(summary!.butterfliesWaiting).toBe(capacity);
+    expect(state.lifetime.butterfliesSeen).toBe(capacity);
+    // Far enough apart to be tapped one by one
+    expect(new Set(state.butterflies.map((b) => b.x.toFixed(2))).size).toBe(capacity);
+
+    const back = deserializeState(serializeState(state))!;
+    for (let i = 0; i < 1200; i++) stepSimulation(back, 0.1, [], () => 0.9);
+    expect(back.butterflies).toHaveLength(capacity);
+    for (const b of back.butterflies) {
+      expect(b.x).toBeGreaterThan(0.1);
+      expect(b.x).toBeLessThan(0.9);
+    }
+    // They do not stop another one from passing by
+    expect(maybeSpawnButterfly(back, [], () => 0)).toBe(true);
+  });
+
+  it('keep only as many of a passing swarm as there is room for', () => {
+    const state = meadow('storm_heron');
+    for (const bee of Object.values(state.bees)) bee.deployed = false;
+    maybeSpawnButterfly(state, [], () => 0);
+    expect(deserializeState(serializeState(state))!.butterflies).toEqual([
+      expect.objectContaining({ waiting: true, golden: true, pearls: 1 }),
+    ]);
+    simulateOfflineProgress(state, 3600, () => 0.99);
+    expect(state.butterflies).toHaveLength(BUTTERFLY_BASE_STOCK);
+  });
+});

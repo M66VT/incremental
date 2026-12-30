@@ -1,6 +1,22 @@
 /** Plot factories, initial state and wave navigation. */
-import { CROPS, PLOT_COUNT, REPLANT_GROWTH_FRACTION, SAVE_VERSION, getWaveConfig, getWaveCrops, getWaveCropShare } from '../config';
-import type { CropId, GameState, PlotState } from '../types';
+import {
+  ACTIVE_ITEM_ORDER,
+  BEE_UPGRADE_ORDER,
+  CROP_ORDER,
+  CROPS,
+  MILL_GOOD_ORDER,
+  MILL_UPGRADE_ORDER,
+  PLOT_COUNT,
+  PRESTIGE_UPGRADE_ORDER,
+  REPLANT_GROWTH_FRACTION,
+  SAVE_VERSION,
+  SHOP_UPGRADE_ORDER,
+  UPGRADE_ORDER,
+  getWaveConfig,
+  getWaveCrops,
+  getWaveCropShare,
+} from '../config';
+import type { CropId, FieldEvent, GameState, MillGoodId, PlotState } from '../types';
 import { getUnlockedSet, getUnlockedPlotCount } from './unlocks';
 
 export function rollWaveCrop(wave: number, rng: () => number): CropId {
@@ -24,7 +40,7 @@ export function createPlotForWave(
 ): PlotState {
   const wCfg = getWaveConfig(wave);
   const cCfg = CROPS[crop];
-  const maxHp = Math.max(1, Math.round(wCfg.baseHp * cCfg.hpMultiplier));
+  const maxHp = Math.max(1, wCfg.baseHp);
   const maxGrowth = cCfg.growthSeconds;
   const growth = unlocked ? Math.min(maxGrowth, maxGrowth * initialGrowthFrac) : 0;
   const isMature = unlocked && growth >= maxGrowth;
@@ -40,6 +56,7 @@ export function createPlotForWave(
     hp: maxHp,
     maxHp,
     giant: false,
+    golden: false,
     playerHits: 0,
     stubbleTimer: 0,
   };
@@ -76,16 +93,21 @@ export function populateWavePlots(
   return plots;
 }
 
+/** Every id at zero. */
+export function emptyCounts<T extends string>(ids: readonly T[]): Record<T, number> {
+  return Object.fromEntries(ids.map((id) => [id, 0])) as Record<T, number>;
+}
+
 export function createInitialState(rng: () => number = Math.random): GameState {
   const state: GameState = {
     version: SAVE_VERSION,
     currentWave: 1,
     maxWaveUnlocked: 1,
+    bestWave: 1,
     waveProgress: 0,
     autoAdvanceWave: true,
-    crops: { wheat: 0, apple: 0, berry: 0 },
-    runCropsHarvested: { wheat: 0, apple: 0, berry: 0 },
-    totalCrops: { wheat: 0, apple: 0, berry: 0 },
+    crops: emptyCounts(CROP_ORDER),
+    totalCrops: emptyCounts(CROP_ORDER),
     gold: 0,
     totalGold: 0,
     totalReaped: 0,
@@ -93,6 +115,8 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     harvestCombo: 0,
     harvestComboTimer: 0,
     lastReapedTile: null,
+    frenzyCharge: 0,
+    frenzyTimer: 0,
     bloomCombo: 0,
     bloomComboTimer: 0,
     runLevel: 1,
@@ -111,75 +135,24 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     bees: {
       reaper: { unlocked: false, deployed: false },
       waterer: { unlocked: false, deployed: false },
+      gleaner: { unlocked: false, deployed: false },
+      queen: { unlocked: false, deployed: false },
     },
-    beeUpgrades: { bee_damage: 0, bee_speed: 0, waterer_power: 0, waterer_speed: 0 },
+    beeUpgrades: emptyCounts(BEE_UPGRADE_ORDER),
     butterflies: [],
-    itemStock: {
-      wide_scythe: 0,
-      sun_hourglass: 0,
-      giant_dew: 0,
-      royal_nectar: 0,
-    },
-    itemActiveTimers: {
-      wide_scythe: 0,
-      sun_hourglass: 0,
-      giant_dew: 0,
-      royal_nectar: 0,
-    },
-    millGoods: { flour: 0, bread: 0, compote: 0, tart: 0, turnover: 0 },
-    totalMillGoods: { flour: 0, bread: 0, compote: 0, tart: 0, turnover: 0 },
-    millActive: { flour: false, bread: false, compote: false, tart: false, turnover: false },
-    millProgress: { flour: 0, bread: 0, compote: 0, tart: 0, turnover: 0 },
+    itemStock: emptyCounts(ACTIVE_ITEM_ORDER),
+    itemActiveTimers: emptyCounts(ACTIVE_ITEM_ORDER),
+    millGoods: emptyCounts(MILL_GOOD_ORDER),
+    totalMillGoods: emptyCounts(MILL_GOOD_ORDER),
+    millActive: Object.fromEntries(MILL_GOOD_ORDER.map((id) => [id, false])) as Record<MillGoodId, boolean>,
+    millProgress: emptyCounts(MILL_GOOD_ORDER),
     defeatedBosses: [],
-    upgrades: {
-      scythe_damage: 0,
-      water_power: 0,
-      harvest_yield: 0,
-      giant_chance: 0,
-      butterfly_chance: 0,
-      water_splash: 0,
-      blade_temper: 0,
-      orchard_harvest: 0,
-      apple_xp: 0,
-      apple_butterfly: 0,
-      apple_crit: 0,
-      relentless: 0,
-      wide_cut: 0,
-      combo_window: 0,
-      damp_soil: 0,
-      sale_gold: 0,
-    },
-    prestigeUpgrades: {
-      extra_plot: 0,
-      prestige_combo: 0,
-      prestige_damage: 0,
-      prestige_water: 0,
-      prestige_xp: 0,
-      prestige_giant: 0,
-      prestige_butterfly: 0,
-      prestige_splash: 0,
-      extra_plot_2: 0,
-      prestige_sweep: 0,
-    },
-    shopUpgrades: {
-      shop_damage: 0,
-      shop_water: 0,
-      shop_capacity: 0,
-    },
-    millUpgrades: {
-      mill_crit: 0,
-      mill_crit_dmg: 0,
-      mill_speed: 0,
-      mill_butterfly: 0,
-      mill_saving: 0,
-      mill_growth: 0,
-      mill_bee: 0,
-      mill_giant: 0,
-      mill_offline: 0,
-      mill_items: 0,
-      mill_double: 0,
-      mill_amber: 0,
-    },
+    bossStars: {},
+    goldenPlots: [],
+    upgrades: emptyCounts(UPGRADE_ORDER),
+    prestigeUpgrades: emptyCounts(PRESTIGE_UPGRADE_ORDER),
+    shopUpgrades: emptyCounts(SHOP_UPGRADE_ORDER),
+    millUpgrades: emptyCounts(MILL_UPGRADE_ORDER),
     plots: [],
     lifetime: {
       harvests: 0,
@@ -188,6 +161,9 @@ export function createInitialState(rng: () => number = Math.random): GameState {
       crits: 0,
       butterfliesSeen: 0,
       butterfliesCaught: 0,
+      goldens: 0,
+      frenzies: 0,
+      ruptures: 0,
       itemsUsed: 0,
       activeSeconds: 0,
       offlineSeconds: 0,
@@ -226,4 +202,21 @@ export function goToWave(
 
 export function toggleAutoAdvanceWave(state: GameState): void {
   state.autoAdvanceWave = !state.autoAdvanceWave;
+}
+
+/** Plants the plots that a Boss or a Prestige upgrade has just opened. */
+export function openNewPlots(
+  state: GameState,
+  events: FieldEvent[] = [],
+  rng: () => number = Math.random,
+): void {
+  const open = getUnlockedSet(getUnlockedPlotCount(state) - 1);
+  const indices: number[] = [];
+  for (const plot of state.plots) {
+    if (plot.unlocked || !open.has(plot.index)) continue;
+    const crop = rollWaveCrop(state.currentWave, rng);
+    Object.assign(plot, createPlotForWave(plot.index, true, state.currentWave, crop, 0.7));
+    indices.push(plot.index);
+  }
+  if (indices.length > 0) events.push({ kind: 'unlock_plots', indices });
 }

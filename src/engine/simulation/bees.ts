@@ -7,6 +7,10 @@ import {
   BEE_INTERVAL_STEP_SECONDS,
   BEE_UPGRADE_ORDER,
   BEE_UPGRADES,
+  GLEANER_BASE_SHARE,
+  GLEANER_SHARE_STEP,
+  PRESTIGE_BEE_STEP_PCT,
+  QUEEN_POWER_STEP_PCT,
   WATERER_BASE_INTERVAL_SECONDS,
   WATERER_BASE_POWER_PCT,
   WATERER_INTERVAL_STEP_SECONDS,
@@ -25,16 +29,19 @@ export function getWatererPowerPctAtLevel(level: number): number {
   return WATERER_BASE_POWER_PCT + Math.max(0, Math.floor(level)) * WATERER_POWER_STEP_PCT;
 }
 
-export function getBeeActionIntervalAtLevel(level: number, beeId: BeeId = 'reaper'): number {
+export function getBeeActionIntervalAtLevel(level: number, beeId: WorkingBeeId = 'reaper'): number {
   const [base, step] =
-    beeId === 'reaper'
+    beeId !== 'waterer'
       ? [BEE_BASE_INTERVAL_SECONDS, BEE_INTERVAL_STEP_SECONDS]
       : [WATERER_BASE_INTERVAL_SECONDS, WATERER_INTERVAL_STEP_SECONDS];
   return Number((base - Math.max(0, Math.floor(level)) * step).toFixed(2));
 }
 
+/** The two bees that work on the plots, each at its own pace. */
+export type WorkingBeeId = Extract<BeeId, 'reaper' | 'waterer'>;
+
 /** Seconds between two actions of a bee, or `null` while it is locked or resting. */
-export function getBeeActionInterval(state: GameState, beeId: BeeId = 'reaper'): number | null {
+export function getBeeActionInterval(state: GameState, beeId: WorkingBeeId = 'reaper'): number | null {
   const bee = state.bees[beeId];
   if (!isHiveUnlocked(state) || !bee.unlocked || !bee.deployed) return null;
   const { bee_speed, waterer_speed } = state.beeUpgrades;
@@ -47,7 +54,24 @@ export function getBeeActionInterval(state: GameState, beeId: BeeId = 'reaper'):
 }
 
 export function isBeeActive(state: GameState, beeId: BeeId = 'reaper'): boolean {
-  return getBeeActionInterval(state, beeId) !== null;
+  const { unlocked, deployed } = state.bees[beeId];
+  return isHiveUnlocked(state) && unlocked && deployed;
+}
+
+/** Strength given to every bee by the Queen and by Prestige. */
+export function getBeePowerMultiplier(state: GameState): number {
+  const queen = isBeeActive(state, 'queen') ? 1 + getQueenPowerPctAtLevel(state.beeUpgrades.queen_power) / 100 : 1;
+  return queen * (1 + (state.prestigeUpgrades.prestige_bee * PRESTIGE_BEE_STEP_PCT) / 100);
+}
+
+/** The Queen helps as soon as she arrives, then more with each level. */
+export function getQueenPowerPctAtLevel(level: number): number {
+  return (Math.max(0, Math.floor(level)) + 1) * QUEEN_POWER_STEP_PCT;
+}
+
+/** Share of the best harvest of each older crop that every reap also brings. */
+export function getGleanerShareAtLevel(level: number): number {
+  return Number((GLEANER_BASE_SHARE + Math.max(0, Math.floor(level)) * GLEANER_SHARE_STEP).toFixed(4));
 }
 
 /** Bee upgrades cost Gold, which only the Market gives. */

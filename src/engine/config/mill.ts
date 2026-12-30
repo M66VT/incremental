@@ -59,6 +59,30 @@ export const MILL_GOODS: Record<MillGoodId, MillGoodConfig> = {
     ],
     craftSeconds: 14,
   },
+  jam: {
+    id: 'jam',
+    name: 'Confiture de Rosée',
+    shortName: 'Confiture',
+    stationName: 'Bassine de Cuivre',
+    inputs: [{ kind: 'crop', id: 'berry', amount: 4 }],
+    craftSeconds: 30,
+  },
+  soup: {
+    id: 'soup',
+    name: 'Soupe Lanterne',
+    shortName: 'Soupe',
+    stationName: 'Marmite Hantée',
+    inputs: [{ kind: 'crop', id: 'pumpkin', amount: 4 }],
+    craftSeconds: 60,
+  },
+  syrup: {
+    id: 'syrup',
+    name: 'Sirop de Lune',
+    shortName: 'Sirop',
+    stationName: 'Alambic Lunaire',
+    inputs: [{ kind: 'crop', id: 'grape', amount: 4 }],
+    craftSeconds: 120,
+  },
 };
 
 export const MILL_GOOD_ORDER: readonly MillGoodId[] = [
@@ -67,6 +91,9 @@ export const MILL_GOOD_ORDER: readonly MillGoodId[] = [
   'compote',
   'tart',
   'turnover',
+  'jam',
+  'soup',
+  'syrup',
 ];
 
 export interface MillUpgradeConfig {
@@ -78,116 +105,132 @@ export interface MillUpgradeConfig {
   requiresCrit?: boolean;
 }
 
+function rising(count: number, base: number, ratio: number): number[] {
+  return Array.from({ length: count }, (_, i) => Math.round(base * Math.pow(ratio, i)));
+}
+
+/** Prices that only start after some levels. */
+function from(level: number, amounts: readonly number[]): number[] {
+  return [...new Array<number>(level).fill(0), ...amounts];
+}
+
 /**
- * Permanent Mill upgrades (preserved across Prestige, while crafted goods are lost).
- * The ones that start on Wheat goods alone end on Compote, then Turnovers: the Bee farms one crop
- * per night, so no single wave can finish them, and Wheat stays worth coming back to.
+ * Permanent Mill upgrades. Crafting takes time and nothing else speeds it up much, so these prices
+ * are days of work: the Mill is the slow thread that runs under every cycle.
  */
 export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_crit: {
     id: 'mill_crit',
     name: 'Coup Critique',
-    maxLevel: 10, // 0% -> 25% (+2.5% / lvl)
+    maxLevel: 10, // 0% -> 25%
     costs: {
-      flour: [2, 4, 6, 11, 19, 33, 50, 70, 100, 140],
-      compote: [0, 0, 0, 0, 0, 0, 10, 20, 0, 0],
-      turnover: [0, 0, 0, 0, 0, 0, 0, 0, 60, 120],
+      flour: rising(10, 6, 2.1),
+      compote: from(5, rising(5, 60, 2)),
+      jam: from(8, [200, 600]),
     },
   },
   mill_crit_dmg: {
     id: 'mill_crit_dmg',
     name: 'Puissance Critique',
-    maxLevel: 10, // x2.0 -> x3.5 (+15% / lvl)
+    maxLevel: 30, // x2.0 -> x6.5
     costs: {
-      bread: [1, 2, 3, 6, 12, 22, 32, 45, 60, 80],
-      compote: [0, 0, 0, 0, 0, 0, 15, 25, 0, 0],
-      turnover: [0, 0, 0, 0, 0, 0, 0, 0, 80, 160],
+      bread: rising(30, 3, 1.4),
+      jam: from(10, rising(20, 20, 1.3)),
+      syrup: from(20, rising(10, 100, 1.35)),
     },
     requiresCrit: true,
   },
   mill_speed: {
     id: 'mill_speed',
     name: 'Vitesse de Meule',
-    maxLevel: 8, // x1.0 -> x2.6 (+20% / lvl)
+    maxLevel: 10, // x1 -> x3
     costs: {
-      flour: [3, 6, 12, 24, 48, 80, 120, 170],
-      compote: [0, 0, 0, 0, 8, 15, 0, 0],
-      turnover: [0, 0, 0, 0, 0, 0, 60, 120],
+      flour: rising(10, 10, 2.2),
+      turnover: from(5, rising(5, 40, 2.2)),
+      soup: from(8, [300, 800]),
     },
   },
   mill_butterfly: {
     id: 'mill_butterfly',
     name: 'Abri à Papillons',
-    maxLevel: 4, // 1 -> 5 kept (+1 / lvl)
+    maxLevel: 4, // 1 -> 5 kept
     costs: {
-      bread: [10, 30, 60, 100],
-      compote: [0, 0, 25, 0],
-      turnover: [0, 0, 0, 160],
+      bread: [20, 200, 900, 2500],
+      turnover: from(2, [300, 0]),
+      soup: from(3, [600]),
     },
   },
   mill_saving: {
     id: 'mill_saving',
     name: 'Meule économe',
-    maxLevel: 8, // 36 -> 20 Wheat per Flour (-2 / lvl)
+    maxLevel: 8, // 36 -> 20 Wheat per Flour
     costs: {
-      flour: [5, 10, 20, 40, 80, 130, 190, 260],
-      compote: [0, 0, 0, 0, 10, 20, 0, 0],
-      turnover: [0, 0, 0, 0, 0, 0, 80, 160],
+      flour: rising(8, 15, 2),
     },
   },
   mill_growth: {
     id: 'mill_growth',
     name: 'Terreau riche',
-    maxLevel: 10, // +5% growth speed / lvl -> +50%
-    costs: { compote: [2, 4, 7, 11, 16, 23, 32, 44, 60, 80] },
+    maxLevel: 15, // +5% growth speed / lvl -> +75%
+    costs: {
+      compote: rising(15, 6, 1.75),
+      soup: from(10, rising(5, 100, 1.6)),
+    },
   },
   mill_bee: {
     id: 'mill_bee',
     name: 'Long dard',
-    maxLevel: 10, // +2.5% / lvl -> 25% chance that the Bee also hits a neighbor
-    costs: { compote: [3, 6, 10, 15, 22, 31, 43, 58, 76, 98] },
+    maxLevel: 10, // 25% chance that the Bee also hits a neighbor
+    costs: {
+      compote: rising(10, 10, 2),
+      jam: from(6, rising(4, 100, 1.9)),
+    },
   },
   mill_giant: {
     id: 'mill_giant',
     name: 'Géantes généreuses',
-    maxLevel: 10, // Giant yield x5 -> x7.5 (+0.25 / lvl)
-    costs: { tart: [1, 2, 4, 6, 9, 13, 18, 25, 34, 46] },
+    maxLevel: 20, // Giant yield x5 -> x10
+    costs: {
+      tart: rising(20, 3, 1.5),
+      soup: from(10, rising(10, 60, 1.45)),
+    },
   },
   mill_offline: {
     id: 'mill_offline',
     name: 'Provisions',
-    maxLevel: 8, // 8h -> 12h (+30 min / lvl)
+    maxLevel: 8, // 8h -> 12h
     costs: {
-      bread: [5, 8, 13, 20, 30, 44, 62, 88],
-      compote: [5, 8, 13, 20, 30, 44, 62, 88],
+      bread: rising(8, 20, 2),
+      compote: rising(8, 20, 2),
     },
   },
   mill_items: {
     id: 'mill_items',
     name: 'Conserves',
-    maxLevel: 10, // +2.5% item duration / lvl -> +25%
+    maxLevel: 20, // +50% item duration
     costs: {
-      bread: [2, 3, 5, 8, 11, 15, 20, 27, 36, 48],
-      tart: [1, 2, 3, 5, 7, 10, 14, 19, 26, 35],
+      bread: rising(20, 6, 1.5),
+      jam: from(8, rising(12, 30, 1.4)),
+      syrup: from(14, rising(6, 100, 1.4)),
     },
   },
   mill_double: {
     id: 'mill_double',
     name: 'Double fournée',
-    maxLevel: 10, // +2% / lvl -> 20% chance to craft two
+    maxLevel: 10, // 20% chance to craft two
     costs: {
-      flour: [10, 16, 25, 38, 55, 78, 108, 148, 200, 270],
-      compote: [3, 5, 8, 12, 17, 24, 33, 45, 60, 80],
+      flour: rising(10, 30, 2),
+      turnover: from(5, rising(5, 60, 2)),
     },
   },
   mill_amber: {
     id: 'mill_amber',
     name: 'Banquet',
-    maxLevel: 10, // +2% Amber / lvl -> +20%
+    maxLevel: 20, // +40% Amber
     costs: {
-      flour: [20, 30, 45, 65, 90, 125, 170, 230, 310, 420],
-      compote: [5, 8, 12, 18, 26, 36, 50, 68, 92, 125],
-      tart: [2, 3, 5, 8, 12, 17, 24, 33, 45, 60],
+      tart: rising(20, 4, 1.5),
+      turnover: rising(20, 5, 1.5),
+      syrup: from(10, rising(10, 60, 1.45)),
     },
   },
 };
