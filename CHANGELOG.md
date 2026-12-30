@@ -9,6 +9,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 ## [Unreleased]
 
 ### Ajouté
+- **Points de départ** (outil de développement) : le panneau DEV fait jouer le robot jusqu’avant ou après un Boss, puis ouvre cette partie. La vraie partie est mise de côté et se reprend d’un appui.
 - **Nombres plus lisibles** : écrits en entier jusqu’aux millions (1 000 000), puis 1,23b, 1,23t, 1,23q, 1,23qi et ainsi de suite. Toujours arrondis vers le bas.
 - **Établi plus court** : les améliorations en Blé passent de 25 à 50 niveaux à 15 (10 pour la Chance de Papillon), avec des premiers niveaux rapides à obtenir.
 - **Boss plus résistants**, surtout à partir du 6 : chaque système a le temps d’être découvert avant le suivant, sans bloquer le premier Prestige.

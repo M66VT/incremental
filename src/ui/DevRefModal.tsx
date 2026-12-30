@@ -13,12 +13,14 @@ interface DevRefModalProps {
   onSimulateOffline: (seconds: number) => boolean;
   onSyncUi: () => void;
   onResetSave: () => void;
+  onLoadStart: (raw: string) => boolean;
+  onReturnToOwnGame: () => boolean;
   onClose: () => void;
 }
 
 /**
  * Dev-only toolbox modal (stripped in production via import.meta.env.DEV):
- * - "Jeu" tab: speed multiplier, time warp, instant resources, wave/level jumps, boss unlocks.
+ * - "Jeu" tab: realistic starting points, speed multiplier, time warp, instant resources, wave/level jumps, boss unlocks.
  * - "Capture" tab: send reference screenshots into `.dev-refs/`.
  */
 export function DevRefModal({
@@ -29,6 +31,8 @@ export function DevRefModal({
   onSimulateOffline,
   onSyncUi,
   onResetSave,
+  onLoadStart,
+  onReturnToOwnGame,
   onClose,
 }: DevRefModalProps) {
   const [tab, setTab] = useState<'game' | 'logs' | 'ref'>('game');
@@ -110,6 +114,8 @@ export function DevRefModal({
               onSimulateOffline={onSimulateOffline}
               onSyncUi={onSyncUi}
               onResetSave={onResetSave}
+              onLoadStart={onLoadStart}
+              onReturnToOwnGame={onReturnToOwnGame}
               onClose={onClose}
               onStatus={setStatus}
             />

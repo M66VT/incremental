@@ -19,6 +19,7 @@ import {
   buyPrestigeUpgrade,
   buyShopUpgrade,
   buyUpgrade,
+  canActivateItem,
   canBuyMillUpgrade,
   canBuyUpgrade,
   canPrestige,
@@ -192,18 +193,15 @@ export function isPrestigeWorthIt(state: GameState, allows: Allows): boolean {
   return state.amber + pending >= cost || pending >= cost * WORTHWHILE_SHARE;
 }
 
-/** Whether the next boss falls, with the wide blade when it makes the difference. */
-export function canBeatBoss(state: GameState, style: BotOptions['bossStyle'], events: FieldEvent[]): boolean {
+/** How the player would win the next boss right now: as is, with a Wide Scythe, or not at all. */
+export function planBossFight(state: GameState, style: BotOptions['bossStyle']): 'ready' | 'blade' | null {
   const id = getActiveBossId(state);
-  if (isBossDefeated(state, id)) return false;
+  if (isBossDefeated(state, id)) return null;
   const dps = getEstimatedBossDps(state, style === 'swipe' ? BOSS_FAST_STRIKES_PER_SECOND : undefined);
   const required = getBossRequiredDps(id);
-  if (dps >= required) return true;
+  if (dps >= required) return 'ready';
   const boost = ACTIVE_ITEMS.wide_scythe.damageMultiplier ?? 1;
   // The field waits during a fight, so one blade lasts until its end
-  return (
-    !isItemActive(state, 'wide_scythe') &&
-    dps * boost >= required &&
-    activateItem(state, 'wide_scythe', events)
-  );
+  const helps = !isItemActive(state, 'wide_scythe') && dps * boost >= required;
+  return helps && canActivateItem(state, 'wide_scythe') ? 'blade' : null;
 }

@@ -213,7 +213,12 @@ function emit(
   });
 }
 
-export function startNewLogSession(state: GameState, timeScale = 1): string {
+/** `dev_start` opens a test game, which the balance tools never take for a real one. */
+export function startNewLogSession(
+  state: GameState,
+  timeScale = 1,
+  type: 'session_start' | 'dev_start' = 'session_start',
+): string {
   sessionId = makeSessionId();
   sessionStartedAt = Date.now();
   runStartedAt = sessionStartedAt;
@@ -228,7 +233,7 @@ export function startNewLogSession(state: GameState, timeScale = 1): string {
   } catch {
     // Ignore
   }
-  emit('session_start', state, { reason: 'manual_new_session' }, timeScale);
+  emit(type, state, { reason: 'manual_new_session' }, timeScale);
   return `${sessionId}.jsonl`;
 }
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { logOfflineSummary, logSaveReset, logSessionStart } from './dev/runLogger';
+import { hasOwnGame, readOwnGame, dropOwnGame, stashOwnGame } from './dev/ownGame';
+import { logOfflineSummary, logSaveReset, logSessionStart, startNewLogSession } from './dev/runLogger';
 import {
   clearLocalStorageSave,
   deserializeState,
@@ -47,9 +48,11 @@ interface BootPayload {
 
 function bootGameState(): BootPayload {
   const loaded = loadFromLocalStorage();
-  if (!loaded) {
-    return { state: createInitialState(), offlineSummary: null };
-  }
+  return loaded ? resumeGame(loaded) : { state: createInitialState(), offlineSummary: null };
+}
+
+/** Catches up on the time since the save was written. */
+function resumeGame(loaded: GameState): BootPayload {
   const elapsedSec = Math.max(0, (Date.now() - loaded.lastSavedAt) / 1000);
   const offlineSummary = simulateOfflineProgress(loaded, elapsedSec);
   loaded.lastSavedAt = Date.now();
@@ -186,6 +189,40 @@ export function App() {
     saveToLocalStorage(imported);
     setOfflineSummary(null);
     syncUi();
+    return true;
+  };
+
+  const openDevGame = ({ state: next, offlineSummary: report }: BootPayload) => {
+    handleChangeDevTimeScale(1);
+    stateRef.current = next;
+    pendingEventsRef.current.length = 0;
+    saveToLocalStorage(next);
+    setOfflineSummary(report);
+    setBossOpen(false);
+    setMenuOpen(false);
+    setMenuScreen('hub');
+    setDevModalOpen(false);
+    syncUi();
+  };
+
+  /** The player's own game is set aside first, and only once: a test game never replaces it. */
+  const handleLoadDevStart = (raw: string): boolean => {
+    const start = deserializeState(raw);
+    if (!start || (!hasOwnGame() && !stashOwnGame(stateRef.current))) return false;
+    start.settings = { ...stateRef.current.settings };
+    openDevGame({ state: start, offlineSummary: null });
+    startNewLogSession(start, 1, 'dev_start');
+    return true;
+  };
+
+  const handleReturnToOwnGame = (): boolean => {
+    const own = deserializeState(readOwnGame() ?? '');
+    if (!own) return false;
+    const resumed = resumeGame(own);
+    openDevGame(resumed);
+    dropOwnGame();
+    startNewLogSession(own);
+    if (resumed.offlineSummary) logOfflineSummary(resumed.offlineSummary, own);
     return true;
   };
 
@@ -350,6 +387,8 @@ export function App() {
             onSimulateOffline={handleSimulateOfflineDev}
             onSyncUi={syncUi}
             onResetSave={handleReset}
+            onLoadStart={handleLoadDevStart}
+            onReturnToOwnGame={handleReturnToOwnGame}
             onClose={() => setDevModalOpen(false)}
           />
         )}

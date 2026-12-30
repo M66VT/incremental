@@ -51,7 +51,7 @@ function splitGames(files: readonly RunLogFile[]): RunLogEntry[][] {
   for (const entries of parsed) {
     let current: RunLogEntry[] | null = null;
     for (const entry of entries) {
-      const restarted = entry.type === 'save_reset';
+      const restarted = entry.type === 'save_reset' || entry.type === 'dev_start';
       if (!current || restarted) {
         const resumed: RunLogEntry[] | undefined =
           restarted || isFreshGame(entry)
@@ -233,7 +233,7 @@ function toProgression(entries: readonly RunLogEntry[]): Progression {
 /** Games longer than a minute that were logged from their very start, latest first. */
 export function readGames(files: readonly RunLogFile[]): Progression[] {
   return splitGames(files)
-    .filter((entries) => entries[0].type === 'save_reset' || isFreshGame(entries[0]))
+    .filter((entries) => entries[0].type === 'save_reset' || (entries[0].type !== 'dev_start' && isFreshGame(entries[0])))
     .map(toProgression)
     .filter((game) => game.duration >= MIN_GAME_SECONDS)
     .reverse();

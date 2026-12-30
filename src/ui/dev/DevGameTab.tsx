@@ -4,6 +4,7 @@ import { BOSS_ORDER, BOSSES, MAX_WAVE } from '../../engine/config';
 import { saveToLocalStorage } from '../../engine/save';
 import { goToWave, isBossDefeated, recordBossVictory } from '../../engine/simulation';
 import type { BossId, GameState } from '../../engine/types';
+import { DevStartsSection } from './DevStartsSection';
 
 interface DevGameTabProps {
   stateRef: MutableRefObject<GameState>;
@@ -12,6 +13,8 @@ interface DevGameTabProps {
   onSimulateOffline: (seconds: number) => boolean;
   onSyncUi: () => void;
   onResetSave: () => void;
+  onLoadStart: (raw: string) => boolean;
+  onReturnToOwnGame: () => boolean;
   onClose: () => void;
   onStatus: (status: string) => void;
 }
@@ -26,6 +29,8 @@ export function DevGameTab({
   onSimulateOffline,
   onSyncUi,
   onResetSave,
+  onLoadStart,
+  onReturnToOwnGame,
   onClose,
   onStatus,
 }: DevGameTabProps) {
@@ -52,6 +57,8 @@ export function DevGameTab({
 
   return (
     <>
+      <DevStartsSection onLoadStart={onLoadStart} onReturnToOwnGame={onReturnToOwnGame} onStatus={onStatus} />
+
       {/* 1. Simulation Speed Multiplier */}
       <div className="space-y-1.5">
         <div className="text-[10px] font-black uppercase tracking-wider text-[#cbb3eb] flex items-center justify-between">

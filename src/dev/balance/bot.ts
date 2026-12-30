@@ -4,6 +4,7 @@
  */
 import { BOSSES } from '../../engine/config';
 import {
+  activateItem,
   createInitialState,
   getActiveBossId,
   getPendingAmber,
@@ -15,11 +16,11 @@ import {
   simulateOfflineProgress,
   stepSimulation,
 } from '../../engine/simulation';
-import type { FieldEvent } from '../../engine/types';
+import type { BossId, FieldEvent, GameState } from '../../engine/types';
 import {
-  canBeatBoss,
   cashIn,
   isPrestigeWorthIt,
+  planBossFight,
   runMill,
   shopAtBench,
   shopWithPearls,
@@ -78,11 +79,23 @@ export function getSessionStart(index: number, sessionMinutes: number, sessionsP
   return day * DAY_SECONDS + (index % perDay) * between;
 }
 
-export function simulateProgression(options: BotOptions, name = 'Simulation'): Progression {
-  return withTweaks(options.tweaks, () => play(options, name));
+/** Told of each boss right before its fight and right after its defeat. Must not change the state. */
+export type BossWatcher = (
+  moment: 'before' | 'after',
+  boss: BossId,
+  state: GameState,
+  at: { t: number; clock: number },
+) => void;
+
+export function simulateProgression(
+  options: BotOptions,
+  name = 'Simulation',
+  onBoss?: BossWatcher,
+): Progression {
+  return withTweaks(options.tweaks, () => play(options, name, onBoss));
 }
 
-function play(options: BotOptions, name: string): Progression {
+function play(options: BotOptions, name: string, onBoss?: BossWatcher): Progression {
   const rng = makeRng(options.seed);
   const state = createInitialState(rng);
   const steps: ProgressionStep[] = [];
@@ -142,10 +155,14 @@ function play(options: BotOptions, name: string): Progression {
   const checkpoint = () => checkpoints.push(makeCheckpoint(state, { t, clock: t + away }, best, allows, ledger));
 
   const fightBoss = (events: FieldEvent[]) => {
-    if (!canBeatBoss(state, options.bossStyle, events)) return;
+    const plan = planBossFight(state, options.bossStyle);
+    if (!plan) return;
     const id = getActiveBossId(state);
+    onBoss?.('before', id, state, { t, clock: t + away });
+    if (plan === 'blade') activateItem(state, 'wide_scythe', events);
     t += BOSSES[id].durationSeconds; // The field waits during the fight
     if (recordBossVictory(state, id, events)) add(bossStep(id));
+    onBoss?.('after', id, state, { t, clock: t + away });
   };
 
   /** Amber per minute if the player stopped the cycle now. */
