@@ -1,98 +1,124 @@
-/** Boss HP bar and countdown, drawn outside the camera shake. */
-export interface BossHudView {
-  hp: number;
-  maxHp: number;
-  regenPerSecond: number;
-  timeLeft: number;
-  durationSeconds: number;
-}
+/** Boss HP bar, countdown and Rupture gauge, drawn outside the camera shake. */
+import type { BossFight } from '../../engine/bossFight';
+import { BOSS_FIGHT_SECONDS } from '../../engine/config';
+import { RUPTURE_SECONDS } from '../../engine/config/bossFights';
+import { formatDecimal, formatNumber } from '../../engine/format';
 
-export function formatFrenchNumber(n: number): string {
-  return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+const FONT = '"SF Pro Rounded", "Nunito", system-ui, sans-serif';
+const LOW_TIME_SECONDS = 6;
+
+function outlinedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, color: string): void {
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
 }
 
 /** `delayedHpRatio` is the golden trail left behind by recent damage. */
 export function drawBossHud(
   ctx: CanvasRenderingContext2D,
   width: number,
-  snap: BossHudView,
-  actualHpRatio: number,
+  fight: BossFight,
   delayedHpRatio: number,
   hpBarFlash: number,
+  elapsed: number,
 ): void {
+  const hpRatio = Math.max(0, Math.min(1, fight.hp / fight.maxHp));
   const barW = Math.min(width - 36, 296);
   const barX = Math.floor((width - barW) / 2);
-  const hpBarY = 14;
-  const hpBarH = 22;
+  const hpY = 14;
+  const hpH = 22;
 
-  // Carved wood outer frame + corner brass rivets
+  // Carved wood frame with brass rivets
   ctx.fillStyle = hpBarFlash > 0.25 ? '#ffe79e' : '#261208';
-  ctx.fillRect(barX - 4, hpBarY - 4, barW + 8, hpBarH + 8);
+  ctx.fillRect(barX - 4, hpY - 4, barW + 8, hpH + 8);
   ctx.fillStyle = '#633c20';
-  ctx.fillRect(barX - 2, hpBarY - 2, barW + 4, hpBarH + 4);
+  ctx.fillRect(barX - 2, hpY - 2, barW + 4, hpH + 4);
   ctx.fillStyle = '#e8b34a';
-  ctx.fillRect(barX - 3, hpBarY - 3, 2, 2);
-  ctx.fillRect(barX + barW + 1, hpBarY - 3, 2, 2);
-  ctx.fillRect(barX - 3, hpBarY + hpBarH + 1, 2, 2);
-  ctx.fillRect(barX + barW + 1, hpBarY + hpBarH + 1, 2, 2);
-
+  for (const rx of [barX - 3, barX + barW + 1]) {
+    ctx.fillRect(rx, hpY - 3, 2, 2);
+    ctx.fillRect(rx, hpY + hpH + 1, 2, 2);
+  }
   ctx.fillStyle = '#1c0c07';
-  ctx.fillRect(barX, hpBarY, barW, hpBarH);
-
-  const delayedW = Math.round(barW * Math.max(actualHpRatio, delayedHpRatio));
-  if (delayedW > 0) {
-    ctx.fillStyle = '#ffd257';
-    ctx.fillRect(barX, hpBarY, delayedW, hpBarH);
-  }
-
-  const fillW = Math.round(barW * actualHpRatio);
+  ctx.fillRect(barX, hpY, barW, hpH);
+  ctx.fillStyle = '#ffd257';
+  ctx.fillRect(barX, hpY, Math.round(barW * Math.max(hpRatio, delayedHpRatio)), hpH);
+  const fillW = Math.round(barW * hpRatio);
   if (fillW > 0) {
-    const hpGrad = ctx.createLinearGradient(barX, hpBarY, barX, hpBarY + hpBarH);
-    hpGrad.addColorStop(0, '#ff6d59');
-    hpGrad.addColorStop(0.5, '#e03628');
-    hpGrad.addColorStop(1, '#a81c14');
-    ctx.fillStyle = hpGrad;
-    ctx.fillRect(barX, hpBarY, fillW, hpBarH);
+    const gradient = ctx.createLinearGradient(barX, hpY, barX, hpY + hpH);
+    gradient.addColorStop(0, '#ff6d59');
+    gradient.addColorStop(0.5, '#e03628');
+    gradient.addColorStop(1, '#a81c14');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(barX, hpY, fillW, hpH);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-    ctx.fillRect(barX, hpBarY + 1, fillW, 4);
+    ctx.fillRect(barX, hpY + 1, fillW, 4);
   }
+  // Notches where the boss changes its ways
+  fight.phases.slice(fight.phaseIndex + 1).forEach(({ below }) => {
+    const x = Math.round(barX + barW * below);
+    ctx.fillStyle = '#1c0c07';
+    ctx.fillRect(x - 2, hpY, 4, hpH);
+    ctx.fillStyle = '#ffd257';
+    ctx.fillRect(x - 1, hpY, 2, hpH);
+  });
 
-  ctx.font = '900 12px "SF Pro Rounded", "Nunito", system-ui, sans-serif';
   ctx.textBaseline = 'middle';
-  ctx.textAlign = 'left';
+  ctx.lineJoin = 'round';
   ctx.lineWidth = 3;
   ctx.strokeStyle = '#1f0b06';
-  const hpLabel = `${formatFrenchNumber(Number(snap.hp.toFixed(1)))} / ${snap.maxHp} PV`;
-  ctx.strokeText(hpLabel, barX + 8, hpBarY + hpBarH / 2 + 0.5);
-  ctx.fillStyle = '#fff8eb';
-  ctx.fillText(hpLabel, barX + 8, hpBarY + hpBarH / 2 + 0.5);
-
+  ctx.font = `900 12px ${FONT}`;
+  ctx.textAlign = 'left';
+  outlinedText(ctx, `${formatNumber(Math.ceil(fight.hp))} PV`, barX + 8, hpY + hpH / 2 + 0.5, '#fff8eb');
   ctx.textAlign = 'right';
-  const regenLabel = `+${formatFrenchNumber(snap.regenPerSecond)}/s`;
-  ctx.strokeText(regenLabel, barX + barW - 8, hpBarY + hpBarH / 2 + 0.5);
-  ctx.fillStyle = '#8ef59b';
-  ctx.fillText(regenLabel, barX + barW - 8, hpBarY + hpBarH / 2 + 0.5);
+  const regen = `+${formatDecimal(fight.regenPerSecond, 1)}/s`;
+  outlinedText(ctx, regen, barX + barW - 8, hpY + hpH / 2 + 0.5, '#8ef59b');
 
-  // Sleek Brass Countdown Bar
-  const tBarY = hpBarY + hpBarH + 8;
-  const tBarH = 11;
-  const timeRatio =
-    snap.durationSeconds > 0 ? Math.max(0, Math.min(1, snap.timeLeft / snap.durationSeconds)) : 0;
+  // Brass countdown bar
+  const timeY = hpY + hpH + 8;
+  const timeH = 11;
   ctx.fillStyle = '#261208';
-  ctx.fillRect(barX - 2, tBarY - 2, barW + 4, tBarH + 4);
+  ctx.fillRect(barX - 2, timeY - 2, barW + 4, timeH + 4);
   ctx.fillStyle = '#1a1008';
-  ctx.fillRect(barX, tBarY, barW, tBarH);
-  const tFillW = Math.round(barW * timeRatio);
-  if (tFillW > 0) {
-    ctx.fillStyle = snap.timeLeft < 6 ? '#ff5942' : '#f5b832';
-    ctx.fillRect(barX, tBarY, tFillW, tBarH);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-    ctx.fillRect(barX, tBarY, tFillW, 3);
-  }
-  ctx.font = '900 10px "SF Pro Rounded", "Nunito", system-ui, sans-serif';
+  ctx.fillRect(barX, timeY, barW, timeH);
+  const timeW = Math.round((barW * fight.timeLeft) / BOSS_FIGHT_SECONDS);
+  ctx.fillStyle = fight.timeLeft < LOW_TIME_SECONDS ? '#ff5942' : '#f5b832';
+  ctx.fillRect(barX, timeY, timeW, timeH);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+  ctx.fillRect(barX, timeY, timeW, 3);
+  ctx.font = `900 10px ${FONT}`;
   ctx.textAlign = 'center';
-  const timeLabel = `${snap.timeLeft.toFixed(1).replace('.', ',')} s`;
-  ctx.strokeText(timeLabel, barX + barW / 2, tBarY + tBarH / 2 + 0.5);
-  ctx.fillStyle = '#fff6db';
-  ctx.fillText(timeLabel, barX + barW / 2, tBarY + tBarH / 2 + 0.5);
+  const time = `${fight.timeLeft.toFixed(1).replace('.', ',')} s`;
+  outlinedText(ctx, time, barX + barW / 2, timeY + timeH / 2 + 0.5, '#fff6db');
+
+  drawRuptureGauge(ctx, fight, barX, timeY + timeH + 7, barW, elapsed);
+}
+
+/** One segment per hit on a weak point; once full, it empties with the daze. */
+function drawRuptureGauge(
+  ctx: CanvasRenderingContext2D,
+  fight: BossFight,
+  x: number,
+  y: number,
+  w: number,
+  elapsed: number,
+): void {
+  const h = 9;
+  ctx.fillStyle = '#261208';
+  ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+  if (fight.dazedLeft > 0) {
+    ctx.fillStyle = Math.floor(elapsed * 10) % 2 ? '#fffbe0' : '#ffd84d';
+    ctx.fillRect(x, y, Math.round((w * fight.dazedLeft) / RUPTURE_SECONDS), h);
+    return;
+  }
+  const step = w / fight.gaugeMax;
+  for (let i = 0; i < fight.gaugeMax; i++) {
+    const from = Math.round(x + i * step);
+    const segment = Math.round(x + (i + 1) * step) - from - 1;
+    const lit = i < fight.gauge;
+    ctx.fillStyle = lit ? '#52d8f5' : '#2d2140';
+    ctx.fillRect(from, y, segment, h);
+    if (!lit) continue;
+    ctx.fillStyle = '#d8fbff';
+    ctx.fillRect(from, y, segment, 3);
+  }
 }

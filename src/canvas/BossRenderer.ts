@@ -1,23 +1,27 @@
+import type { BossFight, BossFightEvent } from '../engine/bossFight';
+import { BOSS_FIGHTS, STUN_SECONDS } from '../engine/config/bossFights';
 import type { BossId } from '../engine/types';
-import { drawBossHud, type BossHudView } from './boss/hud';
+import { drawBossHud } from './boss/hud';
+import { getArenaLayout, toScreen, type ArenaLayout } from './boss/layout';
+import { drawDizzyStars, drawGuard, drawMorsels, drawWeakPoints, drawZones } from './boss/mechanics';
 import { drawBossScenery } from './boss/scenery';
 import { BossVfx, type BossHit } from './boss/vfx';
 import { getBossSpriteCanvas, type BossPose } from './bossSprites';
 
-export interface BossRenderSnapshot extends BossHudView {
+export interface BossRenderSnapshot {
   bossId: BossId;
+  fight: BossFight;
   phase: 'idle' | 'fighting' | 'victory' | 'defeat';
   reducedMotion: boolean;
 }
 
-/**
- * Rich Neo-Pixel Art Boss Clearing Renderer ("La Clairière de la Marmotte d'Ambre"):
- * - Golden-hour sky, sun halo, drifting stepped pixel clouds, distant windmill silhouette
- * - Layered rolling amber hills, lush framing trees, rustic moss-topped fence & stone border
- * - Detailed earth-and-root Marmotte burrow hoarded with golden wheat sheaves & warm amber lantern
- * - Tactile spring physics, directional scythe slashes, bursting particles, camera shake,
- *   and a carved pixel-wood 60fps HP bar with golden delayed-damage trail!
- */
+const GOLD = ['#ffe14d', '#fff8d6', '#ff9b42'];
+const ICE = ['#c9eeff', '#8fd6ff', '#ffffff'];
+const LEAF = ['#8dff9e', '#43d466', '#e2ffe4'];
+const VIOLET = ['#c79be0', '#7b3fa0', '#3a1650'];
+const EMBER = ['#ff9b42', '#ff5a3c', '#ffe3b0'];
+
+/** Boss arena: clearing, spring-loaded sprite, mechanics, effects and bars. */
 export class BossArenaRenderer {
   private elapsed = 0;
   private scaleX = 1;
@@ -37,14 +41,14 @@ export class BossArenaRenderer {
   private panicSweatAcc = 0;
   private fleeProgress = 0;
   private fleeDustSpawned = false;
+  /** Coloured veil over the arena: new phase, Rupture or stun. */
+  private veil = { color: '255, 255, 255', strength: 0 };
 
   private readonly vfx = new BossVfx();
+  private layout: ArenaLayout = getArenaLayout(390, 700);
+  private bossX = 0;
 
-  private bossCx = 180;
-  private bossCy = 180;
-  private bossSize = 152;
-
-  public reset(maxHpRatio = 1): void {
+  public reset(): void {
     this.scaleX = 1;
     this.scaleY = 1;
     this.velX = 0;
@@ -53,7 +57,7 @@ export class BossArenaRenderer {
     this.tiltVel = 0;
     this.flash = 0;
     this.hpBarFlash = 0;
-    this.delayedHpRatio = maxHpRatio;
+    this.delayedHpRatio = 1;
     this.shakeMag = 0;
     this.shakeX = 0;
     this.shakeY = 0;
@@ -61,7 +65,17 @@ export class BossArenaRenderer {
     this.panicSweatAcc = 0;
     this.fleeProgress = 0;
     this.fleeDustSpawned = false;
+    this.veil.strength = 0;
     this.vfx.clear();
+  }
+
+  /** The world holds its breath for a few hundredths of a second after a heavy blow. */
+  public get frozen(): boolean {
+    return this.hitstop > 0;
+  }
+
+  public get arena(): ArenaLayout {
+    return this.layout;
   }
 
   public addTrailPoint(x: number, y: number, reduced: boolean): void {
@@ -69,41 +83,134 @@ export class BossArenaRenderer {
     this.vfx.addTrailPoint(x, y);
   }
 
-  public triggerHit(hit: BossHit, reduced: boolean): void {
-    const { x, crit } = hit;
-    const side = x >= this.bossCx ? -1 : 1;
-    this.scaleX = crit ? 1.32 : 1.18;
-    this.scaleY = crit ? 0.72 : 0.84;
-    this.velX = crit ? -5.5 : -2.8;
-    this.velY = crit ? 8.2 : 4.6;
-    this.tilt = side * (crit ? 0.34 : 0.18);
-    this.tiltVel = side * (crit ? 4.4 : 2.2);
-    this.flash = crit ? 1.0 : 0.78;
-    this.hpBarFlash = 1.0;
-
-    if (!reduced) {
-      if (crit) {
-        this.hitstop = 0.032;
-        this.shakeMag = Math.max(this.shakeMag, 6.2);
-      } else {
-        this.shakeMag = Math.max(this.shakeMag, 2.4);
+  /** Turns what happened in the fight into effects. `swipe` is the direction of the thumb. */
+  public handleEvent(
+    event: BossFightEvent,
+    fight: BossFight,
+    swipe: { dx: number; dy: number },
+    reduced: boolean,
+  ): void {
+    const body = toScreen(this.layout, fight.body);
+    const head = body.y - this.layout.unit * 0.62;
+    switch (event.kind) {
+      case 'strike': {
+        const at = toScreen(this.layout, event);
+        return this.triggerHit({ ...at, ...swipe, damage: event.damage, crit: event.crit, on: event.on }, reduced);
       }
-      this.vfx.spawnHitBurst(hit);
+      case 'weak_break':
+        return this.impact(event, GOLD, 70, 16, 0.05, 6, reduced);
+      case 'series_done':
+        return this.callout('Parfait !', body.x, head, '#fff3a8');
+      case 'decoy_break':
+        this.callout('Raté !', ...this.above(event), '#d9a8f0');
+        return this.impact(event, VIOLET, 56, 12, 0, 3, reduced);
+      case 'zone_blow': {
+        this.shake(5, reduced);
+        const { shape } = event.zone;
+        if (shape.kind !== 'circle') return;
+        return this.impact(event.zone, EMBER, shape.radius * this.layout.unit, 14, 0, 5, reduced);
+      }
+      case 'stun':
+        this.callout('Étourdi !', ...this.above(event), '#ffb3a0');
+        this.setVeil('200, 24, 16', 0.45);
+        return this.shake(11, reduced);
+      case 'guard_up':
+        return this.callout('Garde !', body.x, head, '#c9eeff');
+      case 'guard_break':
+        this.callout('Brisée !', body.x, head, '#c9eeff');
+        return this.impact(fight.body, ICE, this.layout.unit * 0.7, 26, 0.07, 9, reduced);
+      case 'morsel_caught':
+        return this.impact(event, LEAF, 40, 10, 0, 0, reduced);
+      case 'morsel_eaten':
+        this.callout('Miam !', body.x, head, '#8dff9e');
+        this.scaleX = 1.16;
+        return;
+      case 'rupture':
+        this.callout('RUPTURE !', body.x, head, '#ffe14d', 2);
+        this.callout(`×${BOSS_FIGHTS[fight.bossId].rupture.multiplier}`, body.x, head + 34, '#fffbe0', 1.8);
+        this.setVeil('255, 240, 170', 0.6);
+        return this.impact(fight.body, GOLD, this.layout.unit * 0.95, 34, 0.12, 13, reduced);
+      case 'phase':
+        this.callout('Colère !', body.x, head, '#ff8a5c', 1.7);
+        this.setVeil('255, 80, 30', 0.5);
+        return this.impact(fight.body, EMBER, this.layout.unit, 28, 0.1, 12, reduced);
+      case 'victory':
+        return this.triggerVictoryBurst(body, reduced);
+      case 'zone_warn':
+      case 'rupture_end':
+      case 'defeat':
+        return;
     }
-
-    this.vfx.spawnDamageNumber(hit);
   }
 
-  public triggerVictoryBurst(reduced: boolean): void {
+  private above(at: { x: number; y: number }): [number, number] {
+    const { x, y } = toScreen(this.layout, at);
+    return [Math.max(60, Math.min(this.layout.cx * 2 - 60, x)), y - 66];
+  }
+
+  private callout(text: string, x: number, y: number, color: string, scale?: number): void {
+    this.vfx.spawnCallout(text, x, Math.max(98, y), color, scale);
+  }
+
+  private setVeil(color: string, strength: number): void {
+    this.veil = { color, strength };
+  }
+
+  private shake(magnitude: number, reduced: boolean): void {
+    if (!reduced) this.shakeMag = Math.max(this.shakeMag, magnitude);
+  }
+
+  /** Burst at a place of the arena, with its shake and its freeze. */
+  private impact(
+    at: { x: number; y: number },
+    colors: readonly string[],
+    radius: number,
+    count: number,
+    freeze: number,
+    shake: number,
+    reduced: boolean,
+  ): void {
+    if (reduced) return;
+    const { x, y } = toScreen(this.layout, at);
+    this.vfx.spawnBurst(x, y, colors, radius, count);
+    this.hitstop = Math.max(this.hitstop, freeze);
+    this.shake(shake, reduced);
+  }
+
+  private triggerHit(hit: BossHit, reduced: boolean): void {
+    const strong = hit.crit || hit.on === 'weak' || hit.on === 'rupture';
+    const side = hit.x >= this.bossX ? -1 : 1;
+    this.vfx.spawnDamageNumber(hit);
+    this.hpBarFlash = 1;
+    if (hit.on === 'guard') {
+      this.flash = 0.3;
+      if (!reduced) this.vfx.spawnHitBurst(hit);
+      return;
+    }
+    this.scaleX = strong ? 1.24 : 1.1;
+    this.scaleY = strong ? 0.79 : 0.91;
+    this.velX = strong ? -4.5 : -2;
+    this.velY = strong ? 6.4 : 3;
+    this.tilt = side * (strong ? 0.22 : 0.1);
+    this.tiltVel = side * (strong ? 3.2 : 1.4);
+    this.flash = strong ? 0.62 : 0.36;
+    if (reduced) return;
+    if (hit.crit) this.hitstop = Math.max(this.hitstop, 0.032);
+    this.shake(hit.crit ? 6.2 : strong ? 3.4 : 1.6, reduced);
+    this.vfx.spawnHitBurst(hit);
+  }
+
+  private triggerVictoryBurst(body: { x: number; y: number }, reduced: boolean): void {
     this.scaleX = 1.4;
     this.scaleY = 0.6;
     this.flash = 1;
     if (reduced) return;
     this.shakeMag = 8;
-    this.vfx.spawnVictoryBurst(this.bossCx, this.bossCy);
+    this.vfx.spawnVictoryBurst(body.x, body.y);
   }
 
   private step(snap: BossRenderSnapshot, actualHpRatio: number, dt: number): void {
+    const { unit, cy } = this.layout;
     if (this.hitstop > 0) {
       this.hitstop = Math.max(0, this.hitstop - dt);
       if (this.hitstop > 0) {
@@ -129,6 +236,7 @@ export class BossArenaRenderer {
       }
 
       if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 6.5);
+      this.veil.strength = Math.max(0, this.veil.strength - dt * 1.6);
       if (this.hpBarFlash > 0) this.hpBarFlash = Math.max(0, this.hpBarFlash - dt * 5.2);
 
       if (actualHpRatio > this.delayedHpRatio) {
@@ -147,29 +255,28 @@ export class BossArenaRenderer {
         this.shakeY = 0;
       }
 
-      if (snap.phase === 'fighting' && snap.hp > 0 && snap.hp < snap.maxHp && !snap.reducedMotion) {
+      if (snap.phase === 'fighting' && actualHpRatio > 0 && actualHpRatio < 1 && !snap.reducedMotion) {
         this.regenSparkAcc += dt;
         if (this.regenSparkAcc >= 0.24) {
           this.regenSparkAcc = 0;
-          this.vfx.spawnRegenSpark(this.bossCx, this.bossCy, this.bossSize);
+          this.vfx.spawnRegenSpark(this.bossX, cy, unit);
         }
 
-        // Flying panic sweat drops when Marmotte drops below 35% HP!
         if (actualHpRatio <= 0.35) {
           this.panicSweatAcc += dt;
           if (this.panicSweatAcc >= 0.22) {
             this.panicSweatAcc = 0;
-            this.vfx.spawnPanicSweat(this.bossCx, this.bossCy, this.bossSize);
+            this.vfx.spawnPanicSweat(this.bossX, cy, unit);
           }
         }
       }
 
-      // Animated burrow-dive escape when timer expires!
+      // The boss gets away once the timer is over
       if (snap.phase === 'defeat') {
         this.fleeProgress = Math.min(1, this.fleeProgress + dt * 2.1);
         if (!this.fleeDustSpawned && this.fleeProgress >= 0.45 && !snap.reducedMotion) {
           this.fleeDustSpawned = true;
-          this.vfx.spawnFleeDust(this.bossCx, this.bossCy, this.bossSize);
+          this.vfx.spawnFleeDust(this.bossX, cy, unit);
         }
       } else {
         this.fleeProgress = 0;
@@ -187,98 +294,117 @@ export class BossArenaRenderer {
     snap: BossRenderSnapshot,
     dt: number,
   ): void {
+    const { fight, bossId, phase, reducedMotion: reduced } = snap;
     this.elapsed += dt;
-    this.bossCx = width * 0.5;
-    this.bossCy = Math.max(142, height * 0.54);
-    this.bossSize = Math.max(122, Math.min(162, Math.floor(Math.min(width * 0.43, height * 0.4))));
+    this.layout = getArenaLayout(width, height, BOSS_FIGHTS[bossId].size);
+    const { cx, cy, unit } = this.layout;
+    this.bossX = toScreen(this.layout, fight.body).x;
+    const hpRatio = Math.max(0, Math.min(1, fight.hp / fight.maxHp));
+    const fighting = phase === 'fighting';
 
-    const actualHpRatio = snap.maxHp > 0 ? Math.max(0, Math.min(1, snap.hp / snap.maxHp)) : 0;
-
-    this.step(snap, actualHpRatio, dt);
+    this.step(snap, hpRatio, dt);
 
     ctx.save();
     ctx.translate(this.shakeX, this.shakeY);
-
-    // 1. Rich Neo-Pixel Art Clearing Scenery
     drawBossScenery(ctx, {
       width,
       height,
       elapsed: this.elapsed,
-      bossCx: this.bossCx,
-      bossCy: this.bossCy,
-      bossSize: this.bossSize,
-      bossId: snap.bossId,
-      reduced: snap.reducedMotion,
+      bossCx: cx,
+      bossCy: cy,
+      bossSize: unit,
+      bossId,
+      reduced,
     });
-
-    // 2. Grounded Shadow (stays anchored on soil — NEVER tilts or flashes white!) + 48x48 Marmotte
-    if (snap.phase !== 'victory' && this.fleeProgress < 0.98) {
-      const isIdleNibbling =
-        snap.phase === 'idle' && Math.sin(this.elapsed * 2.1) > 0.35 && Math.sin(this.elapsed * 14) > 0;
-      const pose: BossPose =
-        snap.phase === 'fighting' && actualHpRatio <= 0.35
-          ? 'panic'
-          : isIdleNibbling
-            ? 'nibble'
-            : 'normal';
-
-      const panicJitter =
-        pose === 'panic' && !snap.reducedMotion ? Math.sin(this.elapsed * 42) * 2.2 : 0;
-      const bob =
-        snap.phase === 'fighting'
-          ? Math.sin(this.elapsed * (pose === 'panic' ? 14 : 9)) * 3.5
-          : Math.sin(this.elapsed * 3.2) * 2.2;
-
-      const sprite = getBossSpriteCanvas(snap.bossId, false, pose);
-      const drawW = this.bossSize;
-      const drawH = this.bossSize;
-
-      const ft = this.fleeProgress;
-      const fleeEase = ft * ft * (3 - 2 * ft);
-      const drawX = this.bossCx + panicJitter - fleeEase * 24;
-      const drawY = this.bossCy + drawH * 0.36 + bob + fleeEase * 16;
-      const fleeScale = 1 - fleeEase * 0.78;
-      const fleeRot = this.tilt - fleeEase * 0.85;
-
-      // Grounded shadow anchored directly on clearing dirt
-      ctx.save();
-      ctx.globalAlpha = (1 - Math.max(0, (ft - 0.45) / 0.55)) * 0.42;
-      ctx.fillStyle = '#241106';
-      ctx.beginPath();
-      ctx.ellipse(
-        this.bossCx - fleeEase * 24,
-        this.bossCy + drawH * 0.33,
-        drawW * 0.31 * fleeScale * (2 - this.scaleY) * 0.52 + drawW * 0.14 * fleeScale,
-        drawH * 0.075 * fleeScale,
-        0,
-        0,
-        Math.PI * 2,
-      );
-      ctx.fill();
-      ctx.restore();
-
-      ctx.save();
-      ctx.globalAlpha = 1 - Math.max(0, (ft - 0.55) / 0.45);
-      ctx.translate(drawX, drawY);
-      ctx.rotate(fleeRot);
-      ctx.scale(this.scaleX * fleeScale, this.scaleY * fleeScale);
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(sprite, -drawW / 2, -drawH * 0.88, drawW, drawH);
-
-      if (this.flash > 0.04) {
-        const flashSprite = getBossSpriteCanvas(snap.bossId, true, pose);
-        ctx.globalAlpha = Math.min(0.9, this.flash);
-        ctx.drawImage(flashSprite, -drawW / 2, -drawH * 0.88, drawW, drawH);
+    if (phase !== 'victory' && this.fleeProgress < 0.98) this.drawBoss(ctx, snap, hpRatio);
+    if (fighting) {
+      if (fight.guard) drawGuard(ctx, fight.guard, this.bossX, cy, unit, reduced ? 0 : this.elapsed);
+      drawZones(ctx, fight.zones, this.layout, { width, height });
+      drawWeakPoints(ctx, fight, this.layout, this.elapsed, reduced);
+      drawMorsels(ctx, fight.morsels, this.layout, reduced ? 0 : this.elapsed);
+      if (fight.dazedLeft > 0) {
+        drawDizzyStars(ctx, this.bossX, cy - unit * 0.52, unit * 0.34, reduced ? 0 : this.elapsed, '#ffe14d');
       }
-      ctx.restore();
     }
-
-    // 3. Impact rings, slashes, swipe trail, particles and damage numbers
     this.vfx.draw(ctx);
-
-    // Close camera-shake transform BEFORE drawing HUD bars so HP & Timer stay rock-solid!
     ctx.restore();
 
-    drawBossHud(ctx, width, snap, actualHpRatio, this.delayedHpRatio, this.hpBarFlash);
+    if (this.veil.strength > 0) {
+      ctx.fillStyle = `rgba(${this.veil.color}, ${this.veil.strength * (reduced ? 0.4 : 0.7)})`;
+      ctx.fillRect(0, 0, width, height);
+    }
+    drawBossHud(ctx, width, fight, this.delayedHpRatio, this.hpBarFlash, this.elapsed);
+  }
+
+  /** A stunned thumb: dark vignette, stars turning around it and the time left. */
+  public drawStun(ctx: CanvasRenderingContext2D, x: number, y: number, stunLeft: number, reduced: boolean): void {
+    if (stunLeft <= 0) return;
+    ctx.save();
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = 'rgba(40, 10, 6, 0.7)';
+    ctx.beginPath();
+    ctx.arc(x, y, 46, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#ff7a5c';
+    ctx.beginPath();
+    ctx.arc(x, y, 46, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * stunLeft) / STUN_SECONDS);
+    ctx.stroke();
+    ctx.restore();
+    drawDizzyStars(ctx, x, y - 52, 34, reduced ? 0 : this.elapsed, '#ffd0c0');
+  }
+
+  private getPose(snap: BossRenderSnapshot, hpRatio: number): BossPose {
+    if (snap.phase === 'fighting') {
+      return snap.fight.dazedLeft > 0 || hpRatio <= 0.35 ? 'panic' : 'normal';
+    }
+    const nibbles = Math.sin(this.elapsed * 2.1) > 0.35 && Math.sin(this.elapsed * 14) > 0;
+    return snap.phase === 'idle' && nibbles && !snap.reducedMotion ? 'nibble' : 'normal';
+  }
+
+  private drawBoss(ctx: CanvasRenderingContext2D, snap: BossRenderSnapshot, hpRatio: number): void {
+    const { bossId, fight, phase, reducedMotion: reduced } = snap;
+    const { cy, unit } = this.layout;
+    const pose = this.getPose(snap, hpRatio);
+    const dazed = phase === 'fighting' && fight.dazedLeft > 0;
+    const panicking = pose === 'panic' && !dazed;
+    const jitter = panicking && !reduced ? Math.sin(this.elapsed * 42) * 2.2 : 0;
+    const pace = phase !== 'fighting' ? 3.2 : dazed ? 2 : panicking ? 14 : 7;
+    const bob = reduced ? 0 : Math.sin(this.elapsed * pace) * (phase === 'fighting' ? 3 : 2.2);
+
+    const ft = this.fleeProgress;
+    const flee = ft * ft * (3 - 2 * ft);
+    const fleeScale = 1 - flee * 0.78;
+
+    // The shadow stays on the ground: it neither tilts nor flashes
+    ctx.save();
+    ctx.globalAlpha = (1 - Math.max(0, (ft - 0.45) / 0.55)) * 0.42;
+    ctx.fillStyle = '#241106';
+    ctx.beginPath();
+    ctx.ellipse(
+      this.bossX - flee * 24,
+      cy + unit * 0.33,
+      unit * 0.31 * fleeScale * (2 - this.scaleY) * 0.52 + unit * 0.14 * fleeScale,
+      unit * 0.075 * fleeScale,
+      0,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = 1 - Math.max(0, (ft - 0.55) / 0.45);
+    ctx.translate(this.bossX + jitter - flee * 24, cy + unit * 0.36 + bob + flee * 16);
+    const daze = dazed && !reduced ? Math.sin(this.elapsed * 3) * 0.12 : 0;
+    ctx.rotate(this.tilt + daze - flee * 0.85);
+    ctx.scale(this.scaleX * fleeScale, this.scaleY * fleeScale);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(getBossSpriteCanvas(bossId, false, pose), -unit / 2, -unit * 0.88, unit, unit);
+    if (this.flash > 0.04) {
+      ctx.globalAlpha = Math.min(reduced ? 0.35 : 0.8, this.flash);
+      ctx.drawImage(getBossSpriteCanvas(bossId, true, pose), -unit / 2, -unit * 0.88, unit, unit);
+    }
+    ctx.restore();
   }
 }

@@ -1,20 +1,25 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { bossSfx } from '../audio/bossSfx';
 import { haptics } from '../audio/haptics';
-import { sfx } from '../audio/sfx';
 import { BossArenaRenderer } from '../canvas/BossRenderer';
+import { toArena } from '../canvas/boss/layout';
 import { advanceRunLogSimTime, logBossOutcome, markPlayerActive } from '../dev/runLogger';
-import { BOSS_HOLD_STRIKE_MS, BOSS_ORDER, BOSSES } from '../engine/config';
 import {
-  getScytheDamage,
-  isBossDefeated,
-  isBossUnlocked,
-  rollScytheStrike,
-} from '../engine/simulation';
+  createBossFight,
+  getFightStars,
+  stepBossFight,
+  type BossFight,
+  type BossFightEvent,
+} from '../engine/bossFight';
+import { BOSS_FIGHT_SECONDS, BOSS_ORDER, BOSSES } from '../engine/config';
+import { formatDecimal } from '../engine/format';
+import { getScytheDamage, isBossDefeated, isBossUnlocked } from '../engine/simulation';
 import type { BossId, GameState, MenuIconId } from '../engine/types';
 import { BossActionStrip } from './boss/BossActionStrip';
+import { BossStars } from './boss/BossStars';
 import { BossTabs } from './boss/BossTabs';
-import { formatStat, type FightPhase } from './boss/fight';
-import { Close, Trophy } from './shared/icons';
+import type { FightPhase, FightResult } from './boss/fight';
+import { Close } from './shared/icons';
 
 interface BossOverlayProps {
   open: boolean;
@@ -23,17 +28,30 @@ interface BossOverlayProps {
   timeScaleRef?: MutableRefObject<number>;
   onSelectBoss: (bossId: BossId) => void;
   onClose: () => void;
-  onBossDefeated: (bossId: BossId) => void;
+  onBossDefeated: (bossId: BossId, stars: number) => void;
   onOpenScreen: (screen: MenuIconId) => void;
 }
 
-const MIN_TAP_MS = 70;
+const MAX_STEP_SECONDS = 0.05;
+const MAX_STEPS_PER_FRAME = 30;
+
+function buzz(event: BossFightEvent, enabled: boolean): void {
+  switch (event.kind) {
+    case 'strike':
+      return event.crit || event.on === 'weak' ? haptics.crit(enabled) : haptics.tap(enabled);
+    case 'stun':
+    case 'rupture':
+    case 'guard_break':
+    case 'phase':
+      return haptics.special(enabled);
+    case 'victory':
+      return haptics.milestone(enabled);
+  }
+}
 
 /**
- * On-screen Canvas 2D Neo-Pixel Art Boss Arena:
- * Renders right on the game viewport (while the farm keeps growing smoothly underneath!),
- * featuring full spring physics, directional scythe slashes, bursting sparks, delayed-damage HP bar,
- * and wood-and-brass game-native controls.
+ * Boss arena over the game view, while the farm keeps growing underneath. The rules live in
+ * `engine/bossFight`; this component feeds it the thumb and passes its events on.
  */
 export function BossOverlay({
   open,
@@ -47,201 +65,150 @@ export function BossOverlay({
 }: BossOverlayProps) {
   const boss = BOSSES[bossId];
   const [phase, setPhase] = useState<FightPhase>('idle');
+  const [result, setResult] = useState<FightResult | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rendererRef = useRef<BossArenaRenderer | null>(null);
   if (!rendererRef.current) rendererRef.current = new BossArenaRenderer();
+  const fightRef = useRef<BossFight | null>(null);
+  if (fightRef.current?.bossId !== bossId) fightRef.current = createBossFight(bossId);
 
   const phaseRef = useRef<FightPhase>('idle');
-  const hpRef = useRef(boss.maxHp);
-  const timeRef = useRef(boss.durationSeconds);
-  const draggingRef = useRef(false);
   const pointerIdRef = useRef<number | null>(null);
-  const pointerLocalRef = useRef<{ x: number; y: number }>({ x: 180, y: 180 });
-  const lastSwipePosRef = useRef<{ x: number; y: number } | null>(null);
-  const swipeDirRef = useRef<{ dx: number; dy: number }>({ dx: 1, dy: -0.25 });
-  const lastStrikeAtRef = useRef(-BOSS_HOLD_STRIKE_MS);
-  const simTimeMsRef = useRef(0);
-  const hitsRef = useRef(0);
+  const thumbRef = useRef({ x: 0, y: 0 });
+  /** Kept until the next strike, so that the quickest tap still lands. */
+  const tappedRef = useRef(false);
+  const swipeRef = useRef({ dx: 1, dy: -0.25 });
 
   const callbacksRef = useRef({ onBossDefeated });
   callbacksRef.current = { onBossDefeated };
 
-  const resetArena = useCallback(() => {
-    phaseRef.current = 'idle';
-    hpRef.current = boss.maxHp;
-    timeRef.current = boss.durationSeconds;
-    draggingRef.current = false;
+  const releaseThumb = useCallback(() => {
     pointerIdRef.current = null;
-    lastSwipePosRef.current = null;
-    rendererRef.current?.reset(1);
-    setPhase('idle');
-  }, [boss.maxHp, boss.durationSeconds]);
+    tappedRef.current = false;
+  }, []);
+
+  const enterPhase = useCallback(
+    (next: 'idle' | 'fighting') => {
+      fightRef.current = createBossFight(bossId);
+      rendererRef.current?.reset();
+      releaseThumb();
+      phaseRef.current = next;
+      setPhase(next);
+      setResult(null);
+    },
+    [bossId, releaseThumb],
+  );
+  const resetArena = useCallback(() => enterPhase('idle'), [enterPhase]);
 
   useEffect(() => {
-    if (open) {
-      resetArena();
-    } else {
-      draggingRef.current = false;
-      pointerIdRef.current = null;
-    }
-  }, [open, resetArena]);
+    if (open) resetArena();
+    else releaseThumb();
+  }, [open, resetArena, releaseThumb]);
 
   const startFight = useCallback(() => {
     const state = stateRef.current;
-    if (!isBossUnlocked(state, boss.id)) return;
+    if (!isBossUnlocked(state, bossId)) return;
     haptics.special(state.settings.hapticsEnabled);
-    hpRef.current = boss.maxHp;
-    timeRef.current = boss.durationSeconds;
-    phaseRef.current = 'fighting';
-    simTimeMsRef.current = 0;
-    hitsRef.current = 0;
-    lastStrikeAtRef.current = -BOSS_HOLD_STRIKE_MS;
-    rendererRef.current?.reset(1);
-    setPhase('fighting');
-  }, [boss.id, boss.maxHp, boss.durationSeconds, stateRef]);
+    bossSfx.start(state.settings.soundEnabled);
+    enterPhase('fighting');
+  }, [bossId, enterPhase, stateRef]);
 
-  const applyHit = useCallback(
-    (localX: number, localY: number, dx: number, dy: number, cooldownMs: number) => {
-      if (phaseRef.current !== 'fighting') return;
-      const now = simTimeMsRef.current;
-      if (now - lastStrikeAtRef.current < cooldownMs) return;
-      lastStrikeAtRef.current = now;
-
+  /** Records the outcome, then hands over to the result panels. */
+  const finishFight = useCallback(
+    (fight: BossFight, timeScale: number) => {
       const state = stateRef.current;
-      const { damage, crit } = rollScytheStrike(state, Math.random, 'player', hitsRef.current);
-      hitsRef.current += 1;
-      const nextHp = Math.max(0, Number((hpRef.current - damage).toFixed(2)));
-      hpRef.current = nextHp;
-
-      sfx.hit(state.settings.soundEnabled, crit, 3);
-      if (crit) haptics.crit(state.settings.hapticsEnabled);
-      else haptics.tap(state.settings.hapticsEnabled);
-
-      rendererRef.current?.triggerHit(
-        { x: localX, y: localY, dx, dy, damage, crit },
-        state.settings.reducedMotion,
-      );
-
-      if (nextHp <= 0) {
-        phaseRef.current = 'victory';
-        draggingRef.current = false;
-        setPhase('victory');
-        rendererRef.current?.triggerVictoryBurst(state.settings.reducedMotion);
-        sfx.bossVictory(state.settings.soundEnabled);
-        haptics.milestone(state.settings.hapticsEnabled);
-        const scale = timeScaleRef ? Math.max(1, timeScaleRef.current) : 1;
-        logBossOutcome(boss.id, true, 0, boss.durationSeconds - timeRef.current, state, scale);
-        callbacksRef.current.onBossDefeated(boss.id);
-      }
+      const victory = fight.status === 'victory';
+      const stars = getFightStars(fight);
+      logBossOutcome(bossId, victory, fight.hp, BOSS_FIGHT_SECONDS - fight.timeLeft, state, timeScale);
+      setResult({
+        stars,
+        previousStars: state.bossStars[bossId] ?? 0,
+        firstWin: !isBossDefeated(state, bossId),
+        hpLeft: fight.hp / fight.maxHp,
+        zoneHits: fight.zoneHits,
+      });
+      if (victory) callbacksRef.current.onBossDefeated(bossId, stars);
+      releaseThumb();
+      phaseRef.current = victory ? 'victory' : 'defeat';
+      setPhase(phaseRef.current);
     },
-    [boss.id, stateRef, timeScaleRef],
+    [bossId, stateRef, releaseThumb],
   );
 
   useEffect(() => {
     if (!open) return;
     const canvas = canvasRef.current;
     const renderer = rendererRef.current;
-    if (!canvas || !renderer) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !renderer || !ctx) return;
+
+    const stepFight = (fight: BossFight, dt: number, timeScale: number) => {
+      const state = stateRef.current;
+      const { soundEnabled, hapticsEnabled, reducedMotion } = state.settings;
+      const steps = Math.max(1, Math.min(MAX_STEPS_PER_FRAME, Math.ceil(dt / MAX_STEP_SECONDS)));
+      for (let s = 0; s < steps && fight.status === 'fighting'; s++) {
+        const holding = pointerIdRef.current !== null || tappedRef.current;
+        const input = { ...toArena(renderer.arena, thumbRef.current), holding };
+        for (const event of stepBossFight(fight, state, input, dt / steps)) {
+          if (event.kind === 'strike') tappedRef.current = false;
+          bossSfx.play(soundEnabled, event);
+          buzz(event, hapticsEnabled);
+          renderer.handleEvent(event, fight, swipeRef.current, reducedMotion);
+        }
+        if (fight.stunLeft > 0) tappedRef.current = false;
+      }
+      if (fight.status !== 'fighting') finishFight(fight, timeScale);
+    };
 
     let rafId = 0;
     let lastTs = performance.now();
-
     const frame = (ts: number) => {
-      const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+      rafId = requestAnimationFrame(frame);
+      const dt = Math.min(MAX_STEP_SECONDS, Math.max(0, (ts - lastTs) / 1000));
       lastTs = ts;
-      const state = stateRef.current;
+      const fight = fightRef.current;
+      if (!fight) return;
+      const { reducedMotion } = stateRef.current.settings;
       const timeScale = timeScaleRef ? Math.max(1, timeScaleRef.current) : 1;
-      const simDt = dt * timeScale;
 
       if (phaseRef.current === 'fighting') {
-        if (draggingRef.current) markPlayerActive();
-        advanceRunLogSimTime(simDt);
-        const subSteps = Math.max(1, Math.min(30, Math.ceil(simDt / 0.05)));
-        const stepDt = simDt / subSteps;
-        for (let s = 0; s < subSteps; s++) {
-          if (phaseRef.current !== 'fighting') break;
-          simTimeMsRef.current += stepDt * 1000;
-          const nextTime = Math.max(0, timeRef.current - stepDt);
-          timeRef.current = nextTime;
-
-          if (hpRef.current > 0 && hpRef.current < boss.maxHp) {
-            hpRef.current = Math.min(boss.maxHp, hpRef.current + boss.regenPerSecond * stepDt);
-          }
-
-          if (draggingRef.current) {
-            applyHit(
-              pointerLocalRef.current.x,
-              pointerLocalRef.current.y,
-              swipeDirRef.current.dx,
-              swipeDirRef.current.dy,
-              BOSS_HOLD_STRIKE_MS,
-            );
-          }
-
-          if (phaseRef.current === 'fighting' && nextTime <= 0 && hpRef.current > 0) {
-            phaseRef.current = 'defeat';
-            draggingRef.current = false;
-            setPhase('defeat');
-            sfx.bossDefeat(state.settings.soundEnabled);
-            logBossOutcome(
-              boss.id,
-              false,
-              hpRef.current,
-              boss.durationSeconds,
-              state,
-              timeScale,
-            );
-          }
-        }
+        if (pointerIdRef.current !== null) markPlayerActive();
+        advanceRunLogSimTime(dt * timeScale);
+        if (!renderer.frozen) stepFight(fight, dt * timeScale, timeScale);
       }
 
       const cssW = canvas.clientWidth;
       const cssH = canvas.clientHeight;
-      if (cssW >= 20 && cssH >= 20) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const tw = Math.max(1, Math.round(cssW * dpr));
-        const th = Math.max(1, Math.round(cssH * dpr));
-        if (canvas.width !== tw || canvas.height !== th) {
-          canvas.width = tw;
-          canvas.height = th;
-        }
-        ctx.setTransform(canvas.width / cssW, 0, 0, canvas.height / cssH, 0, 0);
-        try {
-          renderer.render(
-            ctx,
-            cssW,
-            cssH,
-            {
-              bossId: boss.id,
-              hp: hpRef.current,
-              maxHp: boss.maxHp,
-              regenPerSecond: boss.regenPerSecond,
-              timeLeft: timeRef.current,
-              durationSeconds: boss.durationSeconds,
-              phase: phaseRef.current,
-              reducedMotion: state.settings.reducedMotion,
-            },
-            dt * Math.min(timeScale, 4),
-          );
-        } finally {
-          ctx.setTransform(1, 0, 0, 1, 0, 0);
-        }
+      if (cssW < 20 || cssH < 20) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(1, Math.round(cssW * dpr));
+      const targetH = Math.max(1, Math.round(cssH * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
       }
-
-      rafId = requestAnimationFrame(frame);
+      ctx.setTransform(targetW / cssW, 0, 0, targetH / cssH, 0, 0);
+      renderer.render(
+        ctx,
+        cssW,
+        cssH,
+        { bossId, fight, phase: phaseRef.current, reducedMotion },
+        dt * Math.min(timeScale, 4),
+      );
+      if (phaseRef.current === 'fighting') {
+        const { x, y } = thumbRef.current;
+        renderer.drawStun(ctx, x, y, fight.stunLeft, reducedMotion);
+      }
     };
 
     rafId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId);
-  }, [open, boss, stateRef, timeScaleRef, applyHit]);
+  }, [open, bossId, stateRef, timeScaleRef, finishFight]);
 
   if (!open) return null;
 
   const state = stateRef.current;
-  const alreadyDefeated = isBossDefeated(state, boss.id);
   const visibleBossTabs = BOSS_ORDER.filter((id) => isBossUnlocked(state, id) || id === boss.id);
 
   const getLocal = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -257,24 +224,21 @@ export function BossOverlay({
         state.settings.reducedMotion ? '' : 'animate-page-enter'
       }`}
     >
-      {/* Single Sleek Carved Wood Boss Header (uses active theme bar, no heavy double-box) */}
+      {/* Header */}
       <div className="ui-bar-top px-2.5 pt-[calc(0.45rem+env(safe-area-inset-top))] pb-1.5 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="px-1.5 py-0.5 rounded bg-[#8a2319] border border-[#ff9d7a]/60 text-[9px] font-black uppercase text-[#fff1eb] shrink-0">
             Boss #{boss.order}
           </span>
           <span className="text-xs font-black text-[#fff3d4] truncate">{boss.name}</span>
-          {alreadyDefeated && (
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#236132] border border-[#7cf08f]/60 text-[9px] font-black text-[#e0ffe5] shrink-0">
-              <Trophy className="w-2.5 h-2.5" />
-              OK
-            </span>
+          {isBossDefeated(state, boss.id) && (
+            <BossStars stars={state.bossStars[boss.id] ?? 1} className="w-3 h-3" />
           )}
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
           <span className="ui-counter px-1.5 py-0.5 text-[10px] font-black tabular-nums">
-            Faux {formatStat(getScytheDamage(state))}
+            Faux {formatDecimal(getScytheDamage(state), 1)}
           </span>
           <button
             type="button"
@@ -299,7 +263,7 @@ export function BossOverlay({
         />
       )}
 
-      {/* Full Sunlit Neo-Pixel Canvas Arena */}
+      {/* Arena */}
       <div className="relative flex-1 w-full select-none overflow-hidden touch-none">
         <canvas
           ref={canvasRef}
@@ -308,56 +272,40 @@ export function BossOverlay({
           onContextMenu={(e) => e.preventDefault()}
           onDoubleClick={(e) => e.preventDefault()}
           onPointerDown={(e) => {
-            if (phaseRef.current !== 'fighting') return;
-            if (pointerIdRef.current !== null && pointerIdRef.current !== e.pointerId) return;
+            if (phaseRef.current !== 'fighting' || pointerIdRef.current !== null) return;
             pointerIdRef.current = e.pointerId;
-            draggingRef.current = true;
-            const pos = getLocal(e);
-            pointerLocalRef.current = pos;
-            lastSwipePosRef.current = pos;
+            tappedRef.current = true;
+            thumbRef.current = getLocal(e);
             try {
               e.currentTarget.setPointerCapture(e.pointerId);
             } catch {
               // Ignore synthetic events
             }
-            applyHit(pos.x, pos.y, swipeDirRef.current.dx, swipeDirRef.current.dy, MIN_TAP_MS);
           }}
           onPointerMove={(e) => {
-            if (phaseRef.current !== 'fighting' || !draggingRef.current) return;
+            if (pointerIdRef.current !== e.pointerId) return;
             const pos = getLocal(e);
-            pointerLocalRef.current = pos;
-            const prev = lastSwipePosRef.current;
-            if (prev) {
-              const dx = pos.x - prev.x;
-              const dy = pos.y - prev.y;
-              const dist = Math.hypot(dx, dy);
-              if (dist > 3) {
-                swipeDirRef.current = { dx: dx / dist, dy: dy / dist };
-                rendererRef.current?.addTrailPoint(pos.x, pos.y, state.settings.reducedMotion);
-              }
-              if (dist > 14) {
-                applyHit(pos.x, pos.y, swipeDirRef.current.dx, swipeDirRef.current.dy, MIN_TAP_MS);
-              }
+            const dx = pos.x - thumbRef.current.x;
+            const dy = pos.y - thumbRef.current.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 3) {
+              swipeRef.current = { dx: dx / dist, dy: dy / dist };
+              rendererRef.current?.addTrailPoint(pos.x, pos.y, state.settings.reducedMotion);
             }
-            lastSwipePosRef.current = pos;
+            thumbRef.current = pos;
           }}
           onPointerUp={(e) => {
-            if (pointerIdRef.current === e.pointerId) {
-              draggingRef.current = false;
-              pointerIdRef.current = null;
-              lastSwipePosRef.current = null;
-            }
+            if (pointerIdRef.current === e.pointerId) pointerIdRef.current = null;
           }}
-          onPointerCancel={() => {
-            draggingRef.current = false;
-            pointerIdRef.current = null;
-            lastSwipePosRef.current = null;
+          onPointerCancel={(e) => {
+            if (pointerIdRef.current === e.pointerId) releaseThumb();
           }}
         />
 
         <BossActionStrip
           bossId={boss.id}
           phase={phase}
+          result={result}
           state={state}
           onStart={startFight}
           onStop={resetArena}

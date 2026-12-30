@@ -1,4 +1,6 @@
-import { BOSSES } from '../../engine/config';
+import { BOSS_FIGHT_SECONDS, BOSS_ORDER, BOSSES, MAX_BOSS_STARS } from '../../engine/config';
+import { FAST_WIN_SHARE } from '../../engine/config/bossFights';
+import { formatDecimal } from '../../engine/format';
 import {
   getBossOutlook,
   getBossRequiredDps,
@@ -7,24 +9,15 @@ import {
   isBossUnlocked,
 } from '../../engine/simulation';
 import type { BossId, GameState, MenuIconId } from '../../engine/types';
-import { OUTLOOK_STYLES, formatStat, type FightPhase } from './fight';
-import { Lock, Sparkles, Swords } from '../shared/icons';
-
-/** What the victory button offers: the screen the boss unlocked, or the field when `screen` is null. */
-const VICTORY_REWARDS: Record<BossId, { screen: MenuIconId | null; label: string; tone: string }> = {
-  amber_marmot: { screen: 'shop', label: 'Ouvrir la Boutique', tone: 'ui-btn-pearl' },
-  orchard_boar: { screen: 'prestige', label: 'Ouvrir le Prestige', tone: 'ui-btn-amber' },
-  copper_fox: { screen: null, label: 'Tester les objets', tone: 'ui-btn-buy' },
-  golden_crow: { screen: 'hive', label: 'Ouvrir la Ruche', tone: 'ui-btn-amber' },
-  granary_rat_king: { screen: 'mill', label: 'Ouvrir le Moulin', tone: 'ui-btn-amber' },
-  bramble_hedgehog: { screen: 'prestige', label: 'Voir le Palier 2', tone: 'ui-btn-amber' },
-  pond_toad: { screen: 'hive', label: 'Voir la Ruche', tone: 'ui-btn-amber' },
-  merchant_badger: { screen: 'market', label: 'Ouvrir le Marché', tone: 'ui-btn-amber' },
-};
+import { Lock, Swords } from '../shared/icons';
+import { BossDefeatPanel, BossVictoryPanel } from './BossResultPanels';
+import { BossStars } from './BossStars';
+import { BOSS_TIPS, OUTLOOK_STYLES, type FightPhase, type FightResult } from './fight';
 
 interface BossActionStripProps {
   bossId: BossId;
   phase: FightPhase;
+  result: FightResult | null;
   state: GameState;
   onStart: () => void;
   onStop: () => void;
@@ -37,6 +30,7 @@ interface BossActionStripProps {
 export function BossActionStrip({
   bossId,
   phase,
+  result,
   state,
   onStart,
   onStop,
@@ -44,121 +38,99 @@ export function BossActionStrip({
   onSelectBoss,
   onOpenScreen,
 }: BossActionStripProps) {
-  const boss = BOSSES[bossId];
-  const reward = VICTORY_REWARDS[bossId];
-  const bossUnlocked = isBossUnlocked(state, bossId);
-  const alreadyDefeated = isBossDefeated(state, bossId);
-  const outlook = OUTLOOK_STYLES[getBossOutlook(state, bossId)];
-
+  const panel = { bossId, onStart, onClose, onOpenScreen };
   return (
     <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
       {phase === 'idle' && (
         <>
-          <div className="ui-card px-3 py-1.5 text-[11px] font-black text-center space-y-0.5">
-            <div>{boss.unlocksLabel}</div>
-            <div className="text-[10px] font-extrabold tabular-nums">
-              <span className={outlook.text}>DPS ~{formatStat(getEstimatedBossDps(state))}</span>
-              <span className="text-[var(--ui-text-sub)]">
-                {' '}
-                / {formatStat(getBossRequiredDps(bossId))}
-              </span>
-            </div>
-          </div>
-          {bossUnlocked ? (
+          <BossBrief bossId={bossId} state={state} />
+          {isBossUnlocked(state, bossId) ? (
             <button
               type="button"
               onClick={onStart}
               className="pointer-events-auto ui-btn ui-btn-danger w-full max-w-[260px] min-h-[48px] text-sm flex items-center justify-center gap-2"
             >
               <Swords className="w-4 h-4" />
-              <span>
-                {alreadyDefeated ? `Réaffronter ${boss.shortName}` : 'Lancer le défi !'}
-              </span>
+              <span>{isBossDefeated(state, bossId) ? 'Revanche' : 'Lancer le défi !'}</span>
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={() => onSelectBoss(boss.requiresBoss ?? 'amber_marmot')}
-              className="pointer-events-auto ui-btn ui-btn-muted w-full max-w-[270px] min-h-[46px] text-xs flex items-center justify-center gap-1.5"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              <span>Vaincs d’abord {BOSSES[boss.requiresBoss ?? 'amber_marmot'].name}</span>
-            </button>
+            <LockedButton bossId={bossId} state={state} onSelectBoss={onSelectBoss} onClose={onClose} />
           )}
         </>
       )}
 
       {phase === 'fighting' && (
-        <div className="flex items-center justify-between w-full gap-2">
-          <div className="ui-card px-2.5 py-1 text-[10px] font-black">
-            Tape, glisse ou maintiens !
-          </div>
-          <button
-            type="button"
-            onClick={onStop}
-            className="pointer-events-auto ui-btn ui-btn-wood px-3.5 min-h-[36px] text-[11px]"
-          >
-            Arrêter
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onStop}
+          className="pointer-events-auto self-end ui-btn ui-btn-wood px-3.5 min-h-[36px] text-[11px]"
+        >
+          Arrêter
+        </button>
       )}
 
-      {phase === 'defeat' && (
-        <div className="pointer-events-auto ui-card w-full max-w-[290px] p-3 text-center space-y-2">
-          <div className="text-sm font-black text-[var(--ui-text-short)]">
-            {boss.fleeMessage}
-          </div>
-          <div className="text-[11px] font-bold text-[var(--ui-text-sub)]">
-            Renforce ta faux à l’Établi ou la Boutique et reviens quand tu veux.
-          </div>
-          <div className="flex items-center gap-2 pt-0.5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="ui-btn ui-btn-wood flex-1 min-h-[42px] text-xs"
-            >
-              Champ
-            </button>
-            <button
-              type="button"
-              onClick={onStart}
-              className="ui-btn ui-btn-danger flex-1 min-h-[42px] text-xs flex items-center justify-center gap-1"
-            >
-              <Swords className="w-3.5 h-3.5" />
-              <span>Retenter</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {phase === 'victory' && (
-        <div className="pointer-events-auto ui-card is-afford w-full max-w-[300px] p-3.5 text-center space-y-2.5">
-          <div className="inline-flex items-center gap-1.5 text-base font-black text-[var(--ui-text-main)]">
-            <Sparkles className="w-5 h-5 text-[#e69d1e]" />
-            <span>{boss.shortName} vaincu !</span>
-          </div>
-          <div className="text-xs font-bold text-[var(--ui-text-gain)]">
-            {boss.victorySummary}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="ui-btn ui-btn-wood px-3 min-h-[44px] text-xs"
-            >
-              Champ
-            </button>
-            <button
-              type="button"
-              onClick={() => (reward.screen ? onOpenScreen(reward.screen) : onClose())}
-              className={`ui-btn ${reward.tone} flex-1 min-h-[44px] text-xs flex items-center justify-center gap-1.5`}
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>{reward.label}</span>
-            </button>
-          </div>
-        </div>
-      )}
+      {phase === 'defeat' && result && <BossDefeatPanel {...panel} result={result} state={state} />}
+      {phase === 'victory' && result && <BossVictoryPanel {...panel} result={result} />}
     </div>
+  );
+}
+
+/** Before the fight: what is at stake, how this boss fights and the odds. */
+function BossBrief({ bossId, state }: { bossId: BossId; state: GameState }) {
+  const outlook = OUTLOOK_STYLES[getBossOutlook(state, bossId)];
+  const stars = state.bossStars[bossId] ?? 0;
+  const secondsAhead = Math.round(BOSS_FIGHT_SECONDS * FAST_WIN_SHARE);
+  return (
+    <div className="ui-card px-3 py-2 max-w-[310px] text-center text-balance space-y-1">
+      {isBossDefeated(state, bossId) ? (
+        <div className="flex flex-col items-center gap-0.5">
+          <BossStars stars={stars} className="w-4 h-4" />
+          {stars < MAX_BOSS_STARS && (
+            <div className="text-[10px] font-extrabold text-[var(--ui-text-sub)]">
+              {stars < MAX_BOSS_STARS - 1
+                ? `Gagne avec ${secondsAhead} s d’avance`
+                : `${secondsAhead} s d’avance, sans être touché`}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="text-[11px] font-black">{BOSSES[bossId].unlocksLabel}</div>
+      )}
+      <div className="text-[11px] font-bold text-[var(--ui-text-sub)]">{BOSS_TIPS[bossId]}</div>
+      <div className="text-[10px] font-extrabold tabular-nums">
+        <span className={outlook.text}>
+          DPS ~{formatDecimal(getEstimatedBossDps(state), 1)}
+        </span>
+        <span className="text-[var(--ui-text-sub)]">
+          {' '}
+          / {formatDecimal(getBossRequiredDps(bossId), 1)}
+        </span>
+        <span className={outlook.text}> · {outlook.label}</span>
+      </div>
+    </div>
+  );
+}
+
+interface LockedButtonProps {
+  bossId: BossId;
+  state: GameState;
+  onSelectBoss: (bossId: BossId) => void;
+  onClose: () => void;
+}
+
+/** Leads to the previous boss, or back to the field when only the wave is missing. */
+function LockedButton({ bossId, state, onSelectBoss, onClose }: LockedButtonProps) {
+  const { order, wave } = BOSSES[bossId];
+  const previous = BOSS_ORDER[order - 2];
+  const blockedBy = previous && !isBossDefeated(state, previous) ? previous : null;
+  return (
+    <button
+      type="button"
+      onClick={() => (blockedBy ? onSelectBoss(blockedBy) : onClose())}
+      className="pointer-events-auto ui-btn ui-btn-muted w-full max-w-[270px] min-h-[46px] text-xs flex items-center justify-center gap-1.5"
+    >
+      <Lock className="w-3.5 h-3.5" />
+      <span>{blockedBy ? `Vaincs d’abord ${BOSSES[blockedBy].name}` : `Atteins la vague ${wave}`}</span>
+    </button>
   );
 }

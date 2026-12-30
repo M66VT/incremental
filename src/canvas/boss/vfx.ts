@@ -7,7 +7,8 @@ import {
   type Particle,
   type Ring,
 } from '../vfx';
-import { formatFrenchNumber } from './hud';
+import type { StrikeKind } from '../../engine/bossFight';
+import { formatDecimal } from '../../engine/format';
 
 interface BossSlash {
   x: number;
@@ -47,7 +48,17 @@ export interface BossHit {
   dy: number;
   damage: number;
   crit: boolean;
+  on: StrikeKind;
 }
+
+/** Colour of the damage number, by what the scythe touched. */
+const HIT_COLORS: Record<StrikeKind, string> = {
+  body: '#ffab99',
+  guard: '#a9c4d6',
+  decoy: '#c79be0',
+  weak: '#ffe14d',
+  rupture: '#fff6a8',
+};
 
 export class BossVfx {
   private particles: Particle[] = [];
@@ -120,33 +131,82 @@ export class BossVfx {
     if (this.particles.length > 220) this.particles.splice(0, this.particles.length - 220);
   }
 
-  public spawnDamageNumber({ x, y, dx, damage, crit }: BossHit): void {
-    const label = formatFrenchNumber(damage);
+  public spawnDamageNumber({ x, y, dx, damage, crit, on }: BossHit): void {
+    const label = formatDecimal(damage, 1);
+    const strong = crit || on === 'weak' || on === 'rupture';
+    // Long numbers are written smaller and keep further apart
+    const width = Math.max(34, label.length * 11);
+    const fit = Math.min(1, 80 / width);
     let tx = x + (Math.random() - 0.5) * 12;
-    let ty = y - 10;
-    for (let pass = 0; pass < 3; pass++) {
+    let ty = y - 34;
+    for (let pass = 0; pass < 4; pass++) {
       const clash = this.texts.find(
-        (other) => Math.abs(other.x - tx) < 34 && Math.abs(other.y - ty) < 18,
+        (other) => Math.abs(other.x - tx) < width && Math.abs(other.y - ty) < 18,
       );
       if (!clash) break;
       ty -= 18;
       tx += pass % 2 === 0 ? 14 : -14;
     }
-
-    this.texts.push({
+    this.pushText({
       x: tx,
       y: ty,
       vx: (Math.random() - 0.5) * 34 + dx * 18,
-      vy: crit ? -68 : -46,
+      vy: strong ? -68 : -46,
       drag: 3.4,
-      text: crit ? `-${label}!` : `-${label}`,
-      color: crit ? '#ff332b' : '#ffab99',
+      text: crit ? `${label}!` : label,
+      color: crit ? '#ff332b' : HIT_COLORS[on],
       glow: crit ? 'rgba(255, 36, 28, 0.78)' : 'rgba(40, 14, 6, 0.5)',
-      scale: crit ? 1.48 : 1.02,
-      life: crit ? 0.72 : 0.48,
-      maxLife: crit ? 0.72 : 0.48,
+      scale: fit * (strong ? 1.36 : on === 'body' ? 0.96 : 0.82),
+      life: strong ? 0.7 : 0.48,
+      maxLife: strong ? 0.7 : 0.48,
     });
+  }
+
+  /** Short word over the arena: what has just happened. */
+  public spawnCallout(text: string, x: number, y: number, color: string, scale = 1.3): void {
+    this.pushText({
+      x,
+      y,
+      vx: 0,
+      vy: -34,
+      drag: 2.6,
+      text,
+      color,
+      glow: 'rgba(30, 10, 4, 0.7)',
+      scale,
+      life: 1.1,
+      maxLife: 1.1,
+    });
+  }
+
+  private pushText(text: BossFloatText): void {
+    this.texts.push(text);
     if (this.texts.length > 28) this.texts.shift();
+  }
+
+  /** Coloured burst: weak point broken, morsel caught, guard shattered… */
+  public spawnBurst(x: number, y: number, colors: readonly string[], radius: number, count: number): void {
+    this.rings.push({ x, y, maxRadius: radius, color: colors[0], lineWidth: 5, life: 0.4, maxLife: 0.4 });
+    if (this.rings.length > 18) this.rings.shift();
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const speed = radius * (1.6 + Math.random() * 1.6);
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * speed,
+        vy: Math.sin(a) * speed - 40,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 16,
+        w: 7,
+        h: 5,
+        color: colors[i % colors.length],
+        life: 0.45 + Math.random() * 0.3,
+        maxLife: 0.75,
+        gravity: 260,
+      });
+    }
+    if (this.particles.length > 220) this.particles.splice(0, this.particles.length - 220);
   }
 
   public spawnVictoryBurst(bossCx: number, bossCy: number): void {

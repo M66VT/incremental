@@ -44,6 +44,24 @@ class MobileHaptics {
     this.vibrate([14, 24, 22], true);
   }
 
+  /** One clean thump per harvest: short enough to follow a fast sweep. */
+  public reap(enabled: boolean): void {
+    if (!enabled) return;
+    const now = performance.now();
+    if (now - this.lastStrongAt < 70) return;
+    this.lastStrongAt = now;
+    this.vibrate(15, true);
+  }
+
+  public golden(enabled: boolean): void {
+    this.vibrate([20, 24, 24, 24, 46], enabled);
+  }
+
+  /** Quickening beat, then a long push. */
+  public frenzy(enabled: boolean): void {
+    this.vibrate([14, 50, 18, 34, 24, 20, 90], enabled);
+  }
+
   public milestone(enabled: boolean): void {
     this.vibrate([16, 26, 20, 26, 32], enabled);
   }

@@ -1,10 +1,9 @@
 /** Sprites of the Zone 2 bosses. */
 import { PixelPainter } from '../pixelPainter';
-
-export type BossPose = 'normal' | 'nibble' | 'panic';
+import type { BossPose } from './sharedSprites';
 
 export function drawBrambleHedgehogPainter(pose: BossPose): PixelPainter {
-  const p = new PixelPainter(32);
+  const p = new PixelPainter(32, 32);
   const lift = pose === 'panic' ? 2 : 0; // Quills stand up in fear
 
   // Fan of dark bramble quills around the back
@@ -78,7 +77,7 @@ export function drawBrambleHedgehogPainter(pose: BossPose): PixelPainter {
 }
 
 export function drawPondToadPainter(pose: BossPose): PixelPainter {
-  const p = new PixelPainter(32);
+  const p = new PixelPainter(32, 32);
   const puff = pose === 'panic' ? 1.2 : 0;
 
   // Squat body, then pale throat that swells
@@ -141,7 +140,7 @@ export function drawPondToadPainter(pose: BossPose): PixelPainter {
 }
 
 export function drawMerchantBadgerPainter(pose: BossPose): PixelPainter {
-  const p = new PixelPainter(32);
+  const p = new PixelPainter(32, 32);
 
   // Bulging peddler's pack with a rolled blanket on top
   p.ellipse(8.5, 18, 6, 7, '#6e4320');
