@@ -145,9 +145,9 @@ const ZONES: readonly { from: number; name: string }[] = [
 export const HP_CURVE: readonly { wave: number; hp: number }[] = [
   { wave: 1, hp: 3 },
   { wave: 3, hp: 14 },
-  { wave: 5, hp: 45 },
-  { wave: 8, hp: 250 },
-  { wave: 11, hp: 700 },
+  { wave: 5, hp: 32 },
+  { wave: 8, hp: 110 },
+  { wave: 11, hp: 480 },
   { wave: 14, hp: 5000 },
   { wave: 18, hp: 5.5e4 },
   { wave: 22, hp: 8e6 },

@@ -33,9 +33,9 @@ Jour où chaque vague est atteinte. Occasionnel : 1 h par jour ; moyen : 2 h 30 
 | 66 | 145 | 94 | 62 | Palier 4 |
 | 72 | 162 | 105 | 67 | Plan du champ, parcelles dorées |
 | 80 | 189 | 126 | 81 | Papillons Dorés |
-| 90 | 208 | 141 | 93 | Palier 5, les 25 cases |
-| 100 | 231 | 155 | 105 | |
-| **Dragon vaincu** | **251** | **167** | **114** | Couronne d’Ambre |
+| 90 | 209 | 140 | 90 | Palier 5, les 25 cases |
+| 100 | 232 | 155 | 101 | |
+| **Dragon vaincu** | **250** | **167** | **110** | Couronne d’Ambre |
 
 Ces chiffres viennent de robots, pas de vraies personnes. Deux robots écrits séparément, avec des façons différentes de faire des Prestiges, battent le Dragon entre les jours 165 et 169 en jeu moyen. Les premières vraies parties serviront à recaler `HP_CURVE` (`src/engine/config/field.ts`), le réglage qui fixe la vitesse d’avance.
 
