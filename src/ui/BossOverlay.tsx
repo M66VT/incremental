@@ -16,13 +16,14 @@ import { formatDecimal } from '../engine/format';
 import { getScytheDamage, isBossDefeated, isBossUnlocked } from '../engine/simulation';
 import type { BossId, GameState, MenuIconId } from '../engine/types';
 import { BossActionStrip } from './boss/BossActionStrip';
-import { BossStars } from './boss/BossStars';
 import { BossTabs } from './boss/BossTabs';
 import type { FightPhase, FightResult } from './boss/fight';
 import { Close } from './shared/icons';
 
 interface BossOverlayProps {
   open: boolean;
+  /** A window covers the arena: the fight waits. */
+  paused: boolean;
   bossId: BossId;
   stateRef: MutableRefObject<GameState>;
   timeScaleRef?: MutableRefObject<number>;
@@ -55,6 +56,7 @@ function buzz(event: BossFightEvent, enabled: boolean): void {
  */
 export function BossOverlay({
   open,
+  paused,
   bossId,
   stateRef,
   timeScaleRef,
@@ -80,6 +82,8 @@ export function BossOverlay({
   const tappedRef = useRef(false);
   const swipeRef = useRef({ dx: 1, dy: -0.25 });
 
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
   const callbacksRef = useRef({ onBossDefeated });
   callbacksRef.current = { onBossDefeated };
 
@@ -172,7 +176,7 @@ export function BossOverlay({
       const { reducedMotion } = stateRef.current.settings;
       const timeScale = timeScaleRef ? Math.max(1, timeScaleRef.current) : 1;
 
-      if (phaseRef.current === 'fighting') {
+      if (phaseRef.current === 'fighting' && !pausedRef.current) {
         if (pointerIdRef.current !== null) markPlayerActive();
         advanceRunLogSimTime(dt * timeScale);
         if (!renderer.frozen) stepFight(fight, dt * timeScale, timeScale);
@@ -231,9 +235,6 @@ export function BossOverlay({
             Boss #{boss.order}
           </span>
           <span className="text-xs font-black text-[#fff3d4] truncate">{boss.name}</span>
-          {isBossDefeated(state, boss.id) && (
-            <BossStars stars={state.bossStars[boss.id] ?? 1} className="w-3 h-3" />
-          )}
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">

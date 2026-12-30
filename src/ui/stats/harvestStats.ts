@@ -186,7 +186,7 @@ function getFrenzyStats(state: GameState): StatEntry[] {
     {
       label: 'Charge de la Frénésie',
       value: `${formatNumber(state.frenzyCharge)} / ${formatNumber(getFrenzyTarget(state))}`,
-      help: 'Cases fauchées en Combo, à la main. Un champ plus grand en demande plus.',
+      help: 'Cultures fauchées à la main, comptées double pendant un Combo. Un champ plus grand en demande plus.',
     },
     {
       label: 'Frénésies',

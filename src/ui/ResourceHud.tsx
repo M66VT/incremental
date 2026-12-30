@@ -5,10 +5,10 @@ import {
   getComboYieldMultiplier,
   getXpForNextLevel,
   isFrenzyActive,
+  isPrestigeWorthwhile,
 } from '../engine/simulation';
 import type { GameState, MenuScreenId } from '../engine/types';
 import type { XpPulse } from './hooks/useHudPulses';
-import { isPrestigeWorthwhile } from './prestige/outlook';
 import { WALLET } from './wallet';
 import { Flame } from './shared/icons';
 

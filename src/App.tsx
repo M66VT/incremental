@@ -11,15 +11,18 @@ import {
 import {
   createInitialState,
   getActiveBossId,
+  getGlowChange,
   getGoldenPlotCapacity,
   getUnlockedPlotCount,
   hasAnyHiveAction,
   hasAnyMillAction,
+  hasAnyPrestigeAction,
   hasAnyShopAction,
   hasAnyUpgradeAffordable,
   recordBossStars,
   recordBossVictory,
   simulateOfflineProgress,
+  type GlowChange,
 } from './engine/simulation';
 import type {
   BossId,
@@ -41,7 +44,6 @@ import { OfflineModal } from './ui/OfflineModal';
 import { ResourceHud } from './ui/ResourceHud';
 import { WaveRail } from './ui/WaveRail';
 import { PrestigeCeremony } from './ui/prestige/PrestigeCeremony';
-import { getGlowChange, hasPrestigeCall, type GlowChange } from './ui/prestige/outlook';
 import { useAutoSave } from './ui/hooks/useAutoSave';
 import { useGameActions } from './ui/hooks/useGameActions';
 import { useHudPulses } from './ui/hooks/useHudPulses';
@@ -263,7 +265,7 @@ export function App() {
 
   const state = stateRef.current;
   const benchBadge = hasAnyUpgradeAffordable(state);
-  const prestigeBadge = hasPrestigeCall(state);
+  const prestigeBadge = hasAnyPrestigeAction(state);
   const shopBadge = hasAnyShopAction(state);
   const hiveBadge = hasAnyHiveAction(state);
   const millBadge = hasAnyMillAction(state);
@@ -303,6 +305,7 @@ export function App() {
             onXpPulse={triggerXpPulse}
             onSyncUi={syncUi}
             onOpenScreen={openMenuAt}
+            onOpenBoss={toggleBossArena}
           />
 
           {!bossOpen && (
@@ -340,6 +343,7 @@ export function App() {
 
           <BossOverlay
             open={bossOpen}
+            paused={offlineSummary !== null || devModalOpen}
             bossId={selectedBossId}
             stateRef={stateRef}
             timeScaleRef={import.meta.env.DEV ? devTimeScaleRef : undefined}

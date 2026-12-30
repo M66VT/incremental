@@ -11,6 +11,7 @@ import {
 import type { BossId, GameState, MenuIconId } from '../../engine/types';
 import { Lock, Swords } from '../shared/icons';
 import { BossDefeatPanel, BossVictoryPanel } from './BossResultPanels';
+import { FinalePanel } from './FinalePanel';
 import { BossStars } from './BossStars';
 import { BOSS_TIPS, OUTLOOK_STYLES, type FightPhase, type FightResult } from './fight';
 
@@ -70,7 +71,11 @@ export function BossActionStrip({
       )}
 
       {phase === 'defeat' && result && <BossDefeatPanel {...panel} result={result} state={state} />}
-      {phase === 'victory' && result && <BossVictoryPanel {...panel} result={result} />}
+      {phase === 'victory' && result && (
+        bossId === 'amber_dragon' && result.firstWin
+          ? <FinalePanel state={state} onClose={onClose} />
+          : <BossVictoryPanel {...panel} result={result} />
+      )}
     </div>
   );
 }

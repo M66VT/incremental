@@ -27,12 +27,12 @@ import {
   isPrestigeTierUnlocked,
   isPrestigeUnlocked,
   isPrestigeUpgradeUnlocked,
+  isPrestigeWorthwhile,
 } from '../engine/simulation';
 import type { BossId, BuyMode, GameState, PrestigeUpgradeId } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
 import { getPopSeq, type Popped } from './hooks/usePopped';
 import { PrestigeAltar } from './prestige/PrestigeAltar';
-import { isPrestigeWorthwhile } from './prestige/outlook';
 import { LockedScreen } from './shared/LockedScreen';
 import { PlaceScene } from './shared/PlaceScene';
 import { UpgradeRow } from './shared/UpgradeRow';
@@ -48,8 +48,6 @@ interface PrestigeScreenProps {
   onBuyPrestigeUpgrade: (id: PrestigeUpgradeId, mode: BuyMode) => boolean;
   onGoToBoss: (bossId: BossId) => void;
 }
-
-const TIER_NUMERALS: Record<PrestigeTier, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
 
 function formatPrestigeStat(state: GameState, id: PrestigeUpgradeId, level: number): string {
   const pct = (fraction: number) => `${formatDecimal(fraction * 100)}%`;
@@ -155,7 +153,7 @@ export function PrestigeScreen({
                 t === tier ? 'bg-[#f3dfb4] text-[#2a170a]' : 'bg-black/25 text-[var(--place-ink)]'
               }`}
             >
-              {TIER_NUMERALS[t]}
+              {t}
               {getPrestigeTierUpgrades(t).some((id) => canBuyPrestigeUpgrade(state, id)) && (
                 <span
                   role="img"
@@ -173,7 +171,7 @@ export function PrestigeScreen({
             className="ui-row-locked h-10 px-2.5 shrink-0 flex items-center gap-1.5 font-title text-[20px] leading-none opacity-80"
           >
             <Lock className="w-3.5 h-3.5" />
-            {TIER_NUMERALS[nextTier]}
+            {nextTier}
             <img
               src={getBossIconUrl(PRESTIGE_TIER_BOSS[nextTier])}
               alt=""

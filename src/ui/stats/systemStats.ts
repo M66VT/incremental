@@ -27,6 +27,7 @@ import {
   getRememberedLevels,
   getRevealedMillGoods,
   getSaleGoldBonusPct,
+  getSaleMultiplierAtLevels,
   getShopGoldBonusPct,
   getWheatPerFlourAtLevel,
   isMillUpgradeUnlocked,
@@ -93,7 +94,11 @@ export function getPrestigeStats(state: GameState): StatEntry[] {
       value: `+${formatNumber(pending.total)}`,
       help: 'Ce que rapporterait un Prestige maintenant.',
       sources: lines(
-        { label: `Vague ${state.maxWaveUnlocked} atteinte`, value: `+${formatNumber(pending.wavePart)}` },
+        { label: 'Nouvelles vagues', value: `+${formatNumber(pending.newPart)}` },
+        state.harvestedDepth > 0 && {
+          label: `Vagues déjà récompensées (mûres à ${Math.floor(pending.ripeness * 100)} %)`,
+          value: `+${formatNumber(pending.knownPart)}`,
+        },
         pending.bonusPct > 0 && { label: 'Bonus d’Ambre', value: `+${formatDecimal(pending.bonusPct)} %` },
         pending.nextWaveGain !== null && {
           label: `Avec la Vague ${state.maxWaveUnlocked + 1}`,
@@ -162,17 +167,14 @@ export function getMarketStats(state: GameState): StatEntry[] {
   return [
     {
       label: 'Bonus de vente',
-      value: times(
-        (1 + getSaleGoldBonusPct(benchLevel) / 100) * (1 + getShopGoldBonusPct(shopLevel) / 100),
-      ),
+      value: times(getSaleMultiplierAtLevels(benchLevel, shopLevel)),
       help: 'Multiplie l’Or de chaque vente.',
       sources: [
         { label: UPGRADES.sale_gold.name, value: bonus(getSaleGoldBonusPct(benchLevel)) },
         { label: 'Boutique', value: bonus(getShopGoldBonusPct(shopLevel)) },
       ],
       max: times(
-        (1 + getSaleGoldBonusPct(UPGRADES.sale_gold.maxLevel) / 100) *
-          (1 + getShopGoldBonusPct(SHOP_UPGRADES.shop_gold.maxLevel) / 100),
+        getSaleMultiplierAtLevels(UPGRADES.sale_gold.maxLevel, SHOP_UPGRADES.shop_gold.maxLevel),
       ),
     },
     ...getVisibleCrops(state).map((crop) => ({

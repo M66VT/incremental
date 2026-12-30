@@ -55,7 +55,7 @@ export function spawnWaveUnlock(fx: EffectPools, ev: EventOf<'wave_unlock'>, vie
 export function spawnLevelUp(fx: EffectPools, ev: EventOf<'level_up'>, view: SpawnView): void {
   const { getCenter, tileSize, reduced } = view;
   const { cx, cy } = getCenter(12);
-  const isMilestone = ev.level % 5 === 0;
+  const isMilestone = ev.opensUpgrade;
   if (!reduced && isMilestone) {
     pushCapped(
       fx.rings,
@@ -78,7 +78,7 @@ export function spawnLevelUp(fx: EffectPools, ev: EventOf<'level_up'>, view: Spa
     vx: 0,
     vy: -30,
     drag: 2.4,
-    text: isMilestone ? `Niveau ${ev.level} — Établi débloqué !` : `Niveau ${ev.level} !`,
+    text: isMilestone ? `Niveau ${ev.level} — Nouveau à l’Établi !` : `Niveau ${ev.level} !`,
     color: isMilestone ? '#f0d6ff' : '#fff3b8',
     glowColor: isMilestone ? 'rgba(176, 112, 255, 0.65)' : 'rgba(255, 212, 84, 0.5)',
     scale: isMilestone ? 1.12 : 0.98,

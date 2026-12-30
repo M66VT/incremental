@@ -720,3 +720,21 @@
     display: none;
   }
 }
+
+/* Title shown by index.html until the game has caught up on the time away */
+.boot-title {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #ffd257;
+  font-family: 'Jersey 15', monospace;
+  font-size: 40px;
+  line-height: 1;
+}
+
+.boot-title img {
+  image-rendering: pixelated;
+}

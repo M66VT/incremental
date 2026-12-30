@@ -4,11 +4,19 @@ import '@fontsource/jersey-15/latin-400.css';
 import { App } from './App';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const root = document.getElementById('root')!;
+
+function start(): void {
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+// Catching up on a night away can take seconds on a slow phone: the title of index.html is painted first
+if (document.hidden) start();
+else requestAnimationFrame(() => setTimeout(start, 0));
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

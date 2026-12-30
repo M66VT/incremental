@@ -91,6 +91,9 @@ export function spawnHit(fx: EffectPools, ev: EventOf<'hit'>, view: SpawnView): 
   if (ev.hpRatio > 0 || ev.crit) {
     const sideSign = ev.dx >= 0 ? 1 : -1;
     const dmgText = formatDecimal(ev.damage, 1);
+    // A wide sweep lands several critical hits at once: each new one is smaller, so all stay readable
+    const crits = ev.crit ? fx.texts.filter((text) => text.kind === 'crit').length : 0;
+    const crowding = Math.max(0.6, 1 - crits * 0.12);
     pushFloatingText(fx, {
       kind: ev.crit ? 'crit' : 'damage',
       x: clickX,
@@ -102,7 +105,7 @@ export function spawnHit(fx: EffectPools, ev: EventOf<'hit'>, view: SpawnView): 
       color: ev.crit ? '#ff332b' : '#ff9c8a',
       glowColor: ev.crit ? 'rgba(255, 36, 28, 0.72)' : undefined,
       // Long numbers shrink, so that a critical hit never covers half the field
-      scale: (ev.crit ? 1.32 : 0.86) * Math.min(1, LONG_DAMAGE / dmgText.length),
+      scale: (ev.crit ? 1.32 : 0.86) * crowding * Math.min(1, LONG_DAMAGE / dmgText.length),
       life: ev.crit ? 0.62 : 0.38,
       maxLife: ev.crit ? 0.62 : 0.38,
     });

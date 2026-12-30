@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatDecimal, formatNumber } from '../../engine/format';
+import type { GlowChange } from '../../engine/simulation';
 import { ArrowRight, Sprout, Swords, type PixelIcon } from '../shared/icons';
 import { BURST_AT, CEREMONY_H, CEREMONY_SECONDS, CEREMONY_W, drawCeremony } from './ceremonyScene';
-import type { GlowChange } from './outlook';
 
 const COUNT_SECONDS = 0.9;
 /** Frame shown when motion is reduced: the crystal, complete. */

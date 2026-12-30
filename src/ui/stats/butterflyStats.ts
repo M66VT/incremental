@@ -124,10 +124,10 @@ export function getButterflyStats(state: GameState): StatEntry[] {
     ...(areSwarmsUnlocked(state)
       ? [
           {
-            label: 'Nuée de Papillons',
+            label: 'Essaim de Papillons',
             value: formatPercent(BUTTERFLY_SWARM_CHANCE),
             help: 'Chance que plusieurs Papillons passent ensemble.',
-            sources: [{ label: 'Papillons par nuée', value: String(BUTTERFLY_SWARM_SIZE) }],
+            sources: [{ label: 'Papillons par essaim', value: String(BUTTERFLY_SWARM_SIZE) }],
           },
         ]
       : []),

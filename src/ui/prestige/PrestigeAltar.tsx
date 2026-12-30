@@ -6,19 +6,21 @@ import { formatDecimal, formatNumber } from '../../engine/format';
 import {
   canPrestige,
   getBossStarCount,
+  getGlowChange,
   getPendingAmberBreakdown,
+  getPrestigeCall,
   getRememberedLevels,
   getTrophyMultiplier,
   hasAmberCrown,
   isHiveUnlocked,
   isMarketUnlocked,
   isMillUnlocked,
+  isPrestigeWorthwhile,
   isShopUnlocked,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { InfoToggle } from '../shared/InfoToggle';
 import { ArrowRight, Check, ChevronsUp, Crown, Reset, Sparkles, Sprout, Star, Swords, type PixelIcon } from '../shared/icons';
-import { WORTHWHILE_GAIN, getGlowChange, isPrestigeWorthwhile } from './outlook';
 
 interface GlowLineProps {
   Icon: PixelIcon;
@@ -94,7 +96,7 @@ export function PrestigeAltar({ state, onPerformPrestige }: { state: GameState; 
   const breakdown = getPendingAmberBreakdown(state);
   const ready = canPrestige(state);
   const worthwhile = isPrestigeWorthwhile(state);
-  const pull = Math.max(0, Math.min(1, (change.gain - 1) / (WORTHWHILE_GAIN - 1)));
+  const pull = getPrestigeCall(state);
   const stars = getBossStarCount(state);
   const amberIcon = getAmberIconUrl();
 
@@ -109,6 +111,11 @@ export function PrestigeAltar({ state, onPerformPrestige }: { state: GameState; 
         <span className="flex-1 min-w-0 truncate font-title text-[34px] leading-none tabular-nums text-[#8a4a08]">
           +{formatNumber(change.amber)}
         </span>
+        {breakdown.ripeness < 1 && (
+          <span className="shrink-0 text-[11px] font-black tabular-nums text-[var(--ui-text-sub)]">
+            mûr à {Math.floor(breakdown.ripeness * 100)} %
+          </span>
+        )}
         <InfoToggle
           open={showHelp}
           onToggle={() => setShowHelp((v) => !v)}
@@ -119,9 +126,15 @@ export function PrestigeAltar({ state, onPerformPrestige }: { state: GameState; 
       {showHelp && (
         <div className="ui-well px-2.5 py-2 text-[11px] font-bold space-y-1 tabular-nums">
           <div className="flex items-center justify-between gap-2">
-            <span>Vague {state.maxWaveUnlocked} atteinte</span>
-            <span className="font-black">+{formatNumber(breakdown.wavePart)}</span>
+            <span>Nouvelles vagues</span>
+            <span className="font-black">+{formatNumber(breakdown.newPart)}</span>
           </div>
+          {state.harvestedDepth > 0 && (
+            <div className="flex items-center justify-between gap-2">
+              <span>Vagues déjà récompensées</span>
+              <span className="font-black">+{formatNumber(breakdown.knownPart)}</span>
+            </div>
+          )}
           {breakdown.bonusPct > 0 && (
             <div className="flex items-center justify-between gap-2">
               <span>Bonus d’Ambre</span>
@@ -135,7 +148,8 @@ export function PrestigeAltar({ state, onPerformPrestige }: { state: GameState; 
             </div>
           )}
           <p className="pt-0.5 text-[10.5px] leading-snug text-[var(--ui-text-sub)]">
-            Tout l’Ambre gagné nourrit l’Aura, même une fois dépensé.
+            Les vagues déjà récompensées redonnent leur Ambre en mûrissant, jour et nuit. Tout l’Ambre gagné
+            nourrit l’Aura, même une fois dépensé.
           </p>
         </div>
       )}

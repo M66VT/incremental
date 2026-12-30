@@ -26,9 +26,9 @@ interface FieldCanvasProps {
   onHudPulse: () => void;
   onXpPulse: (leveledUp: boolean) => void;
   onSyncUi: () => void;
-  onOpenScreen?: (screen: MenuIconId) => void;
+  onOpenScreen: (screen: MenuIconId) => void;
   /** Tap on the Boss waiting at the gate. */
-  onOpenBoss?: () => void;
+  onOpenBoss: () => void;
 }
 
 const HIT_COOLDOWN_MS = 195;
@@ -120,7 +120,7 @@ export function FieldCanvas({
       } else if (ev.kind === 'level_up') {
         sawLevelUp = true;
         sfx.levelUp(sound);
-        if (ev.level % 5 === 0) haptics.milestone(vib);
+        if (ev.opensUpgrade) haptics.milestone(vib);
       } else if (ev.kind === 'pearl_ready') {
         sfx.pearlReady(sound);
       } else if (ev.kind === 'butterfly_catch') {
@@ -359,8 +359,11 @@ export function FieldCanvas({
           const ly = e.clientY - rect.top;
           lastSwipePosRef.current = { x: lx, y: ly };
           const renderer = rendererRef.current;
+          // A Butterfly in front of a landmark is caught, without opening the landmark
           const lm =
-            renderer && renderer.hitTestPrimaryTile(lx, ly) === null
+            renderer &&
+            renderer.hitTestPrimaryTile(lx, ly) === null &&
+            renderer.hitTestButterfly(lx, ly, stateRef.current) === null
               ? renderer.hitTestLandmark(lx, ly, stateRef.current)
               : null;
           landmarkTapRef.current = lm ? { screen: lm, x: lx, y: ly } : null;
@@ -390,8 +393,8 @@ export function FieldCanvas({
           const tap = landmarkTapRef.current;
           resetPointer(e.pointerId);
           if (!tap) return;
-          if (tap.screen === 'boss') callbacksRef.current.onOpenBoss?.();
-          else callbacksRef.current.onOpenScreen?.(tap.screen);
+          if (tap.screen === 'boss') callbacksRef.current.onOpenBoss();
+          else callbacksRef.current.onOpenScreen(tap.screen);
         }}
         onPointerCancel={(e) => resetPointer(e.pointerId)}
       />
