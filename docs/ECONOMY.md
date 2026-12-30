@@ -1,6 +1,6 @@
 # L’économie sur une page
 
-**Étape 1 en place** : la Grange et les prix de l’Établi en Blé et en Pommes. Le Moulin, le Prestige doré et les Boss plus longs restent à coder. Base : retour de jeu du 2026-12-30. Le champ, les Boss, les points faibles et la Frénésie restent.
+**En place** : la Grange, les prix de l’Établi en Blé et en Pommes, et les Boss plus longs avec leurs leçons. Le Moulin et le Prestige doré restent à coder. Base : retour de jeu du 2026-12-30. Le champ, les Boss, les points faibles et la Frénésie restent.
 Les **temps** sont la vraie décision ; les quantités de récolte en seront déduites par simulation.
 
 ## Les règles
@@ -84,8 +84,8 @@ Plus tard, dans la Grange : le choix des **parcelles dorées**.
 
 ## Les Boss
 
-- **Durée** : 1 min pour les Boss 1 à 6, puis 1 min 30. PV et soins recalés pour garder la même difficulté.
-- **Première rencontre d’une mécanique** : seule, au ralenti, avec son effet montré (pouce bloqué, Boss soigné).
+- **Durée** (fait) : 1 min pour les Boss 1 à 6, puis 1 min 30. Les Boss 1 à 4 et 6 sont aussi plus résistants.
+- **Première rencontre d’une mécanique** (fait) : au ralenti, avec son effet montré (pouce bloqué, Boss soigné).
 - **Boss 13** ouvrait les cultures dorées : il ouvrirait les **parcelles dorées** dans la Grange (au lieu du Boss 18).
 
 ## À décider
@@ -95,4 +95,4 @@ Plus tard, dans la Grange : le choix des **parcelles dorées**.
 
 ## Ordre de construction
 
-1. ~~Grange et prix en temps~~ (fait). 2. Moulin. 3. Prestige doré. 4. Boss plus longs et leçons. Une partie jouable après chaque étape.
+1. ~~Grange et prix en temps~~ (fait). 2. Moulin. 3. Prestige doré. 4. ~~Boss plus longs et leçons~~ (fait). Une partie jouable après chaque étape.

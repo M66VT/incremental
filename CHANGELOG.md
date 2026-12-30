@@ -15,6 +15,8 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **100 vagues et sept cultures** : après le Blé, la Pomme et la Baie viennent la Citrouille-Lanterne, le Raisin de Lune, le Champi-Foudre et le Lotus d’Étoile. Chacune a son décor.
 - **21 Boss**, dont treize nouveaux. Chacun barre la route à sa vague et ouvre un système.
 - **Vrais combats de Boss** : points faibles, zones de danger, garde à briser, soins à intercepter, leurres, et une **Rupture** qui étourdit le Boss. Chaque Boss a son style ; le Dragon d’Ambre a trois phases.
+- **Combats plus longs** : 1 min pour les six premiers Boss, puis 1 min 30. Les Boss 1 à 4 et le Boss 6 résistent mieux : il faut viser pour gagner.
+- **Leçons de combat** : la première fois qu’une mécanique apparaît, tout ralentit, la caméra s’approche et une main montre le geste.
 - **Étoiles de Boss** : 1 à 3 par combat, avec un bonus permanent. Revanche possible à tout moment.
 - **Prestige plus tardif et bien plus fort** (Boss 7) : l’**Aura d’Ambre** multiplie les dégâts et la récolte pour toujours, et les vagues déjà franchies se retraversent en sprint. Cinq paliers.
 - **L’Ambre mûrit** : une nouvelle vague paie tout de suite, celles déjà récompensées redonnent leur Ambre en 24 h, même absent.

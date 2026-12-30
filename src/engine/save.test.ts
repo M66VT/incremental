@@ -63,6 +63,7 @@ function lateGame(): GameState {
   state.itemActiveTimers.giant_dew = 33.5;
   state.bees.queen.deployed = false;
   state.bossStars = { amber_marmot: 3, amber_dragon: 1 };
+  state.bossLessons = ['zone', 'weak']; // In the order of the config
   state.lifetime.frenzies = 77;
   state.lifetime.ruptures = 5;
   state.settings.reducedMotion = true;
@@ -153,6 +154,13 @@ describe('Save clamping', () => {
     for (const [value, level] of [[99, 24], [-3, 0], [2.7, 2], ['x', 0]] as const) {
       expect(loadWith((raw) => (raw.barnUpgrades = { barn_plot: value })).barnUpgrades.barn_plot).toBe(level);
     }
+  });
+
+  it('keeps known fight lessons only, and accepts a save from before them', () => {
+    const lessons = (value: unknown) => loadWith((raw) => { raw.bossLessons = value as never; }).bossLessons;
+    expect(lessons(['weak', 'weak', 'nothing'])).toEqual(['weak']);
+    expect(lessons(undefined)).toEqual([]);
+    expect(lessons('weak')).toEqual([]);
   });
 
   it('drops unknown Bosses, and stars of Bosses still standing', () => {

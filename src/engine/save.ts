@@ -6,6 +6,7 @@ import {
   BOSSES,
   BEE_UPGRADE_ORDER,
   BEE_UPGRADES,
+  BOSS_LESSON_ORDER,
   BOSS_ORDER,
   CROP_ORDER,
   ITEM_MAX_STACKED_DURATION_SECONDS,
@@ -186,6 +187,9 @@ export function deserializeState(raw: string): GameState | null {
       maxWaveUnlocked,
       Math.min(MAX_WAVE, Math.floor(finiteOr(parsed.bestWave, 1))),
     );
+    const bossLessons = BOSS_LESSON_ORDER.filter(
+      (id) => Array.isArray(parsed.bossLessons) && parsed.bossLessons.includes(id),
+    );
     const bossStars: GameState['bossStars'] = {};
     for (const id of defeatedBosses) {
       const stars = Math.floor(finiteOr(parsed.bossStars?.[id], 0));
@@ -306,6 +310,7 @@ export function deserializeState(raw: string): GameState | null {
       millActive,
       millProgress,
       defeatedBosses,
+      bossLessons,
       bossStars,
       upgrades,
       prestigeUpgrades,

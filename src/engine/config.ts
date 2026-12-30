@@ -6,3 +6,4 @@ export * from './config/barn';
 export * from './config/companions';
 export * from './config/mill';
 export * from './config/bosses';
+export * from './config/bossLessons';

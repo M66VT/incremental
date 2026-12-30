@@ -1,8 +1,11 @@
-import type { BossFight, BossFightEvent } from '../engine/bossFight';
+import type { BossFight, BossFightEvent, Point } from '../engine/bossFight';
 import { BOSS_FIGHTS, STUN_SECONDS } from '../engine/config/bossFights';
-import type { BossId } from '../engine/types';
+import { formatNumber } from '../engine/format';
+import type { BossId, BossLessonId } from '../engine/types';
+import { ArenaCamera } from './boss/camera';
 import { drawBossHud } from './boss/hud';
-import { getArenaLayout, toScreen, type ArenaLayout } from './boss/layout';
+import { getArenaLayout, toArena, toScreen, type ArenaLayout } from './boss/layout';
+import { drawLessonCaption, drawLessonHand, drawSpotlight, getLessonView, type LessonView } from './boss/lessons';
 import { drawDizzyStars, drawGuard, drawMorsels, drawWeakPoints, drawZones } from './boss/mechanics';
 import { drawBossScenery } from './boss/scenery';
 import { BossVfx, type BossHit } from './boss/vfx';
@@ -13,7 +16,14 @@ export interface BossRenderSnapshot {
   fight: BossFight;
   phase: 'idle' | 'fighting' | 'victory' | 'defeat';
   reducedMotion: boolean;
+  lesson: BossLessonId | null;
+  thumb: Point; // On the screen
+  /** Speed of the fight: under 1 during a lesson or a change of phase. */
+  speed: number;
 }
+
+const PHASE_ZOOM = 1.22;
+const LESSON_FADE = 7;
 
 const GOLD = ['#ffe14d', '#fff8d6', '#ff9b42'];
 const ICE = ['#c9eeff', '#8fd6ff', '#ffffff'];
@@ -47,6 +57,9 @@ export class BossArenaRenderer {
   private readonly vfx = new BossVfx();
   private layout: ArenaLayout = getArenaLayout(390, 700);
   private bossX = 0;
+  private readonly camera = new ArenaCamera();
+  /** Kept while it fades away. */
+  private lesson: { id: BossLessonId; age: number; strength: number; view: LessonView } | null = null;
 
   public reset(): void {
     this.scaleX = 1;
@@ -67,6 +80,8 @@ export class BossArenaRenderer {
     this.fleeDustSpawned = false;
     this.veil.strength = 0;
     this.vfx.clear();
+    this.camera.reset();
+    this.lesson = null;
   }
 
   /** The world holds its breath for a few hundredths of a second after a heavy blow. */
@@ -74,13 +89,15 @@ export class BossArenaRenderer {
     return this.hitstop > 0;
   }
 
-  public get arena(): ArenaLayout {
-    return this.layout;
+  /** Where the thumb is in the arena, in boss widths, whatever the camera does. */
+  public locate(thumb: Point): Point {
+    return toArena(this.layout, this.camera.unproject(thumb));
   }
 
   public addTrailPoint(x: number, y: number, reduced: boolean): void {
     if (reduced) return;
-    this.vfx.addTrailPoint(x, y);
+    const at = this.camera.unproject({ x, y });
+    this.vfx.addTrailPoint(at.x, at.y);
   }
 
   /** Turns what happened in the fight into effects. `swipe` is the direction of the thumb. */
@@ -122,7 +139,8 @@ export class BossArenaRenderer {
       case 'morsel_caught':
         return this.impact(event, LEAF, 40, 10, 0, 0, reduced);
       case 'morsel_eaten':
-        this.callout('Miam !', body.x, head, '#8dff9e');
+        this.callout(`+${formatNumber(event.healed)} PV`, body.x, head, '#8dff9e', 1.6);
+        this.setVeil('70, 220, 100', 0.3);
         this.scaleX = 1.16;
         return;
       case 'rupture':
@@ -287,6 +305,30 @@ export class BossArenaRenderer {
     }
   }
 
+  /** Follows the lesson under way and moves the camera. `dt` is real time: the lesson is not slowed. */
+  private stepLesson(snap: BossRenderSnapshot, width: number, height: number, dt: number): void {
+    const { fight, phase, reducedMotion } = snap;
+    const id = phase === 'fighting' ? snap.lesson : null;
+    const thumb = this.locate(snap.thumb);
+    if (id) {
+      const known = this.lesson?.id === id ? this.lesson : null;
+      this.lesson = {
+        id,
+        age: known ? known.age + dt : 0,
+        strength: Math.min(1, (known?.strength ?? 0) + dt * LESSON_FADE),
+        view: getLessonView(id, fight, thumb),
+      };
+    } else if (this.lesson) {
+      this.lesson.strength -= dt * LESSON_FADE;
+      if (this.lesson.strength <= 0) this.lesson = null;
+    }
+    const beat = phase === 'fighting' && !id && snap.speed < 0.9;
+    const zoom = reducedMotion ? 1 : id ? (this.lesson?.view.zoom ?? 1) : beat ? PHASE_ZOOM : 1;
+    const focus = toScreen(this.layout, id && this.lesson ? this.lesson.view.focus : fight.body);
+    this.camera.step(focus, zoom, width, height, dt);
+  }
+
+  /** `dt` is real time. */
   public render(
     ctx: CanvasRenderingContext2D,
     width: number,
@@ -295,17 +337,20 @@ export class BossArenaRenderer {
     dt: number,
   ): void {
     const { fight, bossId, phase, reducedMotion: reduced } = snap;
-    this.elapsed += dt;
+    const slowed = dt * snap.speed;
+    this.elapsed += slowed;
     this.layout = getArenaLayout(width, height, BOSS_FIGHTS[bossId].size);
     const { cx, cy, unit } = this.layout;
     this.bossX = toScreen(this.layout, fight.body).x;
     const hpRatio = Math.max(0, Math.min(1, fight.hp / fight.maxHp));
     const fighting = phase === 'fighting';
 
-    this.step(snap, hpRatio, dt);
+    this.step(snap, hpRatio, slowed);
+    this.stepLesson(snap, width, height, dt);
 
     ctx.save();
     ctx.translate(this.shakeX, this.shakeY);
+    this.camera.apply(ctx);
     drawBossScenery(ctx, {
       width,
       height,
@@ -318,6 +363,7 @@ export class BossArenaRenderer {
     });
     if (phase !== 'victory' && this.fleeProgress < 0.98) this.drawBoss(ctx, snap, hpRatio);
     if (fighting) {
+      if (this.lesson) drawSpotlight(ctx, this.lesson.view, this.layout, { width, height }, this.lesson.strength);
       if (fight.guard) drawGuard(ctx, fight.guard, this.bossX, cy, unit, reduced ? 0 : this.elapsed);
       drawZones(ctx, fight.zones, this.layout, { width, height });
       drawWeakPoints(ctx, fight, this.layout, this.elapsed, reduced);
@@ -327,6 +373,9 @@ export class BossArenaRenderer {
       }
     }
     this.vfx.draw(ctx);
+    if (fighting && snap.lesson && this.lesson) {
+      drawLessonHand(ctx, this.lesson.view, this.layout, this.lesson.age, reduced);
+    }
     ctx.restore();
 
     if (this.veil.strength > 0) {
@@ -334,6 +383,7 @@ export class BossArenaRenderer {
       ctx.fillRect(0, 0, width, height);
     }
     drawBossHud(ctx, width, fight, this.delayedHpRatio, this.hpBarFlash, this.elapsed);
+    if (fighting && this.lesson) drawLessonCaption(ctx, this.lesson.id, fight, width, this.lesson.strength);
   }
 
   /** A stunned thumb: dark vignette, stars turning around it and the time left. */

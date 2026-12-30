@@ -116,6 +116,24 @@ export type BossId =
   | 'frost_bear'
   | 'amber_dragon';
 
+/** A fight mechanic shown once in slow motion. */
+export type BossLessonId =
+  | 'weak'
+  | 'rupture'
+  | 'sway'
+  | 'zone'
+  | 'ring'
+  | 'sides'
+  | 'stun'
+  | 'decoy'
+  | 'disguise'
+  | 'morsel'
+  | 'heal'
+  | 'guard'
+  | 'hop'
+  | 'orbit'
+  | 'order';
+
 export type ActiveItemId = 'wide_scythe' | 'sun_hourglass' | 'giant_dew' | 'royal_nectar';
 
 export type BuyMode = '1' | '5' | 'max';
@@ -251,6 +269,7 @@ export interface GameState {
   millActive: Record<MillGoodId, boolean>; // whether each Mill station is running
   millProgress: Record<MillGoodId, number>; // seconds elapsed toward the next crafted good
   defeatedBosses: BossId[];
+  bossLessons: BossLessonId[]; // Fight mechanics already shown in slow motion
   bossStars: Partial<Record<BossId, number>>; // Best rank reached against each boss, 1 to 3
   goldenPlots: number[]; // Plots the player chose to gild
   upgrades: Record<UpgradeId, number>;

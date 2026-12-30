@@ -30,7 +30,7 @@ flowchart LR
 3. React est resynchronisé environ 7 fois par seconde, et aussitôt après une action du joueur.
 4. Sous un menu ou l’arène de boss, la simulation continue mais le champ n’est plus dessiné.
 
-`BossOverlay` possède sa propre boucle pendant un combat. Les règles du combat (points faibles, zones, garde, Rupture, étoiles) sont dans `src/engine/bossFight/`, pur lui aussi : l’arène lui passe la position du pouce et transforme ses `BossFightEvent` en sons, vibrations et effets. Le combat attend quand une fenêtre couvre l’arène.
+`BossOverlay` possède sa propre boucle pendant un combat. Les règles du combat (points faibles, zones, garde, Rupture, étoiles) sont dans `src/engine/bossFight/`, pur lui aussi : l’arène lui passe la position du pouce et transforme ses `BossFightEvent` en sons, vibrations et effets. Le combat attend quand une fenêtre couvre l’arène. `bossFight/lessons.ts` décide du ralenti et de la mécanique à montrer ; `canvas/boss/{camera,lessons}.ts` s’occupent du zoom et des dessins.
 
 ## 3. Mode hors ligne
 

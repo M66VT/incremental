@@ -2,13 +2,14 @@ import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 
 import { bossSfx } from '../audio/bossSfx';
 import { haptics } from '../audio/haptics';
 import { BossArenaRenderer } from '../canvas/BossRenderer';
-import { toArena } from '../canvas/boss/layout';
 import { countFightEvent, countFightTime, endFightLog, startFightLog } from '../dev/fightLog';
 import { advanceRunLogSimTime, markPlayerActive } from '../dev/runLogger';
 import {
   createBossFight,
+  createLessonDirector,
   getFightStars,
   stepBossFight,
+  stepLessons,
   type BossFight,
   type BossFightEvent,
 } from '../engine/bossFight';
@@ -76,6 +77,8 @@ export function BossOverlay({
   const fightRef = useRef<BossFight | null>(null);
   if (fightRef.current?.bossId !== bossId) fightRef.current = createBossFight(bossId);
 
+  const lessonsRef = useRef(createLessonDirector());
+
   const phaseRef = useRef<FightPhase>('idle');
   const pointerIdRef = useRef<number | null>(null);
   const thumbRef = useRef({ x: 0, y: 0 });
@@ -97,6 +100,7 @@ export function BossOverlay({
     (next: 'idle' | 'fighting') => {
       endFightLog(stateRef.current, timeScaleRef?.current ?? 1); // Left before its end
       fightRef.current = createBossFight(bossId);
+      lessonsRef.current = createLessonDirector();
       if (next === 'fighting') startFightLog(fightRef.current);
       rendererRef.current?.reset();
       releaseThumb();
@@ -153,15 +157,18 @@ export function BossOverlay({
     const ctx = canvas?.getContext('2d');
     if (!canvas || !renderer || !ctx) return;
 
+    /** `dt` is fight time, already slowed; the lessons themselves count in real time. */
     const stepFight = (fight: BossFight, dt: number, timeScale: number) => {
       const state = stateRef.current;
       const { soundEnabled, hapticsEnabled, reducedMotion } = state.settings;
+      const happened: BossFightEvent[] = [];
       const steps = Math.max(1, Math.min(MAX_STEPS_PER_FRAME, Math.ceil(dt / MAX_STEP_SECONDS)));
       for (let s = 0; s < steps && fight.status === 'fighting'; s++) {
         const holding = pointerIdRef.current !== null || tappedRef.current;
         countFightTime(holding, dt / steps);
-        const input = { ...toArena(renderer.arena, thumbRef.current), holding };
+        const input = { ...renderer.locate(thumbRef.current), holding };
         for (const event of stepBossFight(fight, state, input, dt / steps)) {
+          happened.push(event);
           countFightEvent(event);
           if (event.kind === 'strike') tappedRef.current = false;
           bossSfx.play(soundEnabled, event);
@@ -171,6 +178,7 @@ export function BossOverlay({
         if (fight.stunLeft > 0) tappedRef.current = false;
       }
       if (fight.status !== 'fighting') finishFight(fight, timeScale);
+      return happened;
     };
 
     let rafId = 0;
@@ -187,7 +195,11 @@ export function BossOverlay({
       if (phaseRef.current === 'fighting' && !pausedRef.current) {
         if (pointerIdRef.current !== null) markPlayerActive();
         advanceRunLogSimTime(dt * timeScale);
-        if (!renderer.frozen) stepFight(fight, dt * timeScale, timeScale);
+        const lessons = lessonsRef.current;
+        const happened = renderer.frozen ? [] : stepFight(fight, dt * timeScale * lessons.speed, timeScale);
+        const { bossLessons } = stateRef.current;
+        const started = stepLessons(lessons, fight, happened, bossLessons, dt);
+        if (started) bossLessons.push(started);
       }
 
       const cssW = canvas.clientWidth;
@@ -205,7 +217,15 @@ export function BossOverlay({
         ctx,
         cssW,
         cssH,
-        { bossId, fight, phase: phaseRef.current, reducedMotion },
+        {
+          bossId,
+          fight,
+          phase: phaseRef.current,
+          reducedMotion,
+          lesson: lessonsRef.current.lesson,
+          thumb: thumbRef.current,
+          speed: phaseRef.current === 'fighting' ? lessonsRef.current.speed : 1,
+        },
         dt * Math.min(timeScale, 4),
       );
       if (phaseRef.current === 'fighting') {

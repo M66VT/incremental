@@ -50,11 +50,12 @@ Chaque Boss se tient à une vague et **barre la route** tant qu’il n’a pas �
 
 ### Le combat
 
-30 secondes, au pouce. PV d’un Boss = PV d’une culture de sa vague × sa résistance.
+1 min pour les Boss 1 à 6, puis 1 min 30, au pouce. PV d’un Boss = PV d’une culture de sa vague × sa résistance.
 - **Points faibles** (×3) : fixes, mobiles, ou à toucher dans l’ordre.
 - **Rupture** : les points faibles remplissent une jauge ; pleine, elle étourdit le Boss, qui prend beaucoup plus de dégâts.
 - **Zones de danger** annoncées, qui immobilisent le pouce ; **garde** à briser ; **bouchées** de soin à intercepter ; **leurres** ; **rage** à la moitié des PV.
-- Chaque Boss a son propre mélange (`config/bossFights.ts`). Les six premiers apprennent une chose chacun ; le Dragon a trois phases.
+- **Leçons** : la première fois qu’une mécanique apparaît, le combat passe au ralenti (chrono compris), la caméra s’approche et une main montre le geste. Ses conséquences (pouce bloqué, Boss soigné) sont montrées aussi. Une seule fois par partie (`config/bossLessons.ts`).
+- Chaque Boss a son propre mélange (`config/bossFights.ts`). Les six premiers apprennent une chose chacun, après un début avec les points faibles seuls ; le Dragon a trois phases.
 - Un joueur correct fait environ deux fois mieux qu’un pouce immobile. Couleurs : vert (le pouce suffit), orange (il faut viser), rouge (trop fort).
 - **Étoiles**, 1 à 3 : gagner, garder un tiers du temps, n’être touché par aucune zone. Chacune donne +3 % de dégâts et de récolte, pour toujours. Revanche possible à tout moment.
 
@@ -243,6 +244,8 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-99 | Les **cases s’achètent à la Grange**, ouverte par un **Boss intermédiaire à la vague 4** | Demande du concepteur : elles apparaissaient après un Boss sans prévenir | Ni les Boss ni le Prestige n’en donnent plus (remplace la conséquence de D-92). Les anciennes sauvegardes gardent leurs cases |
 | D-100 | Cases payées en **grandes quantités de récolte, puis en Or en plus** | Les récoltes s’accumulaient sans emploi | Le Blé est demandé jusqu’à la case 25 |
 | D-101 | **Un prix se pense en temps de récolte** à la vague de l’achat, jamais selon les bonus du joueur | Les gains se multiplient, les prix doivent suivre | Séries en Blé et en Pommes de l’Établi plus raides ; la suite dans `ECONOMY.md` |
+| D-102 | Combats d’**1 min (Boss 1 à 6), puis 1 min 30**, avec une **leçon au ralenti** par mécanique nouvelle | Demande du concepteur : trop courts pour comprendre les zones et les cœurs | PV et soins suivent la durée |
+| D-103 | **Boss 1 à 4 et 6 plus résistants** : on y arrive en devant viser, et le combat prend 40 à 55 s | Partie réelle du 2026-12-30 : Boss 1 à 3 battus en 6 à 9 s, avec deux fois les dégâts nécessaires pouce immobile | Le Boss 5 et les suivants étaient déjà au bon niveau : seule leur durée change |
 
 ### À coder
 

@@ -209,7 +209,7 @@ describe('Prestige reset', () => {
     });
     for (const id of UPGRADE_ORDER) expect(state.upgrades[id]).toBe(0);
     for (const key of [
-      'bestWave', 'totalCrops', 'gold', 'pearls', 'goldenPlots', 'bossStars', 'defeatedBosses',
+      'bestWave', 'totalCrops', 'gold', 'pearls', 'goldenPlots', 'bossStars', 'bossLessons', 'defeatedBosses',
       'millGoods', 'millActive', 'millUpgrades', 'shopUpgrades', 'bees', 'beeUpgrades', 'itemStock',
       'prestigeUpgrades', 'lifetime',
     ] as const) {
