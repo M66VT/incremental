@@ -1,4 +1,4 @@
-// 24x24 Neo-Pixel Art crop growth stages and mature harvest sprites.
+// 24x24 Neo-Pixel Art crop growth stages and mature harvest sprites, up to the Pumpkin.
 
 import { INK, PixelPainter } from '../pixelPainter';
 
@@ -72,6 +72,26 @@ export function bakeBud(
     p.px(bx - 1, by - 1, accentHighlight);
   }
   p.outline(INK);
+  return p.canvas;
+}
+
+export function bakeStubble(): HTMLCanvasElement {
+  const p = new PixelPainter(24);
+  const stalks: [number, number, number][] = [
+    [6, 17, 4],
+    [9, 15, 6],
+    [12, 16, 5],
+    [15, 15, 6],
+    [17, 17, 4],
+  ];
+  for (const [x, y, h] of stalks) {
+    p.rect(x, y, 2, h, '#c98e2b');
+    p.px(x, y, '#fff2b0');
+    p.px(x + 1, y + 1, '#f2c144');
+  }
+  p.rect(4, 20, 3, 1, '#e8b648');
+  p.rect(18, 20, 3, 1, '#e8b648');
+  p.outline('#382010');
   return p.canvas;
 }
 
@@ -198,69 +218,5 @@ export function bakePumpkin(): HTMLCanvasElement {
   p.rect(12, 5, 3, 2, '#6ca343');
   p.px(15, 6, '#8ac754');
   p.outline(INK);
-  return p.canvas;
-}
-
-export function bakeLavender(): HTMLCanvasElement {
-  const p = new PixelPainter(24, 24);
-  // Silvery-sage misty foliage tuft (Lavande de Brume)
-  p.ellipse(12, 18.5, 6.5, 3.2, '#3d6659');
-  p.ellipse(11.5, 17.5, 5.2, 2.4, '#5d9180');
-  p.ellipse(10.5, 16.5, 3.0, 1.4, '#8ec2ae');
-  // 5 slender lavender stalks with luminous amethyst spikes
-  const spikes = [
-    { bx: 8, tx: 6, ty: 8 },
-    { bx: 10, tx: 9, ty: 5 },
-    { bx: 12, tx: 12, ty: 4 },
-    { bx: 14, tx: 15, ty: 5 },
-    { bx: 16, tx: 18, ty: 8 },
-  ];
-  for (const s of spikes) {
-    p.line(s.bx, 18, s.tx, s.ty + 6, '#487866');
-    for (let k = 0; k < 5; k++) {
-      const kx = s.tx + (s.bx - s.tx) * (k * 0.1);
-      const ky = s.ty + k * 1.8;
-      p.ellipse(kx, ky, 1.7, 1.4, '#5c3399');
-      p.ellipse(kx - 0.3, ky - 0.3, 1.2, 1.0, '#a372eb');
-      p.px(kx - 1, ky - 1, '#f0e0ff');
-    }
-  }
-  // Delicate silver-mist motes floating beside the spikes
-  p.px(5, 6, '#e6f5ff');
-  p.px(19, 6, '#f2e6ff');
-  p.outline(INK);
-  return p.canvas;
-}
-
-export function bakeStarflower(): HTMLCanvasElement {
-  const p = new PixelPainter(24, 24);
-  // Deep midnight-teal fern leaves (Lys Astral)
-  p.ellipse(12, 18.2, 6.8, 3.2, '#224757');
-  p.ellipse(11.5, 17.4, 5.4, 2.3, '#346e7d');
-  p.ellipse(10.5, 16.6, 3.2, 1.3, '#5eb0b8');
-  // Stem
-  p.rect(11, 12, 2, 6, '#346e7d');
-  // Luminous 5-petal celestial blossom with twilight-cyan shimmer
-  const petals: [number, number][] = [
-    [12, 5.2],
-    [17.4, 9.2],
-    [15.2, 14.2],
-    [8.8, 14.2],
-    [6.6, 9.2],
-  ];
-  for (const [px, py] of petals) {
-    p.ellipse(px, py, 2.9, 2.6, '#3a6ec4');
-    p.ellipse(px, py - 0.3, 2.1, 1.8, '#6be0ff');
-    p.px(px - 0.5, py - 1, '#ebfdff');
-  }
-  // Radiant molten-amber starlight heart (connects back to L'Épi d'Ambre!)
-  p.ellipse(12, 10.2, 3.3, 3.0, '#d98a1c');
-  p.ellipse(12, 10.0, 2.3, 2.0, '#ffe066');
-  p.rect(11, 9, 2, 2, '#ffffff');
-  // Starlight sparkles
-  p.px(5, 5, '#ccf7ff');
-  p.px(19, 5, '#fff4b8');
-  p.px(12, 2, '#ffffff');
-  p.outline('#181f36');
   return p.canvas;
 }

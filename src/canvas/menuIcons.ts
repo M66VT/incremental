@@ -12,6 +12,7 @@ import type {
 } from '../engine/types';
 import {
   drawCompoteIcon,
+  drawJamIcon,
   drawMillAmberIcon,
   drawMillBeeIcon,
   drawMillDoubleIcon,
@@ -20,6 +21,8 @@ import {
   drawMillItemsIcon,
   drawMillOfflineIcon,
   drawMillSavingIcon,
+  drawSoupIcon,
+  drawSyrupIcon,
   drawTartIcon,
   drawTurnoverIcon,
 } from './icons/mill';
@@ -33,6 +36,34 @@ import {
   drawGranaryRatKingIcon,
   drawOrchardBoarIcon,
 } from './icons/bosses';
+import {
+  drawAmberDragonIcon,
+  drawCursedScarecrowIcon,
+  drawEmberSalamanderIcon,
+  drawFrostBearIcon,
+  drawGildedStagIcon,
+  drawHornetQueenIcon,
+  drawHourglassOwlIcon,
+  drawIronMoleIcon,
+  drawMistWolfIcon,
+  drawSilkSpiderIcon,
+  drawStoneTortoiseIcon,
+  drawStormHeronIcon,
+} from './icons/lateBosses';
+import {
+  drawGleanerShareIcon,
+  drawGoldenPlotIcon,
+  drawLatePlotIcon,
+  drawPrestigeAmberIcon,
+  drawPrestigeBeeIcon,
+  drawPrestigeFrenzyIcon,
+  drawPrestigeGoldenIcon,
+  drawPrestigeMemoryIcon,
+  drawPrestigeYieldIcon,
+  drawQueenPowerIcon,
+  drawShopGoldIcon,
+  drawShopYieldIcon,
+} from './icons/lateUpgrades';
 import {
   drawBeeDamageIcon,
   drawBeeSpeedIcon,
@@ -61,6 +92,7 @@ import {
   drawMarketIcon,
   drawMillHubIcon,
   drawPearlIcon,
+  drawPlanIcon,
   drawSettingsIcon,
   drawStatsIcon,
 } from './icons/navigation';
@@ -92,6 +124,7 @@ import {
   drawRelentlessIcon,
   drawWideCutIcon,
 } from './icons/upgrades';
+import { bakeBee } from './sprites/bees';
 
 const HUB_DRAWERS: Record<MenuIconId, () => string> = {
   bench: drawBenchIcon,
@@ -100,6 +133,7 @@ const HUB_DRAWERS: Record<MenuIconId, () => string> = {
   hive: drawHiveHubIcon,
   market: drawMarketIcon,
   mill: drawMillHubIcon,
+  plan: drawPlanIcon,
   stats: drawStatsIcon,
   settings: drawSettingsIcon,
 };
@@ -134,11 +168,23 @@ const PRESTIGE_UPGRADE_DRAWERS: Record<PrestigeUpgradeId, () => string> = {
   prestige_splash: drawWaterSplashIcon,
   extra_plot_2: drawExtraPlotIcon,
   prestige_sweep: drawPrestigeSweepIcon,
+  prestige_yield: drawPrestigeYieldIcon,
+  prestige_memory: drawPrestigeMemoryIcon,
+  extra_plot_3: () => drawLatePlotIcon(3),
+  prestige_golden: drawPrestigeGoldenIcon,
+  prestige_frenzy: drawPrestigeFrenzyIcon,
+  extra_plot_4: () => drawLatePlotIcon(4),
+  prestige_bee: drawPrestigeBeeIcon,
+  prestige_amber: drawPrestigeAmberIcon,
+  extra_plot_5: () => drawLatePlotIcon(5),
+  prestige_golden_plot: drawGoldenPlotIcon,
 };
 
 const SHOP_UPGRADE_DRAWERS: Record<ShopUpgradeId, () => string> = {
   shop_damage: drawShopDamageIcon,
+  shop_yield: drawShopYieldIcon,
   shop_water: drawShopWaterIcon,
+  shop_gold: drawShopGoldIcon,
   shop_capacity: drawShopCapacityIcon,
 };
 
@@ -147,11 +193,15 @@ const BEE_UPGRADE_DRAWERS: Record<BeeUpgradeId, () => string> = {
   bee_speed: drawBeeSpeedIcon,
   waterer_power: drawWatererPowerIcon,
   waterer_speed: drawWatererSpeedIcon,
+  gleaner_share: drawGleanerShareIcon,
+  queen_power: drawQueenPowerIcon,
 };
 
 const BEE_DRAWERS: Record<BeeId, () => string> = {
   reaper: drawShopBeeIcon,
   waterer: drawWatererBeeIcon,
+  gleaner: () => bakeBee('gleaner').toDataURL(),
+  queen: () => bakeBee('queen').toDataURL(),
 };
 
 const BOSS_ICON_DRAWERS: Record<BossId, () => string> = {
@@ -163,6 +213,18 @@ const BOSS_ICON_DRAWERS: Record<BossId, () => string> = {
   bramble_hedgehog: drawBrambleHedgehogIcon,
   pond_toad: drawPondToadIcon,
   merchant_badger: drawMerchantBadgerIcon,
+  ember_salamander: drawEmberSalamanderIcon,
+  silk_spider: drawSilkSpiderIcon,
+  hourglass_owl: drawHourglassOwlIcon,
+  gilded_stag: drawGildedStagIcon,
+  stone_tortoise: drawStoneTortoiseIcon,
+  mist_wolf: drawMistWolfIcon,
+  hornet_queen: drawHornetQueenIcon,
+  iron_mole: drawIronMoleIcon,
+  cursed_scarecrow: drawCursedScarecrowIcon,
+  storm_heron: drawStormHeronIcon,
+  frost_bear: drawFrostBearIcon,
+  amber_dragon: drawAmberDragonIcon,
 };
 
 const MILL_GOOD_DRAWERS: Record<MillGoodId, () => string> = {
@@ -171,6 +233,9 @@ const MILL_GOOD_DRAWERS: Record<MillGoodId, () => string> = {
   compote: drawCompoteIcon,
   tart: drawTartIcon,
   turnover: drawTurnoverIcon,
+  jam: drawJamIcon,
+  soup: drawSoupIcon,
+  syrup: drawSyrupIcon,
 };
 
 const MILL_UPGRADE_DRAWERS: Record<MillUpgradeId, () => string> = {

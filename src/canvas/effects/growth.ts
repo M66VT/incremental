@@ -62,7 +62,6 @@ export function spawnBloom(fx: EffectPools, ev: EventOf<'bloom'>, view: SpawnVie
   sp.delayedHpRatio = 1;
 
   const cropCfg = CROPS[ev.crop];
-  const isRich = ev.crop !== 'wheat'; // Later crops get a bigger burst
   const isGiant = ev.giant;
   if (isGiant) {
     sp.scaleX = 1.46;
@@ -75,15 +74,15 @@ export function spawnBloom(fx: EffectPools, ev: EventOf<'bloom'>, view: SpawnVie
       {
         x: cx,
         y: cy,
-        maxRadius: tileSize * (isGiant ? 0.95 : isRich ? 0.78 : 0.65),
-        color: isGiant ? '#7ef268' : isRich ? cropCfg.particleColors[0] : '#aef788',
-        lineWidth: isGiant ? 3.8 : isRich ? 3 : 2.5,
+        maxRadius: tileSize * (ev.golden ? 1.1 : isGiant ? 0.95 : 0.68),
+        color: ev.golden ? '#ffe14d' : isGiant ? '#7ef268' : cropCfg.particleColors[0],
+        lineWidth: ev.golden ? 4.5 : isGiant ? 3.8 : 2.6,
         life: isGiant ? 0.52 : 0.45,
         maxLife: isGiant ? 0.52 : 0.45,
       },
       MAX_RINGS,
     );
-    const count = isGiant ? 18 : isRich ? 13 : 10;
+    const count = ev.golden ? 22 : isGiant ? 18 : 10;
     for (let i = 0; i < count; i++) {
       const ang = (Math.PI * 2 * i) / count + Math.random() * 0.2;
       const spd = (isGiant ? 64 : 48) + Math.random() * 68;
@@ -99,9 +98,13 @@ export function spawnBloom(fx: EffectPools, ev: EventOf<'bloom'>, view: SpawnVie
           w: isGiant ? 5 : 4,
           h: isGiant ? 4 : 3.5,
           color:
-            isGiant && i % 3 === 0
-              ? '#7be35b'
-              : cropCfg.particleColors[i % cropCfg.particleColors.length],
+            ev.golden
+              ? i % 2 === 0
+                ? '#ffd84a'
+                : '#fffbe0'
+              : isGiant && i % 3 === 0
+                ? '#7be35b'
+                : cropCfg.particleColors[i % cropCfg.particleColors.length],
           life: isGiant ? 0.6 : 0.52,
           maxLife: isGiant ? 0.6 : 0.52,
           gravity: 120,

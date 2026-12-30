@@ -177,3 +177,24 @@ export function drawStatsIcon(): string {
   p.outline('#38200c');
   return p.toDataUrl();
 }
+
+export function drawPlanIcon(): string {
+  const p = new PixelPainter(24);
+  // Field seen from above, one plot gilded
+  p.rect(3, 3, 18, 18, '#4d7a2c');
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const x = 4 + col * 6;
+      const y = 4 + row * 6;
+      p.rect(x, y, 5, 5, '#8c5832');
+      p.rect(x, y, 5, 1, '#b57a48');
+      p.rect(x + 1, y + 3, 3, 1, '#5e3418');
+    }
+  }
+  p.rect(9, 9, 7, 7, '#c77f12');
+  p.rect(10, 10, 5, 5, '#ffd242');
+  p.rect(12, 10, 1, 5, '#fff9d6');
+  p.rect(10, 12, 5, 1, '#fff9d6');
+  p.outline();
+  return p.toDataUrl();
+}

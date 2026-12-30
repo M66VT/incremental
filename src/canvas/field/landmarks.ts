@@ -1,18 +1,25 @@
-/** Tappable field landmarks (Mill, Hive, Market, Amber Stone): placement, badges and drawing. */
+/** Tappable field landmarks (Mill, Hive, Market, Amber Stone, Boss at the gate): placement, badges and drawing. */
 import {
   hasAnyHiveAction,
   hasAnyMillAction,
+  getBlockingBoss,
+  getWaveQuota,
   hasAnyPrestigeAction,
   isHiveUnlocked,
   isMarketUnlocked,
   isMillUnlocked,
   isPrestigeUnlocked,
 } from '../../engine/simulation';
-import type { GameState, MenuIconId } from '../../engine/types';
-import type { FieldLayout } from '../backdrop';
+import type { BossId, GameState, MenuIconId } from '../../engine/types';
+import { getBossSpriteCanvas } from '../bossSprites';
+import { drawGlow } from '../sprites/recolor';
+import { getMillBox, getTreeBox, type FieldLayout } from './layout';
+
+/** What a tap on a landmark opens: a menu screen, or the Boss arena. */
+export type LandmarkTarget = MenuIconId | 'boss';
 
 interface Landmark {
-  screen: MenuIconId;
+  screen: LandmarkTarget;
   x: number;
   y: number;
   w: number;
@@ -20,32 +27,49 @@ interface Landmark {
   badge: boolean;
 }
 
+/** Boss standing at the gate: the harvests of the wave are done, and only the fight is left. */
+function getBossAtGate(state: GameState): BossId | null {
+  if (state.currentWave !== state.maxWaveUnlocked) return null;
+  if (state.waveProgress < getWaveQuota(state, state.currentWave)) return null;
+  return getBlockingBoss(state);
+}
+
+const BOSS_SIZE = 50;
+
 export function getLandmarks(layout: FieldLayout, state: GameState): Landmark[] {
-  const { width, height, fenceX, fenceY, fenceW, fenceH } = layout;
+  const { width, height, fenceX, fenceY, fenceW, fenceH, pathCx } = layout;
   if (width <= 0 || height <= 0) return [];
   const list: Landmark[] = [];
 
+  if (getBossAtGate(state)) {
+    list.push({
+      screen: 'boss',
+      x: pathCx - BOSS_SIZE / 2,
+      y: fenceY - BOSS_SIZE - 9,
+      w: BOSS_SIZE,
+      h: BOSS_SIZE,
+      badge: false,
+    });
+  }
+
   // 1. Windmill (top-right — already in scenic backdrop, always tappable!)
-  const millSize = 66;
-  const millX = Math.min(width - millSize - 4, fenceX + fenceW - millSize + 10);
-  const millY = Math.max(2, fenceY - 58);
+  const mill = getMillBox(layout);
   list.push({
     screen: 'mill',
-    x: millX,
-    y: millY,
-    w: millSize,
-    h: millSize,
+    x: mill.x,
+    y: mill.y,
+    w: mill.size,
+    h: mill.size,
     badge: isMillUnlocked(state) && hasAnyMillAction(state),
   });
 
   // 2. Straw Beehive (top-left beside Mother Tree, appears once Hive unlocked)
   if (isHiveUnlocked(state)) {
-    const treeX = Math.max(4, fenceX - 10);
-    const treeY = Math.max(4, fenceY - 56);
+    const tree = getTreeBox(layout);
     list.push({
       screen: 'hive',
-      x: treeX + 46,
-      y: treeY + 34,
+      x: tree.x + 46,
+      y: tree.y + 34,
       w: 28,
       h: 30,
       badge: hasAnyHiveAction(state),
@@ -62,7 +86,7 @@ export function getLandmarks(layout: FieldLayout, state: GameState): Landmark[] 
       y: southY,
       w: 40,
       h: 34,
-      badge: false, // Something is nearly always for sale: a dot would never go out,
+      badge: false, // Something is nearly always for sale: a dot would never go out
     });
   }
 
@@ -81,6 +105,36 @@ export function getLandmarks(layout: FieldLayout, state: GameState): Landmark[] 
   return list;
 }
 
+function drawBossAtGate(
+  ctx: CanvasRenderingContext2D,
+  { x, y, w, h }: Landmark,
+  elapsed: number,
+  state: GameState,
+  reduced: boolean,
+): void {
+  const bossId = getBossAtGate(state);
+  if (!bossId) return;
+  const cx = x + w / 2;
+  const breath = reduced ? 0 : Math.sin(elapsed * 3);
+  drawGlow(ctx, cx, y + h * 0.6, w * 0.95, '255, 92, 48', 0.55 + breath * 0.1);
+  ctx.fillStyle = 'rgba(20, 10, 6, 0.4)';
+  ctx.beginPath();
+  ctx.ellipse(cx, y + h - 2, w * 0.36, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const stretch = breath * 1.5;
+  ctx.drawImage(getBossSpriteCanvas(bossId), x - stretch / 2, y - stretch, w + stretch, h + stretch);
+  // Bobbing exclamation mark
+  const mx = Math.round(cx) - 5;
+  const my = Math.round(y - 15 + (reduced ? 0 : Math.abs(Math.sin(elapsed * 4)) * -4));
+  ctx.fillStyle = '#3a0d08';
+  ctx.fillRect(mx, my, 11, 15);
+  ctx.fillStyle = '#e8412c';
+  ctx.fillRect(mx + 1, my + 1, 9, 13);
+  ctx.fillStyle = '#fff4d8';
+  ctx.fillRect(mx + 4, my + 3, 3, 5);
+  ctx.fillRect(mx + 4, my + 10, 3, 2);
+}
+
 export function drawLandmarks(
   ctx: CanvasRenderingContext2D,
   layout: FieldLayout,
@@ -92,7 +146,9 @@ export function drawLandmarks(
   const bob = reduced ? 0 : Math.round(Math.sin(elapsed * 4.5) * 1.5);
 
   for (const lm of landmarks) {
-    if (lm.screen === 'hive') {
+    if (lm.screen === 'boss') {
+      drawBossAtGate(ctx, lm, elapsed, state, reduced);
+    } else if (lm.screen === 'hive') {
       const x = Math.round(lm.x);
       const y = Math.round(lm.y);
       // Ground shadow

@@ -1,91 +1,66 @@
 /** Draws the pooled field effects above the plots. */
-import { getSprite } from '../sprites';
+import { getGoldenSprite, getSprite } from '../sprites';
+import { drawGlow } from '../sprites/recolor';
 import { drawParticles } from '../vfx';
 import type { EffectPools, FloatingText } from './pools';
+import { getTextSprite } from './textSprites';
 
-/** Smooth, frameless rounded floating texts (sub-pixel silky glide + rounded warm stroke) */
+const ICON_SIZE = 16;
+const ICON_GAP = 3;
+
+/** Texts pop in, glide, then fade over their last third. Their letters come from `textSprites`. */
 function drawFloatingTexts(ctx: CanvasRenderingContext2D, texts: FloatingText[]): void {
   for (const t of texts) {
     const p = 1 - t.life / t.maxLife;
-    // Soft elastic pop-in during first 14%, then serene glide & smooth fade on final 35%
     const pop =
       p < 0.14
         ? 0.72 + Math.sin((p / 0.14) * (Math.PI * 0.5)) * 0.36
         : 1.08 - (p - 0.14) * 0.12;
     const alpha = p > 0.65 ? Math.max(0, 1 - (p - 0.65) / 0.35) : 1;
+    const { canvas, textWidth, width, height } = getTextSprite(t);
 
     ctx.save();
-    ctx.globalAlpha = alpha * alpha * (3 - 2 * alpha); // smoothstep fade!
+    ctx.globalAlpha = alpha * alpha * (3 - 2 * alpha);
     ctx.translate(t.x, t.y);
     ctx.scale(t.scale * pop, t.scale * pop);
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    ctx.textBaseline = 'middle';
-
-    if (t.glowColor) {
-      ctx.shadowColor = t.glowColor;
-      ctx.shadowBlur = 8;
-      ctx.shadowOffsetY = 1;
-    } else {
-      ctx.shadowColor = 'rgba(26, 12, 4, 0.35)';
-      ctx.shadowBlur = 4;
-      ctx.shadowOffsetY = 1.5;
+    let textX = 0;
+    if (t.icon) {
+      const left = -(ICON_SIZE + ICON_GAP + textWidth) / 2;
+      ctx.drawImage(t.icon, left, -ICON_SIZE / 2 - 0.5, ICON_SIZE, ICON_SIZE);
+      textX = left + ICON_SIZE + ICON_GAP + textWidth / 2;
     }
-
-    if (t.kind === 'harvest') {
-      ctx.font = '800 14px "SF Pro Rounded", "Nunito", ui-rounded, system-ui, sans-serif';
-      const textW = ctx.measureText(t.text).width;
-      const iconSize = 14;
-      const gap = 3;
-      const totalW = iconSize + gap + textW;
-      const leftX = -totalW / 2;
-
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(
-        getSprite(t.crop ?? 'wheat'),
-        leftX,
-        -iconSize / 2 - 0.5,
-        iconSize,
-        iconSize,
-      );
-
-      ctx.textAlign = 'left';
-      ctx.lineWidth = 3.4;
-      ctx.strokeStyle = 'rgba(48, 25, 10, 0.88)';
-      ctx.strokeText(t.text, leftX + iconSize + gap, 0);
-      ctx.fillStyle = t.color;
-      ctx.fillText(t.text, leftX + iconSize + gap, 0);
-    } else if (t.kind === 'callout') {
-      ctx.font = '800 12px "SF Pro Rounded", "Nunito", ui-rounded, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.lineWidth = 3.2;
-      ctx.strokeStyle = 'rgba(42, 22, 8, 0.85)';
-      ctx.strokeText(t.text, 0, 0);
-      ctx.fillStyle = t.color;
-      ctx.fillText(t.text, 0, 0);
-    } else if (t.kind === 'crit') {
-      ctx.font = '900 18px "SF Pro Rounded", "Nunito", ui-rounded, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.lineWidth = 4.4;
-      ctx.strokeStyle = 'rgba(62, 6, 6, 0.94)';
-      ctx.strokeText(t.text, 0, 0);
-      ctx.fillStyle = '#ff2929';
-      ctx.fillText(t.text, 0, 0.6);
-      ctx.fillStyle = '#ff7b54';
-      ctx.fillText(t.text, 0, -0.8);
-    } else {
-      ctx.font = '700 11px "SF Pro Rounded", "Nunito", ui-rounded, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.lineWidth = 2.6;
-      ctx.strokeStyle = 'rgba(46, 14, 10, 0.78)';
-      ctx.strokeText(t.text, 0, 0);
-      ctx.fillStyle = t.color;
-      ctx.fillText(t.text, 0, 0);
-    }
-
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(canvas, textX - width / 2, -height / 2, width, height);
     ctx.restore();
   }
 }
+
+/** Harvested crops fly to their counter: they leap off the plot, then speed up and shrink. */
+function drawOrbs(ctx: CanvasRenderingContext2D, fx: EffectPools): void {
+  for (const o of fx.orbs) {
+    const sprite = o.golden ? getGoldenSprite(o.crop) : getSprite(o.crop);
+    for (const [lag, alpha] of ORB_GHOSTS) {
+      const t = Math.min(1, o.t) - lag;
+      if (t < 0) continue;
+      const ease = t * t * (1.6 - 0.6 * t);
+      const inv = 1 - ease;
+      const x = inv * inv * o.x0 + 2 * inv * ease * o.cx + ease * ease * o.tx;
+      const y = inv * inv * o.y0 + 2 * inv * ease * o.cy + ease * ease * o.ty;
+      const size = o.size * (1 - ease * 0.4);
+      if (lag === 0) drawGlow(ctx, x, y, size * 0.85, o.golden ? '255, 214, 74' : '255, 240, 190', 0.55);
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+/** Two faint copies trail behind each flying crop: delay, then opacity. */
+const ORB_GHOSTS: readonly [number, number][] = [
+  [0.1, 0.22],
+  [0.05, 0.42],
+  [0, 1],
+];
 
 export function drawEffects(ctx: CanvasRenderingContext2D, fx: EffectPools): void {
   // 1. Expanding ripple rings (water / bloom / reap)
@@ -170,26 +145,7 @@ export function drawEffects(ctx: CanvasRenderingContext2D, fx: EffectPools): voi
   // 5. Physical rotating particles (water drops, straw, golden chaff)
   drawParticles(ctx, fx.particles);
 
-  // 6. Magnetic golden wheat orbs flying to the HUD
-  for (const o of fx.orbs) {
-    const t = Math.min(1, o.t);
-    const ease = t * t * (3 - 2 * t);
-    const inv = 1 - ease;
-    const x = inv * inv * o.x0 + 2 * inv * ease * o.cx + ease * ease * o.tx;
-    const y = inv * inv * o.y0 + 2 * inv * ease * o.cy + ease * ease * o.ty;
-    ctx.save();
-    ctx.fillStyle = 'rgba(255, 224, 92, 0.35)';
-    ctx.beginPath();
-    ctx.arc(x, y, o.size * 1.7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#3b2108';
-    ctx.fillRect(x - o.size / 2 - 1, y - o.size / 2 - 1, o.size + 2, o.size + 2);
-    ctx.fillStyle = o.color;
-    ctx.fillRect(x - o.size / 2, y - o.size / 2, o.size, o.size);
-    ctx.fillStyle = '#fffce0';
-    ctx.fillRect(x - o.size / 2, y - o.size / 2, 2, 2);
-    ctx.restore();
-  }
-
+  // 6. Crops flying to the HUD, then texts
+  drawOrbs(ctx, fx);
   drawFloatingTexts(ctx, fx.texts);
 }

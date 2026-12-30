@@ -2,12 +2,12 @@
 export const SCENE_W = 240;
 export const SCENE_H = 56;
 
-export type ScenePlace = 'bench' | 'shop' | 'hive' | 'prestige';
+export type ScenePlace = 'bench' | 'shop' | 'hive' | 'prestige' | 'plan';
 
 export interface SceneFrame {
   /** Seconds since the scene opened. */
   clock: number;
-  /** How busy the place is: bees at work, Amber or Pearls waiting. */
+  /** How busy the place is: bees at work, Amber or Pearls waiting, plots gilded. */
   activity: number;
 }
 
@@ -222,9 +222,102 @@ function drawPrestige(ctx: Ctx, { clock, activity }: SceneFrame): void {
   }
 }
 
+/** Tiles of the map that turn to gold, in the order they are chosen. */
+const GILDED_TILES: readonly (readonly [number, number])[] = [
+  [3, 1],
+  [5, 2],
+  [2, 2],
+  [6, 0],
+  [1, 0],
+  [4, 0],
+  [7, 1],
+  [0, 1],
+  [4, 2],
+];
+
+function drawPlan(ctx: Ctx, { clock, activity }: SceneFrame): void {
+  // Table of the surveyor
+  for (let y = 0; y < SCENE_H; y += 10) {
+    rect(ctx, 0, y, SCENE_W, 9, (y / 10) % 2 === 0 ? '#4a5423' : '#434c1f');
+    rect(ctx, 0, y + 9, SCENE_W, 1, '#30371a');
+  }
+
+  // Parchment with curled ends
+  rect(ctx, 34, 5, 172, 48, '#2a2f14');
+  rect(ctx, 34, 3, 172, 47, '#e8d3a0');
+  rect(ctx, 34, 3, 172, 1, '#fff2cc');
+  rect(ctx, 34, 48, 172, 2, '#bd9d62');
+  for (const x of [28, 204]) {
+    rect(ctx, x, 1, 8, 52, '#a98850');
+    rect(ctx, x + 1, 1, 4, 52, '#f2e0b4');
+    rect(ctx, x + 1, 1, 6, 1, '#fff2cc');
+  }
+
+  // River and trees around the field
+  for (let y = 4; y < 48; y++) rect(ctx, 188 + Math.sin(y * 0.24) * 4, y, 6, 1, '#7fc0d6');
+  for (const [x, y] of [
+    [44, 11],
+    [50, 20],
+    [43, 30],
+    [51, 40],
+    [178, 12],
+    [176, 40],
+  ] as const) {
+    blob(ctx, x, y, 4, 3, '#6b8f3a');
+    blob(ctx, x - 1, y - 1, 2, 1, '#9dbd48');
+    rect(ctx, x, y + 3, 1, 2, '#7a5230');
+  }
+
+  // Plots seen from above, gilded one after the other
+  rect(ctx, 60, 6, 108, 41, '#7f9e40');
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 8; col++) {
+      const x = 63 + col * 13;
+      const y = 8 + row * 13;
+      const rank = GILDED_TILES.findIndex(([c, r]) => c === col && r === row);
+      const gilded = rank >= 0 && rank < activity;
+      rect(ctx, x, y, 11, 11, gilded ? '#b8741a' : '#6e4021');
+      rect(ctx, x + 1, y + 1, 9, 9, gilded ? '#f2b83a' : '#8c5832');
+      for (const line of [3, 6]) rect(ctx, x + 2, y + line, 7, 1, gilded ? '#fff0a8' : '#5e3418');
+      if (gilded && Math.floor(clock * 2.2 + rank * 1.7) % 4 === 0) {
+        rect(ctx, x + 5, y + 2, 1, 7, '#ffffff');
+        rect(ctx, x + 2, y + 5, 7, 1, '#ffffff');
+      }
+    }
+  }
+
+  // Cloud shadow drifting over the map
+  const cloudX = ((clock * 9) % 150) + 44;
+  ctx.globalAlpha = 0.14;
+  blob(ctx, cloudX, 26, 15, 6, '#2a2f14');
+  blob(ctx, cloudX + 8, 22, 9, 5, '#2a2f14');
+  ctx.globalAlpha = 1;
+
+  // Compass, its needle hesitating around north
+  blob(ctx, 15, 27, 11, 11, '#7a4a12');
+  blob(ctx, 15, 27, 9, 9, '#e0a93c');
+  blob(ctx, 15, 27, 7, 7, '#fff6dc');
+  const lean = Math.sin(clock * 1.3) * 0.3 + Math.sin(clock * 3.1) * 0.12;
+  for (let i = 1; i <= 6; i++) {
+    rect(ctx, 14.5 + Math.sin(lean) * i, 26.5 - Math.cos(lean) * i, 1, 1, '#c9302c');
+    rect(ctx, 14.5 - Math.sin(lean) * i, 26.5 + Math.cos(lean) * i, 1, 1, '#4a5a78');
+  }
+  rect(ctx, 14, 26, 2, 2, '#3b2413');
+
+  // Pencil and pot of gold paint
+  for (let i = 0; i < 20; i++) rect(ctx, 217 + i * 0.5, 34 - i, 3, 1, i < 3 ? '#3b2413' : i > 17 ? '#d9777c' : '#e0a93c');
+  rect(ctx, 217, 39, 16, 13, '#6d5b5a');
+  rect(ctx, 218, 40, 14, 11, '#a99a92');
+  rect(ctx, 215, 37, 20, 4, '#6d5b5a');
+  rect(ctx, 217, 37, 16, 3, '#ffcf3d');
+  rect(ctx, 219, 37, 8, 1, '#fff3b0');
+  rect(ctx, 228, 40, 3, 6, '#ffcf3d'); // Drip
+}
+
 export const PLACE_SCENES: Record<ScenePlace, SceneDrawer> = {
   bench: drawBench,
   shop: drawShop,
   hive: drawHive,
   prestige: drawPrestige,
+  plan: drawPlan,
 };

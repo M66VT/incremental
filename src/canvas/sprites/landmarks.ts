@@ -51,7 +51,9 @@ export function bakeWindmill(active: boolean): HTMLCanvasElement {
   return p.canvas;
 }
 
-export function bakeMotherTree(mode: 'terroir' | 'golden' | 'celestial'): HTMLCanvasElement {
+export type TreeKind = 'terroir' | 'golden' | 'storm' | 'celestial';
+
+export function bakeMotherTree(mode: TreeKind): HTMLCanvasElement {
   const p = new PixelPainter(32, 32);
   // Gnarled root & sturdy trunk
   p.ellipse(16, 28, 7.5, 2.4, '#5c361c');
@@ -78,6 +80,14 @@ export function bakeMotherTree(mode: 'terroir' | 'golden' | 'celestial'): HTMLCa
       hi: '#fff099',
       orn1: '#cc4a2b',
       orn2: '#ffe9a6',
+    },
+    storm: {
+      deep: '#12403f',
+      mid: '#1f6660',
+      bright: '#359486',
+      hi: '#84dcc4',
+      orn1: '#d9b02a',
+      orn2: '#fff6a0',
     },
     celestial: {
       deep: '#3f286e',
@@ -113,6 +123,6 @@ export function bakeMotherTree(mode: 'terroir' | 'golden' | 'celestial'): HTMLCa
     p.ellipse(ox, oy, 1.5, 1.5, palettes.orn1);
     p.px(ox - 0.5, oy - 0.5, palettes.orn2);
   }
-  p.outline(mode === 'celestial' ? '#1c1530' : INK);
+  p.outline(mode === 'celestial' ? '#1c1530' : mode === 'storm' ? '#0e2430' : INK);
   return p.canvas;
 }

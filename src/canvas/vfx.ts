@@ -64,14 +64,17 @@ export function stepDriftingTexts(texts: DriftingText[], dt: number): void {
 }
 
 export function drawParticles(ctx: CanvasRenderingContext2D, particles: Particle[]): void {
+  if (particles.length === 0) return;
+  ctx.save();
   for (const p of particles) {
-    const alpha = Math.min(1, (p.life / p.maxLife) * 1.4);
-    ctx.save();
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = Math.min(1, (p.life / p.maxLife) * 1.4);
+    ctx.fillStyle = p.color;
+    // Turned back by hand: one save per particle costs more than the drawing itself
     ctx.translate(p.x, p.y);
     ctx.rotate(p.rot);
-    ctx.fillStyle = p.color;
     ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-    ctx.restore();
+    ctx.rotate(-p.rot);
+    ctx.translate(-p.x, -p.y);
   }
+  ctx.restore();
 }

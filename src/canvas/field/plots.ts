@@ -1,10 +1,90 @@
 /** Draws one plot: soil, crop, growth bar and HP bar, or wild meadow while it is locked. */
 import { GRID_SIZE } from '../../engine/config';
 import type { PlotState } from '../../engine/types';
-import type { FieldLayout } from '../backdrop';
+import { toneIn, type ZoneTheme } from '../backdrop/themes';
 import type { PlotSpring } from '../effects/pools';
-import { getFlashSprite, getSprite, type SpriteId } from '../sprites';
+import { getFlashSprite, getGoldenSprite, getSprite, type SpriteId } from '../sprites';
+import { GOLDEN_PAD, drawGlow } from '../sprites/recolor';
+import type { FieldLayout } from './layout';
 import { drawWildMeadowProp } from './meadowProps';
+import { drawSparkle } from './sparkle';
+
+interface PlotLook {
+  theme: ZoneTheme;
+  elapsed: number;
+  reduced: boolean;
+  /** Golden plot chosen by the player. */
+  gilded: boolean;
+  /** Strength of the Harvest Frenzy, from 0 to 1. */
+  frenzy: number;
+}
+
+/** The soil keeps most of its brown at night, so that every crop stands out from it. */
+const SOIL_SHADE_SHARE = 0.45;
+
+function drawBed(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  index: number,
+  wet: number,
+  { theme, elapsed, reduced, gilded }: PlotLook,
+): void {
+  const tone = (hex: string) => toneIn(theme, hex, SOIL_SHADE_SHARE);
+  // Soft shadow, then the timber curb (gold leaf on golden plots)
+  ctx.fillStyle = 'rgba(28, 18, 8, 0.28)';
+  ctx.fillRect(x - 1, y + 2, size + 2, size + 1);
+  ctx.fillStyle = gilded ? '#7a4608' : tone(wet > 0.35 ? '#2e170a' : '#472814');
+  ctx.fillRect(x - 1, y - 1, size + 2, size + 2);
+  ctx.fillStyle = gilded ? '#f0b52e' : tone('#9c6838');
+  ctx.fillRect(x, y, size, size);
+  if (gilded) {
+    ctx.fillStyle = '#ffe588';
+    ctx.fillRect(x, y, size, 1);
+    ctx.fillRect(x, y, 1, size);
+  }
+  const rim = gilded ? 3 : 2;
+  const soil = wet > 0.55 ? '#593319' : wet > 0.2 ? '#734424' : '#8c5832';
+  ctx.fillStyle = gilded ? (wet > 0.55 ? '#6b430f' : wet > 0.2 ? '#875514' : '#a06a1c') : tone(soil);
+  ctx.fillRect(x + rim, y + rim, size - rim * 2, size - rim * 2);
+  // Corner stakes
+  const stake = gilded ? 5 : 3;
+  ctx.fillStyle = gilded ? '#fff0a0' : tone('#c99357');
+  ctx.fillRect(x, y, stake, stake);
+  ctx.fillRect(x + size - stake, y, stake, stake);
+  ctx.fillRect(x, y + size - stake, stake, stake);
+  ctx.fillRect(x + size - stake, y + size - stake, stake, stake);
+
+  // Tilled furrows, with gold dust on golden plots
+  ctx.fillStyle = gilded ? '#6e4308' : tone(wet > 0.45 ? '#422410' : '#6e4021');
+  const step = Math.max(8, Math.floor(size / 4));
+  for (let fy = y + 6; fy < y + size - 5; fy += step) ctx.fillRect(x + 4, fy, size - 8, 2);
+  if (gilded) {
+    ctx.fillStyle = '#ffd75a';
+    for (let i = 0; i < 5; i++) {
+      ctx.fillRect(x + 7 + ((i * 17 + index * 5) % (size - 14)), y + 9 + ((i * 11 + index * 7) % (size - 18)), 2, 1);
+    }
+    // A gleam runs along the frame
+    if (!reduced) {
+      const p = ((elapsed * 0.45 + index * 0.13) % 1) * 2;
+      const at = Math.round((p % 1) * (size - 8));
+      ctx.fillStyle = '#ffffff';
+      if (p < 1) ctx.fillRect(x + at, y, 8, 2);
+      else ctx.fillRect(x + size - 2, y + at, 2, 8);
+    }
+  }
+
+  // Sheen of freshly watered soil
+  if (wet > 0.12) {
+    ctx.fillStyle = `rgba(115, 224, 255, ${(wet * 0.22).toFixed(3)})`;
+    ctx.fillRect(x + 3, y + 3, size - 6, size - 6);
+    const glint = reduced ? 0.6 : 0.4 + 0.6 * Math.abs(Math.sin(elapsed * 4 + index));
+    ctx.fillStyle = `rgba(215, 248, 255, ${(wet * 0.55 * glint).toFixed(3)})`;
+    ctx.fillRect(x + 6, y + 6, 4, 2);
+    ctx.fillRect(x + size - 11, y + size - 9, 3, 2);
+  }
+}
 
 export function drawPlot(
   ctx: CanvasRenderingContext2D,
@@ -12,61 +92,22 @@ export function drawPlot(
   plot: PlotState,
   index: number,
   sp: PlotSpring,
-  elapsed: number,
-  reduced: boolean,
+  look: PlotLook,
 ): void {
+  const { theme, elapsed, reduced, frenzy } = look;
   const { gridX, gridY, tileSize, stride } = layout;
-  const col = index % GRID_SIZE;
-  const row = Math.floor(index / GRID_SIZE);
-  const x = gridX + col * stride;
-  const y = gridY + row * stride;
+  const x = gridX + (index % GRID_SIZE) * stride;
+  const y = gridY + Math.floor(index / GRID_SIZE) * stride;
   const cx = x + tileSize / 2;
 
   if (!plot.unlocked) {
-    // Seamless wild terrain-vague props (NO visible grid borders — blends naturally into the meadow!)
-    drawWildMeadowProp(ctx, x, y, tileSize, index, elapsed, reduced);
+    // No visible grid before the plot is cleared: it blends into the meadow
+    drawWildMeadowProp(ctx, x, y, tileSize, index, elapsed, reduced, (hex) => toneIn(theme, hex));
     return;
   }
 
-  // Cultivated garden bed: subtle warm grass-edge transition + carved dark soil border!
   const wet = plot.wetness;
-  const soilOuter = wet > 0.35 ? '#2e170a' : '#472814';
-  const soilMain = wet > 0.55 ? '#593319' : wet > 0.2 ? '#734424' : '#8c5832';
-  const soilFurrow = wet > 0.45 ? '#422410' : '#6e4021';
-
-  // Soft earthy shadow rim so cultivated beds rise warmly from the wild meadow
-  ctx.fillStyle = 'rgba(28, 18, 8, 0.28)';
-  ctx.fillRect(x - 1, y + 2, tileSize + 2, tileSize + 1);
-  // Warm timber garden-bed curb around tilled soil
-  ctx.fillStyle = soilOuter;
-  ctx.fillRect(x - 1, y - 1, tileSize + 2, tileSize + 2);
-  ctx.fillStyle = '#9c6838';
-  ctx.fillRect(x, y, tileSize, tileSize);
-  ctx.fillStyle = soilMain;
-  ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
-  // Tiny corner wooden stakes anchoring the garden plot
-  ctx.fillStyle = '#c99357';
-  ctx.fillRect(x, y, 3, 3);
-  ctx.fillRect(x + tileSize - 3, y, 3, 3);
-  ctx.fillRect(x, y + tileSize - 3, 3, 3);
-  ctx.fillRect(x + tileSize - 3, y + tileSize - 3, 3, 3);
-
-  // Tilled soil furrows
-  ctx.fillStyle = soilFurrow;
-  const fStep = Math.max(8, Math.floor(tileSize / 4));
-  for (let fy = y + 6; fy < y + tileSize - 5; fy += fStep) {
-    ctx.fillRect(x + 4, fy, tileSize - 8, 2);
-  }
-
-  // Glistening moisture sheen on freshly watered soil!
-  if (wet > 0.12) {
-    ctx.fillStyle = `rgba(115, 224, 255, ${(wet * 0.22).toFixed(3)})`;
-    ctx.fillRect(x + 3, y + 3, tileSize - 6, tileSize - 6);
-    const glint = reduced ? 0.6 : 0.4 + 0.6 * Math.abs(Math.sin(elapsed * 4 + index));
-    ctx.fillStyle = `rgba(215, 248, 255, ${(wet * 0.55 * glint).toFixed(3)})`;
-    ctx.fillRect(x + 6, y + 6, 4, 2);
-    ctx.fillRect(x + tileSize - 11, y + tileSize - 9, 3, 2);
-  }
+  drawBed(ctx, x, y, tileSize, index, wet, look);
 
   const growthRatio = plot.maxGrowth > 0 ? Math.min(1, plot.growth / plot.maxGrowth) : 1;
 
@@ -102,8 +143,19 @@ export function drawPlot(
 
   const spriteSize = Math.floor(tileSize * 0.88 * baseScale);
   const pivotY = y + tileSize - 6;
+  const ripe = plot.stage === 'mature';
+  const golden = ripe && plot.golden;
 
-  // Heavier, wider contact shadow beneath Giant crops (NO golden halo — reserved for Golden crops!)
+  // Halo behind ripe crops: gold for golden ones, embers during a Frenzy
+  if (golden) {
+    const pulse = reduced ? 0.8 : 0.72 + 0.18 * Math.sin(elapsed * 3.2 + index);
+    drawGlow(ctx, cx, pivotY - spriteSize * 0.45, spriteSize * 0.82, '255, 214, 74', pulse);
+  } else if (ripe && frenzy > 0) {
+    const pulse = reduced ? 0.4 : 0.36 + 0.12 * Math.sin(elapsed * 8 + index * 0.9);
+    drawGlow(ctx, cx, pivotY - spriteSize * 0.42, spriteSize * 0.72, '255, 158, 56', pulse * frenzy);
+  }
+
+  // Heavier, wider contact shadow beneath Giant crops
   ctx.fillStyle = plot.giant ? 'rgba(18, 10, 4, 0.42)' : 'rgba(20, 10, 4, 0.28)';
   ctx.beginPath();
   ctx.ellipse(
@@ -122,28 +174,38 @@ export function drawPlot(
   ctx.translate(cx, pivotY);
   ctx.rotate(sp.tilt + breeze);
   ctx.scale(sp.scaleX, sp.scaleY);
-  ctx.drawImage(
-    getSprite(spriteId),
-    -spriteSize / 2,
-    -spriteSize + 3,
-    spriteSize,
-    spriteSize,
-  );
+  const drawTop = -spriteSize + 3;
+  if (golden) {
+    // The golden sprite is a little larger, to hold its bright rim
+    const sprite = getGoldenSprite(spriteId);
+    const pad = (spriteSize * GOLDEN_PAD) / (sprite.width - GOLDEN_PAD * 2);
+    ctx.drawImage(sprite, -spriteSize / 2 - pad, drawTop - pad, spriteSize + pad * 2, spriteSize + pad * 2);
+  } else {
+    ctx.drawImage(getSprite(spriteId), -spriteSize / 2, drawTop, spriteSize, spriteSize);
+  }
 
   // Pixel-perfect warm-white silhouette flash on hit / bloom (zero background bleed!)
   if (sp.flash > 0.08) {
     ctx.globalAlpha = Math.min(1, sp.flash * 0.9);
-    ctx.drawImage(
-      getFlashSprite(spriteId),
-      -spriteSize / 2,
-      -spriteSize + 3,
-      spriteSize,
-      spriteSize,
-    );
+    ctx.drawImage(getFlashSprite(spriteId), -spriteSize / 2, drawTop, spriteSize, spriteSize);
   }
   ctx.restore();
 
-  // Subtle rising verdant leaf motes around mature Giant crops (pure lush vitality, ZERO gold!)
+  if (golden) {
+    for (let m = 0; m < 3; m++) {
+      const phase = reduced ? 0.5 : (elapsed * 0.7 + index * 0.29 + m / 3) % 1;
+      const turn = Math.floor(elapsed * 0.7 + index * 0.29 + m / 3) * 1.7 + m * 2.2 + index;
+      drawSparkle(
+        ctx,
+        cx + Math.cos(turn) * spriteSize * 0.42,
+        pivotY - spriteSize * (0.5 + 0.4 * Math.sin(turn * 1.3)),
+        5,
+        Math.sin(phase * Math.PI),
+      );
+    }
+  }
+
+  // Subtle rising leaf motes around ripe Giant crops
   if (plot.stage === 'mature' && plot.giant && !reduced) {
     for (let m = 0; m < 3; m++) {
       const phase = (elapsed * 0.85 + index * 0.37 + m * 0.33) % 1;
@@ -182,7 +244,7 @@ export function drawPlot(
     ctx.fillStyle = '#ff9838';
     ctx.fillRect(barX, barY, Math.round(barW * trailFrac), barH);
     ctx.fillStyle =
-      sp.flash > 0.25 ? '#ffffff' : plot.giant ? '#82eb68' : '#ffe052';
+      sp.flash > 0.25 || golden ? '#fffbe0' : plot.giant ? '#82eb68' : '#ffe052';
     ctx.fillRect(barX, barY, Math.round(barW * hpFrac), barH);
   }
 }

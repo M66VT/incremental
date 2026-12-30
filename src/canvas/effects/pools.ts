@@ -34,7 +34,10 @@ interface SplashArc {
   maxLife: number;
 }
 
-interface WheatOrb {
+/** Harvested crop flying to its counter at the top of the screen. */
+interface CropOrb {
+  crop: CropId;
+  golden: boolean;
   x0: number;
   y0: number;
   cx: number;
@@ -43,15 +46,15 @@ interface WheatOrb {
   ty: number;
   t: number;
   duration: number;
-  color: string;
   size: number;
 }
 
-type FloatingTextKind = 'damage' | 'crit' | 'harvest' | 'callout';
+/** `gain` shows an icon before its text. */
+type FloatingTextKind = 'damage' | 'crit' | 'gain' | 'callout';
 
 export interface FloatingText {
   kind: FloatingTextKind;
-  crop?: CropId;
+  icon?: HTMLCanvasElement | HTMLImageElement;
   x: number;
   y: number;
   vx: number;
@@ -78,9 +81,13 @@ export const MAX_PARTICLES = 260;
 export const MAX_RINGS = 32;
 export const MAX_SLASHES = 28;
 export const MAX_SPLASHES = 24;
-export const MAX_ORBS = 44;
-export const MAX_TEXTS = 40;
+export const MAX_ORBS = 36;
+const MAX_TEXTS = 26;
 export const MAX_TRAIL = 20;
+/** Beyond this many texts on screen, plain damage numbers are left out. */
+const CROWDED_TEXTS = 12;
+/** Least time between two impact freezes, so that a fast sweep stays fluid. */
+const HITSTOP_REST_SECONDS = 0.3;
 
 export interface EffectPools {
   springs: PlotSpring[];
@@ -88,11 +95,12 @@ export interface EffectPools {
   rings: Ring[];
   slashes: SlashArc[];
   splashes: SplashArc[];
-  orbs: WheatOrb[];
+  orbs: CropOrb[];
   texts: FloatingText[];
   trail: TrailNode[];
   shakeMag: number;
   hitstop: number;
+  hitstopRest: number;
   onOrbArrive?: () => void;
 }
 
@@ -117,6 +125,7 @@ export function createEffectPools(): EffectPools {
     trail: [],
     shakeMag: 0,
     hitstop: 0,
+    hitstopRest: 0,
   };
 }
 
@@ -125,7 +134,22 @@ export function pushCapped<T>(arr: T[], item: T, cap: number): void {
   if (arr.length > cap) arr.shift();
 }
 
+/** Impact freeze and camera shake. Neither adds up over a sweep: the strongest one wins. */
+export function addImpact(fx: EffectPools, shake: number, hitstop = 0): void {
+  fx.shakeMag = Math.max(fx.shakeMag, shake);
+  if (hitstop > 0 && fx.hitstopRest <= 0) {
+    fx.hitstop = hitstop;
+    fx.hitstopRest = HITSTOP_REST_SECONDS;
+  }
+}
+
+/** From 0 to 1 as the combo grows: size, speed and brightness of the harvest follow it. */
+export function getComboHeat(combo: number): number {
+  return Math.min(1, Math.max(0, combo - 1) / 24);
+}
+
 export function pushFloatingText(fx: EffectPools, item: FloatingText): void {
+  if (item.kind === 'damage' && fx.texts.length >= CROWDED_TEXTS) return;
   // Anti-overlap fan-out: nudge away from any nearby active text so numbers never stack!
   let { x, y } = item;
   for (let pass = 0; pass < 4; pass++) {

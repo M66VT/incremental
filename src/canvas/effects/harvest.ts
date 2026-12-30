@@ -1,7 +1,22 @@
 /** Effects for scythe hits and harvests. */
 import { CROPS } from '../../engine/config';
-import { MAX_ORBS, MAX_PARTICLES, MAX_RINGS, MAX_SLASHES, pushCapped, pushFloatingText, type EffectPools } from './pools';
+import { formatDecimal, formatNumber } from '../../engine/format';
+import { getGoldenSprite, getSprite } from '../sprites';
+import {
+  MAX_ORBS,
+  MAX_PARTICLES,
+  MAX_RINGS,
+  MAX_SLASHES,
+  addImpact,
+  getComboHeat,
+  pushCapped,
+  pushFloatingText,
+  type EffectPools,
+} from './pools';
 import type { EventOf, SpawnView } from './spawnTypes';
+
+/** Characters a damage number may hold at full size. */
+const LONG_DAMAGE = 7;
 
 export function spawnHit(fx: EffectPools, ev: EventOf<'hit'>, view: SpawnView): void {
   const { getCenter, tileSize, reduced, pointerPos } = view;
@@ -14,12 +29,8 @@ export function spawnHit(fx: EffectPools, ev: EventOf<'hit'>, view: SpawnView): 
   sp.tiltVel = ev.dx * (ev.crit ? 4.5 : 2.5);
   sp.flash = ev.crit ? 1.0 : 0.72;
 
-  if (ev.crit && !reduced) {
-    fx.hitstop = Math.max(fx.hitstop, 0.028);
-    fx.shakeMag = Math.max(fx.shakeMag, 4.2);
-  } else if (!reduced) {
-    fx.shakeMag = Math.max(fx.shakeMag, 1.4);
-  }
+  const byBee = ev.source === 'bee';
+  if (!reduced && !byBee) addImpact(fx, ev.crit ? 3.6 : 1.1, ev.crit ? 0.028 : 0);
 
   if (!reduced) {
     const angle = Math.atan2(ev.dy, ev.dx);
@@ -38,9 +49,9 @@ export function spawnHit(fx: EffectPools, ev: EventOf<'hit'>, view: SpawnView): 
       MAX_SLASHES,
     );
 
-    // Sliced bits colored by crop (golden straw for Wheat, ember-red & leaf for Apple!)
+    // Sliced bits colored by crop
     const cropCfg = CROPS[ev.crop];
-    const strawCount = ev.crit ? 12 : 6;
+    const strawCount = byBee ? 3 : ev.crit ? 11 : 6;
     for (let i = 0; i < strawCount; i++) {
       const spread = (Math.random() - 0.5) * 1.1;
       const ang = angle + spread;
@@ -79,9 +90,7 @@ export function spawnHit(fx: EffectPools, ev: EventOf<'hit'>, view: SpawnView): 
   // Show normal damage only on non-lethal hits; ALWAYS show big crimson Crit right at click!
   if (ev.hpRatio > 0 || ev.crit) {
     const sideSign = ev.dx >= 0 ? 1 : -1;
-    const dmgText = Number.isInteger(ev.damage)
-      ? String(ev.damage)
-      : ev.damage.toFixed(1).replace('.', ',');
+    const dmgText = formatDecimal(ev.damage, 1);
     pushFloatingText(fx, {
       kind: ev.crit ? 'crit' : 'damage',
       x: clickX,
@@ -92,11 +101,76 @@ export function spawnHit(fx: EffectPools, ev: EventOf<'hit'>, view: SpawnView): 
       text: ev.crit ? `-${dmgText}!` : `-${dmgText}`,
       color: ev.crit ? '#ff332b' : '#ff9c8a',
       glowColor: ev.crit ? 'rgba(255, 36, 28, 0.72)' : undefined,
-      scale: ev.crit ? 1.32 : 0.86,
+      // Long numbers shrink, so that a critical hit never covers half the field
+      scale: (ev.crit ? 1.32 : 0.86) * Math.min(1, LONG_DAMAGE / dmgText.length),
       life: ev.crit ? 0.62 : 0.38,
       maxLife: ev.crit ? 0.62 : 0.38,
     });
   }
+}
+
+/** How much each kind of harvest celebrates. */
+interface ReapStyle {
+  shake: number;
+  hitstop: number;
+  ringRadius: number; // In tiles
+  ringColor: string;
+  ringWidth: number;
+  particles: number;
+  speed: number;
+  chipSize: number;
+  orbs: number;
+  textScale: number;
+  textLife: number;
+}
+
+const GOLD_CHIPS: readonly string[] = ['#fff7c4', '#ffd84a', '#ffb51f', '#ffffff'];
+
+function getReapStyle(ev: EventOf<'reap'>): ReapStyle {
+  if (ev.golden) {
+    return {
+      shake: 5,
+      hitstop: 0.05,
+      ringRadius: 1.35,
+      ringColor: '#ffe14d',
+      ringWidth: 5,
+      particles: 34,
+      speed: 130,
+      chipSize: 6,
+      orbs: 5,
+      textScale: 1.5,
+      textLife: 1.35,
+    };
+  }
+  if (ev.giant) {
+    return {
+      shake: 3.6,
+      hitstop: 0.03,
+      ringRadius: 1.05,
+      ringColor: '#9af788',
+      ringWidth: 3.8,
+      particles: 20,
+      speed: 95,
+      chipSize: 7.5,
+      orbs: 3,
+      textScale: 1.28,
+      textLife: 1.05,
+    };
+  }
+  const heat = getComboHeat(ev.combo);
+  return {
+    shake: ev.source === 'bee' ? 0 : 1.4 + heat * 1.4,
+    hitstop: 0,
+    ringRadius: 0.72 + heat * 0.3,
+    ringColor: CROPS[ev.crop].particleColors[0],
+    ringWidth: 2.6 + heat,
+    particles: ev.source === 'bee' ? 6 : 10 + Math.round(heat * 7),
+    speed: 66 + heat * 34,
+    chipSize: 5 + heat * 1.5,
+    orbs: ev.source === 'bee' || heat < 0.25 ? 1 : 2,
+    textScale: 1 + heat * 0.28,
+    textLife: 0.9,
+  };
 }
 
 export function spawnReap(fx: EffectPools, ev: EventOf<'reap'>, view: SpawnView): void {
@@ -108,91 +182,102 @@ export function spawnReap(fx: EffectPools, ev: EventOf<'reap'>, view: SpawnView)
   sp.flash = 0.9;
   sp.delayedHpRatio = 0;
 
+  const style = getReapStyle(ev);
   const cropCfg = CROPS[ev.crop];
-  const isRich = ev.crop !== 'wheat'; // Later crops get a bigger burst
-  const isGiant = ev.giant;
-  if (!reduced) {
-    fx.shakeMag = Math.max(fx.shakeMag, isGiant ? 4.8 : isRich ? 4.2 : 2.6);
-    if (isRich || isGiant) fx.hitstop = Math.max(fx.hitstop, 0.03);
-
-    pushCapped(
-      fx.rings,
-      {
-        x: cx,
-        y: cy,
-        maxRadius: tileSize * (isGiant ? 1.05 : isRich ? 0.9 : 0.72),
-        color: isGiant ? '#9af788' : isRich ? cropCfg.particleColors[0] : '#fff0b3',
-        lineWidth: isGiant ? 3.8 : isRich ? 3.2 : 2.6,
-        life: isGiant ? 0.48 : 0.42,
-        maxLife: isGiant ? 0.48 : 0.42,
-      },
-      MAX_RINGS,
-    );
-
-    const burstCount = isGiant ? 22 : isRich ? 16 : 12;
-    for (let i = 0; i < burstCount; i++) {
-      const ang = (Math.PI * 2 * i) / burstCount + Math.random() * 0.3;
-      const spd = (isGiant ? 95 : isRich ? 82 : 65) + Math.random() * 88;
+  if (reduced) {
+    fx.onOrbArrive?.();
+  } else {
+    addImpact(fx, style.shake, style.hitstop);
+    for (let i = 0; i < (ev.golden ? 2 : 1); i++) {
+      const life = 0.42 + i * 0.2;
       pushCapped(
-        fx.particles,
+        fx.rings,
         {
           x: cx,
           y: cy,
-          vx: Math.cos(ang) * spd + ev.dx * 40,
-          vy: Math.sin(ang) * spd - (isGiant ? 70 : 55),
-          rot: Math.random() * Math.PI,
-          vrot: (Math.random() - 0.5) * 18,
-          w: isGiant ? 7.5 : 6,
-          h: isGiant ? 3.5 : 3,
-          color:
-            isGiant && i % 4 === 0
-              ? '#7be35b'
-              : cropCfg.particleColors[i % cropCfg.particleColors.length],
-          life: 0.55 + Math.random() * 0.25,
-          maxLife: 0.8,
-          gravity: 280,
+          maxRadius: tileSize * (style.ringRadius + i * 0.5),
+          color: i === 0 ? style.ringColor : '#fff7c4',
+          lineWidth: style.ringWidth - i * 2,
+          life,
+          maxLife: life,
         },
-        MAX_PARTICLES,
+        MAX_RINGS,
       );
     }
-
-    const orbCount = isGiant ? 3 : isRich ? 2 : ev.combo >= 4 ? 2 : 1;
-    for (let i = 0; i < orbCount; i++) {
-      pushCapped(
-        fx.orbs,
-        {
-          x0: cx + (Math.random() - 0.5) * 16,
-          y0: cy + (Math.random() - 0.5) * 10,
-          cx: cx + (Math.random() - 0.5) * 110,
-          cy: Math.max(24, cy - 70 - Math.random() * 55),
-          tx: isRich ? 100 : 32,
-          ty: 14,
-          t: 0,
-          duration: 0.48 + i * 0.07,
-          color: cropCfg.orbColor,
-          size: isGiant ? 6.5 : isRich ? 6 : 5,
-        },
-        MAX_ORBS,
-      );
-    }
-  } else {
-    fx.onOrbArrive?.();
+    spawnChips(fx, ev, style, cx, cy);
+    spawnOrbs(fx, ev, style, cx, cy, view);
   }
 
-  // Harvest quantity rises smoothly right from the TOP edge of the tile (larger on Giant!)
+  // The amount rises from the top edge of the plot
   pushFloatingText(fx, {
-    kind: 'harvest',
-    crop: ev.crop,
+    kind: 'gain',
+    icon: ev.golden ? getGoldenSprite(ev.crop) : getSprite(ev.crop),
     x: cx,
-    y: cy - tileSize * (isGiant ? 0.72 : 0.6),
+    y: cy - tileSize * (ev.giant || ev.golden ? 0.72 : 0.6),
     vx: 0,
-    vy: isGiant ? -68 : -60,
+    vy: ev.golden ? -74 : -60,
     drag: 2.7,
-    text: `+${ev.amount}`,
-    color: cropCfg.textColor,
-    glowColor: cropCfg.glowColor,
-    scale: isGiant ? 1.28 : isRich ? 1.12 : 1.04,
-    life: isGiant ? 1.05 : 0.92,
-    maxLife: isGiant ? 1.05 : 0.92,
+    text: `+${formatNumber(ev.amount)}`,
+    color: ev.golden ? '#ffe45e' : cropCfg.textColor,
+    glowColor: ev.golden ? 'rgba(255, 176, 20, 0.95)' : cropCfg.glowColor,
+    scale: style.textScale,
+    life: style.textLife,
+    maxLife: style.textLife,
   });
+}
+
+function spawnChips(fx: EffectPools, ev: EventOf<'reap'>, style: ReapStyle, cx: number, cy: number): void {
+  const colors = ev.golden ? GOLD_CHIPS : CROPS[ev.crop].particleColors;
+  for (let i = 0; i < style.particles; i++) {
+    const angle = (Math.PI * 2 * i) / style.particles + Math.random() * 0.3;
+    const speed = style.speed * (1 + Math.random());
+    pushCapped(
+      fx.particles,
+      {
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed + ev.dx * 40,
+        vy: Math.sin(angle) * speed - 60,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 18,
+        w: style.chipSize,
+        h: ev.golden ? style.chipSize : style.chipSize * 0.5,
+        color: ev.giant && !ev.golden && i % 4 === 0 ? '#7be35b' : colors[i % colors.length],
+        life: (ev.golden ? 0.8 : 0.5) + Math.random() * 0.25,
+        maxLife: ev.golden ? 1.05 : 0.75,
+        gravity: ev.golden ? 220 : 290,
+      },
+      MAX_PARTICLES,
+    );
+  }
+}
+
+function spawnOrbs(
+  fx: EffectPools,
+  ev: EventOf<'reap'>,
+  style: ReapStyle,
+  cx: number,
+  cy: number,
+  { getCounter }: SpawnView,
+): void {
+  const counter = getCounter(ev.crop);
+  for (let i = 0; i < style.orbs; i++) {
+    pushCapped(
+      fx.orbs,
+      {
+        crop: ev.crop,
+        golden: ev.golden,
+        x0: cx + (Math.random() - 0.5) * 16,
+        y0: cy + (Math.random() - 0.5) * 10,
+        cx: cx + (Math.random() - 0.5) * 120,
+        cy: Math.max(24, cy - 80 - Math.random() * 60),
+        tx: counter.x,
+        ty: counter.y,
+        t: 0,
+        duration: 0.5 + i * 0.07,
+        size: ev.golden ? 24 : ev.giant ? 23 : 19,
+      },
+      MAX_ORBS,
+    );
+  }
 }

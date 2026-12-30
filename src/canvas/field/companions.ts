@@ -1,9 +1,9 @@
-/** The Hive bees with their pollen, and the field butterfly. */
+/** The four Hive bees at work above the field, with their pollen. */
 import { isBeeActive } from '../../engine/simulation';
-import type { BeeId, ButterflyState, FieldEvent, GameState } from '../../engine/types';
-import type { FieldLayout } from '../backdrop';
+import type { BeeId, FieldEvent, GameState } from '../../engine/types';
 import { getSprite } from '../sprites';
-import { getTileCenter } from './layout';
+import { drawGlow } from '../sprites/recolor';
+import { getTileCenter, type FieldLayout } from './layout';
 
 interface PollenDot {
   x: number;
@@ -12,8 +12,17 @@ interface PollenDot {
   vy: number;
   life: number;
   maxLife: number;
-  color: string;
 }
+
+const MAX_POLLEN = 24;
+const POLLEN_COLOR: Record<BeeId, string> = {
+  reaper: '#ffe36e',
+  waterer: '#9ef4ff',
+  gleaner: '#c9f78e',
+  queen: '#ffd0f4',
+};
+/** Offset from the plot in tiles, so that bees sharing one stay visible. */
+const SIDE: Record<BeeId, number> = { reaper: 0, waterer: -0.26, gleaner: 0.28, queen: 0 };
 
 export class BeeCompanion {
   private pos: { x: number; y: number } | null = null;
@@ -21,50 +30,68 @@ export class BeeCompanion {
   private dip = 0;
   private pollen: PollenDot[] = [];
   private pollenAcc = 0;
+  private gleanedTile = 12; // The Gleaner follows the last harvest
 
   public constructor(private readonly id: BeeId) {}
 
   public pushEvents(events: FieldEvent[], layout: FieldLayout, reduced: boolean): void {
     for (const ev of events) {
-      if (ev.kind === 'butterfly_catch' && this.id === 'reaper' && !reduced) {
-        const bx = ev.x * layout.width;
-        const by = ev.y * layout.height;
-        for (let i = 0; i < 10; i++) {
-          const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
-          const spd = 30 + Math.random() * 35;
-          this.pollen.push({
-            x: bx,
-            y: by,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 16,
-            life: 0.55,
-            maxLife: 0.55,
-            color: i % 2 === 0 ? '#a8ecff' : '#fff8e3',
-          });
-        }
-      } else if (ev.kind === 'bee_act' && (ev.mode === 'water') === (this.id === 'waterer')) {
-        this.dip = 1;
-        if (!reduced) {
-          const { cx, cy } = getTileCenter(layout, ev.tileIndex);
-          for (let i = 0; i < 5; i++) {
-            const ang = (Math.PI * 2 * i) / 5 + Math.random() * 0.6;
-            const spd = 22 + Math.random() * 26;
-            this.pollen.push({
-              x: cx + (Math.random() - 0.5) * 8,
-              y: cy - layout.tileSize * 0.2,
-              vx: Math.cos(ang) * spd,
-              vy: Math.sin(ang) * spd - 12,
-              life: 0.42,
-              maxLife: 0.42,
-              color: ev.mode === 'water' ? '#9ef4ff' : '#ffe36e',
-            });
-          }
-          if (this.pollen.length > 28) {
-            this.pollen.splice(0, this.pollen.length - 28);
-          }
-        }
+      const acts =
+        ev.kind === 'bee_act'
+          ? this.id === (ev.mode === 'water' ? 'waterer' : 'reaper')
+          : ev.kind === 'reap' && this.id === 'gleaner' && this.pos !== null;
+      if (!acts || !('tileIndex' in ev)) continue;
+      if (this.id === 'gleaner') this.gleanedTile = ev.tileIndex;
+      this.dip = 1;
+      if (reduced) continue;
+      const { cx, cy } = getTileCenter(layout, ev.tileIndex);
+      for (let i = 0; i < 5; i++) {
+        const angle = (Math.PI * 2 * i) / 5 + Math.random() * 0.6;
+        const speed = 22 + Math.random() * 26;
+        this.addPollen(
+          cx + (Math.random() - 0.5) * 8,
+          cy - layout.tileSize * 0.2,
+          Math.cos(angle) * speed,
+          Math.sin(angle) * speed - 12,
+        );
       }
     }
+  }
+
+  private addPollen(x: number, y: number, vx: number, vy: number): void {
+    this.pollen.push({ x, y, vx, vy, life: 0.45, maxLife: 0.45 });
+    if (this.pollen.length > MAX_POLLEN) this.pollen.shift();
+  }
+
+  private getGoal(layout: FieldLayout, elapsed: number, state: GameState): { x: number; y: number } {
+    if (this.id === 'queen') {
+      // She reigns above the gate rather than hiding the crops
+      return {
+        x: layout.pathCx + Math.cos(elapsed * 0.4) * layout.fenceW * 0.3,
+        y: layout.fenceY - 30 + Math.sin(elapsed * 0.8) * 8,
+      };
+    }
+    const tile =
+      this.id === 'gleaner' ? this.gleanedTile : this.id === 'waterer' ? state.watererTargetTile : state.beeTargetTile;
+    const { cx, cy } = getTileCenter(layout, tile ?? 12);
+    return { x: cx + layout.tileSize * SIDE[this.id], y: cy - layout.tileSize * 0.28 };
+  }
+
+  private drawPollen(ctx: CanvasRenderingContext2D, dt: number): void {
+    ctx.fillStyle = POLLEN_COLOR[this.id];
+    for (let i = this.pollen.length - 1; i >= 0; i--) {
+      const p = this.pollen[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        this.pollen.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      ctx.globalAlpha = p.life / p.maxLife;
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), 2.5, 2.5);
+    }
+    ctx.globalAlpha = 1;
   }
 
   public updateAndDraw(
@@ -75,143 +102,51 @@ export class BeeCompanion {
     dt: number,
     reduced: boolean,
   ): void {
-    // Update & render pollen dots even if bee briefly pauses
-    for (let i = this.pollen.length - 1; i >= 0; i--) {
-      const p = this.pollen[i];
-      p.life -= dt;
-      if (p.life <= 0) {
-        this.pollen.splice(i, 1);
-        continue;
-      }
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      const a = Math.max(0, Math.min(1, p.life / p.maxLife));
-      ctx.save();
-      ctx.globalAlpha = a;
-      ctx.fillStyle = p.color;
-      ctx.fillRect(Math.round(p.x), Math.round(p.y), 2.5, 2.5);
-      ctx.restore();
-    }
-
+    this.drawPollen(ctx, dt);
     if (!isBeeActive(state, this.id)) {
       this.pos = null;
       return;
     }
 
-    const waters = this.id === 'waterer';
-    const targetIdx = (waters ? state.watererTargetTile : state.beeTargetTile) ?? 12;
-    const target = getTileCenter(layout, targetIdx);
-    // Slightly to the side, so both bees stay visible on the same plot
-    const goalX = target.cx + (waters ? -layout.tileSize * 0.26 : 0);
-    const goalY = target.cy - layout.tileSize * 0.28;
-
+    const goal = this.getGoal(layout, reduced ? 0 : elapsed, state);
     if (!this.pos) {
-      this.pos = { x: goalX, y: goalY };
+      this.pos = goal;
     } else {
-      const dx = goalX - this.pos.x;
-      const dy = goalY - this.pos.y;
+      const dx = goal.x - this.pos.x;
+      const dy = goal.y - this.pos.y;
       if (Math.abs(dx) > 2) this.facing = dx >= 0 ? 1 : -1;
-      const lerp = Math.min(1, dt * 6.5);
+      const lerp = Math.min(1, dt * (this.id === 'gleaner' ? 4.5 : 6.5));
       this.pos.x += dx * lerp;
       this.pos.y += dy * lerp;
     }
-
-    if (this.dip > 0) {
-      this.dip = Math.max(0, this.dip - dt * 4.5);
-    }
+    this.dip = Math.max(0, this.dip - dt * 4.5);
 
     if (!reduced) {
       this.pollenAcc += dt;
       if (this.pollenAcc >= 0.18) {
         this.pollenAcc = 0;
-        this.pollen.push({
-          x: this.pos.x - this.facing * 5,
-          y: this.pos.y + 2,
-          vx: -this.facing * 8 + (Math.random() - 0.5) * 8,
-          vy: 6 + Math.random() * 6,
-          life: 0.45,
-          maxLife: 0.45,
-          color: waters ? '#9ef4ff' : '#ffe57f',
-        });
+        this.addPollen(
+          this.pos.x - this.facing * 5,
+          this.pos.y + 2,
+          -this.facing * 8 + (Math.random() - 0.5) * 8,
+          6 + Math.random() * 6,
+        );
       }
     }
 
-    const hover = reduced ? 0 : Math.sin(elapsed * 9) * 3;
-    const dipY = this.dip * 6;
-    const bx = Math.round(this.pos.x);
-    const by = Math.round(this.pos.y + hover + dipY);
-    const beeSprite = getSprite(waters ? 'bee_waterer' : 'bee');
-    const size = Math.max(22, Math.round(layout.tileSize * 0.56));
-
+    const queen = this.id === 'queen';
+    const hover = reduced ? 0 : Math.sin(elapsed * (queen ? 5 : 9)) * 3;
+    const size = Math.round(Math.max(22, layout.tileSize * 0.56) * (queen ? 1.3 : 1));
     ctx.save();
-    ctx.translate(bx, by);
-    // Sprite faces left by default -> flip when moving right
+    ctx.translate(Math.round(this.pos.x), Math.round(this.pos.y + hover + this.dip * 6));
+    if (queen) drawGlow(ctx, 0, 0, size * 0.8, '255, 206, 120', 0.5);
+    // Sprites face left: flip when moving right
     ctx.scale(-this.facing, 1);
-
-    // Soft ground shadow
     ctx.fillStyle = 'rgba(20, 12, 6, 0.25)';
     ctx.beginPath();
     ctx.ellipse(0, Math.round(size * 0.55 - hover * 0.4), 7, 2.5, 0, 0, Math.PI * 2);
     ctx.fill();
-
-    ctx.drawImage(beeSprite, -size / 2, -size / 2, size, size);
-
+    ctx.drawImage(getSprite(`bee_${this.id}`), -size / 2, -size / 2, size, size);
     ctx.restore();
   }
-}
-
-export function drawButterflies(
-  ctx: CanvasRenderingContext2D,
-  layout: FieldLayout,
-  elapsed: number,
-  state: GameState,
-  reduced: boolean,
-): void {
-  if (layout.width <= 0 || layout.height <= 0) return;
-  // Shifted in time so that several do not flap together
-  state.butterflies.forEach((b, i) => drawButterfly(ctx, layout, elapsed + i * 0.37, b, reduced));
-}
-
-function drawButterfly(
-  ctx: CanvasRenderingContext2D,
-  layout: FieldLayout,
-  elapsed: number,
-  b: ButterflyState,
-  reduced: boolean,
-): void {
-
-  const x = Math.round(b.x * layout.width);
-  const y = Math.round(b.y * layout.height);
-  const flap = reduced ? 0.85 : 0.35 + Math.abs(Math.sin(elapsed * 14)) * 0.65;
-  const wingW = Math.max(3, Math.round(8 * flap));
-  const fade = !b.waiting && b.timeLeft < 1.5 ? Math.max(0.25, b.timeLeft / 1.5) : 1;
-
-  ctx.save();
-  ctx.globalAlpha = fade;
-  ctx.translate(x, y);
-
-  // Soft ground shadow
-  ctx.fillStyle = 'rgba(20, 12, 6, 0.22)';
-  ctx.beginPath();
-  ctx.ellipse(0, 13, 6, 2.2, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Luminous pastel cyan-gold pixel wings
-  ctx.fillStyle = '#5cd9ff';
-  ctx.fillRect(-wingW - 1, -5, wingW, 6);
-  ctx.fillRect(2, -5, wingW, 6);
-  ctx.fillStyle = '#c8f6ff';
-  ctx.fillRect(-wingW, -4, Math.max(2, wingW - 2), 3);
-  ctx.fillRect(3, -4, Math.max(2, wingW - 2), 3);
-  ctx.fillStyle = '#ffe680';
-  ctx.fillRect(-wingW + 1, 1, Math.max(2, wingW - 2), 3);
-  ctx.fillRect(2, 1, Math.max(2, wingW - 2), 3);
-
-  // Crisp body & antennae
-  ctx.fillStyle = '#261409';
-  ctx.fillRect(-1, -4, 3, 9);
-  ctx.fillRect(-3, -6, 1, 2);
-  ctx.fillRect(3, -6, 1, 2);
-
-  ctx.restore();
 }

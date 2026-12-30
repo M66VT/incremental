@@ -1,5 +1,6 @@
 /** Animated Mill stations, each drawn around its own center. */
 import type { MillGoodId } from '../engine/types';
+import { drawHauntedPot, drawJamBasin, drawMoonStill } from './millLateStations';
 
 export const MILL_STAGE_HEIGHT = 82;
 const FLOOR_Y = MILL_STAGE_HEIGHT - 14;
@@ -266,6 +267,15 @@ function drawStation(
       break;
     case 'compote':
       drawCauldron(ctx, x, running, progress, frame.clock);
+      break;
+    case 'jam':
+      drawJamBasin(ctx, x, running, progress, frame.clock);
+      break;
+    case 'soup':
+      drawHauntedPot(ctx, x, running, progress, frame.clock);
+      break;
+    case 'syrup':
+      drawMoonStill(ctx, x, running, progress, frame.clock);
       break;
     case 'bread':
     case 'tart':

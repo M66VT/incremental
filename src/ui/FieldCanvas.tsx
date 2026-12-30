@@ -8,6 +8,7 @@ import {
   maybeLogPeriodicSnapshot,
 } from '../dev/runLogger';
 import { FieldRenderer } from '../canvas/FieldRenderer';
+import type { LandmarkTarget } from '../canvas/field/landmarks';
 import {
   catchButterfly,
   interactPlot,
@@ -26,10 +27,14 @@ interface FieldCanvasProps {
   onXpPulse: (leveledUp: boolean) => void;
   onSyncUi: () => void;
   onOpenScreen?: (screen: MenuIconId) => void;
+  /** Tap on the Boss waiting at the gate. */
+  onOpenBoss?: () => void;
 }
 
 const HIT_COOLDOWN_MS = 195;
 const WATER_COOLDOWN_MS = 145;
+/** Many crops may land on their counter at once: it bumps at most this often. */
+const HUD_PULSE_REST_MS = 120;
 
 export function FieldCanvas({
   stateRef,
@@ -40,6 +45,7 @@ export function FieldCanvas({
   onXpPulse,
   onSyncUi,
   onOpenScreen,
+  onOpenBoss,
 }: FieldCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rendererRef = useRef<FieldRenderer | null>(null);
@@ -48,7 +54,7 @@ export function FieldCanvas({
   const pointerIdRef = useRef<number | null>(null);
   const pointerPosRef = useRef<{ x: number; y: number } | null>(null);
   const lastSwipePosRef = useRef<{ x: number; y: number } | null>(null);
-  const landmarkTapRef = useRef<{ screen: MenuIconId; x: number; y: number } | null>(null);
+  const landmarkTapRef = useRef<{ screen: LandmarkTarget; x: number; y: number } | null>(null);
   const swipeVelRef = useRef<{ dx: number; dy: number }>({ dx: 1, dy: 0 });
   const tileCooldownRef = useRef<Map<number, number>>(new Map());
   const simTimeMsRef = useRef(0);
@@ -57,8 +63,8 @@ export function FieldCanvas({
   const coveredRef = useRef(covered);
   coveredRef.current = covered;
 
-  const callbacksRef = useRef({ onHudPulse, onXpPulse, onSyncUi, onOpenScreen });
-  callbacksRef.current = { onHudPulse, onXpPulse, onSyncUi, onOpenScreen };
+  const callbacksRef = useRef({ onHudPulse, onXpPulse, onSyncUi, onOpenScreen, onOpenBoss });
+  callbacksRef.current = { onHudPulse, onXpPulse, onSyncUi, onOpenScreen, onOpenBoss };
 
   if (!rendererRef.current) {
     rendererRef.current = new FieldRenderer();
@@ -85,8 +91,9 @@ export function FieldCanvas({
         sfx.water(sound, ev.combo, ev.splash || ev.source === 'bee');
         if (!ev.splash && ev.source !== 'bee') haptics.tap(vib);
       } else if (ev.kind === 'bloom') {
-        sfx.bloom(sound, ev.combo, ev.crop !== 'wheat' || ev.giant);
-        if (ev.crop !== 'wheat' || ev.giant) haptics.special(vib);
+        sfx.bloom(sound, ev.combo, ev.giant);
+        if (ev.golden) sfx.goldenBloom(sound);
+        if (ev.giant || ev.golden) haptics.special(vib);
       } else if (ev.kind === 'hit') {
         sfx.hit(sound, ev.crit, ev.combo);
         if (ev.source !== 'bee') {
@@ -95,11 +102,18 @@ export function FieldCanvas({
         }
       } else if (ev.kind === 'reap') {
         sawReap = true;
-        sfx.reap(sound, ev.combo, ev.crop !== 'wheat' || ev.giant);
+        sfx.reap(sound, ev.combo, ev.giant, ev.crop);
+        if (ev.golden) sfx.goldenReap(sound);
         if (ev.source !== 'bee') {
-          if (ev.giant) haptics.milestone(vib);
-          else if (ev.crop !== 'wheat') haptics.special(vib);
+          if (ev.golden) haptics.golden(vib);
+          else if (ev.giant) haptics.milestone(vib);
+          else haptics.reap(vib);
         }
+      } else if (ev.kind === 'frenzy_start') {
+        sfx.frenzy(sound);
+        haptics.frenzy(vib);
+      } else if (ev.kind === 'butterfly_spawn') {
+        sfx.flutter(sound);
       } else if (ev.kind === 'wave_unlock' || ev.kind === 'unlock_plots') {
         sfx.expand(sound);
         haptics.milestone(vib);
@@ -111,6 +125,7 @@ export function FieldCanvas({
         sfx.pearlReady(sound);
       } else if (ev.kind === 'butterfly_catch') {
         sfx.pearlClaim(sound);
+        if (ev.golden) sfx.goldenReap(sound);
         haptics.milestone(vib);
       }
     }
@@ -136,7 +151,7 @@ export function FieldCanvas({
     const state = stateRef.current;
     const now = simTimeMsRef.current;
 
-    // Priority tap: catch field Butterfly for +1 Satchel item!
+    // Priority tap: catch a field butterfly
     const butterfly = renderer.hitTestButterfly(localX, localY, state);
     if (butterfly) {
       catchButterfly(state, butterfly, pendingEventsRef.current);
@@ -203,7 +218,11 @@ export function FieldCanvas({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    let lastPulseAt = 0;
     renderer.setOnOrbArrive(() => {
+      const now = performance.now();
+      if (now - lastPulseAt < HUD_PULSE_REST_MS) return;
+      lastPulseAt = now;
       callbacksRef.current.onHudPulse();
     });
 
@@ -370,9 +389,9 @@ export function FieldCanvas({
         onPointerUp={(e) => {
           const tap = landmarkTapRef.current;
           resetPointer(e.pointerId);
-          if (tap && callbacksRef.current.onOpenScreen) {
-            callbacksRef.current.onOpenScreen(tap.screen);
-          }
+          if (!tap) return;
+          if (tap.screen === 'boss') callbacksRef.current.onOpenBoss?.();
+          else callbacksRef.current.onOpenScreen?.(tap.screen);
         }}
         onPointerCancel={(e) => resetPointer(e.pointerId)}
       />

@@ -1,6 +1,22 @@
 /** Field geometry: where the grid, fence and tiles sit on screen. */
 import { GRID_SIZE } from '../../engine/config';
-import type { FieldLayout } from '../backdrop';
+
+export interface FieldLayout {
+  width: number;
+  height: number;
+  horizonH: number;
+  gridX: number;
+  gridY: number;
+  gridTotal: number;
+  tileSize: number;
+  tileGap: number;
+  stride: number;
+  fenceX: number;
+  fenceY: number;
+  fenceW: number;
+  fenceH: number;
+  pathCx: number;
+}
 
 export function computeLayout(width: number, height: number): FieldLayout {
   const horizonH = Math.max(66, Math.min(112, Math.floor(height * 0.19)));
@@ -48,4 +64,20 @@ export function getTileCenter(
     cx: layout.gridX + col * layout.stride + layout.tileSize / 2,
     cy: layout.gridY + row * layout.stride + layout.tileSize / 2,
   };
+}
+
+/** Mother Tree on the left and Windmill on the right, behind the courtyard fence. */
+export function getTreeBox({ fenceX, fenceY }: FieldLayout): { x: number; y: number; size: number } {
+  return { x: Math.max(4, fenceX - 10), y: Math.max(4, fenceY - 56), size: 68 };
+}
+
+export function getMillBox({ width, fenceX, fenceY, fenceW }: FieldLayout): { x: number; y: number; size: number } {
+  const size = 66;
+  return { x: Math.min(width - size - 4, fenceX + fenceW - size + 10), y: Math.max(2, fenceY - 58), size };
+}
+
+/** Line of the brook under the courtyard, or `null` when the view is too short to show it. */
+export function getBrookY({ height, fenceY, fenceH }: FieldLayout): number | null {
+  const y = Math.min(height - 14, fenceY + fenceH + 18);
+  return y < height - 5 ? y : null;
 }

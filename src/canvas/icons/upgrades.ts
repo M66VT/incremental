@@ -1,7 +1,7 @@
 /** Icons for Bench, Prestige and Shop upgrades. */
 import { PixelPainter } from '../pixelPainter';
 
-function drawUpArrow(p: PixelPainter, x: number, y: number, fill: string, light: string): void {
+export function drawUpArrow(p: PixelPainter, x: number, y: number, fill: string, light: string): void {
   p.rect(x + 1, y, 2, 1, light);
   p.rect(x, y + 1, 4, 2, fill);
   p.rect(x + 1, y + 3, 2, 3, fill);

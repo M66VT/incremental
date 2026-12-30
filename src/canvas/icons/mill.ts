@@ -1,4 +1,4 @@
-/** Goods made from Apples and the Mill upgrades they pay for. */
+/** Goods made after Bread and the Mill upgrades they pay for. */
 import { PixelPainter } from '../pixelPainter';
 
 export function drawCompoteIcon(): string {
@@ -38,6 +38,63 @@ export function drawTurnoverIcon(): string {
   p.line(13, 9, 15, 13, '#9e5316');
   p.rect(18, 14, 3, 3, '#d9402b');
   p.outline('#381a06');
+  return p.toDataUrl();
+}
+
+export function drawJamIcon(): string {
+  const p = new PixelPainter(24);
+  // Squat jar of violet jam under a checked cloth
+  p.ellipse(12, 15, 7.4, 6, '#e4d6f2');
+  p.ellipse(12, 15.4, 6.4, 4.8, '#6a35a8');
+  p.ellipse(11.4, 14.8, 5, 3.4, '#9252d9');
+  p.rect(8, 13, 1, 4, '#e2c8ff');
+  p.rect(10, 13, 6, 6, '#fff3d6');
+  p.ellipse(12.5, 15.5, 1.6, 1.6, '#8a4fd6');
+  p.rect(6, 6, 12, 3, '#7ce8ff');
+  p.rect(5, 8, 14, 2, '#ffffff');
+  p.rect(8, 5, 8, 1, '#d9f8ff');
+  for (const x of [6, 10, 14, 18]) p.rect(x, 8, 1, 2, '#36b2e6');
+  p.outline('#26103d');
+  return p.toDataUrl();
+}
+
+export function drawSoupIcon(): string {
+  const p = new PixelPainter(24);
+  // Bowl of pumpkin soup with a lantern grin, steaming
+  p.line(8, 6, 9, 3, '#fff0d6');
+  p.line(14, 6, 15, 2, '#fff0d6');
+  p.ellipse(12, 13, 9, 7.6, '#a63e10');
+  p.ellipse(11.4, 13, 7.8, 6.4, '#e8741f');
+  p.ellipse(12, 9.4, 9, 2.8, '#c4540f');
+  p.ellipse(12, 9.2, 7.8, 2, '#ffb23e');
+  p.rect(8, 9, 3, 1, '#ffe8a8');
+  p.px(14, 9, '#6ca343');
+  p.px(15, 10, '#6ca343');
+  for (const x of [7, 14]) {
+    p.rect(x, 13, 3, 2, '#ffe46b');
+    p.px(x + 1, 12, '#ffe46b');
+  }
+  p.rect(8, 17, 8, 1, '#ffe46b');
+  p.px(10, 18, '#ffe46b');
+  p.px(13, 18, '#ffe46b');
+  p.outline('#3d1406');
+  return p.toDataUrl();
+}
+
+export function drawSyrupIcon(): string {
+  const p = new PixelPainter(24);
+  // Slender flask of moonlit syrup
+  p.rect(10, 2, 4, 3, '#b0713a');
+  p.rect(10, 5, 4, 5, '#c6d6ff');
+  p.rect(9, 7, 6, 1, '#ffd763');
+  p.ellipse(12, 15, 6.8, 6.2, '#c6d6ff');
+  p.ellipse(12, 15.6, 5.8, 5, '#3a55b8');
+  p.ellipse(11.4, 16, 4.6, 3.6, '#6d8cf0');
+  // Crescent moon glowing inside
+  p.ellipse(12.4, 15.4, 2.8, 2.8, '#fff6c2');
+  p.ellipse(13.8, 14.6, 2.2, 2.2, '#3a55b8');
+  p.rect(8, 12, 1, 3, '#ffffff');
+  p.outline('#141b40');
   return p.toDataUrl();
 }
 

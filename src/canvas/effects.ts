@@ -1,5 +1,12 @@
 import type { FieldEvent } from '../engine/types';
-import { spawnLevelUp, spawnPrestige, spawnWaveUnlock } from './effects/callouts';
+import {
+  spawnButterflyCatch,
+  spawnComboStep,
+  spawnFrenzyStart,
+  spawnLevelUp,
+  spawnPrestige,
+  spawnWaveUnlock,
+} from './effects/callouts';
 import { drawEffects } from './effects/draw';
 import { spawnBloom, spawnUnlockPlots, spawnWater, springReplant } from './effects/growth';
 import { spawnHit, spawnReap } from './effects/harvest';
@@ -56,6 +63,7 @@ export class TactileEffects {
           break;
         case 'reap':
           spawnReap(this.pools, ev, view);
+          spawnComboStep(this.pools, ev, view);
           break;
         case 'wave_unlock':
           spawnWaveUnlock(this.pools, ev, view);
@@ -65,6 +73,12 @@ export class TactileEffects {
           break;
         case 'prestige':
           spawnPrestige(this.pools, ev, view);
+          break;
+        case 'frenzy_start':
+          spawnFrenzyStart(this.pools, view);
+          break;
+        case 'butterfly_catch':
+          spawnButterflyCatch(this.pools, ev, view);
           break;
         case 'replant':
           springReplant(this.pools, ev);
@@ -77,6 +91,7 @@ export class TactileEffects {
   }
 
   public update(dt: number, actualHpRatios: number[], reduced: boolean): void {
+    this.pools.hitstopRest = Math.max(0, this.pools.hitstopRest - dt);
     if (this.pools.hitstop > 0) {
       this.pools.hitstop = Math.max(0, this.pools.hitstop - dt);
       if (this.pools.hitstop > 0) {

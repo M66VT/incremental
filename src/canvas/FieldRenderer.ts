@@ -1,18 +1,29 @@
-import { BEE_ORDER, GRID_SIZE, getWaveConfig, getWaveCropShare } from '../engine/config';
+import { BEE_ORDER, GRID_SIZE, getWaveCrops } from '../engine/config';
 import { getScytheSweepRadiusPx, isItemActive } from '../engine/simulation';
-import type { ButterflyState, FieldEvent, GameState, MenuIconId } from '../engine/types';
-import { PastoralBackdrop, type FieldLayout } from './backdrop';
+import type { ButterflyState, CropId, FieldEvent, GameState } from '../engine/types';
+import { PastoralBackdrop } from './backdrop';
 import { TactileEffects } from './effects';
-import { BeeCompanion, drawButterflies } from './field/companions';
-import { drawLandmarks, getLandmarks } from './field/landmarks';
-import { computeLayout, getTileCenter } from './field/layout';
+import { drawButterflies } from './field/butterflies';
+import { BeeCompanion } from './field/companions';
+import { FrenzyView } from './field/frenzy';
+import { drawLandmarks, getLandmarks, type LandmarkTarget } from './field/landmarks';
+import { computeLayout, getTileCenter, type FieldLayout } from './field/layout';
 import { drawPlot } from './field/plots';
+
+/** Center of the first crop counter of the HUD, then the usual width of one. */
+const COUNTER_X = 20;
+const COUNTER_STEP = 62;
+const COUNTER_Y = 18;
+/** Effects run this much faster at the height of a Frenzy. */
+const FRENZY_EFFECT_SPEED = 0.35;
 
 /** Draws the field and answers touch hit tests against the last drawn layout. */
 export class FieldRenderer {
   private readonly backdrop = new PastoralBackdrop();
   private readonly effects = new TactileEffects();
   private readonly bees = BEE_ORDER.map((id) => new BeeCompanion(id));
+  private readonly frenzy = new FrenzyView();
+  private counters: readonly CropId[] = []; // Crops shown by the HUD, in order
   private elapsed = 0;
 
   private layout: FieldLayout = {
@@ -54,6 +65,12 @@ export class FieldRenderer {
     for (const bee of this.bees) bee.pushEvents(events, this.layout, reduced);
     this.effects.pushEvents(events, {
       getCenter: (idx) => this.getTileCenter(idx),
+      getCounter: (crop) => ({
+        x: COUNTER_X + Math.max(0, this.counters.indexOf(crop)) * COUNTER_STEP,
+        y: COUNTER_Y,
+      }),
+      width: this.layout.width,
+      height: this.layout.height,
       tileSize: this.layout.tileSize,
       reduced,
       pointerPos,
@@ -82,7 +99,7 @@ export class FieldRenderer {
     return best;
   }
 
-  public hitTestLandmark(localX: number, localY: number, state: GameState): MenuIconId | null {
+  public hitTestLandmark(localX: number, localY: number, state: GameState): LandmarkTarget | null {
     const landmarks = getLandmarks(this.layout, state);
     for (const lm of landmarks) {
       if (
@@ -151,8 +168,12 @@ export class FieldRenderer {
     const reduced = state.settings.reducedMotion;
     this.layout = computeLayout(width, height);
 
+    this.counters = getWaveCrops(state.currentWave);
+    this.frenzy.update(state, dt);
+    const frenzy = this.frenzy.level;
+
     const hpRatios = state.plots.map((p) => (p.maxHp > 0 ? p.hp / p.maxHp : 1));
-    this.effects.update(dt, hpRatios, reduced);
+    this.effects.update(dt * (1 + frenzy * FRENZY_EFFECT_SPEED), hpRatios, reduced);
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
@@ -162,39 +183,32 @@ export class FieldRenderer {
       ctx.translate(shake.x, shake.y);
     }
 
-    // 1. Scenic Pastoral Backdrop + Courtyard (warms naturally on waves with orchard crops!)
-    const wCfg = getWaveConfig(state.currentWave);
-    this.backdrop.render(
-      ctx,
-      this.layout,
+    // 1. Landscape of the zone, then the tappable landmarks
+    const theme = this.backdrop.render(ctx, this.layout, {
+      wave: state.currentWave,
       dt,
-      this.elapsed,
+      elapsed: this.elapsed,
       reduced,
-      state.harvestCombo,
-      getWaveCropShare(state.currentWave, 'wheat') < 1,
-      wCfg.isGate,
-    );
-
-    // 1.5. Interactive Scenic Landmarks (Hive, Market Stall, Amber Stone + action dots)
+      combo: state.harvestCombo,
+      frenzy,
+    });
     drawLandmarks(ctx, this.layout, this.elapsed, state, reduced);
 
-    // 2. Living 5x5 Plot Grid
+    // 2. Plots, from the back row to the front one
     for (let i = 0; i < state.plots.length; i++) {
-      drawPlot(
-        ctx,
-        this.layout,
-        state.plots[i],
-        i,
-        this.effects.springs[i],
-        this.elapsed,
+      drawPlot(ctx, this.layout, state.plots[i], i, this.effects.springs[i], {
+        theme,
+        elapsed: this.elapsed,
         reduced,
-      );
+        gilded: state.goldenPlots.includes(i),
+        frenzy,
+      });
     }
+    this.frenzy.drawGauge(ctx, this.layout, state);
 
-    // 2.5. Idle Companion: Hive Bee flying cleanly from plot to plot
+    // 2.5. Bees, then butterflies
     for (const bee of this.bees) bee.updateAndDraw(ctx, this.layout, this.elapsed, state, dt, reduced);
-
-    // 2.6. Field Butterflies (tap to catch +1 Satchel item!)
+    this.frenzy.drawEdges(ctx, this.layout, state, this.elapsed, reduced);
     drawButterflies(ctx, this.layout, this.elapsed, state, reduced);
 
     // 2.75. Active Item Visual: Glowing Wide-Scythe Sweep Range Halo!
