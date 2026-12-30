@@ -1,7 +1,7 @@
 import { formatNumber } from '../../engine/format';
 import type { GameState, MenuScreenId } from '../../engine/types';
 import type { Popped } from '../hooks/usePopped';
-import { SCREEN_WALLET, WALLET, type Spending } from '../wallet';
+import { WALLET, getScreenWallet, type Spending } from '../wallet';
 
 interface WalletPillsProps {
   screen: MenuScreenId;
@@ -11,13 +11,15 @@ interface WalletPillsProps {
 
 /** Resources used by the open menu screen. A purchase shows its cost leaving the matching pill. */
 export function WalletPills({ screen, state, spent }: WalletPillsProps) {
-  const ids = SCREEN_WALLET[screen].filter((id) => WALLET[id].visible(state));
+  const ids = getScreenWallet(screen, state);
   const stacked = ids.length > 3; // Two short rows leave room for the title on narrow phones
+  const crowded = ids.length > 6; // A row of its own, under the title
+  const columns = crowded ? 'grid-cols-4 w-full' : ids.length > 4 ? 'grid-cols-3' : 'grid-cols-2';
   return (
     <div
       className={
         stacked
-          ? `grid gap-0.5 shrink-0 ${ids.length > 4 ? 'grid-cols-3' : 'grid-cols-2'}`
+          ? `grid gap-0.5 shrink-0 ${columns}`
           : 'flex items-center gap-1 shrink-0'
       }
     >
@@ -27,9 +29,9 @@ export function WalletPills({ screen, state, spent }: WalletPillsProps) {
           <span
             key={id}
             title={WALLET[id].label}
-            className={`ui-wallet-pill relative inline-flex items-center gap-1 px-1.5 text-[11px] font-black tabular-nums ${
-              stacked ? 'h-[18px]' : 'h-6'
-            }`}
+            className={`ui-wallet-pill relative inline-flex items-center font-black tabular-nums ${
+              crowded ? 'gap-0.5 px-1 text-[10px]' : 'gap-1 px-1.5 text-[11px]'
+            } ${stacked ? 'h-[18px]' : 'h-6'}`}
           >
             <img
               src={WALLET[id].icon()}

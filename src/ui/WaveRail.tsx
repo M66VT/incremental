@@ -1,16 +1,19 @@
 import { getBossIconUrl } from '../canvas/menuIcons';
-import { BOSS_ORDER, BOSSES, CROPS, MAX_WAVE, getWaveConfig, getWaveCrops } from '../engine/config';
+import { BOSS_ORDER, BOSSES, CROPS, getWaveConfig, getWaveCrops } from '../engine/config';
 import {
   getActiveBossId,
+  getBlockingBoss,
   getBossOutlook,
   getCropWaveBaseYield,
+  getWaveQuota,
   isBossDefeated,
   isCurrentWaveTough,
+  isRushWave,
 } from '../engine/simulation';
-import { formatDecimal } from '../engine/format';
+import { formatDecimal, formatNumber } from '../engine/format';
 import type { GameState } from '../engine/types';
 import { OUTLOOK_STYLES } from './boss/fight';
-import { Check, ChevronDown, ChevronUp, ChevronsUp, Repeat } from './shared/icons';
+import { Check, ChevronDown, ChevronUp, ChevronsUp, Repeat, Swords } from './shared/icons';
 
 interface WaveRailProps {
   state: GameState;
@@ -21,9 +24,10 @@ interface WaveRailProps {
 }
 
 /**
- * Final locked-in right-edge controls:
- * - Top-right: Carved Boss medallion (clears the Open-Sky floating HUD cleanly)
- * - Vertically CENTERED on the right edge: D3 carved wooden Wave signpost totem
+ * Controls around the field:
+ * - Top right: Boss medallion, always there
+ * - Middle of the right edge: wave signpost, lit while the player rushes through known waves
+ * - Bottom: the Boss gate, once the wave is done and only its Boss holds the way
  */
 export function WaveRail({
   state,
@@ -36,12 +40,13 @@ export function WaveRail({
   const canUp = state.currentWave < state.maxWaveUnlocked;
   const canDown = state.currentWave > 1;
   const tough = isCurrentWaveTough(state);
-  const atFrontier =
-    state.currentWave === state.maxWaveUnlocked && state.maxWaveUnlocked < MAX_WAVE;
-  const pct =
-    atFrontier && waveCfg.quota > 0
-      ? Math.min(100, Math.round((state.waveProgress / waveCfg.quota) * 100))
-      : 100;
+  const quota = getWaveQuota(state, state.currentWave);
+  const atFrontier = state.currentWave === state.maxWaveUnlocked && quota > 0;
+  const pct = atFrontier ? Math.min(100, Math.round((state.waveProgress / quota) * 100)) : 100;
+  const rushing = atFrontier && isRushWave(state, state.currentWave);
+  // The Boss can be faced as soon as its wave is reached; the gate shows once nothing else is left
+  const gateBossId = getBlockingBoss(state);
+  const atGate = gateBossId !== null && state.waveProgress >= getWaveQuota(state, state.maxWaveUnlocked);
 
   const activeBossId = getActiveBossId(state);
   const activeBoss = BOSSES[activeBossId];
@@ -56,7 +61,7 @@ export function WaveRail({
 
   return (
     <>
-      {/* Top-Right Compact Boss Medallion (tracks next undefeated Boss #1 -> Boss #2) */}
+      {/* Top-Right Compact Boss Medallion (tracks the next undefeated Boss) */}
       <button
         type="button"
         onClick={onOpenBoss}
@@ -92,7 +97,9 @@ export function WaveRail({
       {/* Vertically Centered Carved Wooden Signpost Wave Totem */}
       <aside
         aria-label="Navigation des vagues"
-        className="absolute right-1.5 top-1/2 -translate-y-1/2 z-20 w-[40px] rounded-[5px] border-2 border-[#211007] bg-[#362012]/96 shadow-lg overflow-hidden flex flex-col divide-y divide-[#1e0f07]"
+        className={`absolute right-1.5 top-1/2 -translate-y-1/2 z-20 w-[40px] rounded-[5px] border-2 bg-[#362012]/96 shadow-lg overflow-hidden flex flex-col divide-y divide-[#1e0f07] ${
+          rushing ? 'border-[#ffe066]' : 'border-[#211007]'
+        }`}
       >
         <button
           type="button"
@@ -114,26 +121,32 @@ export function WaveRail({
         <div
           title={
             tough
-              ? `Vague ${state.currentWave}/${state.maxWaveUnlocked} — Coriace (${waveCfg.baseHp} PV · ${yieldSummary})`
-              : `Vague ${state.currentWave}/${state.maxWaveUnlocked} (${waveCfg.baseHp} PV · ${yieldSummary})`
+              ? `Vague ${state.currentWave}/${state.maxWaveUnlocked} — Coriace (${formatNumber(waveCfg.baseHp)} PV · ${yieldSummary})`
+              : `Vague ${state.currentWave}/${state.maxWaveUnlocked} (${formatNumber(waveCfg.baseHp)} PV · ${yieldSummary})`
           }
           className={`w-full py-1.5 text-center tabular-nums ${
-            waveCfg.isGate
-              ? 'bg-gradient-to-b from-[#a86910] to-[#734207] text-[#fff4bd]'
+            rushing
+              ? 'ui-rush text-[#fff9d9]'
               : tough
                 ? 'bg-gradient-to-b from-[#b02b1f] to-[#781911] text-[#ffe5e0]'
                 : 'bg-[#21120a] text-[#fff4d8]'
           }`}
         >
           <div className="text-[11px] font-black leading-none">V.{state.currentWave}</div>
-          {atFrontier && waveCfg.quota > 0 ? (
+          {atFrontier ? (
             <div className="mt-1 space-y-0.5 px-0.5">
-              <div className="text-[8px] font-black leading-none text-[#aef598] tabular-nums">
-                {state.waveProgress}/{waveCfg.quota}
+              <div
+                className={`font-black leading-none text-[#c6ffb2] tabular-nums ${
+                  quota >= 100 ? 'text-[7px] tracking-tighter' : 'text-[8px]'
+                }`}
+              >
+                {state.waveProgress}/{quota}
               </div>
               <div className="h-[3px] bg-black/45 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#7be362] transition-all duration-200"
+                  className={`h-full transition-all duration-200 ${
+                    gateBossId ? 'bg-[#f5b13a]' : 'bg-[#7be362]'
+                  }`}
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -180,6 +193,28 @@ export function WaveRail({
           </span>
         </button>
       </aside>
+
+      {atGate && !bossActive && (
+        <button
+          type="button"
+          onClick={onOpenBoss}
+          aria-label={`${BOSSES[gateBossId].name} barre la route (${OUTLOOK_STYLES[outlook].label}) : affronter`}
+          className={`ui-btn ui-boss-gate absolute bottom-3 left-1/2 -translate-x-1/2 z-20 h-[52px] pl-2 pr-3.5 flex items-center gap-2.5 ${
+            OUTLOOK_STYLES[outlook].button
+          }`}
+        >
+          <img
+            src={getBossIconUrl(gateBossId)}
+            alt=""
+            aria-hidden="true"
+            className="w-9 h-9 pixelated"
+          />
+          <span className="font-title text-[22px] leading-none whitespace-nowrap">
+            {BOSSES[gateBossId].shortName}
+          </span>
+          <Swords className="w-5 h-5" />
+        </button>
+      )}
     </>
   );
 }

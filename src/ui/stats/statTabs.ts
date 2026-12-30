@@ -1,21 +1,20 @@
 import {
+  areGoldenCropsUnlocked,
   isHiveUnlocked,
+  isMarketUnlocked,
   isMillUnlocked,
   isPrestigeUnlocked,
   isSatchelUnlocked,
   isShopUnlocked,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
-import { getGiantStats, getWaveStats } from './cropStats';
-import { getHarvestStats, getScytheStats, getWaterStats } from './fieldStats';
-import {
-  getBeeStats,
-  getButterflyStats,
-  getDewStats,
-  getMillStats,
-  getPrestigeStats,
-  getRecordStats,
-} from './systemStats';
+import { getBeeStats } from './beeStats';
+import { getButterflyStats } from './butterflyStats';
+import { getGiantStats, getGoldenStats, getWaveStats } from './cropStats';
+import { getScytheStats, getWaterStats } from './fieldStats';
+import { getHarvestStats } from './harvestStats';
+import { getBossStats, getRecordStats } from './recordStats';
+import { getDewStats, getMarketStats, getMillStats, getPrestigeStats } from './systemStats';
 import type { StatEntry, StatTab, StatTabId } from './types';
 
 const always = () => true;
@@ -30,6 +29,7 @@ const TABS: readonly {
   { id: 'water', label: 'Arrosage', visible: always, stats: getWaterStats },
   { id: 'harvest', label: 'Récolte', visible: always, stats: getHarvestStats },
   { id: 'giant', label: 'Cultures géantes', visible: always, stats: getGiantStats },
+  { id: 'golden', label: 'Cultures dorées', visible: areGoldenCropsUnlocked, stats: getGoldenStats },
   { id: 'wave', label: 'Vague', visible: always, stats: getWaveStats },
   {
     id: 'butterfly',
@@ -41,6 +41,8 @@ const TABS: readonly {
   { id: 'dew', label: 'Rosée', visible: isShopUnlocked, stats: getDewStats },
   { id: 'prestige', label: 'Prestige', visible: isPrestigeUnlocked, stats: getPrestigeStats },
   { id: 'mill', label: 'Moulin', visible: isMillUnlocked, stats: getMillStats },
+  { id: 'market', label: 'Marché', visible: isMarketUnlocked, stats: getMarketStats },
+  { id: 'boss', label: 'Boss', visible: always, stats: getBossStats },
   { id: 'record', label: 'Bilan', visible: always, stats: getRecordStats },
 ];
 

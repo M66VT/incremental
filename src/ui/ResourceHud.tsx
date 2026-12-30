@@ -4,11 +4,16 @@ import { formatNumber } from '../engine/format';
 import {
   getComboYieldMultiplier,
   getXpForNextLevel,
+  isFrenzyActive,
 } from '../engine/simulation';
 import type { GameState, MenuScreenId } from '../engine/types';
 import type { XpPulse } from './hooks/useHudPulses';
+import { isPrestigeWorthwhile } from './prestige/outlook';
 import { WALLET } from './wallet';
 import { Flame } from './shared/icons';
+
+/** Above this, the numbers would push the Combo off the screen: the gauge speaks in percent. */
+const XP_TEXT_LIMIT = 100_000;
 
 interface ResourcePillProps {
   icon: string;
@@ -16,6 +21,8 @@ interface ResourcePillProps {
   title: string;
   tone?: string;
   pulsing?: boolean;
+  /** Something worth doing waits behind this pill. */
+  calling?: boolean;
   onClick: () => void;
 }
 
@@ -25,6 +32,7 @@ function ResourcePill({
   title,
   tone = '',
   pulsing = false,
+  calling = false,
   onClick,
 }: ResourcePillProps) {
   return (
@@ -33,12 +41,40 @@ function ResourcePill({
       onClick={onClick}
       className={`ui-float-pill rounded-full px-1.5 py-0.5 flex items-center gap-0.5 active:scale-95 transition ${
         pulsing ? 'animate-hud-bump' : ''
-      }`}
+      } ${calling ? 'animate-amber-call !border-[#ffd257]' : ''}`}
       title={title}
     >
       <img src={icon} alt="" aria-hidden="true" className="w-3.5 h-3.5 pixelated shrink-0" />
       <span className={`text-[11px] font-black tabular-nums ${tone}`}>{formatNumber(amount)}</span>
     </button>
+  );
+}
+
+/** Current Combo and its bonus. Lit while the Frenzy lasts, with the seconds left. */
+function ComboPill({ state }: { state: GameState }) {
+  const frenzy = isFrenzyActive(state);
+  const combo = state.harvestCombo;
+  if (!frenzy && combo < 2) return null;
+  const comboPct = Math.round(
+    (getComboYieldMultiplier(combo, state.prestigeUpgrades.prestige_combo) - 1) * 100,
+  );
+  return (
+    <div
+      className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9.5px] font-black tabular-nums ${
+        frenzy
+          ? 'ui-frenzy border-[#fff2a6] text-[#fff9d9]'
+          : 'bg-[#662610]/92 border-[#ff9d47] text-[#ffe4b5]'
+      }`}
+    >
+      <Flame className={`w-2.5 h-2.5 shrink-0 ${frenzy ? 'text-[#fff2a6]' : 'text-[#ffae42]'}`} />
+      {frenzy && <span aria-label="Frénésie">{Math.ceil(state.frenzyTimer)} s</span>}
+      {combo >= 2 && (
+        <>
+          <span>×{combo}</span>
+          <span className={`text-[8.5px] ${frenzy ? '' : 'text-[#ffd466]'}`}>+{comboPct}%</span>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -59,12 +95,9 @@ export function ResourceHud({
   onOpenScreen,
   trailing,
 }: ResourceHudProps) {
-  const comboMult = getComboYieldMultiplier(
-    state.harvestCombo,
-    state.prestigeUpgrades.prestige_combo,
-  );
   const xpNeed = getXpForNextLevel(state.runLevel);
   const xpPct = Math.min(100, Math.round((state.runXp / Math.max(1, xpNeed)) * 100));
+  const xpText = xpNeed < XP_TEXT_LIMIT ? `${state.runXp}/${xpNeed}` : `${xpPct} %`;
 
   return (
     <div className="pointer-events-none absolute inset-x-2 top-[calc(0.45rem+env(safe-area-inset-top))] z-20 space-y-1.5">
@@ -95,6 +128,7 @@ export function ResourceHud({
               icon={WALLET.amber.icon()}
               amount={state.amber}
               title="Ambre — Ouvrir le Prestige"
+              calling={isPrestigeWorthwhile(state)}
               tone="text-[#ffe9a8]"
               onClick={() => onOpenScreen('prestige')}
             />
@@ -117,7 +151,7 @@ export function ResourceHud({
         <button
           type="button"
           onClick={() => onOpenScreen('bench')}
-          title={`Niveau ${state.runLevel} — ${state.runXp}/${xpNeed} XP`}
+          title={`Niveau ${state.runLevel} — ${formatNumber(state.runXp)}/${formatNumber(xpNeed)} XP`}
           className="pointer-events-auto ui-float-pill rounded-full px-2.5 py-0.5 inline-flex items-center gap-1.5"
         >
           <span
@@ -142,18 +176,10 @@ export function ResourceHud({
             />
           </div>
           <span className="text-[8.5px] font-bold tabular-nums text-[#ded0eb]">
-            {state.runXp}/{xpNeed}
+            {xpText}
           </span>
         </button>
-        {state.harvestCombo >= 2 && (
-          <div className="flex items-center gap-0.5 bg-[#662610]/92 border border-[#ff9d47] rounded-full px-1.5 py-0.5 text-[9.5px] font-black text-[#ffe4b5] tabular-nums">
-            <Flame className="w-2.5 h-2.5 text-[#ffae42] shrink-0" />
-            <span>×{state.harvestCombo}</span>
-            <span className="text-[8.5px] text-[#ffd466]">
-              +{Math.round((comboMult - 1) * 100)}%
-            </span>
-          </div>
-        )}
+        <ComboPill state={state} />
       </div>
     </div>
   );

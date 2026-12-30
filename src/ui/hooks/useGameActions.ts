@@ -5,6 +5,7 @@ import { markPlayerActive } from '../../dev/runLogger';
 import { saveToLocalStorage } from '../../engine/save';
 import {
   activateItem,
+  buyAllUpgrades,
   buyBeeUpgradeBulk,
   buyMillUpgradeBulk,
   buyPrestigeUpgradeBulk,
@@ -17,8 +18,10 @@ import {
   sellCrop,
   toggleAutoAdvanceWave,
   toggleBeeDeployed,
+  toggleGoldenPlot,
   toggleMillRecipe,
 } from '../../engine/simulation';
+import { PLOT_UPGRADES, UPGRADE_ORDER } from '../../engine/config';
 import type {
   ActiveItemId,
   BeeId,
@@ -45,7 +48,7 @@ export function useGameActions(
   pendingEventsRef: MutableRefObject<FieldEvent[]>,
   syncUi: () => void,
 ) {
-  const [poppedUpgrade, popUpgrade] = usePopped<UpgradeId>();
+  const [poppedUpgrade, popUpgrade] = usePopped<readonly UpgradeId[]>();
   const [poppedPrestige, popPrestige] = usePopped<PrestigeUpgradeId>();
   const [poppedShop, popShop] = usePopped<ShopUpgradeId>();
   const [poppedMill, popMill] = usePopped<MillUpgradeId>();
@@ -90,15 +93,24 @@ export function useGameActions(
     poppedBee,
 
     buyUpgrade: (id: UpgradeId, mode: BuyMode) =>
-      purchase((s, ev) => buyUpgradeBulk(s, id, mode, ev), () => popUpgrade(id)),
+      purchase((s, ev) => buyUpgradeBulk(s, id, mode, ev), () => popUpgrade([id])),
 
-    buyPrestigeUpgrade: (id: PrestigeUpgradeId, mode: BuyMode) =>
-      purchase(
+    buyAllUpgrades() {
+      const before = { ...stateRef.current.upgrades };
+      purchase(buyAllUpgrades, () =>
+        popUpgrade(UPGRADE_ORDER.filter((id) => stateRef.current.upgrades[id] > before[id])),
+      );
+    },
+
+    buyPrestigeUpgrade(id: PrestigeUpgradeId, mode: BuyMode) {
+      const opensPlots = PLOT_UPGRADES.some((plotId) => plotId === id);
+      return purchase(
         (s, ev) => buyPrestigeUpgradeBulk(s, id, mode, ev),
         () => popPrestige(id),
-        id === 'extra_plot' ? 'milestone' : 'special',
-        id === 'extra_plot' ? 'expand' : 'upgrade',
-      ),
+        opensPlots ? 'milestone' : 'special',
+        opensPlots ? 'expand' : 'upgrade',
+      );
+    },
 
     buyShopUpgrade: (id: ShopUpgradeId, mode: BuyMode) =>
       purchase((s, ev) => buyShopUpgradeBulk(s, id, mode, ev), () => popShop(id)),
@@ -156,6 +168,19 @@ export function useGameActions(
     toggleBee(id: BeeId) {
       toggleBeeDeployed(stateRef.current, id);
       commit('tap', 'tap');
+    },
+
+    /** Gilds a plot or gives it back. Refused when no golden plot is left. */
+    toggleGoldenPlot(tileIndex: number): boolean {
+      const state = stateRef.current;
+      if (!toggleGoldenPlot(state, tileIndex)) {
+        sfx.denied(state.settings.soundEnabled);
+        haptics.tap(state.settings.hapticsEnabled);
+        return false;
+      }
+      if (state.goldenPlots.includes(tileIndex)) commit('special', 'upgrade');
+      else commit('tap', 'tap');
+      return true;
     },
 
     stepWave(delta: number) {

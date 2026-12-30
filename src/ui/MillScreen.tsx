@@ -11,9 +11,9 @@ import {
   MILL_UPGRADE_ORDER,
   MILL_UPGRADES,
 } from '../engine/config';
-import { formatNumber } from '../engine/format';
+import { formatDecimal, formatNumber } from '../engine/format';
 import {
-  getActiveBossId,
+  SCREEN_UNLOCK_BOSS,
   getBeeSweepChanceAtLevel,
   getCritChanceAtLevel,
   getCritMultiplierAtLevel,
@@ -31,7 +31,6 @@ import {
   getRevealedMillGoods,
   getWheatPerFlourAtLevel,
   hasMillRecipeInput,
-  isBossUnlocked,
   isMillUnlocked,
   isMillUpgradeUnlocked,
 } from '../engine/simulation';
@@ -40,9 +39,12 @@ import { BuyModeToggle } from './BuyModeToggle';
 import { getPopSeq, type Popped } from './hooks/usePopped';
 import { MillCraftStage } from './MillCraftStage';
 import { InfoToggle } from './shared/InfoToggle';
+import { LockedScreen } from './shared/LockedScreen';
 import { RunStatusLabel, RunToggleButton } from './shared/RunControl';
 import { UpgradeRow } from './shared/UpgradeRow';
-import { ArrowRight, Lock, Swords } from './shared/icons';
+import { ArrowRight } from './shared/icons';
+
+const MAX_STAGE_STATIONS = 4;
 
 interface MillScreenProps {
   state: GameState;
@@ -54,21 +56,17 @@ interface MillScreenProps {
   onGoToBoss: (bossId: BossId) => void;
 }
 
-function formatDecimalFr(n: number): string {
-  return Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
-}
-
 function formatMillStat(id: MillUpgradeId, level: number): string {
-  const pct = (value: number) => `${formatDecimalFr(Number(value.toFixed(1)))}%`;
+  const pct = (value: number) => `${formatDecimal(value, 1)}%`;
   switch (id) {
     case 'mill_crit':
       return pct(getCritChanceAtLevel(level) * 100);
     case 'mill_crit_dmg':
-      return `×${formatDecimalFr(getCritMultiplierAtLevel(level))}`;
+      return `×${formatDecimal(getCritMultiplierAtLevel(level))}`;
     case 'mill_butterfly':
       return `+${level}`;
     case 'mill_speed':
-      return `×${formatDecimalFr(getMillSpeedMultiplierAtLevel(level))}`;
+      return `×${formatDecimal(getMillSpeedMultiplierAtLevel(level))}`;
     case 'mill_saving':
       return `${getWheatPerFlourAtLevel(level)} ${CROPS.wheat.shortName}`;
     case 'mill_growth':
@@ -76,9 +74,9 @@ function formatMillStat(id: MillUpgradeId, level: number): string {
     case 'mill_bee':
       return pct(getBeeSweepChanceAtLevel(level) * 100);
     case 'mill_giant':
-      return `×${formatDecimalFr(getGiantYieldMultiplierAtLevel(level))}`;
+      return `×${formatDecimal(getGiantYieldMultiplierAtLevel(level))}`;
     case 'mill_offline':
-      return `${formatDecimalFr(getOfflineMaxSecondsAtLevel(level) / 3600)} h`;
+      return `${formatDecimal(getOfflineMaxSecondsAtLevel(level) / 3600)} h`;
     case 'mill_items':
       return `+${pct(getMillItemDurationBonusPct(level))}`;
     case 'mill_double':
@@ -86,6 +84,13 @@ function formatMillStat(id: MillUpgradeId, level: number): string {
     case 'mill_amber':
       return `+${pct(getMillAmberBonusPct(level))}`;
   }
+}
+
+/** The stage has room for a few stations: those at work first, then the newest recipes. */
+function getStageStations<T extends { running: boolean }>(stations: readonly T[]): T[] {
+  const chosen = [...stations.filter((s) => s.running), ...stations.filter((s) => !s.running).reverse()];
+  const shown = new Set(chosen.slice(0, MAX_STAGE_STATIONS));
+  return stations.filter((station) => shown.has(station));
 }
 
 export function MillScreen({
@@ -98,43 +103,16 @@ export function MillScreen({
   onGoToBoss,
 }: MillScreenProps) {
   const [showInfo, setShowInfo] = useState(false);
-  const millIcon = getMenuIconUrl('mill');
-  const unlocked = isMillUnlocked(state);
 
-  if (!unlocked) {
-    const ratUnlocked = isBossUnlocked(state, 'granary_rat_king');
-    const nextBoss = ratUnlocked ? 'granary_rat_king' : getActiveBossId(state);
-
+  if (!isMillUnlocked(state)) {
     return (
-      <div className="space-y-3 pt-1 pb-4">
-        <div className="ui-card p-4 text-center space-y-3">
-          <div className="ui-well w-14 h-14 mx-auto flex items-center justify-center">
-            <img
-              src={millIcon}
-              alt=""
-              aria-hidden="true"
-              className="w-9 h-9 pixelated opacity-80"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <h3 className="text-sm font-black text-[var(--ui-text-main)]">Moulin</h3>
-            <div className="inline-flex items-center gap-1 text-xs font-black text-[#9c5a08]">
-              <Lock className="w-3.5 h-3.5" />
-              <span>Boss #5 · Rat-Roi</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onGoToBoss(nextBoss)}
-            className="ui-btn ui-btn-danger w-full min-h-[42px] text-xs flex items-center justify-center gap-1.5"
-          >
-            <Swords className="w-4 h-4" />
-            <span>Affronter</span>
-          </button>
-        </div>
-      </div>
+      <LockedScreen
+        state={state}
+        title="Moulin"
+        iconUrl={getMenuIconUrl('mill')}
+        boss={SCREEN_UNLOCK_BOSS.mill}
+        onGoToBoss={onGoToBoss}
+      />
     );
   }
 
@@ -152,7 +130,7 @@ export function MillScreen({
     <div className="space-y-2.5 pt-0.5 pb-4">
       {/* Animated Pixel-Art Crafting Diorama */}
       <MillCraftStage
-        stations={stations}
+        stations={getStageStations(stations)}
         speedMultiplier={speedMult}
         reducedMotion={state.settings.reducedMotion}
       />
@@ -188,7 +166,7 @@ export function MillScreen({
                   {cfg.stationName}
                 </span>
                 <span className="text-[9.5px] font-extrabold text-[#8a5209] tabular-nums shrink-0">
-                  {formatDecimalFr(cycleSec)} s
+                  {formatDecimal(cycleSec)} s
                 </span>
               </div>
 
@@ -266,8 +244,8 @@ export function MillScreen({
 
       {showInfo && (
         <div className="ui-well px-2.5 py-2 text-[10.5px] font-bold text-[var(--ui-text-sub)] leading-snug">
-          Au Prestige, les produits repartent à 0 et le Moulin s’arrête : redémarre-le quand
-          tu veux. Les améliorations du Moulin sont permanentes.
+          Le Moulin garde tout au Prestige : produits, postes en marche et améliorations. Ses postes
+          utilisent tes récoltes : arrête-les pour les garder.
         </div>
       )}
 
@@ -277,9 +255,6 @@ export function MillScreen({
           const cfg = MILL_UPGRADES[id];
           const lvl = state.millUpgrades[id];
           const quote = getMillBulkQuote(state, id, buyMode);
-          const targetLvl = quote.maxed
-            ? null
-            : Math.min(cfg.maxLevel, lvl + Math.max(1, quote.count));
 
           return (
             <UpgradeRow
@@ -289,7 +264,7 @@ export function MillScreen({
               level={lvl}
               maxLevel={cfg.maxLevel}
               curStat={formatMillStat(id, lvl)}
-              nextStat={targetLvl === null ? null : formatMillStat(id, targetLvl)}
+              nextStat={quote.maxed ? null : formatMillStat(id, lvl + quote.count)}
               costs={quote.price.map(({ good, amount }) => ({
                 iconUrl: getMillGoodIconUrl(good),
                 amount,

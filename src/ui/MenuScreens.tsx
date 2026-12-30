@@ -3,6 +3,7 @@ import { BenchScreen } from './BenchScreen';
 import { HiveScreen } from './HiveScreen';
 import { MarketScreen } from './MarketScreen';
 import { MillScreen } from './MillScreen';
+import { PlanScreen } from './PlanScreen';
 import { PrestigeScreen } from './PrestigeScreen';
 import { SettingsScreen } from './SettingsScreen';
 import { ShopScreen } from './ShopScreen';
@@ -41,6 +42,7 @@ export function MenuScreens({
         popped={actions.poppedUpgrade}
         onChangeBuyMode={onChangeBuyMode}
         onBuyUpgrade={actions.buyUpgrade}
+        onBuyAll={actions.buyAllUpgrades}
       />
     );
   }
@@ -66,7 +68,7 @@ export function MenuScreens({
         onChangeBuyMode={onChangeBuyMode}
         onClaimPearls={actions.claimPearls}
         onBuyShopUpgrade={actions.buyShopUpgrade}
-        onGoToBoss={() => onGoToBoss('amber_marmot')}
+        onGoToBoss={onGoToBoss}
       />
     );
   }
@@ -104,6 +106,11 @@ export function MenuScreens({
         onBuyMillUpgrade={actions.buyMillUpgrade}
         onGoToBoss={onGoToBoss}
       />
+    );
+  }
+  if (screen === 'plan') {
+    return (
+      <PlanScreen state={state} onTogglePlot={actions.toggleGoldenPlot} onGoToBoss={onGoToBoss} />
     );
   }
   if (screen === 'stats') {

@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import {
   getBeeIconUrl,
+  getBossIconUrl,
   getButterflyIconUrl,
   getMenuIconUrl,
   getPearlIconUrl,
+  getPrestigeUpgradeIconUrl,
   getUpgradeIconUrl,
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
@@ -17,11 +19,14 @@ const TAB_ICONS: Partial<Record<StatTabId, () => string>> = {
   water: () => getUpgradeIconUrl('water_power'),
   harvest: () => getSpriteDataUrl('wheat'),
   giant: () => getUpgradeIconUrl('giant_chance'),
+  golden: () => getPrestigeUpgradeIconUrl('prestige_golden'),
   butterfly: getButterflyIconUrl,
   bee: () => getBeeIconUrl('reaper'),
   dew: getPearlIconUrl,
   prestige: () => getMenuIconUrl('prestige'),
   mill: () => getMenuIconUrl('mill'),
+  market: () => getMenuIconUrl('market'),
+  boss: () => getBossIconUrl(),
 };
 
 function TabIcon({ id }: { id: StatTabId }) {
@@ -94,7 +99,7 @@ export function StatsScreen({ state }: { state: GameState }) {
 
   return (
     <div className="space-y-2.5 pb-4">
-      <div role="tablist" aria-label="Systèmes" className="grid grid-cols-6 gap-1.5">
+      <div role="tablist" aria-label="Systèmes" className="grid grid-cols-7 gap-1.5">
         {getStatTabs(state).map(({ id, label }) => (
           <button
             key={id}

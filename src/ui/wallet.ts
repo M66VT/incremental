@@ -5,7 +5,10 @@ import {
   getPearlIconUrl,
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
+import { CROP_ORDER, CROPS, MILL_GOOD_ORDER, MILL_GOODS, UPGRADE_ORDER, getWaveCrops } from '../engine/config';
 import {
+  getUpgradeCost,
+  isBenchUpgradeUnlocked,
   isCropRevealed,
   isMarketUnlocked,
   isMillGoodRevealed,
@@ -23,27 +26,33 @@ interface WalletEntry {
   visible: (state: GameState) => boolean;
 }
 
-const always = () => true;
+const cropEntries = Object.fromEntries(
+  CROP_ORDER.map((id): [CropId, WalletEntry] => [
+    id,
+    {
+      label: CROPS[id].name,
+      icon: () => getSpriteDataUrl(id),
+      amount: (s) => s.crops[id],
+      visible: (s) => isCropRevealed(s, id),
+    },
+  ]),
+) as Record<CropId, WalletEntry>;
+
+const goodEntries = Object.fromEntries(
+  MILL_GOOD_ORDER.map((id): [MillGoodId, WalletEntry] => [
+    id,
+    {
+      label: MILL_GOODS[id].name,
+      icon: () => getMillGoodIconUrl(id),
+      amount: (s) => s.millGoods[id],
+      visible: (s) => isMillGoodRevealed(s, id),
+    },
+  ]),
+) as Record<MillGoodId, WalletEntry>;
 
 export const WALLET: Record<WalletId, WalletEntry> = {
-  wheat: {
-    label: 'Blé',
-    icon: () => getSpriteDataUrl('wheat'),
-    amount: (s) => s.crops.wheat,
-    visible: always,
-  },
-  apple: {
-    label: 'Pommes-Braise',
-    icon: () => getSpriteDataUrl('apple'),
-    amount: (s) => s.crops.apple,
-    visible: (s) => isCropRevealed(s, 'apple'),
-  },
-  berry: {
-    label: 'Baies de Rosée',
-    icon: () => getSpriteDataUrl('berry'),
-    amount: (s) => s.crops.berry,
-    visible: (s) => isCropRevealed(s, 'berry'),
-  },
+  ...cropEntries,
+  ...goodEntries,
   gold: {
     label: 'Or',
     icon: getGoldIconUrl,
@@ -62,52 +71,48 @@ export const WALLET: Record<WalletId, WalletEntry> = {
     amount: (s) => s.pearls,
     visible: (s) => isShopUnlocked(s) || s.pearls > 0 || s.totalPearls > 0,
   },
-  flour: {
-    label: 'Farine',
-    icon: () => getMillGoodIconUrl('flour'),
-    amount: (s) => s.millGoods.flour,
-    visible: always,
-  },
-  bread: {
-    label: 'Pain',
-    icon: () => getMillGoodIconUrl('bread'),
-    amount: (s) => s.millGoods.bread,
-    visible: always,
-  },
-  compote: {
-    label: 'Compote',
-    icon: () => getMillGoodIconUrl('compote'),
-    amount: (s) => s.millGoods.compote,
-    visible: (s) => isMillGoodRevealed(s, 'compote'),
-  },
-  tart: {
-    label: 'Tarte',
-    icon: () => getMillGoodIconUrl('tart'),
-    amount: (s) => s.millGoods.tart,
-    visible: (s) => isMillGoodRevealed(s, 'tart'),
-  },
-  turnover: {
-    label: 'Chausson',
-    icon: () => getMillGoodIconUrl('turnover'),
-    amount: (s) => s.millGoods.turnover,
-    visible: (s) => isMillGoodRevealed(s, 'turnover'),
-  },
 };
 
 const WALLET_IDS = Object.keys(WALLET) as WalletId[];
 
-/** Resources worth seeing on each screen: what it spends or produces. */
-export const SCREEN_WALLET: Record<MenuScreenId, readonly WalletId[]> = {
-  hub: ['wheat', 'apple', 'berry', 'gold', 'amber', 'pearls'],
-  bench: ['wheat', 'apple', 'gold'],
-  prestige: ['amber'],
-  shop: ['pearls'],
-  hive: ['gold'],
-  market: ['wheat', 'apple', 'berry', 'gold'],
-  mill: ['flour', 'bread', 'compote', 'tart', 'turnover'], // Crops are shown on the stations
-  stats: [],
-  settings: [],
-};
+/** What the next level of each open Bench upgrade is paid with. */
+function getBenchWallet(state: GameState): WalletId[] {
+  const costs = UPGRADE_ORDER.filter((id) => isBenchUpgradeUnlocked(state, id)).flatMap(
+    (id) => getUpgradeCost(state, id) ?? [],
+  );
+  const used = new Set<CropId>(costs.map(({ crop }) => crop));
+  return [
+    ...CROP_ORDER.filter((crop) => used.has(crop)),
+    ...(costs.some(({ gold }) => gold) ? (['gold'] as const) : []),
+  ];
+}
+
+function getScreenResources(screen: MenuScreenId, state: GameState): readonly WalletId[] {
+  switch (screen) {
+    case 'hub':
+      return [...getWaveCrops(state.currentWave), 'gold', 'amber', 'pearls'];
+    case 'bench':
+      return getBenchWallet(state);
+    case 'prestige':
+      return ['amber'];
+    case 'shop':
+      return ['pearls'];
+    case 'hive':
+    case 'market': // Its cards already show every crop
+      return ['gold'];
+    case 'mill':
+      return MILL_GOOD_ORDER; // Crops are shown on the stations
+    case 'plan':
+    case 'stats':
+    case 'settings':
+      return [];
+  }
+}
+
+/** Resources worth seeing on each screen: what it spends or produces, once known. */
+export function getScreenWallet(screen: MenuScreenId, state: GameState): WalletId[] {
+  return getScreenResources(screen, state).filter((id) => WALLET[id].visible(state));
+}
 
 export type WalletAmounts = Record<WalletId, number>;
 export type Spending = Partial<WalletAmounts>;

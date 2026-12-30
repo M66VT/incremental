@@ -1,20 +1,12 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { loadBackupSave, serializeState } from '../engine/save';
 import type { GameState } from '../engine/types';
+import { downloadJson } from './shared/downloadJson';
 import { Download, Lifebuoy, Upload } from './shared/icons';
 
 interface SaveTransferSectionProps {
   state: GameState;
   onImportSave: (raw: string) => boolean;
-}
-
-function downloadJson(raw: string, prefix: string): void {
-  const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `${prefix}-${new Date().toISOString().slice(0, 10)}.json`;
-  link.click();
-  URL.revokeObjectURL(url);
 }
 
 /** Save file export / import, plus access to the automatic copy of an unreadable save. */
@@ -42,7 +34,7 @@ export function SaveTransferSection({ state, onImportSave }: SaveTransferSection
     setMessage(
       onImportSave(pendingRaw)
         ? 'Sauvegarde importée.'
-        : 'Fichier invalide : ta partie actuelle est intacte.',
+        : 'Fichier illisible ou d’une autre version du jeu : ta partie actuelle est intacte.',
     );
     setPendingRaw(null);
   };

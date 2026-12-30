@@ -393,6 +393,32 @@ const BITMAPS = {
 ............
 ############
 ............`,
+  star: `
+.....##.....
+.....##.....
+....####....
+############
+.##########.
+..########..
+...######...
+..########..
+..###..###..
+.##......##.
+............
+............`,
+  crown: `
+............
+............
+#....##....#
+##..####..##
+###.####.###
+############
+############
+.##########.
+............
+.##########.
+............
+............`,
 } as const;
 
 type BitmapId = keyof typeof BITMAPS;
@@ -449,6 +475,7 @@ export const Clock = pixelIcon('clock');
 export const Close = pixelIcon('close');
 export const Coins = pixelIcon('coins');
 export const Download = pixelIcon('download');
+export const Crown = pixelIcon('crown');
 export const Droplet = pixelIcon('droplet');
 export const Flame = pixelIcon('flame');
 export const Lifebuoy = pixelIcon('lifebuoy');
@@ -460,6 +487,7 @@ export const Repeat = pixelIcon('repeat');
 export const Reset = pixelIcon('reset');
 export const Sparkles = pixelIcon('sparkles');
 export const Sprout = pixelIcon('sprout');
+export const Star = pixelIcon('star');
 export const Stop = pixelIcon('stop');
 export const Swords = pixelIcon('swords');
 export const Timer = pixelIcon('timer');

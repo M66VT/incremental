@@ -21,12 +21,15 @@ export type StatTabId =
   | 'water'
   | 'harvest'
   | 'giant'
+  | 'golden'
   | 'wave'
   | 'butterfly'
   | 'bee'
   | 'dew'
   | 'prestige'
   | 'mill'
+  | 'market'
+  | 'boss'
   | 'record';
 
 export interface StatTab {

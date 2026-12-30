@@ -6,7 +6,18 @@ import { Lock } from './icons';
 export interface UpgradePrice {
   iconUrl: string;
   amount: number;
+  /** Shown as a dark shape: the player has not met this resource yet. */
+  unknown?: boolean;
 }
+
+/** Part of the level gauge with its own colour. Parts follow each other and add up to 1. */
+export interface GaugePart {
+  color: string;
+  share: number;
+}
+
+/** Longer prices use smaller digits, to stay inside the button. */
+const LONG_PRICE = 7;
 
 interface UpgradeRowProps {
   name: string;
@@ -22,11 +33,25 @@ interface UpgradeRowProps {
   /** 0..1: how much of the price the player already owns. */
   costProgress: number;
   maxed: boolean;
+  /** Colours along the level gauge. The place colour alone when left out. */
+  gauge?: readonly GaugePart[];
   lockedLevel?: number;
   /** Changes with each purchase of this row (0 when idle) to replay its animation. */
   popSeq: number;
   /** Returns false when the purchase is refused. */
   onBuy: () => boolean;
+}
+
+/** Hard-edged gradient, one band per part. */
+function toGradient(parts: readonly GaugePart[]): string {
+  let from = 0;
+  const stops = parts.map(({ color, share }) => {
+    const to = from + share * 100;
+    const stop = `${color} ${from}% ${to}%`;
+    from = to;
+    return stop;
+  });
+  return `linear-gradient(90deg, ${stops.join(', ')})`;
 }
 
 /** One upgrade: icon, level gauge, stat change and Buy button. Shared by every upgrade screen. */
@@ -42,6 +67,7 @@ export function UpgradeRow({
   affordable,
   costProgress,
   maxed,
+  gauge,
   lockedLevel,
   popSeq,
   onBuy,
@@ -75,6 +101,7 @@ export function UpgradeRow({
 
   const mixed = costs.length > 1;
   const masteryPct = maxLevel > 0 ? Math.min(100, Math.round((level / maxLevel) * 100)) : 100;
+  const gaugeColor = gauge ? toGradient(gauge) : 'var(--place-accent)';
 
   return (
     <div className={`ui-card relative px-2.5 py-2 ${affordable && !maxed ? 'is-afford' : ''}`}>
@@ -119,10 +146,13 @@ export function UpgradeRow({
             )}
           </div>
 
-          <div className="h-[4px] w-full rounded-[2px] bg-[#24160d]/15 overflow-hidden">
+          <div className="relative h-[4px] w-full rounded-[2px] bg-[#24160d]/15 overflow-hidden">
+            {gauge && (
+              <div className="absolute inset-0 opacity-35" style={{ background: gaugeColor }} />
+            )}
             <div
-              className="h-full bg-[var(--place-accent)] transition-all duration-200"
-              style={{ width: `${masteryPct}%` }}
+              className="absolute inset-0 transition-all duration-200"
+              style={{ background: gaugeColor, clipPath: `inset(0 ${100 - masteryPct}% 0 0)` }}
             />
           </div>
         </div>
@@ -148,7 +178,7 @@ export function UpgradeRow({
             aria-label={`Acheter ${name}`}
             className={`ui-btn relative overflow-hidden w-[82px] ${
               mixed ? 'min-h-[44px] py-1' : 'h-10'
-            } shrink-0 px-1.5 text-[10.5px] flex flex-col items-center justify-center leading-tight ${
+            } shrink-0 px-0.5 text-[10.5px] flex flex-col items-center justify-center leading-tight ${
               affordable ? 'ui-btn-buy' : 'ui-btn-muted'
             } ${
               refusals === 0 ? '' : refusals % 2 === 1 ? 'animate-refuse' : 'animate-refuse-again'
@@ -161,17 +191,28 @@ export function UpgradeRow({
                 style={{ width: `${Math.floor(Math.max(0, Math.min(1, costProgress)) * 100)}%` }}
               />
             )}
-            {costs.map(({ iconUrl: costIcon, amount }) => (
-              <span key={costIcon} className="relative inline-flex items-center gap-1 tabular-nums">
-                <img
-                  src={costIcon}
-                  alt=""
-                  aria-hidden="true"
-                  className={`${mixed ? 'w-3 h-3' : 'w-3.5 h-3.5'} pixelated`}
-                />
-                <span>{formatNumber(amount)}</span>
-              </span>
-            ))}
+            {costs.map(({ iconUrl: costIcon, amount, unknown }) => {
+              const text = formatNumber(amount);
+              const long = text.length > LONG_PRICE;
+              return (
+                <span
+                  key={costIcon}
+                  className={`relative inline-flex items-center tabular-nums whitespace-nowrap ${
+                    long ? 'gap-0.5 text-[9px]' : 'gap-1'
+                  }`}
+                >
+                  <img
+                    src={costIcon}
+                    alt=""
+                    aria-hidden="true"
+                    className={`${mixed || long ? 'w-3 h-3' : 'w-3.5 h-3.5'} pixelated ${
+                      unknown ? 'brightness-0 opacity-60' : ''
+                    }`}
+                  />
+                  <span>{text}</span>
+                </span>
+              );
+            })}
             {buyCount > 1 && <span className="relative text-[9px] opacity-90">+{buyCount}</span>}
           </button>
         )}

@@ -1,28 +1,21 @@
-/** Stats of what the player does: scythe, water and harvest. */
+/** Stats of the tools in hand: scythe and water. */
 import {
   ACTIVE_ITEMS,
   BASE_WATER_SURGE_SECONDS,
-  BOSS_FAST_STRIKES_PER_SECOND,
+  BOSS_SKILL_FACTOR,
   CROPS,
-  HARVEST_COMBO_MAX_BONUS,
-  HARVEST_COMBO_WINDOW_SECONDS,
+  FRENZY_GROWTH_MULTIPLIER,
   MILL_UPGRADES,
   PRESTIGE_UPGRADES,
   RELENTLESS_HIT_BONUS,
   UPGRADES,
 } from '../../engine/config';
-import { formatDecimal, formatNumber, formatPercent } from '../../engine/format';
+import { formatDecimal, formatPercent } from '../../engine/format';
 import {
   getAppleCritChanceAtLevel,
   getAppleCritDamageAtLevel,
-  getAppleXpBonusPct,
-  getBaseHarvestYield,
-  getBaseHarvestYieldAtLevel,
   getBladeTemperBonusPct,
   getBloomSplashFraction,
-  getComboStepBonusPctAtLevel,
-  getComboWindowBonusPct,
-  getComboWindowSeconds,
   getCritChance,
   getCritChanceAtLevel,
   getCritMultiplier,
@@ -30,22 +23,20 @@ import {
   getDampSoilBonusPct,
   getEstimatedBossDps,
   getExpectedCritFactor,
-  getExpectedHarvestYield,
+  getGlowMultipliers,
   getGrowthSpeedMultiplier,
-  getHarvestXp,
   getMillGrowthBonusPct,
-  getOrchardHarvestBonusPct,
   getPrestigeDamageBonusPct,
   getPrestigeSplashRatioAtLevel,
   getPrestigeSweepBonusPct,
   getPrestigeWaterBonusPct,
-  getPrestigeXpBonusPct,
   getRelentlessMaxBonusAtLevel,
   getScytheDamage,
   getScytheDamageAtLevel,
   getScytheSweepRadiusPx,
   getShopDamageBonusPct,
   getShopWaterBonusPct,
+  getTrophyMultiplier,
   getWaterPowerBonusPct,
   getWaterSplashRatio,
   getWaterSplashRatioAtLevel,
@@ -53,10 +44,9 @@ import {
   getWetGrowthMultiplier,
   getWetnessDecayPerSecond,
   getWideCutChanceAtLevel,
-  getXpMultiplier,
   isBeeActive,
   isBenchUpgradeRevealed,
-  isHarvestComboUnlocked,
+  isFrenzyActive,
   isItemActive,
   isMillUnlocked,
   isMillUpgradeUnlocked,
@@ -89,6 +79,14 @@ export function getScytheStats(state: GameState): StatEntry[] {
         isShopUnlocked(state) && {
           label: 'Boutique',
           value: bonus(getShopDamageBonusPct(shopUpgrades.shop_damage)),
+        },
+        isPrestigeUnlocked(state) && {
+          label: 'Aura d’Ambre',
+          value: times(getGlowMultipliers(state.totalAmber).damage),
+        },
+        getTrophyMultiplier(state) > 1 && {
+          label: 'Trophées de Boss',
+          value: times(getTrophyMultiplier(state)),
         },
         itemLine(state, 'wide_scythe', times(ACTIVE_ITEMS.wide_scythe.damageMultiplier ?? 1)),
       ),
@@ -181,9 +179,9 @@ export function getScytheStats(state: GameState): StatEntry[] {
       boosted: wide,
     },
     {
-      label: 'DPS Boss, gestes rapides',
-      value: formatDecimal(getEstimatedBossDps(state, BOSS_FAST_STRIKES_PER_SECOND)),
-      help: `Dégâts par seconde à ${BOSS_FAST_STRIKES_PER_SECOND} coups par seconde.`,
+      label: 'DPS Boss, en visant bien',
+      value: formatDecimal(getEstimatedBossDps(state) * BOSS_SKILL_FACTOR),
+      help: 'Dégâts par seconde en touchant les points faibles.',
       boosted: wide,
     },
   );
@@ -201,7 +199,7 @@ export function getWaterStats(state: GameState): StatEntry[] {
       label: 'Puissance d’arrosage',
       value: `${formatDecimal(getWaterSurge(state))} s`,
       help: 'Temps de pousse gagné à chaque arrosage.',
-      boosted: sunny || nectarHelps,
+      boosted: sunny || nectarHelps || isFrenzyActive(state),
       sources: lines(
         { label: 'Base', value: `${formatDecimal(BASE_WATER_SURGE_SECONDS)} s` },
         { label: 'Établi', value: bonus(getWaterPowerBonusPct(upgrades.water_power)) },
@@ -213,7 +211,12 @@ export function getWaterStats(state: GameState): StatEntry[] {
           label: 'Boutique',
           value: bonus(getShopWaterBonusPct(shopUpgrades.shop_water)),
         },
-        itemLine(state, 'sun_hourglass', times(speed)),
+        isMillUpgradeUnlocked(state, 'mill_growth') && {
+          label: MILL_UPGRADES.mill_growth.name,
+          value: bonus(getMillGrowthBonusPct(state.millUpgrades.mill_growth)),
+        },
+        itemLine(state, 'sun_hourglass', times(ACTIVE_ITEMS.sun_hourglass.growthMultiplier ?? 1)),
+        isFrenzyActive(state) && { label: 'Frénésie', value: times(FRENZY_GROWTH_MULTIPLIER) },
         nectarHelps && {
           label: ACTIVE_ITEMS.royal_nectar.name,
           value: times(ACTIVE_ITEMS.royal_nectar.waterFallbackMultiplier ?? 1),
@@ -277,7 +280,7 @@ export function getWaterStats(state: GameState): StatEntry[] {
       label: `Pousse : ${CROPS[crop].shortName}`,
       value: `${formatDecimal(CROPS[crop].growthSeconds / speed)} s`,
       help: 'Temps pour mûrir sans arrosage.',
-      boosted: sunny,
+      boosted: sunny || isFrenzyActive(state),
       sources: lines(
         { label: 'Base', value: `${formatDecimal(CROPS[crop].growthSeconds)} s` },
         isMillUpgradeUnlocked(state, 'mill_growth') && {
@@ -288,88 +291,6 @@ export function getWaterStats(state: GameState): StatEntry[] {
         },
       ),
     });
-  }
-  return stats;
-}
-
-export function getHarvestStats(state: GameState): StatEntry[] {
-  const { upgrades, prestigeUpgrades } = state;
-  const orchardPct = getOrchardHarvestBonusPct(upgrades.orchard_harvest);
-  const stats: StatEntry[] = [
-    {
-      label: 'Quantité récoltée',
-      value: times(getBaseHarvestYield(state)),
-      help: 'Multiplie tout ce que tu récoltes. Les décimales donnent une chance d’obtenir +1.',
-      sources: lines(
-        { label: 'Établi', value: times(getBaseHarvestYieldAtLevel(upgrades.harvest_yield)) },
-        orchardPct > 0 && { label: UPGRADES.orchard_harvest.name, value: bonus(orchardPct) },
-      ),
-      max:
-        orchardPct > 0
-          ? undefined
-          : times(getBaseHarvestYieldAtLevel(UPGRADES.harvest_yield.maxLevel)),
-    },
-  ];
-  for (const crop of getVisibleCrops(state)) {
-    const name = CROPS[crop].shortName;
-    stats.push(
-      {
-        label: `${name} par récolte`,
-        value: formatDecimal(Math.max(1, getExpectedHarvestYield(state, crop))),
-        help: `Moyenne pour une culture normale, sans combo, à la Vague ${state.currentWave}.`,
-      },
-      {
-        label: `XP par récolte : ${name}`,
-        value: formatNumber(getHarvestXp(state, crop)),
-        help: `Pour une culture normale à la Vague ${state.currentWave}.`,
-      },
-    );
-  }
-  const xpBench = isBenchUpgradeRevealed(state, 'apple_xp');
-  if (isPrestigeUnlocked(state) || xpBench) {
-    stats.push({
-      label: 'Gain d’XP',
-      value: times(getXpMultiplier(state)),
-      help: 'Multiplie l’XP de chaque récolte.',
-      sources: lines(
-        isPrestigeUnlocked(state) && {
-          label: 'Prestige',
-          value: bonus(getPrestigeXpBonusPct(prestigeUpgrades.prestige_xp)),
-        },
-        xpBench && { label: 'Établi', value: bonus(getAppleXpBonusPct(upgrades.apple_xp)) },
-      ),
-    });
-  }
-  if (isHarvestComboUnlocked(state)) {
-    stats.push(
-      {
-        label: 'Bonus de Combo',
-        value: `+${formatDecimal(getComboStepBonusPctAtLevel(prestigeUpgrades.prestige_combo))} %`,
-        help: 'Récolte en plus pour chaque case différente fauchée à la suite.',
-        sources: [
-          { label: 'Bonus total au plus', value: `+${formatPercent(HARVEST_COMBO_MAX_BONUS)}` },
-          { label: 'Meilleur Combo', value: `×${formatNumber(state.bestCombo)}` },
-        ],
-      },
-      {
-        label: 'Durée du Combo',
-        value: `${formatDecimal(getComboWindowSeconds(state))} s`,
-        help: 'Temps pour faucher une autre case avant que le Combo retombe.',
-        boosted: isItemActive(state, 'royal_nectar'),
-        sources: lines(
-          { label: 'Base', value: `${formatDecimal(HARVEST_COMBO_WINDOW_SECONDS)} s` },
-          isBenchUpgradeRevealed(state, 'combo_window') && {
-            label: 'Établi',
-            value: bonus(getComboWindowBonusPct(upgrades.combo_window)),
-          },
-          itemLine(
-            state,
-            'royal_nectar',
-            times(ACTIVE_ITEMS.royal_nectar.comboWindowMultiplier ?? 1),
-          ),
-        ),
-      },
-    );
   }
   return stats;
 }

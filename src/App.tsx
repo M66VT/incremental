@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { hasOwnGame, readOwnGame, dropOwnGame, stashOwnGame } from './dev/ownGame';
 import { logOfflineSummary, logSaveReset, logSessionStart, startNewLogSession } from './dev/runLogger';
 import {
+  SAVE_STORAGE_KEY,
   clearLocalStorageSave,
   deserializeState,
   loadFromLocalStorage,
@@ -10,11 +11,13 @@ import {
 import {
   createInitialState,
   getActiveBossId,
+  getGoldenPlotCapacity,
+  getUnlockedPlotCount,
   hasAnyHiveAction,
   hasAnyMillAction,
-  hasAnyPrestigeAction,
   hasAnyShopAction,
   hasAnyUpgradeAffordable,
+  recordBossStars,
   recordBossVictory,
   simulateOfflineProgress,
 } from './engine/simulation';
@@ -33,9 +36,12 @@ import { DevRefModal } from './ui/DevRefModal';
 import { FieldCanvas } from './ui/FieldCanvas';
 import { MenuOverlay } from './ui/MenuOverlay';
 import { MenuScreens } from './ui/MenuScreens';
+import { NewStartModal } from './ui/NewStartModal';
 import { OfflineModal } from './ui/OfflineModal';
 import { ResourceHud } from './ui/ResourceHud';
 import { WaveRail } from './ui/WaveRail';
+import { PrestigeCeremony } from './ui/prestige/PrestigeCeremony';
+import { getGlowChange, hasPrestigeCall, type GlowChange } from './ui/prestige/outlook';
 import { useAutoSave } from './ui/hooks/useAutoSave';
 import { useGameActions } from './ui/hooks/useGameActions';
 import { useHudPulses } from './ui/hooks/useHudPulses';
@@ -46,9 +52,20 @@ interface BootPayload {
   offlineSummary: OfflineSummary | null;
 }
 
-function bootGameState(): BootPayload {
+function hasStoredSave(): boolean {
+  try {
+    return localStorage.getItem(SAVE_STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** `replaced`: a save was there but this version cannot read it, so it now sits in the backup slot. */
+function bootGameState(): BootPayload & { replaced: boolean } {
+  const stored = hasStoredSave();
   const loaded = loadFromLocalStorage();
-  return loaded ? resumeGame(loaded) : { state: createInitialState(), offlineSummary: null };
+  if (loaded) return { ...resumeGame(loaded), replaced: false };
+  return { state: createInitialState(), offlineSummary: null, replaced: stored };
 }
 
 /** Catches up on the time since the save was written. */
@@ -63,7 +80,7 @@ function resumeGame(loaded: GameState): BootPayload {
 }
 
 export function App() {
-  const bootRef = useRef<BootPayload | null>(null);
+  const bootRef = useRef<ReturnType<typeof bootGameState> | null>(null);
   if (bootRef.current === null) {
     bootRef.current = bootGameState();
   }
@@ -73,6 +90,8 @@ export function App() {
   const [offlineSummary, setOfflineSummary] = useState<OfflineSummary | null>(
     () => bootRef.current?.offlineSummary ?? null,
   );
+  const [newStart, setNewStart] = useState(() => bootRef.current?.replaced ?? false);
+  const [ceremony, setCeremony] = useState<GlowChange | null>(null);
   const [buyMode, setBuyMode] = useState<BuyMode>('1');
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuScreen, setMenuScreen] = useState<MenuScreenId>('hub');
@@ -120,12 +139,16 @@ export function App() {
     setMenuScreen('hub');
   };
 
-  /** The Prestige ceremony plays on the field, so the menu steps aside. */
+  /** The menu steps aside: the ceremony ends on the new field. */
   const handlePrestige = () => {
+    const change = getGlowChange(stateRef.current);
     if (!actions.prestige()) return;
+    setCeremony(change);
     setMenuOpen(false);
     setMenuScreen('hub');
   };
+
+  const closeCeremony = useCallback(() => setCeremony(null), []);
 
   const openBossArena = (bossId: BossId) => {
     actions.navTap();
@@ -146,9 +169,10 @@ export function App() {
   };
 
   const handleBossDefeated = useCallback(
-    (bossId: BossId) => {
+    (bossId: BossId, stars: number) => {
       const state = stateRef.current;
       recordBossVictory(state, bossId, pendingEventsRef.current);
+      recordBossStars(state, bossId, stars, pendingEventsRef.current);
       saveToLocalStorage(state);
       syncUi();
     },
@@ -239,16 +263,19 @@ export function App() {
 
   const state = stateRef.current;
   const benchBadge = hasAnyUpgradeAffordable(state);
-  const prestigeBadge = hasAnyPrestigeAction(state);
+  const prestigeBadge = hasPrestigeCall(state);
   const shopBadge = hasAnyShopAction(state);
   const hiveBadge = hasAnyHiveAction(state);
   const millBadge = hasAnyMillAction(state);
+  const planBadge =
+    state.goldenPlots.length < Math.min(getGoldenPlotCapacity(state), getUnlockedPlotCount(state));
   const badges: Partial<Record<MenuIconId, boolean>> = {
     bench: benchBadge,
     prestige: prestigeBadge,
     shop: shopBadge,
     hive: hiveBadge,
     mill: millBadge,
+    plan: planBadge,
   };
   // The Bench has its own dock button and dot
   const menuBadgeCount = Object.entries(badges).filter(([id, on]) => on && id !== 'bench').length;
@@ -370,6 +397,16 @@ export function App() {
           onClaimPearls={actions.claimPearls}
           onActivateItem={actions.activateItem}
         />
+
+        {ceremony && (
+          <PrestigeCeremony
+            change={ceremony}
+            reducedMotion={state.settings.reducedMotion}
+            onDone={closeCeremony}
+          />
+        )}
+
+        {newStart && <NewStartModal onClose={() => setNewStart(false)} />}
 
         <OfflineModal
           summary={offlineSummary}

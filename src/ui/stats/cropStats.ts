@@ -1,30 +1,43 @@
-/** Stats of what grows: giant crops and the current wave. */
+/** Stats of what grows: giant crops, golden crops and the current wave. */
 import {
   ACTIVE_ITEMS,
   CROPS,
   GIANT_HP_MULTIPLIER,
   GIANT_XP_MULTIPLIER,
   GIANT_YIELD_MULTIPLIER,
+  GOLDEN_BASE_CHANCE,
+  GOLDEN_PLOT_BASE_COUNT,
+  GOLDEN_PLOT_CHANCE_MULTIPLIER,
+  GOLDEN_PLOT_YIELD_MULTIPLIER,
+  GOLDEN_XP_MULTIPLIER,
+  GOLDEN_YIELD_MULTIPLIER,
   MILL_UPGRADES,
   PLOT_COUNT,
   PRESTIGE_UPGRADES,
   UPGRADES,
   getWaveConfig,
+  getWaveCrops,
   getWaveCropShare,
 } from '../../engine/config';
 import { formatDecimal, formatNumber, formatPercent } from '../../engine/format';
 import {
+  areGoldenPlotsUnlocked,
   getExpectedHarvestYield,
   getGiantChance,
   getGiantChanceAtLevel,
   getGiantYieldMultiplierAtLevel,
+  getGoldenChance,
+  getGoldenPlotCapacity,
   getHarvestXp,
   isMillUpgradeUnlocked,
   getPrestigeGiantChanceAtLevel,
   getScytheDamage,
   getUnlockedPlotCount,
+  getWaveQuota,
   isItemActive,
+  isRushWave,
   isPrestigeUnlocked,
+  isPrestigeUpgradeUnlocked,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { getVisibleCrops, itemLine, lines, observed, times } from './helpers';
@@ -82,7 +95,7 @@ export function getGiantStats(state: GameState): StatEntry[] {
           : []),
         ...getVisibleCrops(state).map((crop) => ({
           label: `${CROPS[crop].shortName}, Vague ${state.currentWave}`,
-          value: formatDecimal(getExpectedHarvestYield(state, crop, 1, true)),
+          value: formatDecimal(getExpectedHarvestYield(state, crop, 1, { giant: true })),
         })),
       ],
       max: isMillUpgradeUnlocked(state, 'mill_giant')
@@ -106,6 +119,80 @@ export function getGiantStats(state: GameState): StatEntry[] {
   ];
 }
 
+export function getGoldenStats(state: GameState): StatEntry[] {
+  const { lifetime } = state;
+  const prestigeOpen = isPrestigeUpgradeUnlocked(state, 'prestige_golden');
+  const chance = getGoldenChance(state);
+  const stats: StatEntry[] = [
+    {
+      label: 'Chance de culture dorée',
+      value: formatPercent(chance),
+      help: 'Chance qu’une culture devienne dorée au moment où elle mûrit. Elle peut être géante et dorée à la fois.',
+      sources: lines(
+        { label: 'Base', value: formatPercent(GOLDEN_BASE_CHANCE) },
+        prestigeOpen && { label: 'Prestige', value: `+${formatPercent(chance - GOLDEN_BASE_CHANCE)}` },
+      ),
+      max: prestigeOpen
+        ? formatPercent(
+            getGoldenChance({
+              ...state,
+              prestigeUpgrades: {
+                ...state.prestigeUpgrades,
+                prestige_golden: PRESTIGE_UPGRADES.prestige_golden.maxLevel,
+              },
+            }),
+          )
+        : undefined,
+    },
+    {
+      label: 'Dorées fauchées',
+      value: observed(lifetime.goldens, lifetime.harvests),
+      help: `Part réelle de dorées sur ${formatNumber(lifetime.harvests)} récoltes comptées.`,
+    },
+    {
+      label: 'Récolte d’une dorée',
+      value: times(GOLDEN_YIELD_MULTIPLIER),
+      help: 'Par rapport à une culture normale.',
+      sources: getWaveCrops(state.currentWave).map((crop) => ({
+        label: `${CROPS[crop].shortName}, Vague ${state.currentWave}`,
+        value: formatDecimal(getExpectedHarvestYield(state, crop, 1, { golden: true })),
+      })),
+    },
+    {
+      label: 'XP d’une dorée',
+      value: times(GOLDEN_XP_MULTIPLIER),
+      help: 'Par rapport à une culture normale.',
+    },
+  ];
+  if (areGoldenPlotsUnlocked(state)) {
+    const morePlots = isPrestigeUpgradeUnlocked(state, 'prestige_golden_plot');
+    stats.push(
+      {
+        label: 'Parcelles dorées',
+        value: `${state.goldenPlots.length} / ${getGoldenPlotCapacity(state)}`,
+        help: 'À placer dans le Plan du champ.',
+        sources: lines(
+          { label: 'Base', value: String(GOLDEN_PLOT_BASE_COUNT) },
+          morePlots && {
+            label: 'Prestige',
+            value: `+${getGoldenPlotCapacity(state) - GOLDEN_PLOT_BASE_COUNT}`,
+          },
+        ),
+        max: morePlots
+          ? String(GOLDEN_PLOT_BASE_COUNT + PRESTIGE_UPGRADES.prestige_golden_plot.maxLevel)
+          : undefined,
+      },
+      {
+        label: 'Récolte d’une parcelle dorée',
+        value: times(GOLDEN_PLOT_YIELD_MULTIPLIER),
+        help: 'Pour chaque culture fauchée sur cette parcelle.',
+        sources: [{ label: 'Chance de culture dorée', value: times(GOLDEN_PLOT_CHANCE_MULTIPLIER) }],
+      },
+    );
+  }
+  return stats;
+}
+
 export function getWaveStats(state: GameState): StatEntry[] {
   const wave = getWaveConfig(state.currentWave);
   const damage = getScytheDamage(state);
@@ -118,40 +205,38 @@ export function getWaveStats(state: GameState): StatEntry[] {
     {
       label: 'Cases cultivées',
       value: `${getUnlockedPlotCount(state)} / ${PLOT_COUNT}`,
-      help: 'Les cases en plus s’achètent au Prestige.',
+      help: 'Des Boss et le Prestige en ouvrent d’autres.',
     },
   ];
-  if (wave.quota > 0) {
+  const quota = getWaveQuota(state, state.currentWave);
+  if (quota > 0) {
     stats.push({
       label: 'Récoltes pour finir la vague',
-      value: formatNumber(wave.quota),
-      help: 'Elles ouvrent la vague suivante.',
+      value: formatNumber(quota),
+      help: isRushWave(state, state.currentWave)
+        ? 'Vague déjà dépassée : un seul passage sur le champ suffit.'
+        : 'Elles ouvrent la vague suivante, si aucun Boss ne barre la route.',
     });
   }
-  for (const crop of getVisibleCrops(state)) {
-    const hp = Math.round(wave.baseHp * CROPS[crop].hpMultiplier);
-    const chance = getWaveCropShare(state.currentWave, crop);
-    if (chance <= 0) continue;
-    const name = CROPS[crop].shortName;
-    stats.push(
+  const hp = wave.baseHp;
+  stats.push({
+    label: 'PV d’une culture',
+    value: formatNumber(hp),
+    help: 'Résistance à la Faux sur cette vague.',
+    sources: [
+      { label: 'Coups pour faucher', value: formatNumber(Math.ceil(hp / damage)) },
       {
-        label: `Apparition : ${name}`,
-        value: formatPercent(chance),
-        help: 'Chance pour chaque case replantée sur cette vague.',
+        label: 'Coups pour une Géante',
+        value: formatNumber(Math.ceil((hp * GIANT_HP_MULTIPLIER) / damage)),
       },
-      {
-        label: `PV : ${name}`,
-        value: formatNumber(hp),
-        help: 'Résistance à la Faux sur cette vague.',
-        sources: [
-          { label: 'Coups pour faucher', value: formatNumber(Math.ceil(hp / damage)) },
-          {
-            label: 'Coups pour une Géante',
-            value: formatNumber(Math.ceil((hp * GIANT_HP_MULTIPLIER) / damage)),
-          },
-        ],
-      },
-    );
+    ],
+  });
+  for (const crop of getWaveCrops(state.currentWave)) {
+    stats.push({
+      label: `Apparition : ${CROPS[crop].shortName}`,
+      value: formatPercent(getWaveCropShare(state.currentWave, crop)),
+      help: 'Chance pour chaque case replantée sur cette vague.',
+    });
   }
   return stats;
 }

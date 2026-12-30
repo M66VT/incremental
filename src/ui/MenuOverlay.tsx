@@ -15,6 +15,7 @@ const SCREEN_LABELS: Record<MenuIconId, string> = {
   hive: 'Ruche',
   mill: 'Moulin',
   market: 'Marché',
+  plan: 'Plan',
   stats: 'Stats',
   settings: 'Options',
 };
@@ -25,7 +26,7 @@ const SCREEN_LABELS: Record<MenuIconId, string> = {
  */
 const HUB_SECTIONS: readonly { label: string; screens: readonly MenuIconId[] }[] = [
   { label: 'Ce cycle', screens: ['bench'] },
-  { label: 'Permanent', screens: ['prestige', 'shop', 'hive', 'mill', 'market'] },
+  { label: 'Permanent', screens: ['prestige', 'shop', 'hive', 'mill', 'market', 'plan'] },
   { label: 'Le carnet', screens: ['stats', 'settings'] },
 ];
 
@@ -124,7 +125,8 @@ export function MenuOverlay({
       : screen === 'hub'
         ? 'animate-subpage-back'
         : 'animate-subpage-enter';
-  const title = screen === 'hub' ? 'La ferme' : SCREEN_LABELS[screen];
+  const title =
+    screen === 'hub' ? 'La ferme' : screen === 'plan' ? 'Plan du champ' : SCREEN_LABELS[screen];
 
   return (
     <section

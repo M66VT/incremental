@@ -133,6 +133,12 @@
   --place-header: #5f1f18;
 }
 
+[data-place='plan'] {
+  --place-bg: #5c6b2a;
+  --place-header: #3b4618;
+  --place-accent: #d9a51f;
+}
+
 [data-place='stats'],
 [data-place='settings'] {
   --place-bg: #55604a;
@@ -337,7 +343,124 @@
   border-radius: 3px;
 }
 
+/* Amber altar of the Prestige screen, lit once a Prestige is well worth it */
+.ui-altar.is-calling {
+  background: #ffe7b0;
+  box-shadow:
+    0 0 0 2px #ffd257,
+    0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Field plan: tilled plots, wild ones left out, golden ones chosen by the player */
+.ui-plan {
+  background: #3f6b2a;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--place-header);
+}
+
+.ui-plan-wild {
+  border-radius: 4px;
+  background: #365d23;
+}
+
+.ui-plan-plot {
+  border-radius: 4px;
+  background: #6e4526;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.12),
+    0 3px 0 #422711;
+}
+
+.ui-plan-plot:active {
+  transform: translateY(2px);
+}
+
+.ui-plan-plot.is-golden,
+.ui-gold-token {
+  background: linear-gradient(180deg, #ffe066 0 50%, #e9a91c 50%);
+  box-shadow:
+    inset 0 2px 0 #fff6c9,
+    0 3px 0 #8a5209;
+}
+
+.ui-gold-token {
+  border-radius: 4px;
+}
+
+.ui-gold-token.is-placed {
+  background: rgba(36, 22, 13, 0.18);
+  box-shadow: none;
+}
+
+/* Boss gate: the only button laid on the field, so it has to stand out from it */
+.ui-boss-gate {
+  border-radius: 8px;
+  outline: 3px solid #ffe7b0;
+  animation: gate-call 1.5s ease-in-out infinite;
+}
+
+/* Wave signpost while the player crosses waves already beaten: arrows run upward */
+.ui-rush {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 249, 217, 0.34) 0 3px,
+      transparent 3px 12px
+    ),
+    #d0660f;
+  background-size: 100% 12px, auto;
+  animation: rush-up 260ms linear infinite;
+}
+
+.ui-frenzy {
+  background: linear-gradient(90deg, #c22b12, #f28a18, #c22b12);
+  background-size: 200% 100%;
+  animation: frenzy-flow 700ms linear infinite;
+}
+
 /* --- Juicy Mobile Animations --- */
+
+@keyframes gate-call {
+  0%,
+  100% {
+    outline-offset: 0;
+  }
+  50% {
+    outline-offset: 5px;
+  }
+}
+
+@keyframes rush-up {
+  to {
+    background-position: 0 -12px, 0 0;
+  }
+}
+
+@keyframes frenzy-flow {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes amber-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.14);
+  }
+}
+
+@keyframes amber-call {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 210, 87, 0.85);
+  }
+  60% {
+    box-shadow: 0 0 0 8px rgba(255, 210, 87, 0);
+  }
+}
 
 @keyframes page-enter {
   0% {
@@ -532,6 +655,14 @@
   animation: refuse-again 220ms ease-out;
 }
 
+.animate-amber-beat {
+  animation: amber-beat 1.3s ease-in-out infinite;
+}
+
+.animate-amber-call {
+  animation: amber-call 1.6s ease-out infinite;
+}
+
 .animate-badge-ring {
   animation: badge-ring 2s ease-out infinite;
 }
@@ -548,6 +679,11 @@
 .reduce-motion .animate-spend,
 .reduce-motion .animate-refuse,
 .reduce-motion .animate-refuse-again,
+.reduce-motion .animate-amber-beat,
+.reduce-motion .animate-amber-call,
+.reduce-motion .ui-boss-gate,
+.reduce-motion .ui-rush,
+.reduce-motion .ui-frenzy,
 .reduce-motion .animate-badge-ring {
   animation: none !important;
 }
@@ -570,6 +706,11 @@
   .animate-spend,
   .animate-refuse,
   .animate-refuse-again,
+  .animate-amber-beat,
+  .animate-amber-call,
+  .ui-boss-gate,
+  .ui-rush,
+  .ui-frenzy,
   .animate-badge-ring {
     animation: none !important;
   }

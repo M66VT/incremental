@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_ORDER } from '../../engine/config';
+import { BEE_ORDER, BOSS_ORDER } from '../../engine/config';
 import { activateItem, createInitialState } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { getStatTab, getStatTabs } from './statTabs';
@@ -7,7 +7,8 @@ import { getStatTab, getStatTabs } from './statTabs';
 function lateGame(): GameState {
   const state = createInitialState();
   state.defeatedBosses = [...BOSS_ORDER];
-  state.bees.reaper = { unlocked: true, deployed: true };
+  for (const id of BEE_ORDER) state.bees[id] = { unlocked: true, deployed: true };
+  for (const id of BOSS_ORDER) state.bossStars[id] = 1;
   state.totalCrops.apple = 10;
   state.currentWave = 9;
   state.maxWaveUnlocked = 9;
@@ -20,8 +21,8 @@ function lateGame(): GameState {
 describe('stat tabs', () => {
   it('hides the systems the player does not own yet', () => {
     const ids = getStatTabs(createInitialState()).map((t) => t.id);
-    expect(ids).toEqual(['scythe', 'water', 'harvest', 'giant', 'wave', 'record']);
-    expect(getStatTabs(lateGame())).toHaveLength(11);
+    expect(ids).toEqual(['scythe', 'water', 'harvest', 'giant', 'wave', 'boss', 'record']);
+    expect(getStatTabs(lateGame())).toHaveLength(14);
   });
 
   it.each([
@@ -35,6 +36,13 @@ describe('stat tabs', () => {
       const texts = stats.flatMap((s) => [s.value, s.max ?? '', ...(s.sources ?? []).map((l) => l.value)]);
       expect(texts.join(' ')).not.toMatch(/NaN|Infinity|undefined/);
     }
+  });
+
+  it('shows the strength won for good among the sources of the damage', () => {
+    const state = lateGame();
+    state.totalAmber = 1000;
+    const labels = getStatTab(state, 'scythe').stats[0].sources?.map((s) => s.label);
+    expect(labels).toEqual(expect.arrayContaining(['Aura d’Ambre', 'Trophées de Boss']));
   });
 
   it('breaks the giant chance down by source, active item included', () => {

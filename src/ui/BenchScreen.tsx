@@ -1,125 +1,105 @@
 import { getGoldIconUrl, getUpgradeIconUrl } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
-import { BUTTERFLY_BASE_CHANCE, UPGRADE_ORDER, UPGRADES } from '../engine/config';
+import {
+  BUTTERFLY_BASE_CHANCE,
+  CROP_ORDER,
+  CROPS,
+  UPGRADE_ORDER,
+  UPGRADES,
+} from '../engine/config';
 import { formatDecimal } from '../engine/format';
 import {
+  getAppleButterflyChanceAtLevel,
   getAppleCritChanceAtLevel,
   getAppleCritDamageAtLevel,
   getAppleXpBonusPct,
   getBaseHarvestYieldAtLevel,
   getBenchBulkQuote,
-  getAppleButterflyChanceAtLevel,
   getBenchButterflyChanceAtLevel,
   getBladeTemperBonusPct,
   getComboWindowBonusPct,
   getDampSoilBonusPct,
-  getSaleGoldBonusPct,
   getGiantChanceAtLevel,
   getOrchardHarvestBonusPct,
   getRelentlessMaxBonusAtLevel,
+  getSaleGoldBonusPct,
   getScytheDamageAtLevel,
   getWaterPowerBonusPct,
   getWaterSplashRatioAtLevel,
   getWideCutChanceAtLevel,
+  hasAnyUpgradeAffordable,
   isBenchUpgradeRevealed,
   isBenchUpgradeUnlocked,
+  isCropRevealed,
 } from '../engine/simulation';
 import type { BuyMode, GameState, UpgradeId } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
-import { getPopSeq, type Popped } from './hooks/usePopped';
+import type { Popped } from './hooks/usePopped';
 import { PlaceScene } from './shared/PlaceScene';
-import { UpgradeRow } from './shared/UpgradeRow';
+import { UpgradeRow, type GaugePart } from './shared/UpgradeRow';
+import { ChevronsUp, Lock } from './shared/icons';
+
+/** Buying one by one is fine until this many upgrades are open. */
+const BUY_ALL_MIN_UPGRADES = 3;
+const UNKNOWN_CROP_COLOR = '#8b7355';
 
 interface BenchScreenProps {
   state: GameState;
   buyMode: BuyMode;
-  popped: Popped<UpgradeId> | null;
+  popped: Popped<readonly UpgradeId[]> | null;
   onChangeBuyMode: (mode: BuyMode) => void;
   onBuyUpgrade: (id: UpgradeId, mode: BuyMode) => boolean;
+  onBuyAll: () => void;
 }
 
-function formatStatDecimal(n: number): string {
-  return Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
-}
-
-function getUpgradeTransition(
-  id: UpgradeId,
-  lvl: number,
-  targetLvl: number | null,
-): { cur: string; next: string | null } {
-  const transition = (format: (level: number) => string) => ({
-    cur: format(lvl),
-    next: targetLvl === null ? null : format(targetLvl),
-  });
+function formatBenchStat(id: UpgradeId, level: number): string {
+  const pct = (fraction: number) => `${formatDecimal(fraction * 100)}%`;
   switch (id) {
     case 'scythe_damage':
-      return {
-        cur: formatStatDecimal(getScytheDamageAtLevel(lvl)),
-        next: targetLvl === null ? null : formatStatDecimal(getScytheDamageAtLevel(targetLvl)),
-      };
+      return formatDecimal(getScytheDamageAtLevel(level));
     case 'water_power':
-      return {
-        cur: `+${getWaterPowerBonusPct(lvl)}%`,
-        next: targetLvl === null ? null : `+${getWaterPowerBonusPct(targetLvl)}%`,
-      };
+      return `+${getWaterPowerBonusPct(level)}%`;
     case 'harvest_yield':
-      return {
-        cur: `+${Math.round((getBaseHarvestYieldAtLevel(lvl) - 1) * 100)}%`,
-        next:
-          targetLvl === null
-            ? null
-            : `+${Math.round((getBaseHarvestYieldAtLevel(targetLvl) - 1) * 100)}%`,
-      };
-    case 'giant_chance': {
-      const curPct = Number((getGiantChanceAtLevel(lvl) * 100).toFixed(2));
-      const nextPct =
-        targetLvl === null ? null : Number((getGiantChanceAtLevel(targetLvl) * 100).toFixed(2));
-      return {
-        cur: `${formatStatDecimal(curPct)}%`,
-        next: nextPct === null ? null : `${formatStatDecimal(nextPct)}%`,
-      };
-    }
-    case 'butterfly_chance': {
-      const pct = (level: number) =>
-        `${formatDecimal((BUTTERFLY_BASE_CHANCE + getBenchButterflyChanceAtLevel(level)) * 100)}%`;
-      return { cur: pct(lvl), next: targetLvl === null ? null : pct(targetLvl) };
-    }
+      return `×${formatDecimal(getBaseHarvestYieldAtLevel(level))}`;
+    case 'giant_chance':
+      return pct(getGiantChanceAtLevel(level));
+    case 'butterfly_chance':
+      return pct(BUTTERFLY_BASE_CHANCE + getBenchButterflyChanceAtLevel(level));
     case 'water_splash':
-      return {
-        cur: `${Math.round(getWaterSplashRatioAtLevel(lvl) * 100)}%`,
-        next:
-          targetLvl === null ? null : `${Math.round(getWaterSplashRatioAtLevel(targetLvl) * 100)}%`,
-      };
+      return pct(getWaterSplashRatioAtLevel(level));
     case 'blade_temper':
-      return {
-        cur: `+${getBladeTemperBonusPct(lvl)}%`,
-        next: targetLvl === null ? null : `+${getBladeTemperBonusPct(targetLvl)}%`,
-      };
+      return `+${getBladeTemperBonusPct(level)}%`;
     case 'orchard_harvest':
-      return {
-        cur: `+${getOrchardHarvestBonusPct(lvl)}%`,
-        next: targetLvl === null ? null : `+${getOrchardHarvestBonusPct(targetLvl)}%`,
-      };
+      return `+${getOrchardHarvestBonusPct(level)}%`;
     case 'apple_xp':
-      return transition((level) => `+${getAppleXpBonusPct(level)}%`);
+      return `+${getAppleXpBonusPct(level)}%`;
     case 'apple_butterfly':
-      return transition((level) => `+${formatDecimal(getAppleButterflyChanceAtLevel(level) * 100)}%`);
+      return `+${pct(getAppleButterflyChanceAtLevel(level))}`;
     case 'apple_crit':
-      return transition(
-        (level) =>
-          `+${formatDecimal(getAppleCritChanceAtLevel(level) * 100)}% / +${formatDecimal(getAppleCritDamageAtLevel(level) * 100)}%`,
-      );
+      return `+${pct(getAppleCritChanceAtLevel(level))} / +${pct(getAppleCritDamageAtLevel(level))}`;
     case 'relentless':
-      return transition((level) => `+${formatDecimal(getRelentlessMaxBonusAtLevel(level) * 100)}%`);
+      return `+${pct(getRelentlessMaxBonusAtLevel(level))}`;
     case 'wide_cut':
-      return transition((level) => `${formatDecimal(getWideCutChanceAtLevel(level) * 100)}%`);
+      return pct(getWideCutChanceAtLevel(level));
     case 'combo_window':
-      return transition((level) => `+${getComboWindowBonusPct(level)}%`);
+      return `+${getComboWindowBonusPct(level)}%`;
     case 'sale_gold':
-      return transition((level) => `+${getSaleGoldBonusPct(level)}%`);
+      return `+${getSaleGoldBonusPct(level)}%`;
     case 'damp_soil':
-      return transition((level) => `+${getDampSoilBonusPct(level)}%`);
+      return `+${getDampSoilBonusPct(level)}%`;
   }
+}
+
+/** Shows along the gauge which crop pays for which levels. Crops not met yet stay plain. */
+function getCropGauge(state: GameState, id: UpgradeId): GaugePart[] | undefined {
+  const { costs } = UPGRADES[id];
+  const parts = CROP_ORDER.flatMap((crop) => {
+    const levels = costs.filter((cost) => cost.crop === crop).length;
+    if (levels === 0) return [];
+    const color = isCropRevealed(state, crop) ? CROPS[crop].orbColor : UNKNOWN_CROP_COLOR;
+    return [{ color, share: levels / costs.length }];
+  });
+  return parts.length > 1 ? parts : undefined;
 }
 
 export function BenchScreen({
@@ -128,12 +108,15 @@ export function BenchScreen({
   popped,
   onChangeBuyMode,
   onBuyUpgrade,
+  onBuyAll,
 }: BenchScreenProps) {
   const goldIcon = getGoldIconUrl();
   const visibleIds = UPGRADE_ORDER.filter((id) => isBenchUpgradeRevealed(state, id));
-  const nextMilestone = visibleIds
+  const openCount = visibleIds.filter((id) => isBenchUpgradeUnlocked(state, id)).length;
+  const canBuyAny = hasAnyUpgradeAffordable(state);
+  const nextLevels = visibleIds
     .map((id) => UPGRADES[id].minRunLevel)
-    .find((lvl) => lvl > state.runLevel);
+    .filter((level) => level > state.runLevel);
 
   return (
     <div className="space-y-2.5 pt-0.5 pb-4">
@@ -143,38 +126,53 @@ export function BenchScreen({
         reducedMotion={state.settings.reducedMotion}
       />
 
-      <div className="ui-toolbar flex items-center justify-between gap-2">
-        <div className="text-[11px] font-extrabold truncate tabular-nums">
+      <div className="ui-toolbar flex items-center gap-2">
+        <div className="flex-1 min-w-0 inline-flex items-center gap-2 text-[11px] font-extrabold tabular-nums">
           Niv.{state.runLevel}
-          {nextMilestone !== undefined && (
-            <span className="opacity-80"> · Palier Niv.{nextMilestone}</span>
+          {nextLevels.length > 0 && (
+            <span className="inline-flex items-center gap-0.5 opacity-80">
+              <Lock className="w-3 h-3" aria-label="Prochaine amélioration au niveau" />
+              {Math.min(...nextLevels)}
+            </span>
           )}
         </div>
+        {openCount >= BUY_ALL_MIN_UPGRADES && (
+          <button
+            type="button"
+            disabled={!canBuyAny}
+            onClick={onBuyAll}
+            className={`ui-btn h-9 px-2.5 shrink-0 inline-flex items-center gap-1 text-[11px] ${
+              canBuyAny ? 'ui-btn-buy' : 'ui-btn-muted'
+            }`}
+          >
+            <ChevronsUp className="w-3.5 h-3.5" />
+            <span>Tout acheter</span>
+          </button>
+        )}
         <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
       </div>
 
       <div className="space-y-2">
         {visibleIds.map((id) => {
           const cfg = UPGRADES[id];
-          const unlocked = isBenchUpgradeUnlocked(state, id);
-          const lvl = state.upgrades[id];
+          const level = state.upgrades[id];
           const quote = getBenchBulkQuote(state, id, buyMode);
-          const targetLvl = quote.maxed
-            ? null
-            : Math.min(cfg.maxLevel, lvl + Math.max(1, quote.count));
-          const stat = getUpgradeTransition(id, lvl, targetLvl);
 
           return (
             <UpgradeRow
               key={id}
               name={cfg.name}
               iconUrl={getUpgradeIconUrl(id)}
-              level={lvl}
+              level={level}
               maxLevel={cfg.maxLevel}
-              curStat={stat.cur}
-              nextStat={stat.next}
+              curStat={formatBenchStat(id, level)}
+              nextStat={quote.maxed ? null : formatBenchStat(id, level + quote.count)}
               costs={[
-                { iconUrl: getSpriteDataUrl(quote.crop), amount: quote.totalCost },
+                {
+                  iconUrl: getSpriteDataUrl(quote.crop),
+                  amount: quote.totalCost,
+                  unknown: !isCropRevealed(state, quote.crop),
+                },
                 ...(quote.totalGoldCost > 0
                   ? [{ iconUrl: goldIcon, amount: quote.totalGoldCost }]
                   : []),
@@ -186,8 +184,9 @@ export function BenchScreen({
                 quote.totalGoldCost > 0 ? state.gold / quote.totalGoldCost : 1,
               )}
               maxed={quote.maxed}
-              lockedLevel={unlocked ? undefined : cfg.minRunLevel}
-              popSeq={getPopSeq(popped, id)}
+              gauge={getCropGauge(state, id)}
+              lockedLevel={isBenchUpgradeUnlocked(state, id) ? undefined : cfg.minRunLevel}
+              popSeq={popped?.value.includes(id) ? popped.seq : 0}
               onBuy={() => onBuyUpgrade(id, buyMode)}
             />
           );
