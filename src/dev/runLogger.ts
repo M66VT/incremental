@@ -1,7 +1,10 @@
-import { ACTIVE_ITEM_ORDER, BEE_ORDER, CROP_ORDER, MILL_GOOD_ORDER, SAVE_VERSION } from '../engine/config';
-import { getScytheDamage, getUnlockedPlotCount, getWaterSurge } from '../engine/simulation';
-import type { BeeId, BossId, CropId, FieldEvent, GameState, MillGoodId, OfflineSummary } from '../engine/types';
-import { getBossReadinessPct } from './balance/bossReadiness';
+import { CROP_ORDER, SAVE_VERSION } from '../engine/config';
+import { getAmberRipeness, getGlowChange } from '../engine/simulation';
+import type { FieldEvent, GameState, OfflineSummary } from '../engine/types';
+import { countActivity, takeActivity, type FieldActivity } from './activity';
+import { getGameId, returnToOwnGameId, startGameId, startTestGameId } from './gameId';
+import { buildProgress, buildSnapshot, type RunLogSnapshot } from './logSnapshot';
+import { adoptLogQueue, keepLogQueue, makeId, queueLogEntry, sendLogQueue } from './logQueue';
 
 const SESSION_KEY = 'epi_ambre_dev_log_session';
 const SNAPSHOT_INTERVAL_MS = 60_000;
@@ -12,58 +15,24 @@ const PRESENCE_MS = 10_000;
 const FULL_TYPES: ReadonlySet<string> = new Set([
   'session_start',
   'save_reset',
+  'save_import',
   'snapshot',
+  'page_hidden',
+  'prestige_start',
   'offline_summary',
   'boss_victory',
   'prestige',
 ]);
 
-/** Everything needed to tell what the player owns, earned and can still buy. */
-export interface RunLogProgress {
-  /** Every upgrade above zero, by id. */
-  levels: Record<string, number>;
-  bosses: BossId[];
-  bees: BeeId[];
-  mill: MillGoodId[]; // Stations running
-  goods: Partial<Record<MillGoodId, number>>;
-  // Missing from logs older than the hundred waves
-  crops?: Record<CropId, number>;
-  stars?: Partial<Record<BossId, number>>;
-  bestWave?: number;
-  totals: {
-    // Older logs know fewer crops and goods
-    crops: Partial<Record<CropId, number>>;
-    goods: Partial<Record<MillGoodId, number>>;
-    gold: number;
-    amber: number;
-    pearls: number;
-  };
-}
-
-export interface RunLogSnapshot {
-  w: number;
-  maxW: number;
-  lvl: number;
-  p: number;
-  plots: number;
-  dmg: number;
-  water: number;
-  wheat: number;
-  apple?: number; // Only in logs older than the hundred waves
-  berry?: number;
-  gold: number;
-  amber: number;
-  pearls: number;
-  stock: Record<string, number>;
-  activeItems: string[];
-  scale: number;
-  // Missing from logs older than the balance page
-  totalWheat?: number;
-  bossPct?: number | null;
-  full?: RunLogProgress;
-}
-
 export interface RunLogEntry {
+  /** Unique: an entry sent twice is written once. */
+  uid?: string;
+  /** Game it belongs to, whatever the page or the file. */
+  game?: string;
+  /** Entries lost before this one, when the browser could not keep them all. */
+  forgotten?: number;
+  /** Commit of the code that was running, written by the server. */
+  rev?: string;
   /** Save version of the game that wrote it. Missing from older logs. */
   v?: number;
   ts: string;
@@ -75,6 +44,8 @@ export interface RunLogEntry {
   actSec?: number;
   type: string;
   data?: Record<string, unknown>;
+  /** Since the previous full entry. */
+  activity?: FieldActivity;
   snap: RunLogSnapshot;
 }
 
@@ -87,6 +58,9 @@ let activeSec = 0;
 let lastTouchAt = 0;
 let lastSnapshotAt = 0;
 let eventCount = 0;
+let lastWave: number | null = null;
+let screen = 'field';
+let screenSince = Date.now();
 const recentLines: string[] = [];
 
 export function advanceRunLogSimTime(simDt: number): void {
@@ -126,58 +100,6 @@ function getOrInitSessionId(): string {
   return sessionId;
 }
 
-function buildProgress(state: GameState): RunLogProgress {
-  const levels: Record<string, number> = {};
-  const { upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades } = state;
-  for (const table of [upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades]) {
-    for (const [id, level] of Object.entries(table)) if (level > 0) levels[id] = level;
-  }
-  return {
-    levels,
-    bosses: [...state.defeatedBosses],
-    bees: BEE_ORDER.filter((id) => state.bees[id].unlocked),
-    mill: MILL_GOOD_ORDER.filter((id) => state.millActive[id]),
-    goods: { ...state.millGoods },
-    crops: { ...state.crops },
-    stars: { ...state.bossStars },
-    bestWave: state.bestWave,
-    totals: {
-      crops: { ...state.totalCrops },
-      goods: { ...state.totalMillGoods },
-      gold: state.totalGold,
-      amber: state.totalAmber,
-      pearls: state.totalPearls,
-    },
-  };
-}
-
-function buildSnapshot(state: GameState, timeScale = 1): RunLogSnapshot {
-  const stock: Record<string, number> = {};
-  const activeItems: string[] = [];
-  for (const id of ACTIVE_ITEM_ORDER) {
-    if (state.itemStock[id] > 0) stock[id] = state.itemStock[id];
-    if (state.itemActiveTimers[id] > 0) activeItems.push(`${id}:${Math.ceil(state.itemActiveTimers[id])}s`);
-  }
-  return {
-    w: state.currentWave,
-    maxW: state.maxWaveUnlocked,
-    lvl: state.runLevel,
-    p: state.prestigeCount,
-    plots: getUnlockedPlotCount(state),
-    dmg: getScytheDamage(state),
-    water: Number(getWaterSurge(state).toFixed(2)),
-    wheat: Math.floor(state.crops.wheat),
-    gold: Math.floor(state.gold),
-    amber: Math.floor(state.amber),
-    pearls: Math.floor(state.pearls),
-    stock,
-    activeItems,
-    scale: timeScale,
-    totalWheat: Math.floor(state.totalCrops.wheat),
-    bossPct: getBossReadinessPct(state),
-  };
-}
-
 function emit(
   type: string,
   state: GameState,
@@ -187,7 +109,10 @@ function emit(
   if (!import.meta.env.DEV) return;
 
   const now = Date.now();
+  const activity = FULL_TYPES.has(type) ? takeActivity() : null;
   const entry: RunLogEntry = {
+    uid: makeId(),
+    game: getGameId(),
     v: SAVE_VERSION,
     ts: new Date(now).toISOString(),
     tSec: Math.round((now - sessionStartedAt) / 1000),
@@ -197,6 +122,7 @@ function emit(
     actSec: Math.round(activeSec),
     type,
     ...(data ? { data } : {}),
+    ...(activity ? { activity } : {}),
     snap: {
       ...buildSnapshot(state, timeScale),
       ...(FULL_TYPES.has(type) ? { full: buildProgress(state) } : {}),
@@ -210,22 +136,25 @@ function emit(
   }
   eventCount += 1;
 
-  const id = getOrInitSessionId();
-  void fetch('/__dev/log', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sessionId: id, entry }),
-  }).catch(() => {
-    // Silent failure if dev server is unreachable
-  });
+  queueLogEntry(getOrInitSessionId(), entry);
 }
 
-/** `dev_start` opens a test game, which the balance tools never take for a real one. */
-export function startNewLogSession(
-  state: GameState,
-  timeScale = 1,
-  type: 'session_start' | 'dev_start' = 'session_start',
-): string {
+/** Why a new file begins. A test game is never taken for a real one by the balance tools. */
+export type NewLogReason = 'manual' | 'test_game' | 'own_game' | 'import';
+const NEW_LOG_TYPES = {
+  manual: 'session_start',
+  test_game: 'dev_start',
+  own_game: 'session_start',
+  import: 'save_import',
+} as const satisfies Record<NewLogReason, string>;
+
+export function startNewLogSession(state: GameState, timeScale = 1, reason: NewLogReason = 'manual'): string {
+  if (import.meta.env.DEV) {
+    if (reason === 'test_game') startTestGameId();
+    else if (reason === 'own_game') returnToOwnGameId();
+    else if (reason === 'import') startGameId();
+    if (reason !== 'manual') takeActivity(); // Belongs to the game just left
+  }
   sessionId = makeSessionId();
   sessionStartedAt = Date.now();
   runStartedAt = sessionStartedAt;
@@ -234,49 +163,78 @@ export function startNewLogSession(
   activeSec = 0;
   lastSnapshotAt = sessionStartedAt;
   eventCount = 0;
+  lastWave = null;
   recentLines.length = 0;
   try {
     sessionStorage.setItem(SESSION_KEY, sessionId);
   } catch {
     // Ignore
   }
-  emit(type, state, { reason: 'manual_new_session' }, timeScale);
+  emit(NEW_LOG_TYPES[reason], state, { reason, device: describeDevice() }, timeScale);
   return `${sessionId}.jsonl`;
+}
+
+function describeDevice(): Record<string, unknown> {
+  return { width: window.innerWidth, height: window.innerHeight, touch: navigator.maxTouchPoints > 0 };
 }
 
 export function logSessionStart(state: GameState, timeScale = 1): void {
   if (!import.meta.env.DEV) return;
+  adoptLogQueue();
   getOrInitSessionId();
   lastSnapshotAt = Date.now();
-  emit('session_start', state, { bosses: [...state.defeatedBosses] }, timeScale);
+  emit('session_start', state, { bosses: [...state.defeatedBosses], device: describeDevice() }, timeScale);
 }
 
 export function logSaveReset(state: GameState, timeScale = 1): void {
   if (!import.meta.env.DEV) return;
+  startGameId();
+  takeActivity();
+  lastWave = null;
   runStartedAt = Date.now();
   runSimSec = 0;
   emit('save_reset', state, undefined, timeScale);
 }
 
-export function logBossOutcome(
-  bossId: BossId,
-  victory: boolean,
-  remainingHp: number,
-  elapsedSec: number,
+/** Written by `fightLog.ts`, which sums the fight up. */
+export function logFight(
+  type: 'boss_victory' | 'boss_flee' | 'boss_quit',
+  data: Record<string, unknown>,
   state: GameState,
-  timeScale = 1,
+  timeScale: number,
 ): void {
+  emit(type, state, data, timeScale);
+}
+
+/** Just before a Prestige: exactly what it is about to wipe. */
+export function logPrestigeStart(state: GameState, timeScale = 1): void {
   if (!import.meta.env.DEV) return;
-  emit(
-    victory ? 'boss_victory' : 'boss_flee',
-    state,
-    {
-      bossId,
-      remainingHp: Math.max(0, Math.round(remainingHp)),
-      elapsedSec: Number(elapsedSec.toFixed(1)),
-    },
-    timeScale,
-  );
+  const { amber, gain } = getGlowChange(state);
+  const data = { amber, glowGain: Number(gain.toFixed(3)), ripeness: Number(getAmberRipeness(state).toFixed(3)) };
+  emit('prestige_start', state, data, timeScale);
+}
+
+/** The page goes to the background, maybe for good: nothing may wait any longer. */
+export function logPageHidden(state: GameState, timeScale = 1): void {
+  if (!import.meta.env.DEV) return;
+  emit('page_hidden', state, undefined, timeScale);
+  keepLogQueue();
+  void sendLogQueue();
+}
+
+/** A menu screen, the arena or the field comes to the front. */
+export function logScreen(next: string, state: GameState, timeScale = 1): void {
+  if (!import.meta.env.DEV || next === screen) return;
+  const now = Date.now();
+  emit('screen', state, { from: screen, to: next, seconds: Math.round((now - screenSince) / 1000) }, timeScale);
+  screen = next;
+  screenSince = now;
+}
+
+/** Help from the DEV panel, which a real game does not get. */
+export function logDevAction(action: string, state: GameState, timeScale = 1): void {
+  if (!import.meta.env.DEV) return;
+  emit('dev_action', state, { action }, timeScale);
 }
 
 export function logOfflineSummary(
@@ -319,6 +277,7 @@ export function logFieldEvents(
   if (!import.meta.env.DEV || events.length === 0) return;
 
   for (const ev of events) {
+    countActivity(ev);
     switch (ev.kind) {
       case 'wave_unlock':
         emit('wave_unlock', state, { wave: ev.wave }, timeScale);
@@ -327,6 +286,9 @@ export function logFieldEvents(
         if (ev.level % 5 === 0) {
           emit('level_up', state, { level: ev.level }, timeScale);
         }
+        break;
+      case 'frenzy_start':
+        emit('frenzy_start', state, { seconds: ev.seconds }, timeScale);
         break;
       case 'boss_defeat':
         emit('boss_defeat', state, { bossId: ev.bossId }, timeScale);
@@ -394,6 +356,12 @@ export function logFieldEvents(
 
 export function maybeLogPeriodicSnapshot(state: GameState, timeScale = 1): void {
   if (!import.meta.env.DEV) return;
+  // Moves of the player: opening the next wave is logged on its own
+  const wave = state.currentWave;
+  if (lastWave !== null && wave !== lastWave && !(state.autoAdvanceWave && wave === state.maxWaveUnlocked)) {
+    emit('wave_travel', state, { from: lastWave, to: wave }, timeScale);
+  }
+  lastWave = wave;
   const now = Date.now();
   if (now - lastSnapshotAt >= SNAPSHOT_INTERVAL_MS) {
     lastSnapshotAt = now;

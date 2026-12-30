@@ -9,6 +9,7 @@ import {
   MAX_WAVE,
   MILL_GOOD_ORDER,
 } from '../../engine/config';
+import { logDevAction } from '../../dev/runLogger';
 import { saveToLocalStorage } from '../../engine/save';
 import { goToWave, isBossDefeated, recordBossStars, recordBossVictory } from '../../engine/simulation';
 import type { BossId, GameState } from '../../engine/types';
@@ -56,6 +57,7 @@ export function DevGameTab({
   const mutate = (fn: (s: GameState) => void, feedback: string) => {
     const s = stateRef.current;
     fn(s);
+    logDevAction(feedback, s, timeScale);
     saveToLocalStorage(s);
     onSyncUi();
     onStatus(feedback);

@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { hasOwnGame, readOwnGame, dropOwnGame, stashOwnGame } from './dev/ownGame';
-import { logOfflineSummary, logSaveReset, logSessionStart, startNewLogSession } from './dev/runLogger';
+import {
+  logDevAction,
+  logOfflineSummary,
+  logPageHidden,
+  logPrestigeStart,
+  logSaveReset,
+  logScreen,
+  logSessionStart,
+  startNewLogSession,
+} from './dev/runLogger';
 import {
   SAVE_STORAGE_KEY,
   clearLocalStorageSave,
@@ -9,6 +18,7 @@ import {
   saveToLocalStorage,
 } from './engine/save';
 import {
+  canPrestige,
   createInitialState,
   getActiveBossId,
   getGlowChange,
@@ -115,6 +125,7 @@ export function App() {
 
   const showOfflineReport = useCallback(
     (report: OfflineSummary) => {
+      logOfflineSummary(report, stateRef.current, devTimeScaleRef.current);
       setOfflineSummary(report);
       syncUi();
     },
@@ -128,6 +139,17 @@ export function App() {
       logOfflineSummary(bootRef.current.offlineSummary, stateRef.current, devTimeScaleRef.current);
     }
   }, []);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') logPageHidden(stateRef.current, devTimeScaleRef.current);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  const place = bossOpen ? 'boss' : menuOpen ? menuScreen : 'field';
+  useEffect(() => logScreen(place, stateRef.current, devTimeScaleRef.current), [place]);
 
   const openMenuAt = (screen: MenuScreenId) => {
     actions.navTap();
@@ -145,6 +167,7 @@ export function App() {
   /** The menu steps aside: the ceremony ends on the new field. */
   const handlePrestige = () => {
     const change = getGlowChange(stateRef.current);
+    if (canPrestige(stateRef.current)) logPrestigeStart(stateRef.current, devTimeScaleRef.current);
     if (!actions.prestige()) return;
     setCeremony(change);
     setMenuOpen(false);
@@ -190,6 +213,7 @@ export function App() {
   const handleSimulateOfflineDev = (seconds: number): boolean => {
     const report = simulateOfflineProgress(stateRef.current, seconds);
     if (!report) return false;
+    logDevAction(`Absence simulée : ${seconds} s`, stateRef.current, devTimeScaleRef.current);
     logOfflineSummary(report, stateRef.current, devTimeScaleRef.current);
     saveToLocalStorage(stateRef.current);
     setDevModalOpen(false);
@@ -214,6 +238,7 @@ export function App() {
     stateRef.current = imported;
     pendingEventsRef.current.length = 0;
     saveToLocalStorage(imported);
+    startNewLogSession(imported, devTimeScaleRef.current, 'import');
     setOfflineSummary(null);
     syncUi();
     return true;
@@ -238,7 +263,7 @@ export function App() {
     if (!start || (!hasOwnGame() && !stashOwnGame(stateRef.current))) return false;
     start.settings = { ...stateRef.current.settings };
     openDevGame({ state: start, offlineSummary: null });
-    startNewLogSession(start, 1, 'dev_start');
+    startNewLogSession(start, 1, 'test_game');
     return true;
   };
 
@@ -248,7 +273,7 @@ export function App() {
     const resumed = resumeGame(own);
     openDevGame(resumed);
     dropOwnGame();
-    startNewLogSession(own);
+    startNewLogSession(own, 1, 'own_game');
     if (resumed.offlineSummary) logOfflineSummary(resumed.offlineSummary, own);
     return true;
   };

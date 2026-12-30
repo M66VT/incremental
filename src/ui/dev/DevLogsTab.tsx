@@ -1,5 +1,6 @@
 import { useEffect, useState, type MutableRefObject } from 'react';
 import { ChartLine, Copy, PlusCircle, Send } from 'lucide-react';
+import { getPendingLogCount } from '../../dev/logQueue';
 import {
   getRunLogInfo,
   getRunLogText,
@@ -36,6 +37,7 @@ export function DevLogsTab({ stateRef, timeScale, onStatus }: DevLogsTabProps) {
   }, []);
 
   const info = getRunLogInfo();
+  const pending = getPendingLogCount();
   const handleAddNote = () => {
     if (!noteInput.trim()) return;
     logNote(noteInput, stateRef.current, timeScale);
@@ -67,7 +69,8 @@ export function DevLogsTab({ stateRef, timeScale, onStatus }: DevLogsTabProps) {
         <div className="text-[10px] font-bold text-[#c7b3e6] tabular-nums">
           {info.eventCount} événement{info.eventCount > 1 ? 's' : ''} enregistré
           {info.eventCount > 1 ? 's' : ''} (vagues, boss, achats, prestiges,
-          objets, snapshots 60 s)
+          objets, combats, écrans, snapshots 60 s)
+          {pending > 0 && ` · ${pending} en attente d’envoi`}
         </div>
       </div>
 

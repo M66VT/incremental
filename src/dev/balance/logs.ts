@@ -2,7 +2,8 @@
 import { BEE_ORDER, BOSS_ORDER, CROP_ORDER, MILL_GOOD_ORDER, SAVE_VERSION } from '../../engine/config';
 import { createInitialState } from '../../engine/simulation';
 import type { BossId, CropId, GameState } from '../../engine/types';
-import type { RunLogEntry, RunLogProgress, RunLogSnapshot } from '../runLogger';
+import type { RunLogProgress, RunLogSnapshot } from '../logSnapshot';
+import type { RunLogEntry } from '../runLogger';
 import { setLevels } from './power';
 import { getEarned, getStock, makeCheckpoint, mapAmounts, NO_AMOUNTS, type Ledger } from './purchases';
 import { bossStep, prestigeStep, purchaseStep, waveStep } from './steps';
@@ -14,6 +15,7 @@ export interface RunLogFile {
 }
 
 const MIN_GAME_SECONDS = 60;
+const RESTARTS: ReadonlySet<string> = new Set(['save_reset', 'save_import', 'dev_start']);
 const CHECKPOINT_SECONDS = 600;
 const MIN_AWAY_SECONDS = 120; // Shorter pauses of the page are not absences
 
@@ -34,8 +36,9 @@ function isFreshGame({ snap }: RunLogEntry): boolean {
   return snap.p === 0 && snap.maxW === 1 && snap.lvl === 1 && snap.dmg === 1;
 }
 
-/** A reload or a new tab goes on with the same Scythe, water and Prestige count. */
+/** Same game by its name. Without one, a reload or a new tab goes on with the same Scythe, water and Prestige count. */
 function continues(previous: RunLogEntry, next: RunLogEntry): boolean {
+  if (previous.game && next.game) return previous.v === next.v && previous.game === next.game;
   const a = previous.snap;
   const b = next.snap;
   return previous.v === next.v && a.p === b.p && a.dmg === b.dmg && a.water === b.water && b.maxW >= a.maxW && b.lvl >= a.lvl;
@@ -51,10 +54,10 @@ function splitGames(files: readonly RunLogFile[]): RunLogEntry[][] {
   for (const entries of parsed) {
     let current: RunLogEntry[] | null = null;
     for (const entry of entries) {
-      const restarted = entry.type === 'save_reset' || entry.type === 'dev_start';
+      const restarted = RESTARTS.has(entry.type);
       if (!current || restarted) {
         const resumed: RunLogEntry[] | undefined =
-          restarted || isFreshGame(entry)
+          restarted || (!entry.game && isFreshGame(entry))
             ? undefined
             : games.find((game) => continues(game[game.length - 1], entry));
         current = resumed ?? [];
@@ -219,6 +222,8 @@ function toProgression(entries: readonly RunLogEntry[]): Progression {
   tracker.finish();
 
   const outdated = entries.some(({ v }) => v !== SAVE_VERSION);
+  const helped = entries.some(({ type }) => type === 'dev_action');
+  const imported = entries[0].type === 'save_import';
   const started = new Date(entries[0].ts);
   const when = started.toLocaleString('fr-FR', {
     day: '2-digit',
@@ -227,7 +232,7 @@ function toProgression(entries: readonly RunLogEntry[]): Progression {
     minute: '2-digit',
   });
   return {
-    name: `Partie du ${when}${outdated ? ' (ancienne version)' : ''}`,
+    name: `Partie ${imported ? 'importée le' : 'du'} ${when}${outdated ? ' (ancienne version)' : ''}${helped ? ' (outils DEV)' : ''}`,
     ...(outdated ? { outdated } : {}),
     duration: Math.round(t),
     steps,
@@ -240,10 +245,10 @@ function toProgression(entries: readonly RunLogEntry[]): Progression {
   };
 }
 
-/** Games longer than a minute that were logged from their very start, latest first. */
+/** Games longer than a minute, logged from their very start or from the import of their save, latest first. */
 export function readGames(files: readonly RunLogFile[]): Progression[] {
   return splitGames(files)
-    .filter((entries) => entries[0].type === 'save_reset' || (entries[0].type !== 'dev_start' && isFreshGame(entries[0])))
+    .filter(([first]) => first.type !== 'dev_start' && (RESTARTS.has(first.type) || isFreshGame(first)))
     .map(toProgression)
     .filter((game) => game.duration >= MIN_GAME_SECONDS)
     .reverse();

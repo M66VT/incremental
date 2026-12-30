@@ -1,5 +1,6 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -17,6 +18,31 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 function devRefUploadPlugin(): Plugin {
   const refDir = resolve(process.cwd(), '.dev-refs');
   const logDir = resolve(process.cwd(), '.dev-logs');
+  const knownIds = new Map<string, Set<string>>();
+  const readKnownIds = (path: string): Set<string> => {
+    const known = knownIds.get(path) ?? new Set<string>();
+    if (!knownIds.has(path)) {
+      knownIds.set(path, known);
+      if (existsSync(path)) {
+        for (const [, uid] of readFileSync(path, 'utf8').matchAll(/"uid":"([^"]+)"/g)) known.add(uid);
+      }
+    }
+    return known;
+  };
+  let revision = { value: 'unknown', readAt: 0 };
+  /** Commit under test, « -dirty » with uncommitted changes. */
+  const readRevision = (): string => {
+    if (Date.now() - revision.readAt > 30_000) {
+      let value = 'unknown';
+      try {
+        value = execFileSync('git', ['describe', '--always', '--dirty', '--exclude', '*'], { encoding: 'utf8' }).trim();
+      } catch {
+        // Not a git folder
+      }
+      revision = { value, readAt: Date.now() };
+    }
+    return revision.value;
+  };
 
   return {
     name: 'dev-ref-upload',
@@ -64,12 +90,12 @@ function devRefUploadPlugin(): Plugin {
           try {
             const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as {
               sessionId?: string;
-              entry?: Record<string, unknown>;
+              entries?: Record<string, unknown>[];
             };
             const safeSession = (body.sessionId ?? 'run')
               .replace(/[^a-zA-Z0-9_-]/g, '_')
               .slice(0, 64);
-            if (!body.entry || typeof body.entry !== 'object') {
+            if (!Array.isArray(body.entries)) {
               res.statusCode = 400;
               res.end(JSON.stringify({ ok: false }));
               return;
@@ -77,7 +103,12 @@ function devRefUploadPlugin(): Plugin {
             mkdirSync(logDir, { recursive: true });
             const filename = `${safeSession}.jsonl`;
             const fullPath = join(logDir, filename);
-            appendFileSync(fullPath, `${JSON.stringify(body.entry)}\n`, 'utf8');
+            // A page that did not hear the answer sends its entries again
+            const known = readKnownIds(fullPath);
+            const rev = readRevision();
+            const fresh = body.entries.filter(({ uid }) => typeof uid !== 'string' || !known.has(uid));
+            for (const { uid } of fresh) if (typeof uid === 'string') known.add(uid);
+            appendFileSync(fullPath, fresh.map((entry) => `${JSON.stringify({ rev, ...entry })}\n`).join(''), 'utf8');
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({ ok: true, filename }));
           } catch {

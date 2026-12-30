@@ -3,7 +3,8 @@ import { bossSfx } from '../audio/bossSfx';
 import { haptics } from '../audio/haptics';
 import { BossArenaRenderer } from '../canvas/BossRenderer';
 import { toArena } from '../canvas/boss/layout';
-import { advanceRunLogSimTime, logBossOutcome, markPlayerActive } from '../dev/runLogger';
+import { countFightEvent, countFightTime, endFightLog, startFightLog } from '../dev/fightLog';
+import { advanceRunLogSimTime, markPlayerActive } from '../dev/runLogger';
 import {
   createBossFight,
   getFightStars,
@@ -11,7 +12,7 @@ import {
   type BossFight,
   type BossFightEvent,
 } from '../engine/bossFight';
-import { BOSS_FIGHT_SECONDS, BOSS_ORDER, BOSSES } from '../engine/config';
+import { BOSS_ORDER, BOSSES } from '../engine/config';
 import { formatDecimal } from '../engine/format';
 import { getScytheDamage, isBossDefeated, isBossUnlocked } from '../engine/simulation';
 import type { BossId, GameState, MenuIconId } from '../engine/types';
@@ -94,21 +95,26 @@ export function BossOverlay({
 
   const enterPhase = useCallback(
     (next: 'idle' | 'fighting') => {
+      endFightLog(stateRef.current, timeScaleRef?.current ?? 1); // Left before its end
       fightRef.current = createBossFight(bossId);
+      if (next === 'fighting') startFightLog(fightRef.current);
       rendererRef.current?.reset();
       releaseThumb();
       phaseRef.current = next;
       setPhase(next);
       setResult(null);
     },
-    [bossId, releaseThumb],
+    [bossId, releaseThumb, stateRef, timeScaleRef],
   );
   const resetArena = useCallback(() => enterPhase('idle'), [enterPhase]);
 
   useEffect(() => {
     if (open) resetArena();
-    else releaseThumb();
-  }, [open, resetArena, releaseThumb]);
+    else {
+      endFightLog(stateRef.current, timeScaleRef?.current ?? 1);
+      releaseThumb();
+    }
+  }, [open, resetArena, releaseThumb, stateRef, timeScaleRef]);
 
   const startFight = useCallback(() => {
     const state = stateRef.current;
@@ -124,7 +130,7 @@ export function BossOverlay({
       const state = stateRef.current;
       const victory = fight.status === 'victory';
       const stars = getFightStars(fight);
-      logBossOutcome(bossId, victory, fight.hp, BOSS_FIGHT_SECONDS - fight.timeLeft, state, timeScale);
+      endFightLog(state, timeScale);
       setResult({
         stars,
         previousStars: state.bossStars[bossId] ?? 0,
@@ -153,8 +159,10 @@ export function BossOverlay({
       const steps = Math.max(1, Math.min(MAX_STEPS_PER_FRAME, Math.ceil(dt / MAX_STEP_SECONDS)));
       for (let s = 0; s < steps && fight.status === 'fighting'; s++) {
         const holding = pointerIdRef.current !== null || tappedRef.current;
+        countFightTime(holding, dt / steps);
         const input = { ...toArena(renderer.arena, thumbRef.current), holding };
         for (const event of stepBossFight(fight, state, input, dt / steps)) {
+          countFightEvent(event);
           if (event.kind === 'strike') tappedRef.current = false;
           bossSfx.play(soundEnabled, event);
           buzz(event, hapticsEnabled);

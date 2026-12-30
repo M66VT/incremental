@@ -102,6 +102,30 @@ describe('run logs', () => {
     expect(games.map(({ outdated }) => outdated ?? false)).toEqual([false, true]);
   });
 
+  it('starts a game of its own when a save is imported, and flags the help of the DEV panel', () => {
+    const own = [line('save_reset', 0, {}), line('snapshot', 120, {}, undefined, 2)];
+    const imported = [
+      line('save_import', 0, { maxW: 17, dmg: 1454 }, undefined, 3),
+      line('snapshot', 300, { maxW: 18, dmg: 1500 }, undefined, 8),
+      line('dev_action', 310, { maxW: 18, dmg: 1500 }, { action: 'x' }, 9),
+    ];
+    const games = readGames([{ file: 'a', text: [...own, ...imported].join('\n') }]);
+    expect(games.map(({ duration }) => duration)).toEqual([310, 120]);
+    expect(games[0].name).toMatch(/importée.*outils DEV/);
+    expect(games[1].name).not.toMatch(/importée|DEV/);
+  });
+
+  it('are joined by their name, even when two games look the same', () => {
+    const named = (game: string, type: string, simSec: number, minute: number) =>
+      JSON.stringify({ ...(JSON.parse(line(type, simSec, {}, undefined, minute)) as object), game });
+    const games = readGames([
+      { file: 'a', text: [named('one', 'session_start', 0, 0), named('one', 'snapshot', 100, 2)].join('\n') },
+      { file: 'b', text: [named('two', 'session_start', 0, 3), named('two', 'snapshot', 200, 6)].join('\n') },
+      { file: 'c', text: [named('one', 'session_start', 0, 7), named('one', 'snapshot', 50, 8)].join('\n') },
+    ]);
+    expect(games.map(({ duration }) => duration).sort()).toEqual([150, 200]);
+  });
+
   it('rebuild income, Prestige losses, absences and presence from the full entries', () => {
     const zero = { flour: 0, bread: 0, compote: 0, tart: 0, turnover: 0 };
     const full = (wheat: number, levels = {}) => ({

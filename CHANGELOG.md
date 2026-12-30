@@ -39,6 +39,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Mode hors ligne** : le jeu avance pendant ton absence, avec un bilan au retour dès une minute.
 - **Écran Statistiques** : toutes les valeurs et ce qui les compose.
 - **Points de départ** (outil de développement) : le panneau DEV fait jouer le robot jusqu’avant ou après un Boss, puis ouvre cette partie. La vraie partie est mise de côté et se reprend d’un appui.
+- **Journal de partie complet** (outil de développement) : récoltes effacées par chaque Prestige, détail des combats, Frénésies, écrans visités, absences et parties importées. Rien ne se perd pendant une coupure réseau.
 - **Nombres plus lisibles** : écrits en entier jusqu’aux millions (1 000 000), puis 1,23b, 1,23t, 1,23q, 1,23qi et ainsi de suite. Toujours arrondis vers le bas.
 - **Barre du bas repensée** : Établi et Menu deviennent de petits boutons fixes, les objets prennent place au centre et ne couvrent plus le champ. Dans un menu ou face à un Boss, un bouton **Champ** ramène à la récolte.
 - La pastille verte du **Marché** disparaît : elle restait allumée en permanence.
