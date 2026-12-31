@@ -312,6 +312,7 @@ Décidées le 2026-12-28.
 | Q-22 | Recaler la **Lame Dorée** (25 → 10 niveaux ?) et les **améliorations en Pommes** | L’Établi à 10 niveaux donne environ 2 fois plus de Pommes par cycle. La Ruche est recalée par D-65 |
 | Q-26 | Peut-on **déposer sa récolte à la Grange** au fur et à mesure, à l’abri du Prestige ? | Aujourd’hui, un Prestige efface ce qu’on épargne pour une case : 58 à 90 % du Blé des jours 1 à 8 se perd ainsi en simulation |
 | Q-27 | ~~Rendre l’Abeille utile pendant qu’on joue~~ **Tranché** : son rôle est l’automatisation et l’absence | Un faible gain en jeu actif est accepté ; pas de pollen |
+| Q-28 | Comment le **Moulin et les vagues 11 à 20** deviennent-ils le premier vrai mur ? | Simulé depuis la partie réelle du 2026-12-31 (2 h par jour) : Moulin à 50 % en moins d’un jour, 73 % au jour 5, 100 % vers le jour 36 (vague 45, faute de Raisin avant) ; il absorbe 3 % des Pommes à la vague 20, 0,1 % à la vague 30. Vague 20 atteinte le premier jour, même sans les améliorations de puissance du Moulin : le ralentir ne suffira pas |
 
 `ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.
 
