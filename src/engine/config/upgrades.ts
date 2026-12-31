@@ -12,8 +12,7 @@ export interface UpgradeConfig {
   requiresApples?: boolean; // Hidden until the first Apple is harvested
   requiresCrit?: boolean; // Hidden until the Mill unlocks Critical Hits
   requiresCombo?: boolean; // Hidden until the Boar opens the harvest Combo
-  requiresHive?: boolean; // Hidden until the Reaper Bee opens the Hive (Golden Crow)
-  requiresWaterer?: boolean; // Hidden until the Waterer Bee joins the Hive (Dew Toad)
+  requiresWaterer?: boolean; // Hidden until the Waterer Bee joins the Hive (Golden Crow)
   requiresMarket?: boolean; // Hidden until the Market opens (Merchant Badger)
   maxLevel: number;
   costs: UpgradeCost[];
@@ -181,16 +180,6 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     maxLevel: 20, // +5% / lvl -> +100% (multiplies the Prestige bonus)
     costs: appleClimb(20, 8),
   },
-  apple_bee: {
-    id: 'apple_bee',
-    name: 'Vigueur des Abeilles',
-    effect: 'force des Abeilles',
-    minRunLevel: 22,
-    requiresApples: true,
-    requiresHive: true,
-    maxLevel: 10, // +10% / lvl -> every bee twice as strong
-    costs: appleClimb(10, 12),
-  },
   apple_butterfly: {
     id: 'apple_butterfly',
     name: 'Verger aux Papillons',
@@ -269,7 +258,6 @@ export const UPGRADE_ORDER: readonly UpgradeId[] = [
   'blade_temper',
   'orchard_harvest',
   'apple_xp',
-  'apple_bee',
   'apple_butterfly',
   'apple_crit',
   'relentless',
@@ -475,16 +463,26 @@ export interface BeeUpgradeConfig {
   bee: BeeId;
   name: string;
   maxLevel: number;
-  costs: number[]; // Costs in Gold
+  currency: 'apple' | 'gold';
+  costs: number[];
 }
 
-/** Bee upgrades: permanent, sold at the Hive once the Market makes Gold available. */
+/** Bee upgrades: permanent, sold at the Hive. Apples first, then Gold once the Market is open. */
 export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
+  bee_vigor: {
+    id: 'bee_vigor',
+    bee: 'reaper',
+    name: 'Vigueur des Abeilles',
+    maxLevel: 20, // +5% / lvl -> every bee twice as strong
+    currency: 'apple',
+    costs: rising(20, 20_000, 2.2),
+  },
   bee_damage: {
     id: 'bee_damage',
     bee: 'reaper',
     name: 'Dégâts',
     maxLevel: 20, // +10% / lvl -> 50% to 250% of the Scythe damage
+    currency: 'gold',
     costs: rising(20, 3000, 13),
   },
   bee_speed: {
@@ -492,6 +490,7 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     bee: 'reaper',
     name: 'Cadence',
     maxLevel: 15, // one hit every 1s to 0.5s
+    currency: 'gold',
     costs: rising(15, 4000, 25),
   },
   waterer_power: {
@@ -499,6 +498,7 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     bee: 'waterer',
     name: 'Arrosage',
     maxLevel: 15, // +4% / lvl -> 20% to 80% of the player's watering
+    currency: 'gold',
     costs: rising(15, 4000, 25),
   },
   waterer_speed: {
@@ -506,6 +506,7 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     bee: 'waterer',
     name: 'Cadence d’arrosage',
     maxLevel: 15, // one watering every 5s to 0.8s
+    currency: 'gold',
     costs: rising(15, 5000, 25),
   },
   gleaner_share: {
@@ -513,6 +514,7 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     bee: 'gleaner',
     name: 'Glanage',
     maxLevel: 20, // +4.5% / lvl -> 10% to 100%
+    currency: 'gold',
     costs: rising(20, 1e12, 7),
   },
   queen_power: {
@@ -520,11 +522,13 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     bee: 'queen',
     name: 'Gelée royale',
     maxLevel: 20, // +15% / lvl -> every bee up to four times stronger
+    currency: 'gold',
     costs: rising(20, 1e18, 5),
   },
 };
 
 export const BEE_UPGRADE_ORDER: readonly BeeUpgradeId[] = [
+  'bee_vigor',
   'bee_damage',
   'bee_speed',
   'waterer_power',

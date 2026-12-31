@@ -20,7 +20,6 @@ export type UpgradeId =
   | 'blade_temper'
   | 'orchard_harvest'
   | 'apple_xp'
-  | 'apple_bee'
   | 'apple_butterfly'
   | 'apple_crit'
   | 'relentless'
@@ -53,8 +52,9 @@ export type BarnUpgradeId = 'barn_plot';
 
 export type BeeId = 'reaper' | 'waterer' | 'gleaner' | 'queen';
 
-/** Hive upgrades of every bee, paid in Gold. */
+/** Hive upgrades of every bee, paid in Apples or Gold. */
 export type BeeUpgradeId =
+  | 'bee_vigor'
   | 'bee_damage'
   | 'bee_speed'
   | 'waterer_power'

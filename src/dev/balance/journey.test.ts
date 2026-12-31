@@ -72,7 +72,7 @@ describe('mastery', () => {
     const run = makeRun(10, [
       at(0.1, scythe(6)),
       at(1, bossStep('amber_marmot')),
-      at(2, bossStep('orchard_boar')),
+      at(2, bossStep('barn_ram')),
       at(3, scythe(1)),
       at(4, scythe(15)),
     ]);
@@ -81,7 +81,7 @@ describe('mastery', () => {
     expect(bench.points.map(({ pct }) => pct)).toEqual([0, (6 / total) * 100, (15 / total) * 100]);
     const [relay] = getRelays(run);
     // The Shop opens first but is kept apart
-    expect(relay.next?.mechanic.id).toBe('combo');
+    expect(relay.next?.mechanic.id).toBe('reaper');
     expect(relay.next?.pct).toBeCloseTo((6 / total) * 100);
     expect(relay.toFull).toBeNull();
   });

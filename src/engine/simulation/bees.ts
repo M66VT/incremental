@@ -1,4 +1,4 @@
-/** Hive bees: stats, Gold upgrades and deployment. */
+/** Hive bees: stats, upgrades and deployment. */
 import {
   ACTIVE_ITEMS,
   BEE_BASE_DAMAGE_PCT,
@@ -7,7 +7,7 @@ import {
   BEE_INTERVAL_STEP_SECONDS,
   BEE_UPGRADE_ORDER,
   BEE_UPGRADES,
-  BENCH_BEE_STEP_PCT,
+  BEE_VIGOR_STEP_PCT,
   GLEANER_BASE_SHARE,
   GLEANER_SHARE_STEP,
   PRESTIGE_BEE_STEP_PCT,
@@ -19,7 +19,7 @@ import {
 } from '../config';
 import type { BeeId, BeeUpgradeId, BuyMode, FieldEvent, GameState } from '../types';
 import { isItemActive } from './items';
-import { isHiveUnlocked, isMarketUnlocked } from './unlocks';
+import { HIVE_UPGRADES_BOSS, isBossDefeated, isHiveUnlocked, isMarketUnlocked } from './unlocks';
 
 export function getBeeDamagePctAtLevel(level: number): number {
   return BEE_BASE_DAMAGE_PCT + Math.max(0, Math.floor(level)) * BEE_DAMAGE_STEP_PCT;
@@ -59,16 +59,16 @@ export function isBeeActive(state: GameState, beeId: BeeId = 'reaper'): boolean 
   return isHiveUnlocked(state) && unlocked && deployed;
 }
 
-/** Added by the Apple upgrade of the Bench (reset on Prestige). */
-export function getBenchBeeBonusPct(level: number): number {
-  return Math.max(0, Math.floor(level)) * BENCH_BEE_STEP_PCT;
+/** Added by the Hive upgrade paid in Apples. */
+export function getBeeVigorBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * BEE_VIGOR_STEP_PCT;
 }
 
-/** Strength given to every bee by the Queen, the Bench and Prestige. */
+/** Strength given to every bee by the Queen, Vigour and Prestige. */
 export function getBeePowerMultiplier(state: GameState): number {
   const queen = isBeeActive(state, 'queen') ? 1 + getQueenPowerPctAtLevel(state.beeUpgrades.queen_power) / 100 : 1;
-  const bench = 1 + getBenchBeeBonusPct(state.upgrades.apple_bee) / 100;
-  return queen * bench * (1 + (state.prestigeUpgrades.prestige_bee * PRESTIGE_BEE_STEP_PCT) / 100);
+  const vigor = 1 + getBeeVigorBonusPct(state.beeUpgrades.bee_vigor) / 100;
+  return queen * vigor * (1 + (state.prestigeUpgrades.prestige_bee * PRESTIGE_BEE_STEP_PCT) / 100);
 }
 
 /** The Queen helps as soon as she arrives, then more with each level. */
@@ -81,9 +81,19 @@ export function getGleanerShareAtLevel(level: number): number {
   return Number((GLEANER_BASE_SHARE + Math.max(0, Math.floor(level)) * GLEANER_SHARE_STEP).toFixed(4));
 }
 
-/** Bee upgrades cost Gold, which only the Market gives. */
 export function areBeeUpgradesUnlocked(state: GameState): boolean {
-  return isHiveUnlocked(state) && isMarketUnlocked(state);
+  return isHiveUnlocked(state) && isBossDefeated(state, HIVE_UPGRADES_BOSS);
+}
+
+/** Gold only comes from the Market. */
+export function isBeeUpgradeOpen(state: GameState, id: BeeUpgradeId): boolean {
+  const { bee, currency } = BEE_UPGRADES[id];
+  return areBeeUpgradesUnlocked(state) && state.bees[bee].unlocked && (currency !== 'gold' || isMarketUnlocked(state));
+}
+
+/** What the player owns of the currency of this upgrade. */
+export function getBeeUpgradeFunds(state: GameState, id: BeeUpgradeId): number {
+  return BEE_UPGRADES[id].currency === 'gold' ? state.gold : state.crops.apple;
 }
 
 export interface BulkBeeQuote {
@@ -94,22 +104,23 @@ export interface BulkBeeQuote {
 }
 
 export function getBeeBulkQuote(state: GameState, id: BeeUpgradeId, mode: BuyMode): BulkBeeQuote {
-  const { bee, costs, maxLevel } = BEE_UPGRADES[id];
+  const { costs, maxLevel } = BEE_UPGRADES[id];
   const level = state.beeUpgrades[id];
   const remaining = maxLevel - level;
   if (remaining <= 0) return { count: 0, totalCost: 0, canAfford: false, maxed: true };
 
+  const funds = getBeeUpgradeFunds(state, id);
   const costOf = (count: number) =>
     costs.slice(level, level + count).reduce((sum, cost) => sum + cost, 0);
   let count = Math.min(remaining, mode === '5' ? 5 : 1);
   if (mode === 'max') {
-    while (count < remaining && costOf(count + 1) <= state.gold) count += 1;
+    while (count < remaining && costOf(count + 1) <= funds) count += 1;
   }
   const totalCost = costOf(count);
   return {
     count,
     totalCost,
-    canAfford: areBeeUpgradesUnlocked(state) && state.bees[bee].unlocked && state.gold >= totalCost,
+    canAfford: isBeeUpgradeOpen(state, id) && funds >= totalCost,
     maxed: false,
   };
 }
@@ -123,7 +134,8 @@ export function buyBeeUpgradeBulk(
 ): number {
   const quote = getBeeBulkQuote(state, id, mode);
   if (!quote.canAfford) return 0;
-  state.gold -= quote.totalCost;
+  if (BEE_UPGRADES[id].currency === 'gold') state.gold -= quote.totalCost;
+  else state.crops.apple -= quote.totalCost;
   state.beeUpgrades[id] += quote.count;
   events.push({ kind: 'bee_upgrade', id, level: state.beeUpgrades[id] });
   return quote.count;

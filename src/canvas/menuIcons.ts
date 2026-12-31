@@ -152,7 +152,6 @@ const UPGRADE_DRAWERS: Record<UpgradeId, () => string> = {
   blade_temper: drawBladeTemperIcon,
   orchard_harvest: drawOrchardHarvestIcon,
   apple_xp: drawAppleXpIcon,
-  apple_bee: drawAppleBeeIcon,
   apple_butterfly: drawAppleButterflyIcon,
   apple_crit: drawAppleCritIcon,
   relentless: drawRelentlessIcon,
@@ -192,6 +191,7 @@ const SHOP_UPGRADE_DRAWERS: Record<ShopUpgradeId, () => string> = {
 };
 
 const BEE_UPGRADE_DRAWERS: Record<BeeUpgradeId, () => string> = {
+  bee_vigor: drawAppleBeeIcon,
   bee_damage: drawBeeDamageIcon,
   bee_speed: drawBeeSpeedIcon,
   waterer_power: drawWatererPowerIcon,

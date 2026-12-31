@@ -54,6 +54,7 @@ describe('Satchel', () => {
 
   it('applies the effect that each item announces', () => {
     const state = stateAfter('copper_fox');
+    state.bees.reaper.deployed = false;
     state.upgrades.scythe_damage = 30;
     const { wide_scythe, sun_hourglass, giant_dew, royal_nectar } = ACTIVE_ITEMS;
     const reads = {

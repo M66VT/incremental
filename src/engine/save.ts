@@ -3,6 +3,7 @@ import {
   BARN_UPGRADE_ORDER,
   BARN_UPGRADES,
   BEE_ORDER,
+  BEES,
   BOSSES,
   BEE_UPGRADE_ORDER,
   BEE_UPGRADES,
@@ -36,7 +37,7 @@ import {
   getMaxPearlChargesAtLevel,
   getUnlockedSet,
 } from './simulation';
-import { OLDER_BENCH_VERSION, takeBackOlderLevels } from './olderBench';
+import { OLDER_BENCH_VERSION, convertOlderBench } from './olderBench';
 import type {
   ActiveItemId,
   BossId,
@@ -76,7 +77,7 @@ export function serializeState(state: GameState): string {
   });
 }
 
-/** Reads a save of this version or of the one before the Bench prices changed, and clamps every field. Any other gives `null`. */
+/** Reads a save of this version or of the one before Bench upgrades moved to other places, and clamps every field. Any other gives `null`. */
 export function deserializeState(raw: string): GameState | null {
   try {
     const parsed = JSON.parse(raw) as Partial<GameState>;
@@ -93,7 +94,7 @@ export function deserializeState(raw: string): GameState | null {
     }
 
     let refundedCrops: Partial<Record<CropId, number>> = {};
-    if (older) ({ levels: upgrades, refund: refundedCrops } = takeBackOlderLevels(upgrades));
+    if (older) ({ levels: upgrades, refund: refundedCrops } = convertOlderBench(rawUpgrades ?? {}, upgrades));
 
     const prestigeUpgrades = { ...fresh.prestigeUpgrades };
     const rawPrestige = parsed.prestigeUpgrades as Record<string, unknown> | undefined;
@@ -173,6 +174,8 @@ export function deserializeState(raw: string): GameState | null {
           deployed: Boolean(rb.deployed),
         };
       }
+      // Saves made before this bee came with this Boss
+      if (!bees[id].unlocked && defeatedBosses.includes(BEES[id].boss)) bees[id] = { unlocked: true, deployed: true };
     }
     const beeUpgrades = { ...fresh.beeUpgrades };
     const rawBeeUpgrades = parsed.beeUpgrades as Record<string, unknown> | undefined;

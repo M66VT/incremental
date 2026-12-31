@@ -16,7 +16,6 @@ import {
   SHOP_UPGRADE_ORDER,
   UPGRADES,
   UPGRADE_ORDER,
-  WHEAT_LEVELS,
 } from './config';
 import { OLDER_BENCH_VERSION } from './olderBench';
 import {
@@ -118,22 +117,28 @@ describe('Save clamping', () => {
     }
   });
 
-  it('takes back the later Bench levels of the version before, and gives back their crops, once', () => {
+  it('gives back the crops of the Bench upgrades that moved elsewhere, once', () => {
     const before = stateAfter('granary_rat_king');
-    Object.assign(before.upgrades, { scythe_damage: 17, water_power: 9, apple_xp: 2, giant_chance: 4 });
     Object.assign(before, { maxWaveUnlocked: 15, bestWave: 15, runLevel: 38 });
     before.crops.apple = 100;
-    before.millUpgrades.mill_speed = 3;
-    const raw = JSON.stringify({ ...JSON.parse(serializeState(before)), version: OLDER_BENCH_VERSION });
-    const loaded = deserializeState(raw)!;
-    expect(loaded.upgrades).toMatchObject({ scythe_damage: WHEAT_LEVELS, water_power: 9, apple_xp: 0, giant_chance: 4 });
-    // Two Scythe levels at 12 and 18 Apples, two XP levels at 8 and 14
-    expect(loaded.crops.apple).toBe(100 + 12 + 18 + 8 + 14);
+    before.upgrades.scythe_damage = 12;
+    const older = { ...JSON.parse(serializeState(before)), version: OLDER_BENCH_VERSION };
+    older.upgrades.apple_bee = 2;
+    const loaded = deserializeState(JSON.stringify(older))!;
+    expect(loaded.crops.apple).toBe(100 + 12 + 42); // The price of its first two levels
+    expect(loaded.upgrades).toEqual(before.upgrades);
     expect(loaded).toMatchObject({ maxWaveUnlocked: 15, runLevel: 38, defeatedBosses: before.defeatedBosses });
-    expect(loaded.millUpgrades.mill_speed).toBe(3);
     expect(loaded.version).toBe(SAVE_VERSION);
-    const again = deserializeState(serializeState(loaded))!;
-    expect(again.crops.apple).toBe(loaded.crops.apple);
+    expect(deserializeState(serializeState(loaded))!.crops.apple).toBe(loaded.crops.apple);
+  });
+
+  it('brings the bees that now come with a Boss already beaten', () => {
+    const loaded = loadWith((raw) => {
+      raw.defeatedBosses = ['amber_marmot'];
+      for (const id of Object.keys(raw.bees)) raw.bees[id] = { unlocked: false, deployed: false };
+    });
+    expect(loaded.bees.reaper).toEqual({ unlocked: true, deployed: true });
+    expect(loaded.bees.waterer.unlocked).toBe(false);
   });
 
   it('gives back the Pearls of the harvest upgrade the Shop no longer sells, once', () => {

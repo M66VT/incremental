@@ -105,8 +105,9 @@ describe('Offline mode', () => {
     expect(simulateOfflineProgress(stateAfter('amber_marmot'), 3600)).not.toBeNull();
   });
 
-  it('grows crops without cutting them when there is no Bee', () => {
+  it('grows crops without cutting them while the Bee rests', () => {
     const state = stateAfter('amber_marmot');
+    state.bees.reaper.deployed = false;
     Object.assign(state.plots[12], { stage: 'growing', growth: 0 });
     const report = simulateOfflineProgress(state, 3600, () => 0.5)!;
     expect(report).toMatchObject({ plotsBloomed: 1, reapedCount: 0, beeActive: false, xpGained: 0 });

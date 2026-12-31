@@ -98,6 +98,7 @@ function getScreenResources(screen: MenuScreenId, state: GameState): readonly Wa
     case 'shop':
       return ['pearls'];
     case 'hive':
+      return ['apple', 'gold'];
     case 'market': // Its cards already show every crop
       return ['gold'];
     case 'mill':

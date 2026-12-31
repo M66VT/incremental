@@ -26,14 +26,14 @@ Chaque Boss peut être affronté dès que le précédent est vaincu. Il se tient
 
 | Boss | Vague | Ouvre |
 |---|---|---|
-| 1. Marmotte d’Ambre | 3 | Boutique de Rosée, hors ligne |
+| 1. Marmotte d’Ambre | 3 | Ruche (Abeille Faucheuse), hors ligne, Boutique de Rosée |
 | 2. Bélier du Portail | 4 | Grange |
 | 3. Sanglier-Braise | 5 | Combo et Frénésie |
 | 4. Renard de Cuivre | 8 | Besace et Papillons ; le premier Papillon est garanti |
-| 5. Corbeau Doré | 11 | Ruche (Abeille Faucheuse) |
+| 5. Corbeau Doré | 11 | Abeille Arroseuse |
 | 6. Rat-Roi du Grenier | 14 | Moulin |
 | 7. Hérisson des Ronces | 18 | Prestige, Palier 1 |
-| 8. Crapaud de Rosée | 22 | Abeille Arroseuse |
+| 8. Crapaud de Rosée | 22 | Améliorations des Abeilles, en Pommes |
 | 9. Blaireau Colporteur | 26 | Marché et Or |
 | 10. Salamandre des Braises | 30 | Palier 2 |
 | 11. Araignée de Soie | 35 | Papillons à Perles |
@@ -117,9 +117,10 @@ Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. Les p
 | Rosée d’Abondance | 25 s | +25 % de chance de Géante |
 | Nectar Royal | 30 s | Abeille ×2, fenêtre de Combo ×2,5 ; arrosage +50 % si l’Abeille est inactive |
 
-### Ruche (en Or, permanente)
-- **Faucheuse** (Boss 5) : fauche seule, un coup par seconde à 50 % des dégâts de la Faux au départ. À l’Établi, la **Vigueur des Abeilles** (Pommes, niveau 22) renforce toutes les Abeilles jusqu’à ×2.
-- **Arroseuse** (Boss 8) : arrose la case la plus sèche.
+### Ruche (permanente, en Pommes dès le Boss 8, puis en Or dès le Marché)
+- **Faucheuse** (Boss 1) : fauche seule, un coup par seconde à 50 % des dégâts de la Faux au départ.
+- **Vigueur des Abeilles** (Boss 8, en Pommes) : renforce toutes les Abeilles jusqu’à ×2, pour toujours.
+- **Arroseuse** (Boss 5) : arrose la case la plus sèche.
 - **Glaneuse** (Boss 12) : chaque récolte rapporte aussi une part de toutes les cultures précédentes.
 - **Reine** (Boss 16) : rend toutes les Abeilles plus fortes.
 
@@ -263,6 +264,7 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-118 | **Aucun nouveau bonus ne multiplie les récoltes sans limite** | Les gains qui se multiplient sont la cause des nombres démesurés | Vaut pour toute mécanique à venir |
 | D-119 | **Un nouveau système n’a pas à être fini tout de suite** : ses premiers niveaux aident à passer le mur du moment, les suivants attendent des vagues bien plus lointaines | Demande du concepteur | À vérifier par simulation pour chaque mécanique ajoutée : quelle part est achetée quand la suivante s’ouvre |
 | D-120 | **Leçons de Boss en cartes de tutoriel** : image de l’objet, titre coloré selon la réponse attendue (frapper, fuir, se méfier), geste, puis « Bien joué ! ». **Ralenti et zoom réservés à ce qui est vraiment nouveau** : Bélier, Crapaud et Salamandre n’affichent plus qu’un mot pour leur point mobile | Retour de jeu : texte trop neutre, et points faibles expliqués une seconde fois au Boss suivant | Complète D-102 |
+| D-121 | **Les Abeilles arrivent plus tôt** : Faucheuse et Ruche au **Boss 1**, Arroseuse au **Boss 5**, améliorations au **Boss 8**. La **Vigueur des Abeilles** quitte l’Établi pour la Ruche : payée en Pommes, 20 niveaux de +5 %, gardée au Prestige | Retour du concepteur : la première automatisation arrivait trop tard et le jeu semblait ne rien automatiser. Obelisk Miner donne son premier drone dès le tutoriel | Force de départ inchangée (D-108) : simulé, le Boss 5 tombe en 61 min au lieu de 77, puis le rythme se rejoint. Remplace les dates de D-22 et l’Établi de D-108 |
 
 ### À coder
 

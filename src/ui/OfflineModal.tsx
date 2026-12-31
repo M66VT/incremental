@@ -6,9 +6,8 @@ import {
   getPearlIconUrl,
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
-import { BASE_PEARL_CHARGES, BOSSES, CROP_ORDER, CROPS, MILL_GOOD_ORDER, MILL_GOODS, SHOP_UPGRADES } from '../engine/config';
+import { BASE_PEARL_CHARGES, CROP_ORDER, CROPS, MILL_GOOD_ORDER, MILL_GOODS, SHOP_UPGRADES } from '../engine/config';
 import { formatDuration, formatNumber } from '../engine/format';
-import { SCREEN_UNLOCK_BOSS } from '../engine/simulation';
 import type { OfflineSummary } from '../engine/types';
 import { Clock, Moon, Sparkles, Sprout, TrendingUp } from './shared/icons';
 
@@ -224,7 +223,7 @@ export function OfflineModal({
             </div>
           )}
 
-          {/* Naturally Matured Crops or Bee Teaser */}
+          {/* Naturally Matured Crops or Resting Bee */}
           {!summary.beeActive && (
             <div className="ui-well p-2.5 space-y-1.5">
               {summary.plotsBloomed > 0 && (
@@ -244,8 +243,8 @@ export function OfflineModal({
                   className="w-6 h-6 pixelated shrink-0"
                 />
                 <span>
-                  <span className="font-black text-[#7a3c06]">Ruche</span> (Boss #{BOSSES[SCREEN_UNLOCK_BOSS.hive].order}) : récolte
-                  hors ligne
+                  <span className="font-black text-[#7a3c06]">Abeille Faucheuse</span> au repos :
+                  rien n’a été fauché
                 </span>
               </div>
             </div>

@@ -15,10 +15,10 @@ import {
   getWaveConfig,
 } from '../../engine/config';
 import {
-  areBeeUpgradesUnlocked,
   getExpectedCritFactor,
   getScytheDamage,
   isBarnUnlocked,
+  isBeeUpgradeOpen,
   isBenchUpgradeRevealed,
   isMillUpgradeUnlocked,
   isPrestigeUpgradeUnlocked,
@@ -73,14 +73,10 @@ export function listOpenPurchases(
       add('Boutique', SHOP_UPGRADES[id], level, { pearls: costs[level] });
     }
   }
-  if (areBeeUpgradesUnlocked(state)) {
-    for (const config of Object.values(BEE_UPGRADES)) {
-      const { id, bee, costs, maxLevel } = config;
-      const level = state.beeUpgrades[id];
-      if (level < maxLevel && state.bees[bee].unlocked && allows(id)) {
-        add('Ruche', config, level, { gold: costs[level] });
-      }
-    }
+  for (const config of Object.values(BEE_UPGRADES)) {
+    const { id, currency, costs, maxLevel } = config;
+    const level = state.beeUpgrades[id];
+    if (level < maxLevel && isBeeUpgradeOpen(state, id) && allows(id)) add('Ruche', config, level, { [currency]: costs[level] });
   }
   for (const id of MILL_UPGRADE_ORDER.filter(allows)) {
     const level = state.millUpgrades[id];

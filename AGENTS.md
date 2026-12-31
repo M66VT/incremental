@@ -30,7 +30,7 @@ Single source of truth for **all AI assistants** (`CLAUDE.md` and `GEMINI.md` bo
 | Sim barrel | `src/engine/simulation.ts` | Public simulation API imported by UI, canvas, save and tests. |
 | Sim rules | `src/engine/simulation/{unlocks,stats,items,bees,mill,market,pearls,bench,barn}.ts` | Boss-gated unlocks; damage/water/yield/XP/crit formulas; Satchel and Butterfly; Hive; Mill; Market; Dew Pearls and Shop; Bench purchases; Barn (plots). |
 | Sim flow | `src/engine/simulation/{state,field,tick,offline,prestige,bosses}.ts` | Initial state and wave navigation; watering/striking/reaping; `stepSimulation`; `simulateOfflineProgress`; Amber and Prestige; boss victories. |
-| Persistence | `src/engine/{save,olderBench}.ts` | `SAVE_VERSION = 301` (in `config/constants.ts`), accepts this version and converts 300 (Bench levels taken back, crops refunded), clamps every field, backs up unreadable saves. |
+| Persistence | `src/engine/{save,olderBench}.ts` | `SAVE_VERSION = 302` (in `config/constants.ts`), accepts this version and converts 301 (Bench upgrades that moved elsewhere, crops refunded), clamps every field, backs up unreadable saves. |
 | Boss fights | `src/engine/bossFight.ts`, `src/engine/bossFight/{types,fight,weakPoints,zones,lessons,testPlayers}.ts` | Pure fight engine: weak points, danger zones, guard, morsels, Rupture, stars; slow-motion lessons. `testPlayers.ts` only serves the tests. |
 | Formatters | `src/engine/format.ts` | `formatNumber`, `formatDuration`, `formatCountdown`. |
 | Game design | `docs/GAME_DESIGN.md` | Mechanics in place, decision log, rejected ideas, open questions. |

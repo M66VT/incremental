@@ -22,8 +22,8 @@ export const BOSSES: Record<BossId, BossConfig> = {
     name: 'La Marmotte d’Ambre',
     shortName: 'Marmotte',
     subtitle: 'Gardienne du Val Doré',
-    unlocksLabel: 'Débloque la Boutique de Rosée et le hors ligne',
-    victorySummary: 'La Boutique est ouverte, et ton champ avance même en ton absence !',
+    unlocksLabel: 'Débloque l’Abeille Faucheuse, le hors ligne et la Boutique',
+    victorySummary: 'Une Abeille Faucheuse récolte seule, même en ton absence. Et la Boutique est ouverte !',
     fleeMessage: 'La Marmotte s’est enfuie !',
   },
   barn_ram: {
@@ -45,7 +45,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
     shortName: 'Sanglier',
     subtitle: 'Gardien du Verger',
     unlocksLabel: 'Débloque le Combo et la Frénésie',
-    victorySummary: 'Deux cases de plus ! Fauche des cases différentes à la suite : le Combo monte, puis la Frénésie éclate.',
+    victorySummary: 'Fauche des cases différentes à la suite : le Combo monte, puis la Frénésie éclate.',
     fleeMessage: 'Le Sanglier-Braise a chargé hors de la clairière !',
   },
   copper_fox: {
@@ -66,8 +66,8 @@ export const BOSSES: Record<BossId, BossConfig> = {
     name: 'Le Corbeau Doré',
     shortName: 'Corbeau',
     subtitle: 'Pilleur des Moissons',
-    unlocksLabel: 'Débloque la Ruche',
-    victorySummary: 'L’Abeille Faucheuse récolte seule, même en ton absence. Et le champ gagne deux cases !',
+    unlocksLabel: 'Débloque l’Abeille Arroseuse',
+    victorySummary: 'L’Abeille Arroseuse rejoint la Ruche : elle arrose toute seule, même en ton absence.',
     fleeMessage: 'Le Corbeau Doré s’est envolé dans les nuages !',
   },
   granary_rat_king: {
@@ -99,8 +99,8 @@ export const BOSSES: Record<BossId, BossConfig> = {
     name: 'Le Crapaud de Rosée',
     shortName: 'Crapaud',
     subtitle: 'Gardien des Eaux du Verger',
-    unlocksLabel: 'Débloque l’Abeille Arroseuse',
-    victorySummary: 'L’Abeille Arroseuse rejoint la Ruche : elle arrose toute seule, même en ton absence.',
+    unlocksLabel: 'Débloque les améliorations des Abeilles',
+    victorySummary: 'La Ruche s’améliore : tes Pommes rendent toutes les Abeilles plus fortes, pour toujours.',
     fleeMessage: 'Le Crapaud de Rosée a plongé au fond de la mare !',
   },
   merchant_badger: {
@@ -122,7 +122,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
     shortName: 'Salamandre',
     subtitle: 'Gardienne du Foyer',
     unlocksLabel: 'Débloque le Palier 2 du Prestige',
-    victorySummary: 'Le Palier 2 est ouvert : encore des cases, et des outils qui se souviennent.',
+    victorySummary: 'Le Palier 2 est ouvert : une Faux qui porte plus loin, et des outils qui se souviennent.',
     fleeMessage: 'La Salamandre a glissé sous les braises !',
   },
   silk_spider: {
@@ -166,7 +166,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
     shortName: 'Tortue',
     subtitle: 'Doyenne des Coteaux',
     unlocksLabel: 'Débloque le Palier 3 du Prestige',
-    victorySummary: 'Le Palier 3 est ouvert : plus de cases, plus d’or, des Frénésies plus longues.',
+    victorySummary: 'Le Palier 3 est ouvert : plus de cultures dorées, et des Frénésies plus longues.',
     fleeMessage: 'La Tortue est rentrée dans sa carapace !',
   },
   mist_wolf: {
@@ -232,7 +232,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
     shortName: 'Ours',
     subtitle: 'Dernier Rempart',
     unlocksLabel: 'Débloque le Palier 5 du Prestige',
-    victorySummary: 'Le Palier 5 est ouvert : le champ peut enfin être complet.',
+    victorySummary: 'Le Palier 5 est ouvert : des parcelles dorées en plus.',
     fleeMessage: 'L’Ours est retourné à son long sommeil !',
   },
   amber_dragon: {

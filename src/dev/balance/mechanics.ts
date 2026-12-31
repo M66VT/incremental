@@ -93,8 +93,8 @@ export const MECHANICS: readonly Mechanic[] = [
   {
     id: 'reaper',
     name: 'Abeille Faucheuse',
-    opensWith: getBossMilestone('golden_crow'),
-    upgrades: ['apple_bee', 'bee_damage', 'bee_speed', 'mill_bee'],
+    opensWith: getBossMilestone('amber_marmot'),
+    upgrades: ['bee_vigor', 'bee_damage', 'bee_speed', 'mill_bee'],
   },
   {
     id: 'mill',
@@ -128,7 +128,7 @@ export const MECHANICS: readonly Mechanic[] = [
   {
     id: 'waterer',
     name: 'Abeille Arroseuse',
-    opensWith: getBossMilestone('pond_toad'),
+    opensWith: getBossMilestone('golden_crow'),
     upgrades: ['waterer_power', 'waterer_speed', 'damp_soil'],
   },
   {

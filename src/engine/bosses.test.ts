@@ -101,7 +101,7 @@ describe('Boss order', () => {
     for (const [screen, boss] of [
       ['shop', 'amber_marmot'],
       ['barn', 'barn_ram'],
-      ['hive', 'golden_crow'],
+      ['hive', 'amber_marmot'],
       ['mill', 'granary_rat_king'],
       ['prestige', 'bramble_hedgehog'],
       ['market', 'merchant_badger'],

@@ -17,14 +17,14 @@ const TO_FIELD = { screen: null, tone: 'ui-btn-buy' } as const;
 
 /** What the victory button offers: where to enjoy what the boss has just unlocked. */
 const VICTORY_REWARDS: Record<BossId, VictoryReward> = {
-  amber_marmot: { screen: 'shop', label: 'Ouvrir la Boutique', tone: 'ui-btn-pearl' },
+  amber_marmot: { screen: 'hive', label: 'Ouvrir la Ruche', tone: 'ui-btn-amber' },
   barn_ram: { screen: 'barn', label: 'Ouvrir la Grange', tone: 'ui-btn-amber' },
   orchard_boar: { ...TO_FIELD, label: 'Tenter un Combo' },
   copper_fox: { ...TO_FIELD, label: 'Tester la Besace' },
-  golden_crow: { screen: 'hive', label: 'Ouvrir la Ruche', tone: 'ui-btn-amber' },
+  golden_crow: { screen: 'hive', label: 'Voir l’Arroseuse', tone: 'ui-btn-amber' },
   granary_rat_king: { screen: 'mill', label: 'Ouvrir le Moulin', tone: 'ui-btn-amber' },
   bramble_hedgehog: { screen: 'prestige', label: 'Ouvrir le Prestige', tone: 'ui-btn-amber' },
-  pond_toad: { screen: 'hive', label: 'Voir la Ruche', tone: 'ui-btn-amber' },
+  pond_toad: { screen: 'hive', label: 'Améliorer la Ruche', tone: 'ui-btn-amber' },
   merchant_badger: { screen: 'market', label: 'Ouvrir le Marché', tone: 'ui-btn-amber' },
   ember_salamander: { screen: 'prestige', label: 'Voir le Palier 2', tone: 'ui-btn-amber' },
   silk_spider: { ...TO_FIELD, label: 'Guetter les Papillons' },

@@ -7,17 +7,23 @@ import {
   getMenuIconUrl,
 } from '../canvas/menuIcons';
 import { BEE_ORDER, BEE_UPGRADE_ORDER, BEE_UPGRADES, BEES, BOSSES } from '../engine/config';
+import { getSpriteDataUrl } from '../canvas/sprites';
 import { formatDecimal } from '../engine/format';
 import {
+  HIVE_UPGRADES_BOSS,
   SCREEN_UNLOCK_BOSS,
   areBeeUpgradesUnlocked,
   getBeeActionIntervalAtLevel,
   getBeeBulkQuote,
   getBeeDamagePctAtLevel,
+  getBeeUpgradeFunds,
+  getBeeVigorBonusPct,
   getGleanerShareAtLevel,
   getQueenPowerPctAtLevel,
   getWatererPowerPctAtLevel,
+  isBeeUpgradeOpen,
   isHiveUnlocked,
+  isMarketUnlocked,
 } from '../engine/simulation';
 import type { BeeId, BeeUpgradeId, BossId, BuyMode, GameState } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
@@ -57,6 +63,8 @@ type HiveTabId = (typeof HIVE_TABS)[number]['id'];
 
 function formatBeeStat(id: BeeUpgradeId, level: number): string {
   switch (id) {
+    case 'bee_vigor':
+      return `+${getBeeVigorBonusPct(level)}%`;
     case 'bee_damage':
       return `${getBeeDamagePctAtLevel(level)}%`;
     case 'bee_speed':
@@ -249,8 +257,8 @@ export function HiveScreen({
       {tab === 'xp' && <LockedPlaque label="Bientôt" />}
       {tab === 'upgrades' && !upgradesOpen && (
         <LockedPlaque
-          label={`Marché · ${BOSSES[SCREEN_UNLOCK_BOSS.market].shortName}`}
-          iconUrl={getBossIconUrl(SCREEN_UNLOCK_BOSS.market)}
+          label={BOSSES[HIVE_UPGRADES_BOSS].shortName}
+          iconUrl={getBossIconUrl(HIVE_UPGRADES_BOSS)}
         />
       )}
       {tab === 'upgrades' && upgradesOpen && (
@@ -259,7 +267,7 @@ export function HiveScreen({
             <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
           </div>
           <div className="space-y-2">
-            {BEE_UPGRADE_ORDER.filter((id) => state.bees[BEE_UPGRADES[id].bee].unlocked).map((id) => {
+            {BEE_UPGRADE_ORDER.filter((id) => isBeeUpgradeOpen(state, id)).map((id) => {
               const cfg = BEE_UPGRADES[id];
               const level = state.beeUpgrades[id];
               const quote = getBeeBulkQuote(state, id, buyMode);
@@ -272,10 +280,15 @@ export function HiveScreen({
                   maxLevel={cfg.maxLevel}
                   curStat={formatBeeStat(id, level)}
                   nextStat={quote.maxed ? null : formatBeeStat(id, level + quote.count)}
-                  costs={[{ iconUrl: getGoldIconUrl(), amount: quote.totalCost }]}
+                  costs={[
+                    {
+                      iconUrl: cfg.currency === 'gold' ? getGoldIconUrl() : getSpriteDataUrl('apple'),
+                      amount: quote.totalCost,
+                    },
+                  ]}
                   buyCount={quote.count}
                   affordable={quote.canAfford}
-                  costProgress={state.gold / Math.max(1, quote.totalCost)}
+                  costProgress={getBeeUpgradeFunds(state, id) / Math.max(1, quote.totalCost)}
                   maxed={quote.maxed}
                   popSeq={getPopSeq(popped, id)}
                   onBuy={() => onBuyBeeUpgrade(id, buyMode)}
@@ -283,6 +296,12 @@ export function HiveScreen({
               );
             })}
           </div>
+          {!isMarketUnlocked(state) && (
+            <LockedPlaque
+              label={`Marché · ${BOSSES[SCREEN_UNLOCK_BOSS.market].shortName}`}
+              iconUrl={getBossIconUrl(SCREEN_UNLOCK_BOSS.market)}
+            />
+          )}
         </>
       )}
     </div>

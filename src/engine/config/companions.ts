@@ -11,12 +11,12 @@ export const BEES: Record<BeeId, BeeConfig> = {
   reaper: {
     id: 'reaper',
     name: 'Abeille Faucheuse',
-    boss: 'golden_crow',
+    boss: 'amber_marmot',
   },
   waterer: {
     id: 'waterer',
     name: 'Abeille Arroseuse',
-    boss: 'pond_toad',
+    boss: 'golden_crow',
   },
   gleaner: {
     id: 'gleaner',

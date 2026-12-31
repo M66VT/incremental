@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BEES,
   BEE_BASE_DAMAGE_PCT,
-  BENCH_BEE_STEP_PCT,
+  BEE_VIGOR_STEP_PCT,
   BEE_ORDER,
   BEE_UPGRADES,
   BEE_UPGRADE_ORDER,
@@ -21,7 +21,6 @@ import {
   getBeeDamagePctAtLevel,
   getBeeDps,
   getBeePowerMultiplier,
-  isBenchUpgradeRevealed,
   getDampSoilBonusPct,
   getExpectedHarvestYield,
   getGleanedCrops,
@@ -73,7 +72,18 @@ describe('Hive', () => {
     expect(toggleBeeDeployed(state, id)).toBe(false);
   });
 
-  it('sells upgrades for Gold, once the Market is open and the bee is there', () => {
+  it('sells Vigour for Apples from the Toad on, for good', () => {
+    const state = stateAfter('bramble_hedgehog');
+    state.crops.apple = BEE_UPGRADES.bee_vigor.costs[0];
+    expect(buyBeeUpgradeBulk(state, 'bee_vigor', '1')).toBe(0);
+    recordBossVictory(state, 'pond_toad');
+    expect(hasAnyHiveAction(state)).toBe(true);
+    expect(buyBeeUpgradeBulk(state, 'bee_vigor', 'max')).toBe(1);
+    expect(state.crops.apple).toBe(0);
+    expect(getBeePowerMultiplier(state)).toBeCloseTo(1 + BEE_VIGOR_STEP_PCT / 100, 6);
+  });
+
+  it('sells the other upgrades for Gold, once the Market is open and the bee is there', () => {
     const state = stateAfter('pond_toad');
     state.gold = 1e30;
     expect(hasAnyHiveAction(state)).toBe(false);
@@ -106,7 +116,7 @@ describe('Hive', () => {
 
 describe('Reaper Bee', () => {
   it('cuts ripe crops for a share of the Scythe, and never waters', () => {
-    const state = sprout(stateAfter('golden_crow'));
+    const state = sprout(stateAfter('amber_marmot'));
     state.upgrades.scythe_damage = 30;
     expect(getBeeDamage(state) / getScytheDamage(state)).toBeCloseTo(BEE_BASE_DAMAGE_PCT / 100, 1);
     expect(getBeeDps(state)).toBeGreaterThan(0);
@@ -127,7 +137,7 @@ describe('Reaper Bee', () => {
   });
 
   it('rests on demand', () => {
-    const state = rest(stateAfter('golden_crow'), 'reaper');
+    const state = rest(stateAfter('amber_marmot'), 'reaper');
     expect(getBeeActionInterval(state)).toBeNull();
     expect(getBeeDps(state)).toBe(0);
   });
@@ -149,7 +159,7 @@ describe('Reaper Bee', () => {
 
 describe('Waterer Bee', () => {
   it('waters the driest sprout, always less than the player', () => {
-    const state = sprout(rest(stateAfter('pond_toad'), 'reaper'));
+    const state = sprout(rest(stateAfter('golden_crow'), 'reaper'));
     const [driest, ...others] = openPlots(state);
     for (const i of others) state.plots[i].wetness = 0.9;
     expect(pickWatererTarget(state)).toBe(driest);
@@ -166,7 +176,7 @@ describe('Waterer Bee', () => {
 
   it('speeds up the field while the player is away too', () => {
     const harvest = (waterer: boolean) => {
-      const state = sprout(stateAfter('pond_toad'));
+      const state = sprout(stateAfter('golden_crow'));
       state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
       state.autoAdvanceWave = false;
       state.bees.waterer.deployed = waterer;
@@ -176,7 +186,7 @@ describe('Waterer Bee', () => {
   });
 
   it('comes with a Bench upgrade that keeps the soil damp longer', () => {
-    const state = stateAfter('pond_toad');
+    const state = stateAfter('golden_crow');
     const base = getWetnessDecayPerSecond(state);
     const { maxLevel } = UPGRADES.damp_soil;
     state.upgrades.damp_soil = maxLevel;
@@ -243,16 +253,5 @@ describe('Queen Bee', () => {
     expect(isBeeActive(state, 'queen')).toBe(false);
     expect(recordBossVictory(state, 'hornet_queen')).toBe(true);
     expect(isBeeActive(state, 'queen')).toBe(true);
-  });
-
-  it('grow stronger at the Bench, once the Hive and the Apples are there', () => {
-    const state = stateAfter('copper_fox');
-    state.totalCrops.apple = 1;
-    expect(isBenchUpgradeRevealed(state, 'apple_bee')).toBe(false);
-    recordBossVictory(state, 'golden_crow');
-    expect(isBenchUpgradeRevealed(state, 'apple_bee')).toBe(true);
-    const { maxLevel } = UPGRADES.apple_bee;
-    state.upgrades.apple_bee = maxLevel;
-    expect(getBeePowerMultiplier(state)).toBeCloseTo(1 + (maxLevel * BENCH_BEE_STEP_PCT) / 100, 6);
   });
 });

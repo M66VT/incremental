@@ -19,9 +19,9 @@ Jour où chaque vague est atteinte. Occasionnel : 1 h par jour ; moyen : 2 h 30 
 
 | Vague | Occasionnel | Moyen | Assidu | Ce que le Boss de cette vague ouvre |
 |---|---|---|---|---|
-| 3 à 14 | Jours 1 et 2 | Jour 1 | Jour 1 | Boutique, **Grange**, Combo et Frénésie, Papillons, Ruche, Moulin |
+| 3 à 14 | Jours 1 et 2 | Jour 1 | Jour 1 | **Abeille Faucheuse**, Boutique, **Grange**, Combo et Frénésie, Papillons, Abeille Arroseuse, Moulin |
 | 18 | 1,3 | 0,3 | 0,1 | **Prestige** |
-| 22 | 5 | 1,5 | 0,4 | Abeille Arroseuse |
+| 22 | 5 | 1,5 | 0,4 | Améliorations des Abeilles |
 | 26 | 13 | 6 | 2,5 | Marché et Or |
 | 30 | 25 | 11 | 6 | Palier 2 |
 | 35 | 37 | 19 | 11 | Papillons à Perles |

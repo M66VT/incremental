@@ -16,7 +16,8 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **21 Boss**, dont treize nouveaux. Chacun barre la route à sa vague et ouvre un système.
 - **Vrais combats de Boss** : points faibles, zones de danger, garde à briser, soins à intercepter, leurres, et une **Rupture** qui étourdit le Boss. Chaque Boss a son style ; le Dragon d’Ambre a trois phases.
 - **Combats plus longs** : 1 min pour les six premiers Boss, puis 1 min 30. Les Boss 1 à 4 et le Boss 6 résistent mieux : il faut viser pour gagner.
-- **Abeille Faucheuse bien plus forte** dès son arrivée : un coup par seconde, à la moitié de tes dégâts. Ses récoltes profitent de ton Combo. Nouvelle amélioration d’Établi en Pommes, la **Vigueur des Abeilles**.
+- **Abeilles bien plus tôt** : la Faucheuse rejoint le champ dès le Boss 1 et l’Arroseuse au Boss 5. La Faucheuse donne un coup par seconde, à la moitié de tes dégâts, et ses récoltes profitent de ton Combo.
+- **Vigueur des Abeilles** : cette amélioration en Pommes s’achète maintenant à la Ruche, dès le Boss 8, et reste après un Prestige. Les niveaux pris à l’Établi sont remboursés.
 - **Premier vrai mur entre les vagues 11 et 20** : compte plusieurs jours. La résistance des cultures y monte régulièrement, sans à-coup.
 - **Établi en Pommes** : beaucoup plus de niveaux, plus petits, au prix qui monte régulièrement. Les niveaux déjà achetés sont repris et leurs récoltes **rendues** ; tout le reste de la partie est gardé.
 - **Moulin plus lent et plus gourmand** : une Farine demande 200 Blés et 10 min. Nouvelle amélioration, la **Grande Cuve**, qui double chaque fournée. Une fournée ne prend jamais plus d’un quart de tes récoltes.

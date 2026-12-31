@@ -100,7 +100,7 @@ export function FieldCanvas({
         if (ev.golden) sfx.goldenBloom(sound);
         if (ev.giant || ev.golden) haptics.special(vib);
       } else if (ev.kind === 'hit') {
-        sfx.hit(sound, ev.crit, ev.combo);
+        if (ev.source !== 'bee') sfx.hit(sound, ev.crit, ev.combo); // It cuts every second: only its harvests sound
         if (ev.source !== 'bee') {
           if (ev.crit) haptics.crit(vib);
           else haptics.strike(vib);

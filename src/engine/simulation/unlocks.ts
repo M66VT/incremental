@@ -18,11 +18,14 @@ export const SCREEN_UNLOCK_BOSS = {
   shop: 'amber_marmot',
   barn: 'barn_ram',
   prestige: 'bramble_hedgehog',
-  hive: 'golden_crow',
+  hive: 'amber_marmot',
   mill: 'granary_rat_king',
   market: 'merchant_badger',
   plan: 'cursed_scarecrow',
 } as const satisfies Partial<Record<MenuIconId, BossId>>;
+
+/** Opens the first Hive upgrade, paid in Apples. The others cost Gold: they wait for the Market. */
+export const HIVE_UPGRADES_BOSS: BossId = 'pond_toad';
 
 /** Boss still to beat before this screen opens, or `null` when no Boss blocks it. */
 export function getScreenLockBoss(state: GameState, screen: MenuIconId): BossId | null {

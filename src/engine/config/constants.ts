@@ -1,5 +1,5 @@
 /** Tuning constants shared by the whole simulation. */
-export const SAVE_VERSION = 301;
+export const SAVE_VERSION = 302;
 // Butterfly chance per harvested crop: 0.3% at first, about 5% at the very end, mostly from Prestige.
 export const BUTTERFLY_BASE_CHANCE = 0.003;
 export const BUTTERFLY_BENCH_STEP = 0.0005; // Per level of the Wheat upgrade
@@ -35,7 +35,7 @@ export const BEE_BASE_INTERVAL_SECONDS = 1;
 export const BEE_INTERVAL_STEP_SECONDS = 0.0334;
 export const BEE_BASE_DAMAGE_PCT = 50; // Of the Scythe damage
 export const BEE_DAMAGE_STEP_PCT = 10;
-export const BENCH_BEE_STEP_PCT = 10; // Strength of every bee, per level of the Apple upgrade
+export const BEE_VIGOR_STEP_PCT = 5; // Strength of every bee, per level paid in Apples
 export const WATERER_BASE_INTERVAL_SECONDS = 5;
 export const WATERER_INTERVAL_STEP_SECONDS = 0.28;
 export const WATERER_BASE_POWER_PCT = 20; // Of the player's watering: the thumb always stays better
