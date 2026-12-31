@@ -1,6 +1,7 @@
 import { BEE_ORDER, GRID_SIZE, getWaveCrops } from '../engine/config';
 import { getScytheSweepRadiusPx, isItemActive } from '../engine/simulation';
 import type { ButterflyState, CropId, FieldEvent, GameState } from '../engine/types';
+import { getAimPoint, type AimPoint } from './aim';
 import { PastoralBackdrop } from './backdrop';
 import { TactileEffects } from './effects';
 import { drawButterflies } from './field/butterflies';
@@ -8,9 +9,8 @@ import { BeeCompanion } from './field/companions';
 import { FrenzyView } from './field/frenzy';
 import { drawLandmarks, getLandmarks, type LandmarkTarget } from './field/landmarks';
 import { computeLayout, getTileCenter, type FieldLayout } from './field/layout';
-import { getAimPoint, type AimPoint } from './field/aim';
 import { drawPlot } from './field/plots';
-import { FieldTool } from './field/tool';
+import { HeldTool } from './heldTool';
 
 /** Center of the first crop counter of the HUD, then the usual width of one. */
 const COUNTER_X = 20;
@@ -24,7 +24,7 @@ export class FieldRenderer {
   private readonly backdrop = new PastoralBackdrop();
   private readonly effects = new TactileEffects();
   private readonly bees = BEE_ORDER.map((id) => new BeeCompanion(id));
-  private readonly tool = new FieldTool();
+  private readonly tool = new HeldTool();
   private readonly frenzy = new FrenzyView();
   private counters: readonly CropId[] = []; // Crops shown by the HUD, in order
   private elapsed = 0;

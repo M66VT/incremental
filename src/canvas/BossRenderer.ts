@@ -2,6 +2,7 @@ import type { BossFight, BossFightEvent, Point } from '../engine/bossFight';
 import { BOSS_FIGHTS, STUN_SECONDS } from '../engine/config/bossFights';
 import { formatNumber } from '../engine/format';
 import type { BossId, BossLessonId } from '../engine/types';
+import { ARENA_TARGET_PX } from './aim';
 import { ArenaCamera } from './boss/camera';
 import { drawBossHud } from './boss/hud';
 import { getArenaLayout, toArena, toScreen, type ArenaLayout } from './boss/layout';
@@ -10,6 +11,7 @@ import { drawDizzyStars, drawGuard, drawMorsels, drawWeakPoints, drawZones } fro
 import { drawBossScenery } from './boss/scenery';
 import { BossVfx, type BossHit } from './boss/vfx';
 import { getBossSpriteCanvas, type BossPose } from './bossSprites';
+import { HeldTool } from './heldTool';
 
 export interface BossRenderSnapshot {
   bossId: BossId;
@@ -17,12 +19,22 @@ export interface BossRenderSnapshot {
   phase: 'idle' | 'fighting' | 'victory' | 'defeat';
   reducedMotion: boolean;
   lesson: BossLessonId | null;
-  thumb: Point; // On the screen
+  /** Where the blade strikes, on the screen. */
+  thumb: Point;
+  /** How far above the thumb that is: 0 with a mouse. */
+  lift: number;
+  holding: boolean;
   /** Speed of the fight: under 1 during a lesson or a change of phase. */
   speed: number;
 }
 
 const PHASE_ZOOM = 1.22;
+const CALLOUT_TOP = 186; // Under the caption of a lesson
+/** Dark edge, then white: seen on any background. */
+const BLADE_MARK: readonly [string, number][] = [
+  ['rgba(36, 14, 6, 0.8)', 5],
+  ['#ffffff', 2.5],
+];
 const LESSON_FADE = 7;
 
 const GOLD = ['#ffe14d', '#fff8d6', '#ff9b42'];
@@ -58,6 +70,7 @@ export class BossArenaRenderer {
   private layout: ArenaLayout = getArenaLayout(390, 700);
   private bossX = 0;
   private readonly camera = new ArenaCamera();
+  private readonly tool = new HeldTool();
   /** Kept while it fades away. */
   private lesson: { id: BossLessonId; age: number; strength: number; view: LessonView } | null = null;
 
@@ -111,6 +124,7 @@ export class BossArenaRenderer {
     const head = body.y - this.layout.unit * 0.62;
     switch (event.kind) {
       case 'strike': {
+        this.tool.strike();
         const at = toScreen(this.layout, event);
         return this.triggerHit({ ...at, ...swipe, damage: event.damage, crit: event.crit, on: event.on }, reduced);
       }
@@ -167,7 +181,7 @@ export class BossArenaRenderer {
   }
 
   private callout(text: string, x: number, y: number, color: string, scale?: number): void {
-    this.vfx.spawnCallout(text, x, Math.max(98, y), color, scale);
+    this.vfx.spawnCallout(text, x, Math.max(CALLOUT_TOP, y), color, scale);
   }
 
   private setVeil(color: string, strength: number): void {
@@ -214,7 +228,7 @@ export class BossArenaRenderer {
     this.flash = strong ? 0.62 : 0.36;
     if (reduced) return;
     if (hit.crit) this.hitstop = Math.max(this.hitstop, 0.032);
-    this.shake(hit.crit ? 6.2 : strong ? 3.4 : 1.6, reduced);
+    if (strong) this.shake(hit.crit ? 6.2 : 3.4, reduced);
     this.vfx.spawnHitBurst(hit);
   }
 
@@ -374,7 +388,7 @@ export class BossArenaRenderer {
     }
     this.vfx.draw(ctx);
     if (fighting && snap.lesson && this.lesson) {
-      drawLessonHand(ctx, this.lesson.view, this.layout, this.lesson.age, reduced);
+      drawLessonHand(ctx, this.lesson.view, this.layout, this.lesson.age, reduced, snap.lift, this.tool);
     }
     ctx.restore();
 
@@ -382,8 +396,21 @@ export class BossArenaRenderer {
       ctx.fillStyle = `rgba(${this.veil.color}, ${this.veil.strength * (reduced ? 0.4 : 0.7)})`;
       ctx.fillRect(0, 0, width, height);
     }
+    if (fighting && snap.lift > 0 && snap.holding) this.drawBlade(ctx, snap.thumb, slowed, reduced);
     drawBossHud(ctx, width, fight, this.delayedHpRatio, this.hpBarFlash, this.elapsed);
     if (fighting && this.lesson) drawLessonCaption(ctx, this.lesson.id, fight, width, this.lesson.strength);
+  }
+
+  /** The blade above the thumb, and the exact point it strikes: what must leave the danger zones. */
+  private drawBlade(ctx: CanvasRenderingContext2D, at: Point, dt: number, reduced: boolean): void {
+    for (const [color, width] of BLADE_MARK) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.arc(at.x, at.y, 9, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    this.tool.updateAndDraw(ctx, at, 'scythe', ARENA_TARGET_PX, dt, reduced);
   }
 
   /** A stunned thumb: dark vignette, stars turning around it and the time left. */

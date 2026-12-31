@@ -3,6 +3,8 @@ import { getNextInOrder, getZoneLesson, isInZone, type BossFight, type DangerZon
 import { STUN_SECONDS, WEAK_POINT_MULTIPLIER } from '../../engine/config/bossFights';
 import { formatDecimal } from '../../engine/format';
 import type { BossLessonId } from '../../engine/types';
+import { ARENA_TARGET_PX } from '../aim';
+import type { HeldTool } from '../heldTool';
 import { toScreen, type ArenaLayout } from './layout';
 
 const TAU = Math.PI * 2;
@@ -135,6 +137,8 @@ export function drawLessonHand(
   layout: ArenaLayout,
   age: number,
   reduced: boolean,
+  lift: number, // How far above the thumb the blade strikes, 0 with a mouse
+  tool: HeldTool,
 ): void {
   if (!view.hand) return;
   const from = toScreen(layout, view.hand.from);
@@ -162,7 +166,9 @@ export function drawLessonHand(
     ctx.arc(to.x, to.y, 17, 0, TAU);
     ctx.stroke();
   }
-  ctx.translate(Math.round(x - HAND_PIXEL * 2 + tap * 0.5), Math.round(y + tap));
+  // On a touch screen the thumb stays below, and the blade does the pointing
+  if (lift > 0) tool.draw(ctx, { x, y }, 'scythe', ARENA_TARGET_PX, tap / 12);
+  ctx.translate(Math.round(x - HAND_PIXEL * 2 + tap * 0.5), Math.round(y + lift + tap));
   HAND.forEach((row, j) => {
     [...row].forEach((pixel, i) => {
       if (pixel === '.') return;

@@ -1,6 +1,6 @@
 /** Scythe or watering can held above the thumb: it swings with every action of the player. */
-import type { FieldEvent } from '../../engine/types';
-import { INK, PixelPainter } from '../pixelPainter';
+import type { FieldEvent } from '../engine/types';
+import { INK, PixelPainter } from './pixelPainter';
 
 export type ToolMode = 'water' | 'scythe';
 
@@ -43,14 +43,18 @@ function bakeCan(): HTMLCanvasElement {
   return p.canvas;
 }
 
-export class FieldTool {
+export class HeldTool {
   private sprites: Record<ToolMode, HTMLCanvasElement> | null = null;
   private swing = 0; // From 1 at the strike down to 0 at rest
 
+  public strike(): void {
+    this.swing = 1;
+  }
+
   public pushEvents(events: readonly FieldEvent[]): void {
     for (const ev of events) {
-      if (ev.kind === 'hit' && ev.source === 'player') this.swing = 1;
-      else if (ev.kind === 'water' && ev.source === 'player' && !ev.splash) this.swing = 1;
+      if (ev.kind === 'hit' && ev.source === 'player') this.strike();
+      else if (ev.kind === 'water' && ev.source === 'player' && !ev.splash) this.strike();
     }
   }
 
@@ -58,19 +62,28 @@ export class FieldTool {
     ctx: CanvasRenderingContext2D,
     at: { x: number; y: number },
     mode: ToolMode,
-    tileSize: number,
+    targetSize: number, // Pixels across what is being worked on: the grip stays beside it
     dt: number,
     reduced: boolean,
   ): void {
     this.swing = Math.max(0, this.swing - dt / SWING_SECONDS);
+    this.draw(ctx, at, mode, targetSize, reduced ? 0 : this.swing * this.swing);
+  }
+
+  /** `reach`: 0 at rest, 1 at the end of a swing. */
+  public draw(
+    ctx: CanvasRenderingContext2D,
+    at: { x: number; y: number },
+    mode: ToolMode,
+    targetSize: number,
+    reach: number,
+  ): void {
     this.sprites ??= { scythe: bakeScythe(), water: bakeCan() };
-    const reach = reduced ? 0 : this.swing * this.swing;
     const angle =
       mode === 'scythe' ? SCYTHE_REST + SCYTHE_SWING * reach : CAN_REST + CAN_SWING * reach;
     const px = TOOL_SIZE / TOOL_PX;
     ctx.save();
-    // The grip sits beside the crop, which stays in full view
-    ctx.translate(at.x + tileSize * 0.5, at.y + tileSize * 0.42);
+    ctx.translate(at.x + targetSize * 0.5, at.y + targetSize * 0.42);
     ctx.rotate(angle);
     ctx.drawImage(this.sprites[mode], -21 * px, -23 * px, TOOL_SIZE, TOOL_SIZE);
     ctx.restore();

@@ -7,10 +7,10 @@ export interface ArenaLayout {
   unit: number; // Pixels per boss width
 }
 
-/** `size`: how much bigger than the others this boss is. */
+/** A little above the middle: the hand rests below the boss. `size`: how much bigger than the others this boss is. */
 export function getArenaLayout(width: number, height: number, size = 1): ArenaLayout {
   const base = Math.max(124, Math.min(210, Math.min(width * 0.48, height * 0.34)));
-  return { cx: width * 0.5, cy: Math.max(170, height * 0.52), unit: Math.floor(base * size) };
+  return { cx: width * 0.5, cy: Math.max(170, height * 0.47), unit: Math.floor(base * size) };
 }
 
 export function toArena(layout: ArenaLayout, at: Point): Point {

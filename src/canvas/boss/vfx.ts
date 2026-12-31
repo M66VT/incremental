@@ -82,20 +82,22 @@ export class BossVfx {
     if (this.trail.length > 18) this.trail.shift();
   }
 
-  public spawnHitBurst({ x, y, dx, dy, crit }: BossHit): void {
+  /** Plain hits stay small: they come five times a second, and must not hide the mechanics. */
+  public spawnHitBurst({ x, y, dx, dy, crit, on }: BossHit): void {
+    const plain = !crit && (on === 'body' || on === 'guard');
     const ang = Math.atan2(dy, dx);
     this.slashes.push({
       x,
       y,
       angle: ang,
-      radius: crit ? 62 : 44,
+      radius: crit ? 62 : plain ? 30 : 44,
       crit,
       life: crit ? 0.22 : 0.16,
       maxLife: crit ? 0.22 : 0.16,
     });
     if (this.slashes.length > 18) this.slashes.shift();
 
-    this.rings.push({
+    if (!plain) this.rings.push({
       x,
       y,
       maxRadius: crit ? 66 : 36,
@@ -109,7 +111,7 @@ export class BossVfx {
     const palette = crit
       ? ['#ff4238', '#ffe14d', '#fff8d6', '#ff9b42']
       : ['#ffd866', '#d98c36', '#fff2c2', '#a8652b'];
-    const count = crit ? 18 : 9;
+    const count = crit ? 18 : plain ? 4 : 9;
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const spd = (crit ? 115 : 70) + Math.random() * 105;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { bossSfx } from '../audio/bossSfx';
 import { haptics } from '../audio/haptics';
+import { ARENA_TARGET_PX, getAimLift } from '../canvas/aim';
 import { BossArenaRenderer } from '../canvas/BossRenderer';
 import { countFightEvent, countFightTime, endFightLog, startFightLog } from '../dev/fightLog';
 import { advanceRunLogSimTime, markPlayerActive } from '../dev/runLogger';
@@ -37,6 +38,9 @@ interface BossOverlayProps {
 
 const MAX_STEP_SECONDS = 0.05;
 const MAX_STEPS_PER_FRAME = 30;
+
+/** The blade strikes above the thumb, which would otherwise hide the weak points. */
+const ARENA_LIFT = getAimLift(ARENA_TARGET_PX);
 
 function buzz(event: BossFightEvent, enabled: boolean): void {
   switch (event.kind) {
@@ -81,7 +85,9 @@ export function BossOverlay({
 
   const phaseRef = useRef<FightPhase>('idle');
   const pointerIdRef = useRef<number | null>(null);
+  /** Where the blade strikes: above the thumb on a touch screen. */
   const thumbRef = useRef({ x: 0, y: 0 });
+  const liftRef = useRef(navigator.maxTouchPoints > 0 ? ARENA_LIFT : 0);
   /** Kept until the next strike, so that the quickest tap still lands. */
   const tappedRef = useRef(false);
   const swipeRef = useRef({ dx: 1, dy: -0.25 });
@@ -224,6 +230,8 @@ export function BossOverlay({
           reducedMotion,
           lesson: lessonsRef.current.lesson,
           thumb: thumbRef.current,
+          lift: liftRef.current,
+          holding: pointerIdRef.current !== null,
           speed: phaseRef.current === 'fighting' ? lessonsRef.current.speed : 1,
         },
         dt * Math.min(timeScale, 4),
@@ -245,7 +253,7 @@ export function BossOverlay({
 
   const getLocal = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top - liftRef.current };
   };
 
   return (
@@ -304,6 +312,7 @@ export function BossOverlay({
             if (phaseRef.current !== 'fighting' || pointerIdRef.current !== null) return;
             pointerIdRef.current = e.pointerId;
             tappedRef.current = true;
+            liftRef.current = e.pointerType === 'mouse' ? 0 : ARENA_LIFT;
             thumbRef.current = getLocal(e);
             try {
               e.currentTarget.setPointerCapture(e.pointerId);

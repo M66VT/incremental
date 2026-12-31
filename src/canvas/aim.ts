@@ -6,6 +6,8 @@ export interface AimPoint {
   direct: boolean;
 }
 
+/** The mark of a Boss is smaller than a crop: this size gives it the same clearance. */
+export const ARENA_TARGET_PX = 58;
 /** From the point of contact to the tip of a thumb, in CSS pixels. */
 const THUMB_TIP_PX = 32;
 /** Extra reach, in tiles, that clears the lower half of the crop. */
