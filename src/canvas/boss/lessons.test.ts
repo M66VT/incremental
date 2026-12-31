@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createBossFight, isInZone, stepBossFight } from '../../engine/bossFight';
-import { BOSS_LESSON_ORDER, BOSS_ORDER } from '../../engine/config';
+import { BOSS_LESSONS, BOSS_LESSON_ORDER, BOSS_ORDER } from '../../engine/config';
 import { createInitialState } from '../../engine/simulation';
 import { getEscape, getLessonView } from './lessons';
 import { ArenaCamera } from './camera';
@@ -33,7 +33,9 @@ describe('Lesson pictures', () => {
     const fight = createBossFight('amber_marmot');
     for (const id of BOSS_LESSON_ORDER) {
       const view = getLessonView(id, fight, { x: 0, y: 0 });
-      expect(view.zoom, id).toBeGreaterThan(1);
+      // A hint leaves the camera alone
+      if (BOSS_LESSONS[id].hint) expect(view, id).toMatchObject({ zoom: 1, spot: 0 });
+      else expect(view.zoom, id).toBeGreaterThan(1);
     }
   });
 });

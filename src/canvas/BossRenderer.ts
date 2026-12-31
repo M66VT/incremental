@@ -6,7 +6,8 @@ import { ARENA_TARGET_PX } from './aim';
 import { ArenaCamera } from './boss/camera';
 import { drawBossHud } from './boss/hud';
 import { getArenaLayout, toArena, toScreen, type ArenaLayout } from './boss/layout';
-import { drawLessonCaption, drawLessonHand, drawSpotlight, getLessonView, type LessonView } from './boss/lessons';
+import { drawLessonCard, drawPraiseCard } from './boss/lessonCard';
+import { drawLessonHand, drawSpotlight, getLessonView, type LessonView } from './boss/lessons';
 import { drawDizzyStars, drawGuard, drawMorsels, drawWeakPoints, drawZones } from './boss/mechanics';
 import { drawBossScenery } from './boss/scenery';
 import { BossVfx, type BossHit } from './boss/vfx';
@@ -19,6 +20,8 @@ export interface BossRenderSnapshot {
   phase: 'idle' | 'fighting' | 'victory' | 'defeat';
   reducedMotion: boolean;
   lesson: BossLessonId | null;
+  /** Real seconds left to congratulate the player after a lesson. */
+  praiseLeft: number;
   /** Where the blade strikes, on the screen. */
   thumb: Point;
   /** How far above the thumb that is: 0 with a mouse. */
@@ -29,7 +32,7 @@ export interface BossRenderSnapshot {
 }
 
 const PHASE_ZOOM = 1.22;
-const CALLOUT_TOP = 186; // Under the caption of a lesson
+const CALLOUT_TOP = 196; // Under the card of a lesson
 /** Dark edge, then white: seen on any background. */
 const BLADE_MARK: readonly [string, number][] = [
   ['rgba(36, 14, 6, 0.8)', 5],
@@ -398,7 +401,8 @@ export class BossArenaRenderer {
     }
     if (fighting && snap.lift > 0 && snap.holding) this.drawBlade(ctx, snap.thumb, slowed, reduced);
     drawBossHud(ctx, width, fight, this.delayedHpRatio, this.hpBarFlash, this.elapsed);
-    if (fighting && this.lesson) drawLessonCaption(ctx, this.lesson.id, fight, width, this.lesson.strength);
+    if (fighting && snap.praiseLeft > 0) drawPraiseCard(ctx, width, snap.praiseLeft, reduced);
+    else if (fighting && this.lesson) drawLessonCard(ctx, { ...this.lesson, fight, width, reduced });
   }
 
   /** The blade above the thumb, and the exact point it strikes: what must leave the danger zones. */

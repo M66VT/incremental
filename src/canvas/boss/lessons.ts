@@ -1,33 +1,13 @@
-/** Pictures of a slow-motion lesson: where to look, the gesture to make, and a few words. */
+/** Pictures of a slow-motion lesson: where to look and the gesture to make. Its card is in `lessonCard.ts`. */
 import { getNextInOrder, getZoneLesson, isInZone, type BossFight, type DangerZone, type Point } from '../../engine/bossFight';
-import { STUN_SECONDS, WEAK_POINT_MULTIPLIER } from '../../engine/config/bossFights';
-import { formatDecimal } from '../../engine/format';
+import { BOSS_LESSONS } from '../../engine/config';
 import type { BossLessonId } from '../../engine/types';
 import { ARENA_TARGET_PX } from '../aim';
 import type { HeldTool } from '../heldTool';
 import { toScreen, type ArenaLayout } from './layout';
 
 const TAU = Math.PI * 2;
-const FONT = '"SF Pro Rounded", "Nunito", system-ui, sans-serif';
 const HAND_LOOP_SECONDS = 1.1;
-
-const CAPTIONS: Record<BossLessonId, (fight: BossFight) => string> = {
-  weak: () => `Point doré : dégâts ×${WEAK_POINT_MULTIPLIER}`,
-  rupture: () => 'Rupture ! Frappe sans t’arrêter',
-  sway: () => 'Il se balance : suis le point',
-  zone: () => 'Zone rouge : écarte-toi !',
-  ring: () => 'Reste dans le cercle vert',
-  sides: () => 'Change de côté !',
-  stun: () => `Touché : pouce bloqué ${formatDecimal(STUN_SECONDS, 1)} s`,
-  decoy: () => 'Violet : un leurre, évite-le',
-  disguise: () => 'Suis le vrai point des yeux',
-  morsel: () => 'Attrape les cœurs verts',
-  heal: () => 'Cœur avalé : le Boss se soigne',
-  guard: () => 'Garde : frappe pour la briser',
-  hop: () => 'Il saute : suis-le',
-  orbit: () => 'Le point tourne : suis-le',
-  order: ({ weakPoints }) => `Dans l’ordre : ${weakPoints.length > 3 ? '1, 2, 3, 4' : '1, 2, 3'}`,
-};
 
 export interface LessonView {
   focus: Point; // In boss widths, like all that follows
@@ -56,6 +36,7 @@ export function getEscape(zones: readonly DangerZone[], from: Point): Point {
 export function getLessonView(lesson: BossLessonId, fight: BossFight, thumb: Point): LessonView {
   const { body } = fight;
   const strikeAt = (at: Point) => ({ from: at, to: at });
+  if (BOSS_LESSONS[lesson].hint) return { focus: body, zoom: 1, spot: 0 };
   switch (lesson) {
     case 'zone':
     case 'ring':
@@ -176,39 +157,5 @@ export function drawLessonHand(
       ctx.fillRect(i * HAND_PIXEL, j * HAND_PIXEL, HAND_PIXEL, HAND_PIXEL);
     });
   });
-  ctx.restore();
-}
-
-/** One short line under the bars, outside the camera. */
-export function drawLessonCaption(
-  ctx: CanvasRenderingContext2D,
-  lesson: BossLessonId,
-  fight: BossFight,
-  width: number,
-  strength: number,
-): void {
-  const text = CAPTIONS[lesson](fight);
-  const h = 38;
-  const y = 88;
-  ctx.save();
-  ctx.globalAlpha = strength;
-  let size = 17;
-  ctx.font = `900 ${size}px ${FONT}`;
-  while (size > 12 && ctx.measureText(text).width > width - 56) {
-    size -= 1;
-    ctx.font = `900 ${size}px ${FONT}`;
-  }
-  const w = Math.min(width - 20, ctx.measureText(text).width + 32);
-  const x = Math.round((width - w) / 2);
-  ctx.fillStyle = '#261208';
-  ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
-  ctx.fillStyle = '#ffe79e';
-  ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = '#fff8dc';
-  ctx.fillRect(x, y, w, 4);
-  ctx.fillStyle = '#4a2208';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, width / 2, y + h / 2 + 2);
   ctx.restore();
 }

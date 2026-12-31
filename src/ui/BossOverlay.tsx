@@ -204,8 +204,14 @@ export function BossOverlay({
         const lessons = lessonsRef.current;
         const happened = renderer.frozen ? [] : stepFight(fight, dt * timeScale * lessons.speed, timeScale);
         const { bossLessons } = stateRef.current;
+        const praised = lessons.praiseLeft > 0;
         const started = stepLessons(lessons, fight, happened, bossLessons, dt);
-        if (started) bossLessons.push(started);
+        const { soundEnabled } = stateRef.current.settings;
+        if (started) {
+          bossLessons.push(started);
+          bossSfx.lesson(soundEnabled);
+        }
+        if (!praised && lessons.praiseLeft > 0) bossSfx.praise(soundEnabled);
       }
 
       const cssW = canvas.clientWidth;
@@ -229,6 +235,7 @@ export function BossOverlay({
           phase: phaseRef.current,
           reducedMotion,
           lesson: lessonsRef.current.lesson,
+          praiseLeft: lessonsRef.current.praiseLeft,
           thumb: thumbRef.current,
           lift: liftRef.current,
           holding: pointerIdRef.current !== null,

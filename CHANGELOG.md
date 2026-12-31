@@ -29,7 +29,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Boss accessibles à tout moment** : plus de vague à atteindre, il suffit d’avoir vaincu le précédent. Les Boss 1 à 6 demandent en échange bien plus de dégâts.
 - **Combats plus lisibles sur téléphone** : la Faux frappe au-dessus du pouce, un cercle blanc montre où, et les coups simples font moins d’éclats.
 - **Coupe au pouce** : sur téléphone, la Faux et l’Arrosoir passent au-dessus du pouce, qui ne cache plus la culture. Elle penche à chaque coup, puis sa tête s’envole ; vibrations et sons sont plus francs.
-- **Leçons de combat** : la première fois qu’une mécanique apparaît, tout ralentit, la caméra s’approche et une main montre le geste.
+- **Leçons de combat** : la première fois qu’une mécanique apparaît, le combat se fige, une grande carte la montre et dit quoi faire, une main fait le geste, et la réussite est saluée. Ce qui est déjà connu n’interrompt plus le combat.
 - **Étoiles de Boss** : 1 à 3 par combat, avec un bonus permanent. Revanche possible à tout moment.
 - **Prestige plus tardif et bien plus fort** (Boss 7) : l’**Aura d’Ambre** multiplie les dégâts et la récolte pour toujours, et les vagues déjà franchies se retraversent en sprint. Cinq paliers.
 - **L’Ambre mûrit** : une nouvelle vague paie tout de suite, celles déjà récompensées redonnent leur Ambre en 24 h, même absent.

@@ -3,6 +3,8 @@ import {
   BOSS_LESSON_ORDER,
   BOSS_LESSONS,
   LESSON_MIN_SECONDS,
+  LESSON_PRAISE_SECONDS,
+  LESSON_READ,
   LESSON_REST_SECONDS,
   PHASE_BEAT,
 } from '../config/bossLessons';
@@ -18,10 +20,14 @@ export interface LessonDirector {
   rest: number;
   beatLeft: number;
   speed: number;
+  /** The gesture of the lesson under way has succeeded. */
+  achieved: boolean;
+  /** Real seconds left to congratulate the player. */
+  praiseLeft: number;
 }
 
 export function createLessonDirector(): LessonDirector {
-  return { lesson: null, age: 0, rest: 0, beatLeft: 0, speed: 1 };
+  return { lesson: null, age: 0, rest: 0, beatLeft: 0, speed: 1, achieved: false, praiseLeft: 0 };
 }
 
 export function getZoneLesson(zone: DangerZone): 'zone' | 'ring' | 'sides' {
@@ -77,7 +83,7 @@ function isOver(id: BossLessonId, fight: BossFight): boolean {
     case 'zone':
     case 'ring':
     case 'sides':
-      return !fight.zones.some((z) => !z.struck && getZoneLesson(z) === id);
+      return !fight.zones.some((z) => getZoneLesson(z) === id);
     case 'morsel':
       return fight.morsels.length === 0;
     case 'guard':
@@ -87,8 +93,25 @@ function isOver(id: BossLessonId, fight: BossFight): boolean {
   }
 }
 
+/** What shows that the player did the gesture. Leaving a zone in time is judged once it has fallen. */
+const PROOF: Partial<Record<BossLessonId, BossFightEvent['kind']>> = {
+  weak: 'weak_break',
+  decoy: 'weak_break',
+  disguise: 'weak_break',
+  order: 'series_done',
+  morsel: 'morsel_caught',
+  guard: 'guard_break',
+  zone: 'zone_blow',
+  ring: 'zone_blow',
+  sides: 'zone_blow',
+};
+const FAILURES: readonly BossFightEvent['kind'][] = ['stun', 'decoy_break', 'morsel_eaten'];
+
 /** A lesson about what has just happened cannot wait: the moment would be gone. */
 const isConsequence = (id: BossLessonId) => id === 'stun' || id === 'heal' || id === 'rupture';
+
+/** A hint gives way to a real lesson. */
+const isFree = ({ lesson }: LessonDirector) => !lesson || BOSS_LESSONS[lesson].hint === true;
 
 /**
  * Follows the fight and returns the lesson that starts now, if any. `known` holds those already
@@ -105,34 +128,44 @@ export function stepLessons(
   if (fight.status !== 'fighting') {
     director.lesson = null;
     director.beatLeft = 0;
+    director.praiseLeft = 0;
   } else {
     director.age += dt;
     director.rest = Math.max(0, director.rest - dt);
     director.beatLeft = Math.max(0, director.beatLeft - dt);
+    director.praiseLeft = Math.max(0, director.praiseLeft - dt);
     if (events.some((e) => e.kind === 'phase')) director.beatLeft = PHASE_BEAT.seconds;
 
     const { lesson, age } = director;
     if (lesson) {
+      if (events.some((e) => e.kind === PROOF[lesson])) director.achieved = true;
+      if (events.some((e) => FAILURES.includes(e.kind))) director.achieved = false;
       const done = age >= LESSON_MIN_SECONDS && isOver(lesson, fight);
       if (done || age >= BOSS_LESSONS[lesson].seconds) {
         director.lesson = null;
         director.rest = LESSON_REST_SECONDS;
+        if (director.achieved) director.praiseLeft = LESSON_PRAISE_SECONDS;
       }
     }
     const next = BOSS_LESSON_ORDER.find(
       (id) =>
         !known.includes(id) &&
-        (isConsequence(id) || (!director.lesson && director.rest <= 0 && director.beatLeft <= 0)) &&
+        (isConsequence(id) || (isFree(director) && director.rest <= 0 && director.beatLeft <= 0)) &&
         isShowing(id, fight, events),
     );
     if (next) {
       director.lesson = next;
       director.age = 0;
+      director.achieved = false;
+      director.praiseLeft = 0;
       started = next;
     }
   }
-  const target = director.lesson
-    ? BOSS_LESSONS[director.lesson].speed
+  const lesson = director.lesson && BOSS_LESSONS[director.lesson];
+  const target = lesson
+    ? !lesson.hint && director.age < LESSON_READ.seconds
+      ? LESSON_READ.speed
+      : lesson.speed
     : director.beatLeft > 0
       ? PHASE_BEAT.speed
       : 1;

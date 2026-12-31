@@ -54,7 +54,7 @@ Chaque Boss peut être affronté dès que le précédent est vaincu. Il se tient
 - **Points faibles** (×3) : fixes, mobiles, ou à toucher dans l’ordre.
 - **Rupture** : les points faibles remplissent une jauge ; pleine, elle étourdit le Boss, qui prend beaucoup plus de dégâts.
 - **Zones de danger** annoncées, qui immobilisent le pouce ; **garde** à briser ; **bouchées** de soin à intercepter ; **leurres** ; **rage** à la moitié des PV.
-- **Leçons** : la première fois qu’une mécanique apparaît, le combat passe au ralenti (chrono compris), la caméra s’approche et une main montre le geste. Ses conséquences (pouce bloqué, Boss soigné) sont montrées aussi. Une seule fois par partie (`config/bossLessons.ts`).
+- **Leçons** : la première fois qu’une mécanique apparaît, le combat se fige presque le temps de lire une **carte** (image, nom, geste à faire), puis passe au ralenti (chrono compris) ; la caméra s’approche, une main montre le geste, et « Bien joué ! » salue la réussite. Un point faible qui se met à bouger n’a droit qu’à un mot, sans ralenti ni caméra. Ses conséquences (pouce bloqué, Boss soigné) sont montrées aussi. Une seule fois par partie (`config/bossLessons.ts`).
 - Chaque Boss a son propre mélange (`config/bossFights.ts`). Les six premiers apprennent une chose chacun, après un début avec les points faibles seuls ; le Dragon a trois phases.
 - Un joueur correct fait environ deux fois mieux qu’un pouce immobile. Couleurs : vert (le pouce suffit), orange (il faut viser), rouge (trop fort).
 - **Étoiles**, 1 à 3 : gagner, garder un tiers du temps, n’être touché par aucune zone. Chacune donne +3 % de dégâts et de récolte, pour toujours. Revanche possible à tout moment.
@@ -262,6 +262,7 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-117 | **Blé : 1, puis 1,5, puis 2…** par vague, au lieu de 1, 2, 3 | Demande du concepteur : trop de Blé trop tôt | Fruits : +10 % par vague |
 | D-118 | **Aucun nouveau bonus ne multiplie les récoltes sans limite** | Les gains qui se multiplient sont la cause des nombres démesurés | Vaut pour toute mécanique à venir |
 | D-119 | **Un nouveau système n’a pas à être fini tout de suite** : ses premiers niveaux aident à passer le mur du moment, les suivants attendent des vagues bien plus lointaines | Demande du concepteur | À vérifier par simulation pour chaque mécanique ajoutée : quelle part est achetée quand la suivante s’ouvre |
+| D-120 | **Leçons de Boss en cartes de tutoriel** : image de l’objet, titre coloré selon la réponse attendue (frapper, fuir, se méfier), geste, puis « Bien joué ! ». **Ralenti et zoom réservés à ce qui est vraiment nouveau** : Bélier, Crapaud et Salamandre n’affichent plus qu’un mot pour leur point mobile | Retour de jeu : texte trop neutre, et points faibles expliqués une seconde fois au Boss suivant | Complète D-102 |
 
 ### À coder
 

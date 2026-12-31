@@ -6,6 +6,8 @@ export interface BossLessonConfig {
   speed: number;
   /** Longest it lasts, in real seconds. It ends sooner once the player has done it. */
   seconds: number;
+  /** Only a few words: a known mechanic that moves needs neither slow motion nor camera. */
+  hint?: true;
 }
 
 /** When two could start together, the first of the list wins. */
@@ -28,25 +30,29 @@ export const BOSS_LESSON_ORDER: readonly BossLessonId[] = [
 ];
 
 export const BOSS_LESSONS: Record<BossLessonId, BossLessonConfig> = {
-  weak: { speed: 0.25, seconds: 4 },
-  rupture: { speed: 0.35, seconds: 3 },
-  sway: { speed: 0.4, seconds: 3.2 },
-  zone: { speed: 0.3, seconds: 4.5 },
-  ring: { speed: 0.3, seconds: 4.5 },
-  sides: { speed: 0.3, seconds: 4.5 },
-  stun: { speed: 0.5, seconds: 2.6 },
-  decoy: { speed: 0.3, seconds: 3.6 },
-  disguise: { speed: 0.35, seconds: 5 },
-  morsel: { speed: 0.35, seconds: 5 },
-  heal: { speed: 0.3, seconds: 2.4 },
-  guard: { speed: 0.4, seconds: 3.6 },
-  hop: { speed: 0.35, seconds: 3 },
-  orbit: { speed: 0.4, seconds: 3.4 },
-  order: { speed: 0.3, seconds: 4 },
+  weak: { speed: 0.25, seconds: 6.5 },
+  rupture: { speed: 0.35, seconds: 4 },
+  sway: { speed: 1, seconds: 2.5, hint: true },
+  zone: { speed: 0.3, seconds: 6 },
+  ring: { speed: 0.3, seconds: 6 },
+  sides: { speed: 0.3, seconds: 6 },
+  stun: { speed: 0.5, seconds: 3.6 },
+  decoy: { speed: 0.3, seconds: 5 },
+  disguise: { speed: 0.35, seconds: 6.5 },
+  morsel: { speed: 0.35, seconds: 6.5 },
+  heal: { speed: 0.3, seconds: 3.4 },
+  guard: { speed: 0.4, seconds: 5 },
+  hop: { speed: 1, seconds: 2.5, hint: true },
+  orbit: { speed: 1, seconds: 2.5, hint: true },
+  order: { speed: 0.3, seconds: 5.5 },
 };
 
 /** Shortest time a lesson stays on screen, so that it can be read. */
-export const LESSON_MIN_SECONDS = 1.6;
+export const LESSON_MIN_SECONDS = 2.4;
+/** It starts almost frozen: time to read before doing. */
+export const LESSON_READ = { speed: 0.05, seconds: 1.2 } as const;
+/** How long the player is congratulated for doing it. */
+export const LESSON_PRAISE_SECONDS = 1.1;
 /** Normal pace between two lessons, in real seconds. */
 export const LESSON_REST_SECONDS = 1.2;
 /** Slow beat when a Boss changes its ways, at every fight. */

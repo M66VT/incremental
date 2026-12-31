@@ -29,7 +29,9 @@ function traceZone(
   } else if (zone.shape.kind === 'ring') {
     const inner = zone.shape.radius * layout.unit;
     ctx.rect(-20, -20, size.width + 40, size.height + 40);
-    ctx.arc(x, y, inner + (1 - grow) * layout.unit, 0, TAU, true);
+    const r = inner + (1 - grow) * layout.unit;
+    ctx.moveTo(x + r, y);
+    ctx.arc(x, y, r, 0, TAU, true);
   } else {
     const half = zone.shape.half * layout.unit * grow;
     const [cos, sin] = [Math.cos(zone.angle), Math.sin(zone.angle)];
@@ -92,7 +94,7 @@ export function drawZones(
   }
 }
 
-type PointLook = 'open' | 'waiting' | 'decoy';
+export type PointLook = 'open' | 'waiting' | 'decoy';
 
 const LOOKS: Record<PointLook, { rim: string; fill: string; core: string; ring: string }> = {
   open: { rim: '#7a3d00', fill: '#ffc42e', core: '#fffbe0', ring: '#fff3a8' },
@@ -100,7 +102,7 @@ const LOOKS: Record<PointLook, { rim: string; fill: string; core: string; ring: 
   decoy: { rim: '#2c0f3a', fill: '#7b3fa0', core: '#3a1650', ring: 'rgba(190, 120, 230, 0.55)' },
 };
 
-function drawWeakPoint(
+export function drawWeakPoint(
   ctx: CanvasRenderingContext2D,
   point: WeakPoint,
   look: PointLook,

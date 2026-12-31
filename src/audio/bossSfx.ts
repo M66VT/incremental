@@ -36,6 +36,18 @@ class BossSfx {
     [196, 246.94, 392].forEach((f, i) => sfx.playTone(f, f * 1.01, 0.22, 0.08, 'triangle', i * 0.09));
   }
 
+  /** A tutorial card opens. */
+  public lesson(enabled: boolean): void {
+    if (!enabled) return;
+    [659.25, 987.77].forEach((f, i) => sfx.playTone(f, f, 0.2, 0.07, 'triangle', i * 0.09));
+  }
+
+  /** The player did what the card asked. */
+  public praise(enabled: boolean): void {
+    if (!enabled) return;
+    [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => sfx.playTone(f, f, 0.18, 0.07, 'triangle', i * 0.06));
+  }
+
   public play(enabled: boolean, event: BossFightEvent): void {
     if (!enabled) return;
     switch (event.kind) {
