@@ -3,6 +3,8 @@ import {
   BEE_UPGRADES,
   BEE_UPGRADE_ORDER,
   CROP_ORDER,
+  MARKET_UPGRADE_ORDER,
+  MARKET_UPGRADES,
   MILL_GOOD_ORDER,
   MILL_UPGRADES,
   MILL_UPGRADE_ORDER,
@@ -29,6 +31,7 @@ describe('Price tables', () => {
       [SHOP_UPGRADE_ORDER, SHOP_UPGRADES],
       [BEE_UPGRADE_ORDER, BEE_UPGRADES],
       [MILL_UPGRADE_ORDER, MILL_UPGRADES],
+      [MARKET_UPGRADE_ORDER, MARKET_UPGRADES],
     ] as const) {
       expect([...order].sort()).toEqual(Object.keys(table).sort());
     }
@@ -38,6 +41,7 @@ describe('Price tables', () => {
     ...PRESTIGE_UPGRADE_ORDER.map((id) => PRESTIGE_UPGRADES[id]),
     ...SHOP_UPGRADE_ORDER.map((id) => SHOP_UPGRADES[id]),
     ...BEE_UPGRADE_ORDER.map((id) => BEE_UPGRADES[id]),
+    ...MARKET_UPGRADE_ORDER.map((id) => MARKET_UPGRADES[id]),
   ].map((cfg) => [cfg.id, cfg] as const))('price every level of %s, higher and higher', (_id, cfg) => {
     expect(cfg.costs).toHaveLength(cfg.maxLevel);
     expectRising(cfg.costs);
@@ -51,7 +55,6 @@ describe('Price tables', () => {
     for (const crop of CROP_ORDER) {
       const own = costs.filter((cost) => cost.crop === crop);
       expectRising(own.map((cost) => cost.amount));
-      if (own.some((cost) => cost.gold !== undefined)) expectRising(own.map((cost) => cost.gold ?? 0));
     }
   });
 

@@ -3,13 +3,13 @@ import {
   CROPS,
   MEMORY_LEVELS,
   MILL_GOODS,
+  MARKET_UPGRADES,
   MILL_UPGRADES,
   PEARL_AMOUNT_PER_CHARGE,
   PEARL_INTERVAL_SECONDS,
   PRESTIGE_AMBER_STEP_PCT,
   PRESTIGE_UPGRADES,
   SHOP_UPGRADES,
-  UPGRADES,
 } from '../../engine/config';
 import { formatDecimal, formatDuration, formatNumber, formatPercent } from '../../engine/format';
 import {
@@ -163,19 +163,19 @@ export function getPrestigeStats(state: GameState): StatEntry[] {
 }
 
 export function getMarketStats(state: GameState): StatEntry[] {
-  const { sale_gold: benchLevel } = state.upgrades;
+  const { market_sale: marketLevel } = state.marketUpgrades;
   const { shop_gold: shopLevel } = state.shopUpgrades;
   return [
     {
       label: 'Bonus de vente',
-      value: times(getSaleMultiplierAtLevels(benchLevel, shopLevel)),
+      value: times(getSaleMultiplierAtLevels(marketLevel, shopLevel)),
       help: 'Multiplie l’Or de chaque vente.',
       sources: [
-        { label: UPGRADES.sale_gold.name, value: bonus(getSaleGoldBonusPct(benchLevel)) },
+        { label: MARKET_UPGRADES.market_sale.name, value: bonus(getSaleGoldBonusPct(marketLevel)) },
         { label: 'Boutique', value: bonus(getShopGoldBonusPct(shopLevel)) },
       ],
       max: times(
-        getSaleMultiplierAtLevels(UPGRADES.sale_gold.maxLevel, SHOP_UPGRADES.shop_gold.maxLevel),
+        getSaleMultiplierAtLevels(MARKET_UPGRADES.market_sale.maxLevel, SHOP_UPGRADES.shop_gold.maxLevel),
       ),
     },
     ...getVisibleCrops(state).map((crop) => ({

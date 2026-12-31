@@ -9,7 +9,8 @@ import {
   FRENZY_YIELD_MULTIPLIER,
   HARVEST_COMBO_WINDOW_SECONDS,
   PRESTIGE_UPGRADES,
-  UPGRADES,
+  MARKET_UPGRADES,
+  MILL_UPGRADES,
 } from '../../engine/config';
 import { formatDecimal, formatNumber, formatPercent } from '../../engine/format';
 import {
@@ -25,7 +26,8 @@ import {
   getFrenzyTarget,
   getGlowMultipliers,
   getHarvestXp,
-  getOrchardHarvestBonusPct,
+  getMarketBasketMultiplierAtLevel,
+  getMillBasketMultiplierAtLevel,
   getPermanentYieldMultiplier,
   getPrestigeXpBonusPct,
   getPrestigeYieldBonusPct,
@@ -35,6 +37,8 @@ import {
   isFrenzyActive,
   isHarvestComboUnlocked,
   isItemActive,
+  isMarketUnlocked,
+  isMillUpgradeUnlocked,
   isPrestigeUnlocked,
   isPrestigeUpgradeUnlocked,
 } from '../../engine/simulation';
@@ -45,7 +49,6 @@ import type { StatEntry } from './types';
 export function getHarvestStats(state: GameState): StatEntry[] {
   const { upgrades, prestigeUpgrades } = state;
   const permanent = getPermanentYieldMultiplier(state);
-  const orchardPct = getOrchardHarvestBonusPct(upgrades.orchard_harvest);
   const stats: StatEntry[] = [
     {
       label: 'Quantité récoltée',
@@ -53,12 +56,15 @@ export function getHarvestStats(state: GameState): StatEntry[] {
       help: 'Multiplie tout ce que tu récoltes. Les décimales donnent une chance d’obtenir +1.',
       sources: lines(
         { label: 'Établi', value: times(getBaseHarvestYieldAtLevel(upgrades.harvest_yield)) },
-        orchardPct > 0 && { label: UPGRADES.orchard_harvest.name, value: bonus(orchardPct) },
+        isMillUpgradeUnlocked(state, 'mill_basket') && {
+          label: MILL_UPGRADES.mill_basket.name,
+          value: times(getMillBasketMultiplierAtLevel(state.millUpgrades.mill_basket)),
+        },
+        isMarketUnlocked(state) && {
+          label: MARKET_UPGRADES.market_basket.name,
+          value: times(getMarketBasketMultiplierAtLevel(state.marketUpgrades.market_basket)),
+        },
       ),
-      max:
-        orchardPct > 0
-          ? undefined
-          : times(getBaseHarvestYieldAtLevel(UPGRADES.harvest_yield.maxLevel)),
     },
   ];
   if (isPrestigeUnlocked(state) || permanent > 1) {

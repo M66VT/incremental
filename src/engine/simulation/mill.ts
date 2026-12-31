@@ -97,8 +97,23 @@ export function getRevealedMillGoods(state: GameState): MillGoodId[] {
   return MILL_GOOD_ORDER.filter((id) => isMillGoodRevealed(state, id));
 }
 
+export function canOpenMillStation(state: GameState, id: MillGoodId): boolean {
+  if (!isMillUnlocked(state) || state.millStations[id] || !isMillGoodRevealed(state, id)) return false;
+  return state.pearls >= MILL_GOODS[id].pearls;
+}
+
+/** Opens a station for good. It starts at once: that is what the player has just paid for. */
+export function openMillStation(state: GameState, id: MillGoodId, events: FieldEvent[] = []): boolean {
+  if (!canOpenMillStation(state, id)) return false;
+  state.pearls -= MILL_GOODS[id].pearls;
+  state.millStations[id] = true;
+  state.millActive[id] = true;
+  events.push({ kind: 'mill_station', id });
+  return true;
+}
+
 export function toggleMillRecipe(state: GameState, id: MillGoodId): boolean {
-  if (!isMillUnlocked(state)) return false;
+  if (!isMillUnlocked(state) || !state.millStations[id]) return false;
   state.millActive[id] = !state.millActive[id];
   if (!state.millActive[id]) {
     state.millProgress[id] = 0;
@@ -257,5 +272,8 @@ export function buyMillUpgradeBulk(
 
 export function hasAnyMillAction(state: GameState): boolean {
   if (!isMillUnlocked(state)) return false;
-  return MILL_UPGRADE_ORDER.some((id) => canBuyMillUpgrade(state, id));
+  return (
+    MILL_GOOD_ORDER.some((id) => canOpenMillStation(state, id)) ||
+    MILL_UPGRADE_ORDER.some((id) => canBuyMillUpgrade(state, id))
+  );
 }

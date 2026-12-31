@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react';
 import {
   getMenuIconUrl,
   getMillGoodIconUrl,
+  getPearlIconUrl,
   getMillUpgradeIconUrl,
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
@@ -14,8 +15,13 @@ import {
 import { formatDecimal, formatDuration, formatNumber } from '../engine/format';
 import {
   SCREEN_UNLOCK_BOSS,
+  canOpenMillStation,
   getBeeSweepChanceAtLevel,
   getCritChanceAtLevel,
+  getDampSoilBonusPct,
+  getMillBasketMultiplierAtLevel,
+  getMillBladeMultiplierAtLevel,
+  getWideCutChanceAtLevel,
   getCritMultiplierAtLevel,
   getGiantYieldMultiplierAtLevel,
   getMillAmberBonusPct,
@@ -54,6 +60,7 @@ interface MillScreenProps {
   popped: Popped<MillUpgradeId> | null;
   onChangeBuyMode: (mode: BuyMode) => void;
   onToggleRecipe: (id: MillGoodId) => void;
+  onOpenStation: (id: MillGoodId) => boolean;
   onBuyMillUpgrade: (id: MillUpgradeId, mode: BuyMode) => boolean;
   onGoToBoss: (bossId: BossId) => void;
 }
@@ -61,6 +68,14 @@ interface MillScreenProps {
 function formatMillStat(id: MillUpgradeId, level: number): string {
   const pct = (value: number) => `${formatDecimal(value, 1)}%`;
   switch (id) {
+    case 'mill_blade':
+      return `×${formatDecimal(getMillBladeMultiplierAtLevel(level))}`;
+    case 'mill_basket':
+      return `×${formatDecimal(getMillBasketMultiplierAtLevel(level))}`;
+    case 'mill_wide_cut':
+      return pct(getWideCutChanceAtLevel(level) * 100);
+    case 'mill_damp_soil':
+      return `+${pct(getDampSoilBonusPct(level))}`;
     case 'mill_crit':
       return pct(getCritChanceAtLevel(level) * 100);
     case 'mill_crit_dmg':
@@ -103,6 +118,7 @@ export function MillScreen({
   popped,
   onChangeBuyMode,
   onToggleRecipe,
+  onOpenStation,
   onBuyMillUpgrade,
   onGoToBoss,
 }: MillScreenProps) {
@@ -133,13 +149,15 @@ export function MillScreen({
   return (
     <div className="space-y-2.5 pt-0.5 pb-4">
       {/* Animated Pixel-Art Crafting Diorama */}
-      <MillCraftStage
-        stations={getStageStations(stations)}
-        speedMultiplier={speedMult}
-        reducedMotion={state.settings.reducedMotion}
-      />
+      {stations.some(({ id }) => state.millStations[id]) && (
+        <MillCraftStage
+          stations={getStageStations(stations.filter(({ id }) => state.millStations[id]))}
+          speedMultiplier={speedMult}
+          reducedMotion={state.settings.reducedMotion}
+        />
+      )}
 
-      {goods.every((id) => !state.millActive[id]) && (
+      {goods.some((id) => state.millStations[id]) && goods.every((id) => !state.millActive[id]) && (
         <div className="ui-well px-2.5 py-2 text-[10.5px] font-bold text-[var(--ui-text-main)] leading-snug">
           Le Moulin est à l’arrêt : tes récoltes restent disponibles pour l’Établi. Démarre un poste
           quand tu veux.
@@ -147,7 +165,7 @@ export function MillScreen({
       )}
 
       {/* Crafting stations */}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 items-start gap-2">
         {stations.map(({ id, running, progress }) => {
           const cfg = MILL_GOODS[id];
           const active = state.millActive[id];
@@ -159,6 +177,32 @@ export function MillScreen({
             name: (input.kind === 'crop' ? CROPS[input.id] : MILL_GOODS[input.id]).shortName,
           }));
           const missing = inputs.find((input) => input.have < input.amount);
+
+          if (!state.millStations[id]) {
+            return (
+              <div key={id} className="ui-card p-2 space-y-1.5 last:odd:col-span-2">
+                <div className="flex items-center gap-1.5">
+                  <img src={getMillGoodIconUrl(id)} alt="" aria-hidden="true" className="w-5 h-5 pixelated" />
+                  <span className="text-[10.5px] font-black text-[var(--ui-text-main)] truncate">
+                    {cfg.stationName}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={!canOpenMillStation(state, id)}
+                  onClick={() => onOpenStation(id)}
+                  aria-label={`Ouvrir : ${cfg.stationName}, ${cfg.pearls} Perles`}
+                  className={`ui-btn w-full h-9 text-[11px] flex items-center justify-center gap-1 tabular-nums ${
+                    canOpenMillStation(state, id) ? 'ui-btn-pearl' : 'ui-btn-muted'
+                  }`}
+                >
+                  <span>Ouvrir</span>
+                  <img src={getPearlIconUrl()} alt="" aria-hidden="true" className="w-4 h-4 pixelated" />
+                  <span>{formatNumber(cfg.pearls)}</span>
+                </button>
+              </div>
+            );
+          }
 
           return (
             <div

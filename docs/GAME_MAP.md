@@ -22,9 +22,9 @@ Jour où chaque vague est atteinte. Occasionnel : 1 h par jour ; moyen : 2 h 30 
 | 3 à 14 | Jours 1 et 2 | Jour 1 | Jour 1 | **Abeille Faucheuse**, Boutique, **Grange**, Combo et Frénésie, Papillons, Abeille Arroseuse, Moulin |
 | 18 | 1,3 | 0,3 | 0,1 | **Prestige** |
 | 22 | 5 | 1,5 | 0,4 | Améliorations des Abeilles |
-| 26 | 13 | 6 | 2,5 | Marché et Or |
+| 26 | 13 | 6 | 2,5 | Marché et Or, trois améliorations permanentes |
 | 30 | 25 | 11 | 6 | Palier 2 |
-| 35 | 37 | 19 | 11 | Papillons à Perles |
+| 35 | 37 | 19 | 11 | Papillons : jusqu’à 3 Perles |
 | 40 | 49 | 25 | 15 | Abeille Glaneuse |
 | 45 | 70 | 33 | 22 | Cultures dorées |
 | 50 | 84 | 43 | 29 | Palier 3 |

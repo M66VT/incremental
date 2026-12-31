@@ -8,6 +8,7 @@ import {
   buyAllUpgrades,
   buyBarnUpgrade,
   buyBeeUpgradeBulk,
+  buyMarketUpgradeBulk,
   buyMillUpgradeBulk,
   buyPrestigeUpgradeBulk,
   buyShopUpgradeBulk,
@@ -15,6 +16,7 @@ import {
   claimPearls,
   goToWave,
   performPrestige,
+  openMillStation,
   sellAllCrops,
   sellCrop,
   toggleAutoAdvanceWave,
@@ -26,6 +28,7 @@ import { UPGRADE_ORDER } from '../../engine/config';
 import type {
   ActiveItemId,
   BarnUpgradeId,
+  MarketUpgradeId,
   BeeId,
   BeeUpgradeId,
   BuyMode,
@@ -55,6 +58,7 @@ export function useGameActions(
   const [poppedShop, popShop] = usePopped<ShopUpgradeId>();
   const [poppedMill, popMill] = usePopped<MillUpgradeId>();
   const [poppedBee, popBee] = usePopped<BeeUpgradeId>();
+  const [poppedMarket, popMarket] = usePopped<MarketUpgradeId>();
   const [poppedBarn, popBarn] = usePopped<BarnUpgradeId>();
   const [spent, popSpent] = usePopped<Spending>(700);
 
@@ -95,6 +99,7 @@ export function useGameActions(
     poppedMill,
     poppedBee,
     poppedBarn,
+    poppedMarket,
 
     buyUpgrade: (id: UpgradeId, mode: BuyMode) =>
       purchase((s, ev) => buyUpgradeBulk(s, id, mode, ev), () => popUpgrade([id])),
@@ -117,6 +122,12 @@ export function useGameActions(
 
     buyMillUpgrade: (id: MillUpgradeId, mode: BuyMode) =>
       purchase((s, ev) => buyMillUpgradeBulk(s, id, mode, ev), () => popMill(id)),
+
+    openMillStation: (id: MillGoodId) =>
+      purchase((s, ev) => Number(openMillStation(s, id, ev)), () => undefined, 'milestone', 'expand'),
+
+    buyMarketUpgrade: (id: MarketUpgradeId, mode: BuyMode) =>
+      purchase((s, ev) => buyMarketUpgradeBulk(s, id, mode, ev), () => popMarket(id)),
 
     buyBeeUpgrade: (id: BeeUpgradeId, mode: BuyMode) =>
       purchase((s, ev) => buyBeeUpgradeBulk(s, id, mode, ev), () => popBee(id)),

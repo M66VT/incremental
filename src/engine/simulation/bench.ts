@@ -1,15 +1,12 @@
 /** Bench upgrade purchases (reset on Prestige). */
 import { UPGRADE_ORDER, UPGRADES } from '../config';
 import type { BuyMode, CropId, FieldEvent, GameState, UpgradeCost, UpgradeId } from '../types';
-import { isHarvestComboUnlocked, isMarketUnlocked, isSatchelUnlocked } from './unlocks';
+import { isHarvestComboUnlocked, isSatchelUnlocked } from './unlocks';
 
 /** Whether the Bench shows this upgrade at all, even if its level gate is still closed. */
 export function isBenchUpgradeRevealed(state: GameState, id: UpgradeId): boolean {
   const cfg = UPGRADES[id];
-  if (cfg.requiresWaterer && !state.bees.waterer.unlocked) return false;
-  if (cfg.requiresMarket && !isMarketUnlocked(state)) return false;
   if (cfg.requiresApples && state.totalCrops.apple <= 0) return false;
-  if (cfg.requiresCrit && state.millUpgrades.mill_crit < 1) return false;
   if (cfg.requiresCombo && !isHarvestComboUnlocked(state)) return false;
   if (cfg.requiresSatchel && !isSatchelUnlocked(state)) return false;
   return true;
@@ -30,8 +27,7 @@ export function canBuyUpgrade(state: GameState, id: UpgradeId): boolean {
   if (!isBenchUpgradeUnlocked(state, id)) return false;
   const cost = getUpgradeCost(state, id);
   if (cost === null) return false;
-  const goldNeed = cost.gold ?? 0;
-  return state.crops[cost.crop] >= cost.amount && state.gold >= goldNeed;
+  return state.crops[cost.crop] >= cost.amount;
 }
 
 export function buyUpgrade(
@@ -42,11 +38,9 @@ export function buyUpgrade(
   if (!isBenchUpgradeUnlocked(state, id)) return false;
   const cost = getUpgradeCost(state, id);
   if (cost === null) return false;
-  const goldNeed = cost.gold ?? 0;
-  if (state.crops[cost.crop] < cost.amount || state.gold < goldNeed) return false;
+  if (state.crops[cost.crop] < cost.amount) return false;
 
   state.crops[cost.crop] -= cost.amount;
-  state.gold -= goldNeed;
   state.upgrades[id] += 1;
   events.push({ kind: 'upgrade', id, level: state.upgrades[id] });
   return true;
@@ -56,7 +50,6 @@ export interface BulkBenchQuote {
   crop: CropId;
   count: number; // levels to buy (>= 1 unless maxed)
   totalCost: number;
-  totalGoldCost: number;
   canAfford: boolean;
   maxed: boolean;
 }
@@ -75,7 +68,6 @@ export function getBenchBulkQuote(
       crop: baseCrop,
       count: 0,
       totalCost: 0,
-      totalGoldCost: 0,
       canAfford: false,
       maxed: true,
     };
@@ -83,21 +75,17 @@ export function getBenchBulkQuote(
 
   const unlocked = isBenchUpgradeUnlocked(state, id);
   const availableCrop = state.crops[baseCrop];
-  const availableGold = state.gold;
 
   if (mode === 'max') {
     let count = 0;
     let totalCost = 0;
-    let totalGoldCost = 0;
     while (lvl + count < cfg.maxLevel) {
       const next = cfg.costs[lvl + count];
       if (next.crop !== baseCrop) break;
-      const nextGold = next.gold ?? 0;
-      if (totalCost + next.amount > availableCrop || totalGoldCost + nextGold > availableGold) {
+      if (totalCost + next.amount > availableCrop) {
         break;
       }
       totalCost += next.amount;
-      totalGoldCost += nextGold;
       count += 1;
     }
     if (count === 0) {
@@ -105,12 +93,11 @@ export function getBenchBulkQuote(
         crop: baseCrop,
         count: 1,
         totalCost: cfg.costs[lvl].amount,
-        totalGoldCost: cfg.costs[lvl].gold ?? 0,
         canAfford: false,
         maxed: false,
       };
     }
-    return { crop: baseCrop, count, totalCost, totalGoldCost, canAfford: unlocked, maxed: false };
+    return { crop: baseCrop, count, totalCost, canAfford: unlocked, maxed: false };
   }
 
   let targetCount = 1;
@@ -118,17 +105,14 @@ export function getBenchBulkQuote(
     targetCount += 1;
   }
   let totalCost = 0;
-  let totalGoldCost = 0;
   for (let i = 0; i < targetCount; i++) {
     totalCost += cfg.costs[lvl + i].amount;
-    totalGoldCost += cfg.costs[lvl + i].gold ?? 0;
   }
   return {
     crop: baseCrop,
     count: targetCount,
     totalCost,
-    totalGoldCost,
-    canAfford: unlocked && availableCrop >= totalCost && availableGold >= totalGoldCost,
+    canAfford: unlocked && availableCrop >= totalCost,
     maxed: false,
   };
 }
@@ -162,10 +146,7 @@ export function buyAllUpgrades(state: GameState, events: FieldEvent[] = []): num
     for (const id of UPGRADE_ORDER) {
       const cost = canBuyUpgrade(state, id) ? getUpgradeCost(state, id) : null;
       if (!cost) continue;
-      const share = Math.max(
-        cost.amount / state.crops[cost.crop],
-        cost.gold ? cost.gold / state.gold : 0,
-      );
+      const share = cost.amount / state.crops[cost.crop];
       if (share < bestShare) [best, bestShare] = [id, share];
     }
     if (!best || !buyUpgrade(state, best, events)) return bought;

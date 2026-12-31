@@ -227,7 +227,7 @@ export function strikePlot(
   const sweepChance =
     source === 'bee'
       ? getBeeSweepChanceAtLevel(state.millUpgrades.mill_bee)
-      : getWideCutChanceAtLevel(state.upgrades.wide_cut);
+      : getWideCutChanceAtLevel(state.millUpgrades.mill_wide_cut);
   if (sweepChance > 0 && rng() < sweepChance) {
     const neighbor = pickRipeNeighbor(state, tileIndex);
     if (neighbor !== null) strikeOnePlot(state, neighbor, dx, dy, events, rng, source);

@@ -57,8 +57,8 @@ export interface RunLogSnapshot {
 
 export function buildProgress(state: GameState): RunLogProgress {
   const levels: Record<string, number> = {};
-  const { upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades } = state;
-  for (const table of [upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades]) {
+  const { upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades, marketUpgrades } = state;
+  for (const table of [upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades, marketUpgrades]) {
     for (const [id, level] of Object.entries(table)) if (level > 0) levels[id] = level;
   }
   return {

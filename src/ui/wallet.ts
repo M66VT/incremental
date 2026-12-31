@@ -81,10 +81,7 @@ function getBenchWallet(state: GameState): WalletId[] {
     (id) => getUpgradeCost(state, id) ?? [],
   );
   const used = new Set<CropId>(costs.map(({ crop }) => crop));
-  return [
-    ...CROP_ORDER.filter((crop) => used.has(crop)),
-    ...(costs.some(({ gold }) => gold) ? (['gold'] as const) : []),
-  ];
+  return CROP_ORDER.filter((crop) => used.has(crop));
 }
 
 function getScreenResources(screen: MenuScreenId, state: GameState): readonly WalletId[] {
@@ -102,7 +99,7 @@ function getScreenResources(screen: MenuScreenId, state: GameState): readonly Wa
     case 'market': // Its cards already show every crop
       return ['gold'];
     case 'mill':
-      return MILL_GOOD_ORDER; // Crops are shown on the stations
+      return ['pearls', ...MILL_GOOD_ORDER]; // Crops are shown on the stations
     case 'barn': // Its card already shows what the player owns
     case 'plan':
     case 'stats':

@@ -2,15 +2,15 @@
 import {
   BARN_UPGRADES,
   BEE_UPGRADES,
-  CROPS,
+  MARKET_UPGRADES,
   MILL_UPGRADES,
   PRESTIGE_UPGRADES,
   SHOP_UPGRADES,
   UPGRADES,
-  WAVES,
 } from '../../engine/config';
 import type {
   BarnUpgradeId,
+  MarketUpgradeId,
   BeeUpgradeId,
   MillUpgradeId,
   PrestigeUpgradeId,
@@ -19,7 +19,7 @@ import type {
 } from '../../engine/types';
 import { getBossMilestone } from './steps';
 
-export type AnyUpgradeId = UpgradeId | PrestigeUpgradeId | ShopUpgradeId | BeeUpgradeId | MillUpgradeId | BarnUpgradeId;
+export type AnyUpgradeId = UpgradeId | PrestigeUpgradeId | ShopUpgradeId | BeeUpgradeId | MillUpgradeId | BarnUpgradeId | MarketUpgradeId;
 
 export type MechanicId =
   | 'bench'
@@ -27,7 +27,6 @@ export type MechanicId =
   | 'barn'
   | 'combo'
   | 'butterflies'
-  | 'orchard'
   | 'reaper'
   | 'mill'
   | 'prestige1'
@@ -49,15 +48,13 @@ export interface Mechanic {
   upgrades: readonly AnyUpgradeId[];
 }
 
-const FIRST_APPLE_WAVE = WAVES.find(({ mix }) => mix.apple)?.wave ?? CROPS.apple.startWave;
-
 /** Each upgrade belongs to exactly one mechanic. */
 export const MECHANICS: readonly Mechanic[] = [
   {
     id: 'bench',
     name: 'Établi',
     opensWith: null,
-    upgrades: ['scythe_damage', 'water_power', 'harvest_yield', 'giant_chance', 'water_splash'],
+    upgrades: ['scythe_damage', 'water_power', 'harvest_yield', 'giant_chance', 'water_splash', 'apple_xp', 'relentless'],
   },
   {
     id: 'shop',
@@ -82,13 +79,7 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'butterflies',
     name: 'Papillons',
     opensWith: getBossMilestone('copper_fox'),
-    upgrades: ['butterfly_chance', 'apple_butterfly', 'prestige_butterfly', 'mill_butterfly', 'mill_items'],
-  },
-  {
-    id: 'orchard',
-    name: 'Établi (Pommes)',
-    opensWith: `Vague ${FIRST_APPLE_WAVE}`,
-    upgrades: ['apple_xp', 'apple_crit', 'relentless', 'wide_cut'],
+    upgrades: ['butterfly_chance', 'prestige_butterfly', 'mill_butterfly', 'mill_items'],
   },
   {
     id: 'reaper',
@@ -101,6 +92,10 @@ export const MECHANICS: readonly Mechanic[] = [
     name: 'Moulin',
     opensWith: getBossMilestone('granary_rat_king'),
     upgrades: [
+      'mill_blade',
+      'mill_basket',
+      'mill_wide_cut',
+      'mill_damp_soil',
       'mill_crit',
       'mill_crit_dmg',
       'mill_speed',
@@ -129,13 +124,13 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'waterer',
     name: 'Abeille Arroseuse',
     opensWith: getBossMilestone('golden_crow'),
-    upgrades: ['waterer_power', 'waterer_speed', 'damp_soil'],
+    upgrades: ['waterer_power', 'waterer_speed'],
   },
   {
     id: 'market',
-    name: 'Marché (Établi en Or)',
+    name: 'Marché',
     opensWith: getBossMilestone('merchant_badger'),
-    upgrades: ['blade_temper', 'orchard_harvest', 'sale_gold'],
+    upgrades: ['market_basket', 'market_blade', 'market_sale'],
   },
   {
     id: 'prestige2',
@@ -170,7 +165,7 @@ export const MECHANICS: readonly Mechanic[] = [
 ];
 
 const MAX_LEVELS = new Map<string, number>(
-  [UPGRADES, PRESTIGE_UPGRADES, SHOP_UPGRADES, BEE_UPGRADES, MILL_UPGRADES, BARN_UPGRADES].flatMap((table) =>
+  [UPGRADES, PRESTIGE_UPGRADES, SHOP_UPGRADES, BEE_UPGRADES, MILL_UPGRADES, BARN_UPGRADES, MARKET_UPGRADES].flatMap((table) =>
     Object.values(table).map(({ id, maxLevel }): [string, number] => [id, maxLevel]),
   ),
 );

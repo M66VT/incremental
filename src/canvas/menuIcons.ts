@@ -1,6 +1,7 @@
 import type {
   ActiveItemId,
   BarnUpgradeId,
+  MarketUpgradeId,
   BeeId,
   BeeUpgradeId,
   BossId,
@@ -99,8 +100,6 @@ import {
   drawStatsIcon,
 } from './icons/navigation';
 import {
-  drawAppleButterflyIcon,
-  drawAppleCritIcon,
   drawAppleBeeIcon,
   drawAppleXpIcon,
   drawBladeTemperIcon,
@@ -149,16 +148,9 @@ const UPGRADE_DRAWERS: Record<UpgradeId, () => string> = {
   giant_chance: drawGiantCropIcon,
   butterfly_chance: drawButterflyIcon,
   water_splash: drawWaterSplashIcon,
-  blade_temper: drawBladeTemperIcon,
-  orchard_harvest: drawOrchardHarvestIcon,
   apple_xp: drawAppleXpIcon,
-  apple_butterfly: drawAppleButterflyIcon,
-  apple_crit: drawAppleCritIcon,
   relentless: drawRelentlessIcon,
-  wide_cut: drawWideCutIcon,
   combo_window: drawComboWindowIcon,
-  damp_soil: drawDampSoilIcon,
-  sale_gold: drawSaleGoldIcon,
 };
 
 const PRESTIGE_UPGRADE_DRAWERS: Record<PrestigeUpgradeId, () => string> = {
@@ -177,6 +169,12 @@ const PRESTIGE_UPGRADE_DRAWERS: Record<PrestigeUpgradeId, () => string> = {
   prestige_bee: drawPrestigeBeeIcon,
   prestige_amber: drawPrestigeAmberIcon,
   prestige_golden_plot: drawGoldenPlotIcon,
+};
+
+const MARKET_UPGRADE_DRAWERS: Record<MarketUpgradeId, () => string> = {
+  market_basket: drawOrchardHarvestIcon,
+  market_blade: drawBladeTemperIcon,
+  market_sale: drawSaleGoldIcon,
 };
 
 const BARN_UPGRADE_DRAWERS: Record<BarnUpgradeId, () => string> = {
@@ -243,6 +241,10 @@ const MILL_GOOD_DRAWERS: Record<MillGoodId, () => string> = {
 };
 
 const MILL_UPGRADE_DRAWERS: Record<MillUpgradeId, () => string> = {
+  mill_blade: drawRelentlessIcon,
+  mill_basket: drawHarvestYieldIcon,
+  mill_wide_cut: drawWideCutIcon,
+  mill_damp_soil: drawDampSoilIcon,
   mill_crit: drawMillCritIcon,
   mill_crit_dmg: drawMillCritDmgIcon,
   mill_speed: drawMillSpeedIcon,
@@ -287,6 +289,10 @@ export function getUpgradeIconUrl(id: UpgradeId): string {
 
 export function getPrestigeUpgradeIconUrl(id: PrestigeUpgradeId): string {
   return cachedIcon(`prestige:${id}`, PRESTIGE_UPGRADE_DRAWERS[id]);
+}
+
+export function getMarketUpgradeIconUrl(id: MarketUpgradeId): string {
+  return cachedIcon(`market:${id}`, MARKET_UPGRADE_DRAWERS[id]);
 }
 
 export function getBarnUpgradeIconUrl(id: BarnUpgradeId): string {

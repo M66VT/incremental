@@ -36,7 +36,7 @@ Chaque Boss peut être affronté dès que le précédent est vaincu. Il se tient
 | 8. Crapaud de Rosée | 22 | Améliorations des Abeilles, en Pommes |
 | 9. Blaireau Colporteur | 26 | Marché et Or |
 | 10. Salamandre des Braises | 30 | Palier 2 |
-| 11. Araignée de Soie | 35 | Papillons à Perles |
+| 11. Araignée de Soie | 35 | Papillons : jusqu’à 3 Perles |
 | 12. Chouette du Temps | 40 | Abeille Glaneuse |
 | 13. Cerf Doré | 45 | Cultures dorées |
 | 14. Tortue de Pierre | 50 | Palier 3 |
@@ -65,9 +65,9 @@ Chaque Boss peut être affronté dès que le précédent est vaincu. Il se tient
 |---|---|---|---|
 | Sept récoltes : Blé (V.1), Pomme-Braise (V.10), Baie de Rosée (V.20), Citrouille-Lanterne (V.32), Raisin de Lune (V.46), Champi-Foudre (V.62), Lotus d’Étoile (V.80) | Champ, annoncées deux vagues avant | Établi, Moulin, Marché, Grange | Perdues |
 | Produits du Moulin | Moulin | Améliorations du Moulin | **Conservés** |
-| Or | Marché | Abeilles, Lame Dorée, Récolte du Verger, cases de la Grange | **Conservé** |
+| Or | Marché | Améliorations du Marché, Abeilles, cases de la Grange | **Conservé** |
 | Ambre | Prestige | Améliorations permanentes ; tout l’Ambre **gagné** nourrit l’Aura, même dépensé | Conservé |
-| Perles de Rosée | Fiole, puis Papillons dès le Boss 11 | Boutique | Conservées |
+| Perles de Rosée | Fiole, puis rares Papillons dès le Boss 4 | Postes du Moulin, Boutique | Conservées |
 
 Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi (moins ce que retient la **Mémoire des outils**). Tout le reste demeure, postes du Moulin en marche compris.
 
@@ -87,8 +87,20 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 - **Sprint** : jusqu’à 2 vagues sous le record, un seul champ fauché suffit et la vague suivante arrive déjà mûre.
 
 ### Établi (par cycle)
-- **Dégâts de Faux, Arrosage et Récolte** se poursuivent pendant tout le jeu : quinze niveaux en Blé, puis une série dans chaque culture suivante. Un achat groupé ne mélange jamais deux cultures.
-- Les autres améliorations en Blé et en Pommes gardent leur rôle ; Lame Dorée et Récolte du Verger se paient en Baies et en Or.
+- **Dégâts de Faux, Arrosage et Récolte** se poursuivent pendant tout le jeu : quinze niveaux en Blé, puis des séries dans les cultures suivantes. Un achat groupé ne mélange jamais deux cultures.
+- **Neuf améliorations** en tout. Géante, Papillon, Éclaboussure, XP, Acharnement et Élan s’étalent elles aussi sur plusieurs cultures.
+- **Le relais** : une culture ne donne pas chaque bonus au même endroit. L’Établi passe la main au Moulin ou au Marché, puis la reprend.
+
+| Culture | Faux | Récolte | Arrosage |
+|---|---|---|---|
+| Blé | Établi | Établi | Établi |
+| Pomme | Établi, puis Moulin | Établi | Établi (5 niveaux), puis Moulin (Terre humide) |
+| Baie | Établi | Marché | Établi |
+| Citrouille | Marché | Établi | |
+| Raisin | Établi | Moulin | Établi |
+| Champi | Moulin | Établi | |
+| Lotus | Établi | Établi | |
+
 - **Tout acheter** : du moins cher au plus cher, pour relancer un cycle d’un appui.
 
 ### Grange (permanente, en récoltes puis en Or)
@@ -103,11 +115,12 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 - **Palier 1** : dégâts, récolte, arrosage, XP, Géantes, Combo. **Palier 2** : Mémoire des outils, portée, Éclaboussure, Papillons. **Palier 3** : cultures dorées, Frénésie plus longue. **Palier 4** : Abeilles, Ambre. **Palier 5** : parcelles dorées.
 
 ### Boutique de Rosée (permanente, en Perles)
-Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. Les premiers niveaux sont rapides ; les derniers durent tout le jeu. Tout s’obtient en jouant.
+Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. **Dix niveaux au plus** : un coup de pouce à côté, pas une source de force continue. Tout s’obtient en jouant.
 
 ### Papillons et Besace
 - Chaque culture fauchée, par le joueur ou l’Abeille, peut libérer un Papillon : 0,3 % au départ, autour de 5 % à la fin, surtout grâce au Prestige.
-- Étapes : objets (Boss 4), Perles (Boss 11), essaims de quatre (Boss 15), Papillons Dorés au butin ×5 (Boss 19).
+- Étapes : objets et Perles (Boss 4), jusqu’à 3 Perles (Boss 11), essaims de quatre (Boss 15), Papillons Dorés au butin ×5 (Boss 19).
+- **Papillon à Perles** : un tirage à part, 0,1 % par culture fauchée au départ, +0,01 % à chaque Boss vaincu ensuite. Il porte 1 Perle, puis 1 à 3.
 - Hors ligne, ils attendent sur le champ : 1 au départ, 5 avec le Moulin.
 
 | Objet | Durée | Effet |
@@ -127,11 +140,13 @@ Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. Les p
 ### Moulin
 Huit postes : Farine, Pain, Compote, Tarte, Chausson, puis Confiture (Baie), Soupe (Citrouille) et Sirop (Raisin). Les produits et les postes survivent au Prestige. Une fournée dure de 10 min (Farine, Compote) à 4 h (Sirop) et peut être grosse : la **Grande Cuve** la double à chaque niveau, sans jamais prendre plus d’un quart d’une récolte. Le Moulin avance en fil continu sous les cycles.
 
+**Chaque poste s’ouvre une fois pour toutes avec des Perles**, de 50 (Farine, Compote) à 500 (Sirop). Le Boss 6 offre les 50 premières. Le Moulin vend aussi **Pierre à aiguiser** (Faux), **Paniers tressés** (récolte), **Terre humide** et **Taille large** ; ses séries continuent avec les produits des cultures suivantes.
+
 ### Hors ligne
 Toute absence compte, jusqu’à 4 h (8 h avec les Provisions), avec les mêmes règles qu’en direct. Combo et Frénésie demandent le joueur.
 
 ### Marché
-Vente des récoltes contre de l’Or, dès le Boss 9.
+Vente des récoltes contre de l’Or, dès le Boss 9. Trois améliorations permanentes en Or : **Récolte du Verger** (récolte), **Lame Dorée** (Faux) et **Sens du commerce** (prix de vente).
 
 ## 4. Principes à respecter
 
@@ -265,6 +280,9 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-119 | **Un nouveau système n’a pas à être fini tout de suite** : ses premiers niveaux aident à passer le mur du moment, les suivants attendent des vagues bien plus lointaines | Demande du concepteur | À vérifier par simulation pour chaque mécanique ajoutée : quelle part est achetée quand la suivante s’ouvre |
 | D-120 | **Leçons de Boss en cartes de tutoriel** : image de l’objet, titre coloré selon la réponse attendue (frapper, fuir, se méfier), geste, puis « Bien joué ! ». **Ralenti et zoom réservés à ce qui est vraiment nouveau** : Bélier, Crapaud et Salamandre n’affichent plus qu’un mot pour leur point mobile | Retour de jeu : texte trop neutre, et points faibles expliqués une seconde fois au Boss suivant | Complète D-102 |
 | D-121 | **Les Abeilles arrivent plus tôt** : Faucheuse et Ruche au **Boss 1**, Arroseuse au **Boss 5**, améliorations au **Boss 8**. La **Vigueur des Abeilles** quitte l’Établi pour la Ruche : payée en Pommes, 20 niveaux de +5 %, gardée au Prestige | Retour du concepteur : la première automatisation arrivait trop tard et le jeu semblait ne rien automatiser. Obelisk Miner donne son premier drone dès le tutoriel | Force de départ inchangée (D-108) : simulé, le Boss 5 tombe en 61 min au lieu de 77, puis le rythme se rejoint. Remplace les dates de D-22 et l’Établi de D-108 |
+| D-122 | **Une mécanique est transversale, pas instantanée** : elle s’ouvre avec peu, son contenu grandit, et elle n’est jamais finie quand la suivante arrive. L’Établi passe de 17 à **9 améliorations** ; les autres vont au Moulin (Taille large, Terre humide, Faux) et au Marché (Lame Dorée, Récolte du Verger, Sens du commerce), où elles deviennent permanentes | Demande du concepteur : trop d’améliorations de Faux et d’arrosage à l’Établi | Simulé : à l’ouverture du Marché, Moulin à 45 % environ et Établi à 60 %. Le même bonus peut revenir ailleurs si l’ordre est cohérent. Remplace D-113 (prix ×1,3), et le lieu de D-33, D-35, D-46 et D-52. Les niveaux déplacés sont remboursés |
+| D-123 | **Boutique : 10 niveaux au plus**, Perles en trop rendues. Les **postes du Moulin s’ouvrent avec des Perles** (50 à 500), le Boss 6 offre les 50 premières | Demande du concepteur : la Boutique est un coup de pouce parallèle, et les Perles ont besoin d’un usage | Sans ce cadeau, un joueur qui a vidé ses Perles attendrait plus d’une heure et demie devant le Moulin. Les postes déjà utilisés restent ouverts |
+| D-124 | **Papillons à Perles dès le Boss 4** : 0,1 % par culture, +0,01 % par Boss, tirage séparé des autres Papillons | Demande du concepteur, sur le modèle des bombes à gemmes d’Obelisk Miner | Remplace la date de D-84 et D-90. Le Boss 11 porte le butin à 3 Perles |
 
 ### À coder
 

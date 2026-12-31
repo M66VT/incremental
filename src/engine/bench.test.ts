@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { APPLE_LEVELS, UPGRADES, UPGRADE_ORDER, WHEAT_LEVELS } from './config';
+import { CROP_ORDER, UPGRADES, UPGRADE_ORDER, WHEAT_LEVELS } from './config';
 import {
   buyAllUpgrades,
   buyUpgrade,
@@ -26,12 +26,10 @@ const sum = (levels: readonly { amount: number }[]) => levels.reduce((total, c) 
 function richState(amount: number): GameState {
   const state = stateAfter('amber_dragon');
   state.runLevel = 1000;
-  state.millUpgrades.mill_crit = 1;
   for (const crop of Object.keys(state.crops) as (keyof typeof state.crops)[]) {
     state.crops[crop] = amount;
     state.totalCrops[crop] = amount;
   }
-  state.gold = amount;
   return state;
 }
 
@@ -153,17 +151,20 @@ describe('Buy everything', () => {
     }
   });
 
-  it('grows by small regular steps with Apples, and never drops from one crop to the next', () => {
-    const apple = UPGRADES.scythe_damage.costs.filter(({ crop }) => crop === 'apple').map(({ amount }) => amount);
-    expect(apple).toHaveLength(APPLE_LEVELS.scythe_damage.levels);
-    apple.slice(5).forEach((amount, i) => expect(amount / apple[i + 4]).toBeCloseTo(1.3, 1));
+  it('never drops from one crop to the next', () => {
     for (const [id, read] of [
       ['scythe_damage', getScytheDamageAtLevel],
       ['water_power', getWaterPowerBonusPct],
       ['harvest_yield', getBaseHarvestYieldAtLevel],
     ] as const) {
-      expect(UPGRADES[id].costs).toHaveLength(UPGRADES[id].maxLevel);
       for (let level = 1; level <= UPGRADES[id].maxLevel; level++) expect(read(level)).toBeGreaterThan(read(level - 1));
     }
+  });
+
+  it('hands damage over to the Mill or the Market, and always keeps something to sell itself', () => {
+    const paidWith = (id: (typeof UPGRADE_ORDER)[number]) => new Set(UPGRADES[id].costs.map(({ crop }) => crop));
+    expect(paidWith('scythe_damage').has('pumpkin')).toBe(false);
+    expect(paidWith('scythe_damage').has('mushroom')).toBe(false);
+    for (const crop of CROP_ORDER) expect(UPGRADE_ORDER.some((id) => paidWith(id).has(crop)), crop).toBe(true);
   });
 });

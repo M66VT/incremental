@@ -5,6 +5,7 @@ import {
   BEE_UPGRADE_ORDER,
   BOSS_SKILL_FACTOR,
   CROP_ORDER,
+  MARKET_UPGRADE_ORDER,
   MILL_GOODS,
   MILL_GOOD_ORDER,
   MILL_UPGRADE_ORDER,
@@ -19,6 +20,7 @@ import {
   buyAllUpgrades,
   buyBarnUpgrade,
   buyBeeUpgradeBulk,
+  buyMarketUpgradeBulk,
   buyMillUpgrade,
   buyPrestigeUpgrade,
   buyShopUpgrade,
@@ -36,11 +38,13 @@ import {
   getGlowMultipliers,
   getGoldenPlotCapacity,
   getItemStock,
+  getMarketBulkQuote,
   getMillSpeedMultiplier,
   getMillVatSizeAtLevel,
   getOfflineMaxSeconds,
   getPendingAmber,
   getPrestigeUpgradeCost,
+  getRevealedMillGoods,
   getShopUpgradeCost,
   getUpgradeCost,
   isBarnUnlocked,
@@ -53,6 +57,7 @@ import {
   isPrestigeUpgradeUnlocked,
   isShopUnlocked,
   isShopUpgradeUnlocked,
+  openMillStation,
   sellAllCrops,
   sellCrop,
   toggleGoldenPlot,
@@ -86,11 +91,7 @@ function eatsPlotSavings(state: GameState, id: UpgradeId): boolean {
   if (!cost || !isBarnUnlocked(state)) return false;
   const price = getBarnPrice(state, 'barn_plot');
   if (price.length === 0 || price.some(({ amount, have }) => have < amount * SAVING_FROM)) return false;
-  return price.some(
-    ({ resource, amount }) =>
-      (resource === cost.crop && cost.amount > amount * SIDE_PURCHASE_SHARE) ||
-      (resource === 'gold' && (cost.gold ?? 0) > amount * SIDE_PURCHASE_SHARE),
-  );
+  return price.some(({ resource, amount }) => resource === cost.crop && cost.amount > amount * SIDE_PURCHASE_SHARE);
 }
 
 export function shopAtBarn(state: GameState, events: FieldEvent[], rng: Rng, allows: Allows): void {
@@ -106,7 +107,25 @@ export function shopAtBench(state: GameState, events: FieldEvent[], allows: Allo
   for (const [id, level] of levels) state.upgrades[id] = level;
 }
 
-/** Bee upgrades last for good: the cheapest one goes before the Gold part of the Bench. */
+/** Whether this Gold would eat too much of what is being put aside for the next plot. */
+function eatsGoldSavings(state: GameState, gold: number): boolean {
+  if (!isBarnUnlocked(state)) return false;
+  const price = getBarnPrice(state, 'barn_plot');
+  if (price.length === 0 || price.some(({ amount, have }) => have < amount * SAVING_FROM)) return false;
+  return price.some(({ resource, amount }) => resource === 'gold' && gold > amount * SIDE_PURCHASE_SHARE);
+}
+
+export function shopAtMarket(state: GameState, events: FieldEvent[], allows: Allows): void {
+  for (const id of MARKET_UPGRADE_ORDER) {
+    while (allows(id)) {
+      const { totalCost, canAfford } = getMarketBulkQuote(state, id, '1');
+      if (!canAfford || eatsGoldSavings(state, totalCost)) break;
+      buyMarketUpgradeBulk(state, id, '1', events);
+    }
+  }
+}
+
+/** Bee upgrades last for good: the cheapest one goes first. */
 export function shopAtHive(state: GameState, events: FieldEvent[], allows: Allows): void {
   for (;;) {
     let next: (typeof BEE_UPGRADE_ORDER)[number] | null = null;
@@ -148,6 +167,12 @@ export function sellSpareCrops(state: GameState, events: FieldEvent[], allows: A
 export function shopWithPearls(state: GameState, events: FieldEvent[], allows: Allows): void {
   if (!isShopUnlocked(state)) return;
   claimPearls(state, events);
+  // A new station of the Mill goes before any level of the Shop
+  if (isMillUnlocked(state)) {
+    const closed = getRevealedMillGoods(state).filter((id) => !state.millStations[id]);
+    for (const id of closed) openMillStation(state, id, events);
+    if (closed.some((id) => !state.millStations[id])) return;
+  }
   const price = (id: (typeof SHOP_UPGRADE_ORDER)[number]) => getShopUpgradeCost(state, id) ?? Infinity;
   const [cheapest] = SHOP_UPGRADE_ORDER.filter((id) => allows(id) && isShopUpgradeUnlocked(state, id)).sort(
     (a, b) => price(a) - price(b),
@@ -159,7 +184,7 @@ export function shopWithPearls(state: GameState, events: FieldEvent[], allows: A
 export function runMill(state: GameState, cycleSeconds: number, events: FieldEvent[], allows: Allows): void {
   if (!isMillUnlocked(state)) return;
   for (const id of MILL_GOOD_ORDER) {
-    state.millActive[id] = MILL_GOODS[id].inputs.every((input) =>
+    state.millActive[id] = state.millStations[id] && MILL_GOODS[id].inputs.every((input) =>
       input.kind === 'crop'
         ? input.id !== 'wheat' || cycleSeconds > BENCH_MILL_DELAY_SECONDS
         : state.millGoods[input.id] > state.millGoods[id],
@@ -182,6 +207,7 @@ export function gildPlots(state: GameState): void {
 /** Crops are lost at the Prestige, Gold is not. */
 export function cashIn(state: GameState, events: FieldEvent[], allows: Allows): void {
   sellAllCrops(state, events);
+  shopAtMarket(state, events, allows);
   shopAtHive(state, events, allows);
 }
 

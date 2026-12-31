@@ -4,6 +4,7 @@ export * from './config/field';
 export * from './config/upgrades';
 export * from './config/barn';
 export * from './config/companions';
+export * from './config/market';
 export * from './config/mill';
 export * from './config/bosses';
 export * from './config/bossLessons';

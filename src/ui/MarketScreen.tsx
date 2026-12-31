@@ -1,28 +1,54 @@
-import { getGoldIconUrl, getMenuIconUrl } from '../canvas/menuIcons';
+import { getGoldIconUrl, getMarketUpgradeIconUrl, getMenuIconUrl } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
-import { CROP_ORDER, CROPS } from '../engine/config';
+import { CROP_ORDER, CROPS, MARKET_UPGRADE_ORDER, MARKET_UPGRADES } from '../engine/config';
 import { formatDecimal, formatNumber } from '../engine/format';
 import {
   SCREEN_UNLOCK_BOSS,
   getCropSellPrice,
+  getMarketBasketMultiplierAtLevel,
+  getMarketBladeMultiplierAtLevel,
+  getMarketBulkQuote,
   getMarketSellValue,
+  getSaleGoldBonusPct,
   getTotalMarketSellValue,
   isCropRevealed,
   isMarketUnlocked,
 } from '../engine/simulation';
-import type { BossId, CropId, GameState } from '../engine/types';
+import type { BossId, BuyMode, CropId, GameState, MarketUpgradeId } from '../engine/types';
+import { BuyModeToggle } from './BuyModeToggle';
+import { getPopSeq, type Popped } from './hooks/usePopped';
 import { LockedScreen } from './shared/LockedScreen';
+import { UpgradeRow } from './shared/UpgradeRow';
 import { Coins } from './shared/icons';
 
 interface MarketScreenProps {
   state: GameState;
+  buyMode: BuyMode;
+  popped: Popped<MarketUpgradeId> | null;
+  onChangeBuyMode: (mode: BuyMode) => void;
+  onBuyMarketUpgrade: (id: MarketUpgradeId, mode: BuyMode) => boolean;
   onSellCrop: (crop: CropId, quantity: number) => void;
   onSellAll: () => void;
   onGoToBoss: (bossId: BossId) => void;
 }
 
+function formatMarketStat(id: MarketUpgradeId, level: number): string {
+  switch (id) {
+    case 'market_basket':
+      return `×${formatDecimal(getMarketBasketMultiplierAtLevel(level))}`;
+    case 'market_blade':
+      return `×${formatDecimal(getMarketBladeMultiplierAtLevel(level))}`;
+    case 'market_sale':
+      return `+${getSaleGoldBonusPct(level)}%`;
+  }
+}
+
 export function MarketScreen({
   state,
+  buyMode,
+  popped,
+  onChangeBuyMode,
+  onBuyMarketUpgrade,
   onSellCrop,
   onSellAll,
   onGoToBoss,
@@ -157,6 +183,36 @@ export function MarketScreen({
                 </button>
               </div>
             </div>
+          );
+        })}
+      </div>
+
+      <div className="ui-toolbar flex items-center justify-end">
+        <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
+      </div>
+      <div className="space-y-2">
+        {MARKET_UPGRADE_ORDER.map((id) => {
+          const cfg = MARKET_UPGRADES[id];
+          const level = state.marketUpgrades[id];
+          const quote = getMarketBulkQuote(state, id, buyMode);
+          return (
+            <UpgradeRow
+              key={id}
+              name={cfg.name}
+              iconUrl={getMarketUpgradeIconUrl(id)}
+              level={level}
+              maxLevel={cfg.maxLevel}
+              effect={cfg.effect}
+              curStat={formatMarketStat(id, level)}
+              nextStat={quote.maxed ? null : formatMarketStat(id, level + quote.count)}
+              costs={[{ iconUrl: goldIcon, amount: quote.totalCost }]}
+              buyCount={quote.count}
+              affordable={quote.canAfford}
+              costProgress={state.gold / Math.max(1, quote.totalCost)}
+              maxed={quote.maxed}
+              popSeq={getPopSeq(popped, id)}
+              onBuy={() => onBuyMarketUpgrade(id, buyMode)}
+            />
           );
         })}
       </div>

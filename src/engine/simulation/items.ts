@@ -2,11 +2,12 @@
 import {
   ACTIVE_ITEM_ORDER,
   ACTIVE_ITEMS,
-  BUTTERFLY_APPLE_STEP,
   BUTTERFLY_BASE_CHANCE,
   BUTTERFLY_BASE_STOCK,
   BUTTERFLY_BENCH_STEP,
   BUTTERFLY_DURATION_SECONDS,
+  BOSSES,
+  BUTTERFLY_PEARL_BOSS_STEP,
   BUTTERFLY_PEARL_CHANCE,
   BUTTERFLY_PEARL_MAX,
   BUTTERFLY_PRESTIGE_STEP,
@@ -20,7 +21,7 @@ import {
 import type { ActiveItemId, ButterflyState, FieldEvent, GameState } from '../types';
 import {
   areGoldenButterfliesUnlocked,
-  arePearlButterfliesUnlocked,
+  areBigPearlLoadsUnlocked,
   areSwarmsUnlocked,
   isSatchelUnlocked,
 } from './unlocks';
@@ -32,14 +33,9 @@ const WAITING_MIN_Y = 0.24;
 const WAITING_MAX_Y = 0.68;
 const WAITING_SPEED = 0.05;
 
-/** Added by the Wheat upgrade of the Bench (reset on Prestige). */
+/** Added by the Bench (reset on Prestige). */
 export function getBenchButterflyChanceAtLevel(level: number): number {
-  return Number((Math.max(0, Math.floor(level)) * BUTTERFLY_BENCH_STEP).toFixed(4));
-}
-
-/** Added by the Apple upgrade of the Bench (reset on Prestige). */
-export function getAppleButterflyChanceAtLevel(level: number): number {
-  return Number((Math.max(0, Math.floor(level)) * BUTTERFLY_APPLE_STEP).toFixed(4));
+  return Number((Math.max(0, Math.floor(level)) * BUTTERFLY_BENCH_STEP).toFixed(5));
 }
 
 /** Added by Prestige, for good. */
@@ -53,9 +49,8 @@ export function getButterflyChance(state: GameState): number {
     (
       BUTTERFLY_BASE_CHANCE +
       getBenchButterflyChanceAtLevel(state.upgrades.butterfly_chance) +
-      getAppleButterflyChanceAtLevel(state.upgrades.apple_butterfly) +
       getPrestigeButterflyChanceAtLevel(state.prestigeUpgrades.prestige_butterfly)
-    ).toFixed(4),
+    ).toFixed(5),
   );
 }
 
@@ -88,14 +83,26 @@ export function spreadWaitingButterflies(state: GameState): void {
   });
 }
 
+/** Chance that a harvested crop releases a Butterfly loaded with Pearls. Grows with each Boss. */
+export function getPearlButterflyChance(state: GameState): number {
+  if (!isSatchelUnlocked(state)) return 0;
+  const later = state.defeatedBosses.length - BOSSES.copper_fox.order;
+  return Number((BUTTERFLY_PEARL_CHANCE + Math.max(0, later) * BUTTERFLY_PEARL_BOSS_STEP).toFixed(5));
+}
+
+export function getButterflyMaxPearls(state: GameState): number {
+  return areBigPearlLoadsUnlocked(state) ? BUTTERFLY_PEARL_MAX : 1;
+}
+
 /** What a Butterfly carries, decided when it appears. */
-function rollButterflyLoot(state: GameState, rng: () => number): Pick<ButterflyState, 'rewardItem' | 'pearls' | 'golden'> {
+function rollButterflyLoot(
+  state: GameState,
+  rng: () => number,
+  withPearls: boolean,
+): Pick<ButterflyState, 'rewardItem' | 'pearls' | 'golden'> {
   const rewardItem =
     ACTIVE_ITEM_ORDER[Math.floor(rng() * ACTIVE_ITEM_ORDER.length)] ?? ACTIVE_ITEM_ORDER[0];
-  const pearls =
-    arePearlButterfliesUnlocked(state) && rng() < BUTTERFLY_PEARL_CHANCE
-      ? 1 + Math.floor(rng() * BUTTERFLY_PEARL_MAX)
-      : 0;
+  const pearls = withPearls ? 1 + Math.floor(rng() * getButterflyMaxPearls(state)) : 0;
   const golden = areGoldenButterfliesUnlocked(state) && rng() < GOLDEN_BUTTERFLY_CHANCE;
   return { rewardItem, pearls, golden };
 }
@@ -107,12 +114,13 @@ export function maybeSpawnButterfly(
   rng: () => number = Math.random,
 ): boolean {
   if (!isSatchelUnlocked(state) || state.butterflies.some((b) => !b.waiting)) return false;
-  if (rng() >= getButterflyChance(state)) return false;
+  const withPearls = rng() >= getButterflyChance(state);
+  if (withPearls && rng() >= getPearlButterflyChance(state)) return false;
 
-  const count = areSwarmsUnlocked(state) && rng() < BUTTERFLY_SWARM_CHANCE ? BUTTERFLY_SWARM_SIZE : 1;
+  const count = !withPearls && areSwarmsUnlocked(state) && rng() < BUTTERFLY_SWARM_CHANCE ? BUTTERFLY_SWARM_SIZE : 1;
   const fromLeft = rng() < 0.5;
   for (let i = 0; i < count; i++) {
-    const loot = rollButterflyLoot(state, rng);
+    const loot = rollButterflyLoot(state, rng, withPearls);
     state.butterflies.push({
       ...loot,
       x: fromLeft ? 0.06 + i * 0.05 : 0.94 - i * 0.05,

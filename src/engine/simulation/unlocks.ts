@@ -136,7 +136,7 @@ export function isMillUnlocked(state: GameState): boolean {
   return isBossDefeated(state, SCREEN_UNLOCK_BOSS.mill);
 }
 
-export function arePearlButterfliesUnlocked(state: GameState): boolean {
+export function areBigPearlLoadsUnlocked(state: GameState): boolean {
   return isBossDefeated(state, 'silk_spider');
 }
 

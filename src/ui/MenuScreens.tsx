@@ -90,6 +90,10 @@ export function MenuScreens({
     return (
       <MarketScreen
         state={state}
+        buyMode={buyMode}
+        popped={actions.poppedMarket}
+        onChangeBuyMode={onChangeBuyMode}
+        onBuyMarketUpgrade={actions.buyMarketUpgrade}
         onSellCrop={actions.sellCrop}
         onSellAll={actions.sellAllCrops}
         onGoToBoss={onGoToBoss}
@@ -104,6 +108,7 @@ export function MenuScreens({
         popped={actions.poppedMill}
         onChangeBuyMode={onChangeBuyMode}
         onToggleRecipe={actions.toggleMillRecipe}
+        onOpenStation={actions.openMillStation}
         onBuyMillUpgrade={actions.buyMillUpgrade}
         onGoToBoss={onGoToBoss}
       />

@@ -2,8 +2,7 @@
 export const SAVE_VERSION = 302;
 // Butterfly chance per harvested crop: 0.3% at first, about 5% at the very end, mostly from Prestige.
 export const BUTTERFLY_BASE_CHANCE = 0.003;
-export const BUTTERFLY_BENCH_STEP = 0.0005; // Per level of the Wheat upgrade
-export const BUTTERFLY_APPLE_STEP = 0.0003; // Per level of the Apple upgrade
+export const BUTTERFLY_BENCH_STEP = 0.00045; // Per Bench level
 export const BUTTERFLY_PRESTIGE_STEP = 0.002;
 /** Scythe damage at each Bench level of the first crop: small frequent steps, then bigger ones. */
 export const SCYTHE_DAMAGE_BY_LEVEL: readonly number[] = [
@@ -24,8 +23,6 @@ export const GIANT_BENCH_STEP = 0.007;
 export const SPLASH_BENCH_STEP = 0.02;
 export const PRESTIGE_SWEEP_STEP_PCT = 5;
 export const APPLE_XP_STEP_PCT = 5;
-export const APPLE_CRIT_CHANCE_STEP = 0.01;
-export const APPLE_CRIT_DAMAGE_STEP = 0.05;
 export const RELENTLESS_HIT_BONUS = 0.01; // Damage added by each hit already landed on the same target
 export const WIDE_CUT_STEP = 0.01;
 export const COMBO_WINDOW_STEP_PCT = 5;
@@ -54,6 +51,10 @@ export const MILL_GIANT_YIELD_STEP = 0.25;
 export const MILL_ITEM_DURATION_STEP_PCT = 2.5;
 export const MILL_DOUBLE_STEP = 0.02;
 export const MILL_AMBER_STEP_PCT = 2;
+export const MILL_BLADE_GROWTH = 1.2; // Damage multiplied by each level
+export const MILL_BASKET_GROWTH = 1.1; // Harvest multiplied by each level
+export const MARKET_BLADE_GROWTH = 1.35;
+export const MARKET_BASKET_GROWTH = 1.1;
 export const MILL_BEE_SWEEP_STEP = 0.025;
 export const YIELD_WAVE_GROWTH = 1.2; // Per wave, once a crop is ten waves old
 export const BENCH_YIELD_GROWTH = 1.08; // Harvest multiplied by each level bought with the next crops
@@ -111,7 +112,8 @@ export const GOLDEN_PLOT_BASE_COUNT = 3;
 export const GOLDEN_PLOT_YIELD_MULTIPLIER = 3;
 export const GOLDEN_PLOT_CHANCE_MULTIPLIER = 3;
 
-export const BUTTERFLY_PEARL_CHANCE = 0.06;
+export const BUTTERFLY_PEARL_CHANCE = 0.001; // Per harvested crop, on top of the plain Butterflies
+export const BUTTERFLY_PEARL_BOSS_STEP = 0.0001; // More with each Boss beaten after the Fox
 export const BUTTERFLY_PEARL_MAX = 3;
 export const BUTTERFLY_SWARM_CHANCE = 0.12;
 export const BUTTERFLY_SWARM_SIZE = 4;

@@ -1,12 +1,9 @@
 /** Read-only formulas: scythe, water, giant, yield, XP, combo and crit. */
 import {
-  APPLE_LEVELS,
   CROP_YIELD_WAVE_STEP,
   FRENZY_BEATEN_WAVE_SHARE,
   WHEAT_YIELD_WAVE_STEP,
   ACTIVE_ITEMS,
-  APPLE_CRIT_CHANCE_STEP,
-  APPLE_CRIT_DAMAGE_STEP,
   APPLE_XP_STEP_PCT,
   BENCH_YIELD_GROWTH,
   BOSS_ORDER,
@@ -49,7 +46,11 @@ import {
   HARVEST_COMBO_MAX_BONUS,
   HARVEST_COMBO_WINDOW_SECONDS,
   HARVEST_YIELD_STEP,
+  MARKET_BASKET_GROWTH,
+  MARKET_BLADE_GROWTH,
+  MILL_BASKET_GROWTH,
   MILL_BEE_SWEEP_STEP,
+  MILL_BLADE_GROWTH,
   MILL_GIANT_YIELD_STEP,
   MILL_GROWTH_STEP_PCT,
   PRESTIGE_SWEEP_STEP_PCT,
@@ -82,16 +83,9 @@ import {
   hasAmberCrown,
 } from './unlocks';
 
-/** Strength of a core upgrade past its Wheat levels. Apple levels are small steps: several make up one of the others. */
-function getLaterSteps(id: keyof typeof APPLE_LEVELS, level: number): number {
-  const { levels, steps } = APPLE_LEVELS[id];
-  const later = Math.max(0, Math.floor(level) - WHEAT_LEVELS);
-  return later <= levels ? (later * steps) / levels : later - levels + steps;
-}
-
 export function getScytheDamageAtLevel(level: number): number {
   const wheat = Math.max(0, Math.min(WHEAT_LEVELS, Math.floor(level)));
-  return SCYTHE_DAMAGE_BY_LEVEL[wheat] * Math.pow(SCYTHE_DAMAGE_GROWTH, getLaterSteps('scythe_damage', level));
+  return SCYTHE_DAMAGE_BY_LEVEL[wheat] * Math.pow(SCYTHE_DAMAGE_GROWTH, Math.max(0, Math.floor(level) - WHEAT_LEVELS));
 }
 
 /** Bonus of an upgrade whose levels multiply each other, in percent. */
@@ -131,24 +125,35 @@ export function getShopDamageBonusPct(level: number): number {
   return Math.max(0, Math.floor(level)) * 20;
 }
 
-export function getBladeTemperBonusPct(level: number): number {
-  return Math.max(0, Math.floor(level)) * 8;
+/** Damage and harvest that the Mill and the Market sell between two Bench series. */
+export function getMillBladeMultiplierAtLevel(level: number): number {
+  return Math.pow(MILL_BLADE_GROWTH, Math.max(0, Math.floor(level)));
 }
 
-export function getOrchardHarvestBonusPct(level: number): number {
-  return Math.max(0, Math.floor(level)) * 6;
+export function getMarketBladeMultiplierAtLevel(level: number): number {
+  return Math.pow(MARKET_BLADE_GROWTH, Math.max(0, Math.floor(level)));
+}
+
+export function getMillBasketMultiplierAtLevel(level: number): number {
+  return Math.pow(MILL_BASKET_GROWTH, Math.max(0, Math.floor(level)));
+}
+
+export function getMarketBasketMultiplierAtLevel(level: number): number {
+  return Math.pow(MARKET_BASKET_GROWTH, Math.max(0, Math.floor(level)));
 }
 
 export function getScytheDamage(state: GameState): number {
   const bench = getScytheDamageAtLevel(state.upgrades.scythe_damage);
-  const temperMult = 1 + getBladeTemperBonusPct(state.upgrades.blade_temper) / 100;
+  const relayMult =
+    getMillBladeMultiplierAtLevel(state.millUpgrades.mill_blade) *
+    getMarketBladeMultiplierAtLevel(state.marketUpgrades.market_blade);
   const prestigeMult = 1 + getPrestigeDamageBonusPct(state.prestigeUpgrades.prestige_damage) / 100;
   const shopMult = 1 + getShopDamageBonusPct(state.shopUpgrades.shop_damage) / 100;
   const itemMult = isItemActive(state, 'wide_scythe')
     ? (ACTIVE_ITEMS.wide_scythe.damageMultiplier ?? 1)
     : 1;
   const permanent = getGlowMultipliers(state.totalAmber).damage * getTrophyMultiplier(state);
-  const raw = bench * temperMult * prestigeMult * shopMult * permanent * itemMult;
+  const raw = bench * relayMult * prestigeMult * shopMult * permanent * itemMult;
   return raw < 10 ? Number(raw.toFixed(1)) : Math.round(raw);
 }
 
@@ -167,7 +172,7 @@ export function getScytheSweepRadiusPx(state: GameState, tileSize: number): numb
 }
 
 function getWaterSteps(level: number): number {
-  return Math.max(0, Math.min(WHEAT_LEVELS, Math.floor(level))) + getLaterSteps('water_power', level);
+  return Math.max(0, Math.floor(level));
 }
 
 export function getWaterPowerBonusPct(level: number): number {
@@ -250,7 +255,7 @@ export function getDampSoilBonusPct(level: number): number {
 
 /** Wetness lost each second: a fully watered soil goes from 1 to 0. */
 export function getWetnessDecayPerSecond(state: GameState): number {
-  return WETNESS_DECAY_PER_SECOND / (1 + getDampSoilBonusPct(state.upgrades.damp_soil) / 100);
+  return WETNESS_DECAY_PER_SECOND / (1 + getDampSoilBonusPct(state.millUpgrades.mill_damp_soil) / 100);
 }
 
 export function getWetGrowthMultiplier(state: GameState): number {
@@ -307,12 +312,14 @@ export function getBloomSplashFraction(state: GameState): number {
 export function getBaseHarvestYieldAtLevel(level: number): number {
   const lvl = Math.max(0, Math.floor(level));
   const first = 1 + Math.min(lvl, WHEAT_LEVELS) * HARVEST_YIELD_STEP;
-  return Math.round(first * Math.pow(BENCH_YIELD_GROWTH, getLaterSteps('harvest_yield', lvl)) * 10_000) / 10_000;
+  return Math.round(first * Math.pow(BENCH_YIELD_GROWTH, Math.max(0, lvl - WHEAT_LEVELS)) * 10_000) / 10_000;
 }
 
 export function getBaseHarvestYield(state: GameState): number {
-  const orchardMult = 1 + getOrchardHarvestBonusPct(state.upgrades.orchard_harvest) / 100;
-  return Number((getBaseHarvestYieldAtLevel(state.upgrades.harvest_yield) * orchardMult).toFixed(4));
+  const relayMult =
+    getMillBasketMultiplierAtLevel(state.millUpgrades.mill_basket) *
+    getMarketBasketMultiplierAtLevel(state.marketUpgrades.market_basket);
+  return Number((getBaseHarvestYieldAtLevel(state.upgrades.harvest_yield) * relayMult).toFixed(4));
 }
 
 /** Harvest bonuses that outlive a Prestige. */
@@ -493,27 +500,12 @@ export function isCurrentWaveTough(state: GameState): boolean {
 }
 
 export function getCritChanceAtLevel(level: number): number {
-  // 0% -> 25% across 10 levels (+2.5% per level)
-  return Number(Math.min(0.25, Math.max(0, Math.floor(level)) * 0.025).toFixed(4));
-}
-
-/** Added by the Bench, on top of the Mill. */
-export function getAppleCritChanceAtLevel(level: number): number {
-  return Number((Math.max(0, Math.floor(level)) * APPLE_CRIT_CHANCE_STEP).toFixed(4));
-}
-
-/** Added by the Bench to the critical multiplier. */
-export function getAppleCritDamageAtLevel(level: number): number {
-  return Number((Math.max(0, Math.floor(level)) * APPLE_CRIT_DAMAGE_STEP).toFixed(4));
+  // +2.5% per level
+  return Number(Math.min(1, Math.max(0, Math.floor(level)) * 0.025).toFixed(4));
 }
 
 export function getCritChance(state: GameState): number {
-  return Number(
-    (
-      getCritChanceAtLevel(state.millUpgrades.mill_crit) +
-      getAppleCritChanceAtLevel(state.upgrades.apple_crit)
-    ).toFixed(4),
-  );
+  return getCritChanceAtLevel(state.millUpgrades.mill_crit);
 }
 
 export function getCritMultiplierAtLevel(level: number): number {
@@ -522,12 +514,7 @@ export function getCritMultiplierAtLevel(level: number): number {
 }
 
 export function getCritMultiplier(state: GameState): number {
-  return Number(
-    (
-      getCritMultiplierAtLevel(state.millUpgrades.mill_crit_dmg) +
-      getAppleCritDamageAtLevel(state.upgrades.apple_crit)
-    ).toFixed(4),
-  );
+  return getCritMultiplierAtLevel(state.millUpgrades.mill_crit_dmg);
 }
 
 /** Highest damage bonus that hits on the same target can build up. */

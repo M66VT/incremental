@@ -5,6 +5,7 @@ import {
   BOSS_SKILL_FACTOR,
   CROPS,
   FRENZY_GROWTH_MULTIPLIER,
+  MARKET_UPGRADES,
   MILL_UPGRADES,
   PRESTIGE_UPGRADES,
   RELENTLESS_HIT_BONUS,
@@ -12,9 +13,6 @@ import {
 } from '../../engine/config';
 import { formatDecimal, formatPercent } from '../../engine/format';
 import {
-  getAppleCritChanceAtLevel,
-  getAppleCritDamageAtLevel,
-  getBladeTemperBonusPct,
   getBloomSplashFraction,
   getCritChance,
   getCritChanceAtLevel,
@@ -25,6 +23,8 @@ import {
   getExpectedCritFactor,
   getGlowMultipliers,
   getGrowthSpeedMultiplier,
+  getMarketBladeMultiplierAtLevel,
+  getMillBladeMultiplierAtLevel,
   getMillGrowthBonusPct,
   getPrestigeDamageBonusPct,
   getPrestigeSplashRatioAtLevel,
@@ -49,6 +49,7 @@ import {
   getFrenzyMultiplier,
   isFrenzyActive,
   isItemActive,
+  isMarketUnlocked,
   isMillUnlocked,
   isMillUpgradeUnlocked,
   isPrestigeTierUnlocked,
@@ -62,7 +63,6 @@ import type { StatEntry } from './types';
 export function getScytheStats(state: GameState): StatEntry[] {
   const { upgrades, prestigeUpgrades, shopUpgrades, millUpgrades, lifetime } = state;
   const damage = getScytheDamage(state);
-  const bladePct = getBladeTemperBonusPct(upgrades.blade_temper);
   const wide = isItemActive(state, 'wide_scythe');
   const stats: StatEntry[] = [
     {
@@ -72,7 +72,14 @@ export function getScytheStats(state: GameState): StatEntry[] {
       boosted: wide,
       sources: lines(
         { label: 'Établi', value: formatDecimal(getScytheDamageAtLevel(upgrades.scythe_damage)) },
-        bladePct > 0 && { label: UPGRADES.blade_temper.name, value: bonus(bladePct) },
+        isMillUnlocked(state) && {
+          label: MILL_UPGRADES.mill_blade.name,
+          value: times(getMillBladeMultiplierAtLevel(millUpgrades.mill_blade)),
+        },
+        isMarketUnlocked(state) && {
+          label: MARKET_UPGRADES.market_blade.name,
+          value: times(getMarketBladeMultiplierAtLevel(state.marketUpgrades.market_blade)),
+        },
         isPrestigeUnlocked(state) && {
           label: 'Prestige',
           value: bonus(getPrestigeDamageBonusPct(prestigeUpgrades.prestige_damage)),
@@ -114,17 +121,15 @@ export function getScytheStats(state: GameState): StatEntry[] {
       max: `+${formatPercent(getRelentlessMaxBonusAtLevel(UPGRADES.relentless.maxLevel))}`,
     });
   }
-  if (isBenchUpgradeRevealed(state, 'wide_cut')) {
+  if (isMillUpgradeUnlocked(state, 'mill_wide_cut')) {
     stats.push({
-      label: UPGRADES.wide_cut.name,
-      value: formatPercent(getWideCutChanceAtLevel(upgrades.wide_cut)),
+      label: MILL_UPGRADES.mill_wide_cut.name,
+      value: formatPercent(getWideCutChanceAtLevel(millUpgrades.mill_wide_cut)),
       help: 'Chance qu’un de tes coups touche aussi une culture mûre voisine.',
-      max: formatPercent(getWideCutChanceAtLevel(UPGRADES.wide_cut.maxLevel)),
+      max: formatPercent(getWideCutChanceAtLevel(MILL_UPGRADES.mill_wide_cut.maxLevel)),
     });
   }
   if (isMillUnlocked(state)) {
-    const critBench = isBenchUpgradeRevealed(state, 'apple_crit');
-    const critBenchMax = critBench ? UPGRADES.apple_crit.maxLevel : 0;
     stats.push(
       {
         label: 'Chance de Coup Critique',
@@ -132,16 +137,9 @@ export function getScytheStats(state: GameState): StatEntry[] {
         help: 'Chance qu’un coup de Faux, ou de l’Abeille, soit critique.',
         sources: lines(
           { label: 'Moulin', value: formatPercent(getCritChanceAtLevel(millUpgrades.mill_crit)) },
-          critBench && {
-            label: 'Établi',
-            value: formatPercent(getAppleCritChanceAtLevel(upgrades.apple_crit)),
-          },
           { label: 'Critiques sur le champ', value: observed(lifetime.crits, lifetime.strikes) },
         ),
-        max: formatPercent(
-          getCritChanceAtLevel(MILL_UPGRADES.mill_crit.maxLevel) +
-            getAppleCritChanceAtLevel(critBenchMax),
-        ),
+        max: formatPercent(getCritChanceAtLevel(MILL_UPGRADES.mill_crit.maxLevel)),
       },
       {
         label: 'Puissance Critique',
@@ -155,15 +153,8 @@ export function getScytheStats(state: GameState): StatEntry[] {
               getCritMultiplierAtLevel(millUpgrades.mill_crit_dmg) - getCritMultiplierAtLevel(0),
             )}`,
           },
-          critBench && {
-            label: 'Établi',
-            value: `+${formatDecimal(getAppleCritDamageAtLevel(upgrades.apple_crit))}`,
-          },
         ),
-        max: times(
-          getCritMultiplierAtLevel(MILL_UPGRADES.mill_crit_dmg.maxLevel) +
-            getAppleCritDamageAtLevel(critBenchMax),
-        ),
+        max: times(getCritMultiplierAtLevel(MILL_UPGRADES.mill_crit_dmg.maxLevel)),
       },
       {
         label: 'Dégâts moyens par coup',
@@ -245,11 +236,11 @@ export function getWaterStats(state: GameState): StatEntry[] {
               getWetGrowthMultiplier({ ...state, upgrades: { ...upgrades, water_power: 0 } }),
           )}`,
         },
-        ...(isBenchUpgradeRevealed(state, 'damp_soil')
+        ...(isMillUpgradeUnlocked(state, 'mill_damp_soil')
           ? [
               {
-                label: `${UPGRADES.damp_soil.name}, durée (max +${getDampSoilBonusPct(UPGRADES.damp_soil.maxLevel)} %)`,
-                value: `+${getDampSoilBonusPct(upgrades.damp_soil)} %`,
+                label: `${MILL_UPGRADES.mill_damp_soil.name}, durée (max +${getDampSoilBonusPct(MILL_UPGRADES.mill_damp_soil.maxLevel)} %)`,
+                value: `+${getDampSoilBonusPct(state.millUpgrades.mill_damp_soil)} %`,
               },
             ]
           : []),

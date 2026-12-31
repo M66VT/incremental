@@ -8,6 +8,7 @@ import {
   BEE_UPGRADE_ORDER,
   CROPS,
   CROP_ORDER,
+  MILL_UPGRADES,
   PRESTIGE_BEE_STEP_PCT,
   QUEEN_POWER_STEP_PCT,
   UPGRADES,
@@ -185,11 +186,11 @@ describe('Waterer Bee', () => {
     expect(harvest(true)).toBeGreaterThan(harvest(false));
   });
 
-  it('comes with a Bench upgrade that keeps the soil damp longer', () => {
+  it('has a Mill upgrade that keeps the soil damp longer', () => {
     const state = stateAfter('golden_crow');
     const base = getWetnessDecayPerSecond(state);
-    const { maxLevel } = UPGRADES.damp_soil;
-    state.upgrades.damp_soil = maxLevel;
+    const { maxLevel } = MILL_UPGRADES.mill_damp_soil;
+    state.millUpgrades.mill_damp_soil = maxLevel;
     expect(base / getWetnessDecayPerSecond(state)).toBeCloseTo(1 + getDampSoilBonusPct(maxLevel) / 100, 6);
   });
 });

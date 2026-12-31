@@ -4,6 +4,7 @@ import {
   BEE_UPGRADES,
   BOSSES,
   BOSS_ORDER,
+  MARKET_UPGRADES,
   MILL_UPGRADES,
   PRESTIGE_UPGRADES,
   SHOP_UPGRADES,
@@ -20,6 +21,7 @@ const PURCHASES: Record<string, { place: string; upgrades: Record<string, { name
   prestige_upgrade: { place: 'Prestige', upgrades: PRESTIGE_UPGRADES },
   mill_upgrade: { place: 'Moulin', upgrades: MILL_UPGRADES },
   barn_upgrade: { place: 'Grange', upgrades: BARN_UPGRADES },
+  market_upgrade: { place: 'Marché', upgrades: MARKET_UPGRADES },
   bee_upgrade: { place: 'Ruche', upgrades: BEE_UPGRADES },
 };
 

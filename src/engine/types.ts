@@ -17,16 +17,9 @@ export type UpgradeId =
   | 'giant_chance'
   | 'butterfly_chance'
   | 'water_splash'
-  | 'blade_temper'
-  | 'orchard_harvest'
   | 'apple_xp'
-  | 'apple_butterfly'
-  | 'apple_crit'
   | 'relentless'
-  | 'wide_cut'
-  | 'combo_window'
-  | 'damp_soil'
-  | 'sale_gold';
+  | 'combo_window';
 
 export type PrestigeUpgradeId =
   | 'prestige_yield'
@@ -46,6 +39,9 @@ export type PrestigeUpgradeId =
   | 'prestige_sweep';
 
 export type ShopUpgradeId = 'shop_damage' | 'shop_water' | 'shop_gold' | 'shop_capacity';
+
+/** Market upgrades, paid in Gold. */
+export type MarketUpgradeId = 'market_blade' | 'market_basket' | 'market_sale';
 
 /** Barn upgrades, paid in crops and Gold. */
 export type BarnUpgradeId = 'barn_plot';
@@ -81,6 +77,10 @@ export interface ButterflyState {
 }
 
 export type MillUpgradeId =
+  | 'mill_blade'
+  | 'mill_basket'
+  | 'mill_wide_cut'
+  | 'mill_damp_soil'
   | 'mill_crit'
   | 'mill_crit_dmg'
   | 'mill_speed'
@@ -157,7 +157,6 @@ export type MenuIconId = Exclude<MenuScreenId, 'hub'>;
 export interface UpgradeCost {
   crop: CropId;
   amount: number;
-  gold?: number; // Optional Gold cost for post-Market dual-cost Bench upgrades
 }
 
 export interface PlotState {
@@ -268,6 +267,7 @@ export interface GameState {
   itemActiveTimers: Record<ActiveItemId, number>; // remaining active buff duration in seconds (stacks!)
   millGoods: Record<MillGoodId, number>; // crafted at the Mill, kept on Prestige
   totalMillGoods: Record<MillGoodId, number>; // lifetime crafted goods
+  millStations: Record<MillGoodId, boolean>; // opened for good with Pearls
   millActive: Record<MillGoodId, boolean>; // whether each Mill station is running
   millProgress: Record<MillGoodId, number>; // seconds elapsed toward the next crafted good
   defeatedBosses: BossId[];
@@ -279,6 +279,7 @@ export interface GameState {
   shopUpgrades: Record<ShopUpgradeId, number>;
   millUpgrades: Record<MillUpgradeId, number>; // permanent across Prestige!
   barnUpgrades: Record<BarnUpgradeId, number>; // permanent across Prestige
+  marketUpgrades: Record<MarketUpgradeId, number>; // permanent across Prestige
   plots: PlotState[];
   lifetime: LifetimeCounters;
   settings: GameSettings;
@@ -338,6 +339,8 @@ export type FieldEvent =
   | { kind: 'prestige_upgrade'; id: PrestigeUpgradeId; level: number }
   | { kind: 'shop_upgrade'; id: ShopUpgradeId; level: number }
   | { kind: 'mill_upgrade'; id: MillUpgradeId; level: number }
+  | { kind: 'mill_station'; id: MillGoodId }
+  | { kind: 'market_upgrade'; id: MarketUpgradeId; level: number }
   | { kind: 'barn_upgrade'; id: BarnUpgradeId; level: number }
   | { kind: 'mill_craft'; good: MillGoodId; amount: number }
   | { kind: 'pearl_ready'; charges: number }

@@ -11,6 +11,8 @@ import {
   BOSS_ORDER,
   CROP_ORDER,
   ITEM_MAX_STACKED_DURATION_SECONDS,
+  MARKET_UPGRADE_ORDER,
+  MARKET_UPGRADES,
   MAX_WAVE,
   MILL_GOOD_ORDER,
   MILL_UPGRADE_ORDER,
@@ -37,7 +39,7 @@ import {
   getMaxPearlChargesAtLevel,
   getUnlockedSet,
 } from './simulation';
-import { OLDER_BENCH_VERSION, convertOlderBench } from './olderBench';
+import { OLDER_BENCH_VERSION, convertOlderBench, refundOlderShop } from './olderSaves';
 import type {
   ActiveItemId,
   BossId,
@@ -93,8 +95,8 @@ export function deserializeState(raw: string): GameState | null {
       upgrades[id] = Math.max(0, Math.min(UPGRADES[id].maxLevel, n));
     }
 
-    let refundedCrops: Partial<Record<CropId, number>> = {};
-    if (older) ({ levels: upgrades, refund: refundedCrops } = convertOlderBench(rawUpgrades ?? {}, upgrades));
+    const converted = older ? convertOlderBench(rawUpgrades ?? {}, upgrades) : null;
+    if (converted) upgrades = converted.levels;
 
     const prestigeUpgrades = { ...fresh.prestigeUpgrades };
     const rawPrestige = parsed.prestigeUpgrades as Record<string, unknown> | undefined;
@@ -110,9 +112,7 @@ export function deserializeState(raw: string): GameState | null {
       shopUpgrades[id] = Math.max(0, Math.min(SHOP_UPGRADES[id].maxLevel, n));
     }
 
-    // The Shop no longer sells harvest: its Pearls come back (same prices as the Scythe)
-    const retiredYield = Math.max(0, Math.floor(finiteOr(rawShop?.shop_yield, 0)));
-    const refund = SHOP_UPGRADES.shop_damage.costs.slice(0, retiredYield).reduce((sum, cost) => sum + cost, 0);
+    const refund = refundOlderShop(rawShop ?? {});
 
     const millUpgrades = { ...fresh.millUpgrades };
     const rawMillUpgrades = parsed.millUpgrades as Record<string, unknown> | undefined;
@@ -121,12 +121,21 @@ export function deserializeState(raw: string): GameState | null {
       millUpgrades[id] = Math.max(0, Math.min(MILL_UPGRADES[id].maxLevel, n));
     }
 
+    const marketUpgrades = { ...fresh.marketUpgrades };
+    const rawMarket = parsed.marketUpgrades as Record<string, unknown> | undefined;
+    for (const id of MARKET_UPGRADE_ORDER) {
+      const n = Math.floor(finiteOr(rawMarket?.[id], 0));
+      marketUpgrades[id] = Math.max(0, Math.min(MARKET_UPGRADES[id].maxLevel, n));
+    }
+
     const millGoods = { ...fresh.millGoods };
     const totalMillGoods = { ...fresh.totalMillGoods };
+    const millStations = { ...fresh.millStations };
     const millActive = { ...fresh.millActive };
     const millProgress = { ...fresh.millProgress };
     const rawMillGoods = parsed.millGoods as Record<string, unknown> | undefined;
     const rawTotalMillGoods = parsed.totalMillGoods as Record<string, unknown> | undefined;
+    const rawStations = parsed.millStations as Record<string, unknown> | undefined;
     const rawMillActive = parsed.millActive as Record<string, unknown> | undefined;
     const rawMillProgress = parsed.millProgress as Record<string, unknown> | undefined;
     for (const id of MILL_GOOD_ORDER) {
@@ -135,7 +144,9 @@ export function deserializeState(raw: string): GameState | null {
       totalMillGoods[id] = Math.max(amt, Math.floor(finiteOr(rawTotalMillGoods?.[id], amt)));
       millActive[id] =
         typeof rawMillActive?.[id] === 'boolean' ? (rawMillActive[id] as boolean) : fresh.millActive[id];
-      millProgress[id] = Math.max(0, finiteOr(rawMillProgress?.[id], 0));
+      // Stations that already worked before they had a price stay open
+      millStations[id] = rawStations?.[id] === true || totalMillGoods[id] > 0 || millActive[id];
+            millProgress[id] = Math.max(0, finiteOr(rawMillProgress?.[id], 0));
     }
 
     const validBossSet = new Set<BossId>(BOSS_ORDER);
@@ -209,13 +220,13 @@ export function deserializeState(raw: string): GameState | null {
     const crops = { ...fresh.crops };
     const totalCrops = { ...fresh.totalCrops };
     for (const id of CROP_ORDER) {
-      crops[id] = Math.max(0, finiteOr(parsed.crops?.[id], 0)) + (refundedCrops[id] ?? 0);
+      crops[id] = Math.max(0, finiteOr(parsed.crops?.[id], 0)) + (converted?.crops[id] ?? 0);
       totalCrops[id] = Math.max(crops[id], finiteOr(parsed.totalCrops?.[id], 0));
     }
 
     const amber = Math.max(0, Math.floor(finiteOr(parsed.amber, 0)));
     const totalAmber = Math.max(amber, Math.floor(finiteOr(parsed.totalAmber, amber)));
-    const gold = Math.max(0, Math.floor(finiteOr(parsed.gold, 0)));
+    const gold = Math.max(0, Math.floor(finiteOr(parsed.gold, 0))) + (converted?.gold ?? 0);
     const totalGold = Math.max(gold, Math.floor(finiteOr(parsed.totalGold, gold)));
     const prestigeCount = Math.max(0, Math.floor(finiteOr(parsed.prestigeCount, 0)));
     const pearls = Math.max(0, Math.floor(finiteOr(parsed.pearls, 0))) + refund;
@@ -318,6 +329,7 @@ export function deserializeState(raw: string): GameState | null {
       millGoods,
       totalMillGoods,
       millActive,
+      millStations,
       millProgress,
       defeatedBosses,
       bossLessons,
@@ -327,6 +339,7 @@ export function deserializeState(raw: string): GameState | null {
       shopUpgrades,
       millUpgrades,
       barnUpgrades,
+      marketUpgrades,
       plots,
       lifetime,
       settings: {

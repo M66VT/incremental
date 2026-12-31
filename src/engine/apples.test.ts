@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { RELENTLESS_HIT_BONUS, UPGRADES, UPGRADE_ORDER } from './config';
+import { MILL_UPGRADES, RELENTLESS_HIT_BONUS, UPGRADES, UPGRADE_ORDER } from './config';
 import {
   buyUpgrade,
   getAppleXpBonusPct,
-  getButterflyChance,
-  getCritChance,
-  getCritMultiplier,
   getEstimatedBossDps,
   getRelentlessMaxBonusAtLevel,
   getXpMultiplier,
@@ -23,7 +20,6 @@ const noCrit = () => 0.99;
 function orchardState(): GameState {
   const state = stateAfter('amber_dragon');
   state.totalCrops.apple = 1;
-  state.millUpgrades.mill_crit = 1;
   return state;
 }
 
@@ -37,8 +33,6 @@ describe('Bench upgrades paid in Apples', () => {
       state.runLevel += 1;
       expect(isBenchUpgradeUnlocked(state, id)).toBe(true);
     }
-    state.millUpgrades.mill_crit = 0;
-    expect(isBenchUpgradeRevealed(state, 'apple_crit')).toBe(false);
     state.defeatedBosses = ['amber_marmot'];
     expect(isBenchUpgradeRevealed(state, 'combo_window')).toBe(false);
     state.totalCrops.apple = 0;
@@ -53,14 +47,11 @@ describe('Bench upgrades paid in Apples', () => {
     expect(state.crops).toEqual(cropCounts({ wheat: 5 }));
   });
 
-  it('add to the other sources of the same bonus', () => {
+  it('multiply the XP on top of the other sources', () => {
     const state = orchardState();
-    const read = () => [getXpMultiplier(state), getButterflyChance(state), getCritChance(state), getCritMultiplier(state)];
-    const before = read();
-    for (const id of APPLE_IDS) state.upgrades[id] = UPGRADES[id].maxLevel;
-    read().forEach((value, i) => expect(value).toBeGreaterThan(before[i]));
-    expect(getXpMultiplier(state)).toBeCloseTo(1 + getAppleXpBonusPct(UPGRADES.apple_xp.maxLevel) / 100, 6);
-    expect(getCritChance(state)).toBeLessThanOrEqual(1);
+    const before = getXpMultiplier(state);
+    state.upgrades.apple_xp = UPGRADES.apple_xp.maxLevel;
+    expect(getXpMultiplier(state) / before).toBeCloseTo(1 + getAppleXpBonusPct(UPGRADES.apple_xp.maxLevel) / 100, 6);
   });
 
   it('Relentless grows with each hit on the same target up to its level, for the player only', () => {
@@ -94,7 +85,7 @@ describe('Bench upgrades paid in Apples', () => {
       return events.filter((e) => e.kind === 'hit').length;
     };
     expect(hits(0)).toBe(1);
-    state.upgrades.wide_cut = UPGRADES.wide_cut.maxLevel;
+    state.millUpgrades.mill_wide_cut = MILL_UPGRADES.mill_wide_cut.maxLevel;
     expect(hits(0)).toBe(2);
     expect(hits(0.99)).toBe(1);
     expect(hits(0, 'bee')).toBe(1);

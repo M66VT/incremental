@@ -75,7 +75,8 @@ Plus tard, dans la Grange : le choix des **parcelles dorées**.
 
 - **Fournées longues** : Farine et Compote 10 min, Pain 20 min, Tarte 30 min, Chausson et Confiture 1 h, Soupe 2 h, Sirop 4 h (fait).
 - **Grande Cuve** (fait) : chaque niveau double les ingrédients **et** les produits d’une fournée. Une fournée prend au plus un quart d’une récolte : l’Établi et la Grange gardent leur part.
-- **Séries de 20 niveaux**, prix × 1,8 par niveau environ.
+- **Séries reprises avec chaque nouveau produit** (fait) : le Moulin n’est jamais fini quand la suite s’ouvre.
+- **Postes ouverts avec des Perles** (fait), de 50 à 500.
 
 ## Le Prestige
 

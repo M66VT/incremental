@@ -1,28 +1,26 @@
 /** Bench, Prestige and Shop upgrade tables. */
 import type { BeeId, BeeUpgradeId, CropId, PrestigeUpgradeId, ShopUpgradeId, UpgradeCost, UpgradeId } from '../types';
-import { CROP_ORDER } from './field';
 
 export interface UpgradeConfig {
   id: UpgradeId;
   name: string;
   /** What the numbers of the row stand for. Left out when the name already says it. */
   effect?: string;
-  minRunLevel: number; // Steps of 5: each new upgrade takes the next one. The bees slip in between
+  minRunLevel: number;
   requiresSatchel?: boolean; // Hidden until Butterflies exist (Copper Fox)
   requiresApples?: boolean; // Hidden until the first Apple is harvested
-  requiresCrit?: boolean; // Hidden until the Mill unlocks Critical Hits
   requiresCombo?: boolean; // Hidden until the Boar opens the harvest Combo
-  requiresWaterer?: boolean; // Hidden until the Waterer Bee joins the Hive (Golden Crow)
-  requiresMarket?: boolean; // Hidden until the Market opens (Merchant Badger)
   maxLevel: number;
   costs: UpgradeCost[];
 }
 
+type LaterCrop = Exclude<CropId, 'wheat' | 'apple'>;
+
 /**
- * Price of the first and last Scythe level of each crop after the Apple; every core upgrade follows
- * it. The first is within reach when the crop arrives, the last sets how long its Bench lasts.
+ * Price of the first and last level that each crop after the Apple pays for. The first is within
+ * reach when the crop arrives, the last sets how long its Bench lasts.
  */
-export const CROP_PRICES: Record<Exclude<CropId, 'wheat' | 'apple'>, { first: number; last: number }> = {
+export const CROP_PRICES: Record<LaterCrop, { first: number; last: number }> = {
   berry: { first: 400, last: 1e9 },
   pumpkin: { first: 4e6, last: 5e10 },
   grape: { first: 2e9, last: 1.2e14 },
@@ -30,9 +28,8 @@ export const CROP_PRICES: Record<Exclude<CropId, 'wheat' | 'apple'>, { first: nu
   lotus: { first: 1e15, last: 6e18 },
 };
 
-/** Most Apple upgrades end on this price: a goal in itself, a week into the game. */
+/** Apple prices of the secondary upgrades end here: a goal in itself, a week into the game. */
 const APPLE_SUMMIT = 1e6;
-const APPLE_PRICE_GROWTH = 1.3; // From one level to the next of a core upgrade
 
 /** Prices rising by `ratio`, always by at least 1. */
 function rising(count: number, base: number, ratio: number): number[] {
@@ -47,35 +44,15 @@ function cropCosts(crop: CropId, count: number, base: number, ratio: number): Up
   return rising(count, base, ratio).map((amount) => ({ crop, amount }));
 }
 
-function dualCosts(
-  crop: CropId,
-  count: number,
-  cropBase: number,
-  cropRatio: number,
-  goldBase: number,
-  goldRatio: number,
-): UpgradeCost[] {
-  const gold = rising(count, goldBase, goldRatio);
-  return cropCosts(crop, count, cropBase, cropRatio).map((cost, i) => ({ ...cost, gold: gold[i] }));
+/** From the first price to the last one. */
+function appleClimb(count: number, first: number, last = APPLE_SUMMIT): UpgradeCost[] {
+  return cropCosts('apple', count, first, Math.pow(last / first, 1 / (count - 1)));
 }
 
-/** Core upgrades: many small steps, always dearer by the same factor. */
-function appleSteps(count: number, first: number): UpgradeCost[] {
-  return cropCosts('apple', count, first, APPLE_PRICE_GROWTH);
-}
-
-/** Other Apple upgrades: from their first price to the summit. */
-function appleClimb(count: number, first: number): UpgradeCost[] {
-  return cropCosts('apple', count, first, Math.pow(APPLE_SUMMIT / first, 1 / (count - 1)));
-}
-
-/** The core upgrades go on for the whole game: `perCrop` more levels with each crop after the Apple. */
-function laterCrops(perCrop: number, share: number): UpgradeCost[] {
-  return CROP_ORDER.flatMap((crop) => {
-    if (crop === 'wheat' || crop === 'apple') return [];
-    const { first, last } = CROP_PRICES[crop];
-    return cropCosts(crop, perCrop, first * share, Math.pow(last / first, 1 / (perCrop - 1)));
-  });
+/** One series paid with a later crop, over the whole time this crop lasts. */
+function series(crop: LaterCrop, count: number, share = 1): UpgradeCost[] {
+  const { first, last } = CROP_PRICES[crop];
+  return cropCosts(crop, count, first * share, Math.pow(last / first, 1 / (count - 1)));
 }
 
 /** Eight cheap levels keep the start lively, then the price climbs fast. */
@@ -85,49 +62,49 @@ const SCYTHE_COSTS: UpgradeCost[] = [
 
 export const WHEAT_LEVELS = 15; // Of each core upgrade, before the next crops take over
 
-/** Apple levels of the core upgrades: `steps` is the strength they add up to, counted in levels of the other crops. */
-export const APPLE_LEVELS = {
-  scythe_damage: { levels: 40, steps: 15 },
-  water_power: { levels: 25, steps: 5 },
-  harvest_yield: { levels: 27, steps: 10 },
-} as const;
-
 /**
- * Bench upgrades, reset by each Prestige:
- * - 3 core upgrades that go on with every crop: Scythe, Watering, Harvest
- * - Wheat upgrades at Run Levels 10 and 15, Apple ones at Run Levels 20 to 45
- * - 2 dual-cost upgrades (Crop + Gold), once the Market is open
- * - Later Apple upgrades at Run Levels 50 and 55
+ * Bench upgrades, reset by each Prestige. Damage, watering and harvest pass from one place to the
+ * next as crops follow each other: the crops missing from a list below are those during which the
+ * Mill or the Market sells that strength instead. The other upgrades spread over several crops.
  */
 export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   scythe_damage: {
     id: 'scythe_damage',
     name: 'Dégâts de Faux',
     minRunLevel: 1,
-    maxLevel: 130, // 1 -> 23 damage with Wheat, +8.7% per Apple level, then +25%; the thumb reaches further at 8 and 15
-    costs: [...SCYTHE_COSTS, ...appleSteps(APPLE_LEVELS.scythe_damage.levels, 12), ...laterCrops(15, 1)],
+    maxLevel: 66, // 1 -> 23 damage with Wheat, then +25%; the thumb reaches further at 8 and 15
+    costs: [
+      ...SCYTHE_COSTS,
+      ...appleClimb(15, 12, 300_000),
+      ...series('berry', 12), // Apple to Berry: Mill
+      ...series('grape', 12), // Pumpkin: Market
+      ...series('lotus', 12), // Mushroom: Mill
+    ],
   },
   water_power: {
     id: 'water_power',
     name: 'Puissance d’arrosage',
     effect: 'effet de l’arrosage',
     minRunLevel: 1,
-    maxLevel: 65, // +14% / lvl, +2.8% per Apple level
+    maxLevel: 36, // +14% / lvl
     costs: [
       ...cropCosts('wheat', 15, 9, 1.27),
-      ...appleSteps(APPLE_LEVELS.water_power.levels, 19),
-      ...laterCrops(5, 1.6),
+      ...appleClimb(5, 25, 10_000),
+      ...series('berry', 8, 1.6), // Apple to Berry: Mill
+      ...series('grape', 8, 1.6),
     ],
   },
   harvest_yield: {
     id: 'harvest_yield',
     name: 'Quantité récoltée',
     minRunLevel: 5,
-    maxLevel: 92, // +11% / lvl with Wheat, +2.9% multiplied per Apple level, then +8%
+    maxLevel: 55, // +11% / lvl with Wheat, then +8%
     costs: [
       ...cropCosts('wheat', 15, 18, 1.33),
-      ...appleSteps(APPLE_LEVELS.harvest_yield.levels, 16),
-      ...laterCrops(10, 1.3),
+      ...appleClimb(10, 16, 15_000),
+      ...series('pumpkin', 10, 1.3), // Berry: Market
+      ...series('mushroom', 10, 1.3), // Grape: Mill
+      ...series('lotus', 10, 1.3),
     ],
   },
   giant_chance: {
@@ -136,15 +113,20 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     effect: 'chance par culture',
     minRunLevel: 10,
     maxLevel: 15, // +0.7% / lvl -> +10.5% (works right from 1 plot!)
-    costs: cropCosts('wheat', 15, 28, 1.5),
+    costs: [...cropCosts('wheat', 9, 28, 1.6), ...appleClimb(6, 500)],
   },
   butterfly_chance: {
     id: 'butterfly_chance',
     name: 'Chance de Papillon',
     minRunLevel: 10,
     requiresSatchel: true,
-    maxLevel: 10, // +0.05% / lvl -> +0.5% per harvested crop
-    costs: cropCosts('wheat', 10, 70, 1.75),
+    maxLevel: 24, // +0.045% / lvl -> +1.1% per harvested crop
+    costs: [
+      ...cropCosts('wheat', 8, 70, 1.9),
+      ...appleClimb(8, 60),
+      ...series('berry', 4, 2),
+      ...series('pumpkin', 4, 2),
+    ],
   },
   water_splash: {
     id: 'water_splash',
@@ -152,25 +134,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     effect: 'de l’eau aux cases voisines',
     minRunLevel: 15,
     maxLevel: 15, // +2% / lvl -> 30% (splashes orthogonal neighbor plots)
-    costs: cropCosts('wheat', 15, 34, 1.5),
-  },
-  blade_temper: {
-    id: 'blade_temper',
-    name: 'Lame Dorée',
-    effect: 'dégâts de Faux',
-    minRunLevel: 30,
-    requiresMarket: true,
-    maxLevel: 60, // +8% / lvl -> +480%
-    costs: dualCosts('berry', 60, 4000, 1.58, 600, 2.4),
-  },
-  orchard_harvest: {
-    id: 'orchard_harvest',
-    name: 'Récolte du Verger',
-    effect: 'quantité récoltée',
-    minRunLevel: 35,
-    requiresMarket: true,
-    maxLevel: 60, // +6% / lvl -> +360%
-    costs: dualCosts('berry', 60, 6000, 1.58, 1000, 2.4),
+    costs: [...cropCosts('wheat', 9, 34, 1.6), ...appleClimb(3, 5000), ...series('berry', 3, 2)],
   },
   apple_xp: {
     id: 'apple_xp',
@@ -178,73 +142,26 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 20,
     requiresApples: true,
     maxLevel: 20, // +5% / lvl -> +100% (multiplies the Prestige bonus)
-    costs: appleClimb(20, 8),
-  },
-  apple_butterfly: {
-    id: 'apple_butterfly',
-    name: 'Verger aux Papillons',
-    effect: 'chance de Papillon',
-    minRunLevel: 25,
-    requiresApples: true,
-    requiresSatchel: true,
-    maxLevel: 20, // +0.03% / lvl -> +0.6%
-    costs: appleClimb(20, 15),
-  },
-  apple_crit: {
-    id: 'apple_crit',
-    name: 'Fil tranchant',
-    effect: 'chance / dégâts critiques',
-    minRunLevel: 30,
-    requiresApples: true,
-    requiresCrit: true,
-    maxLevel: 10, // +1% crit chance and +5% crit damage / lvl -> +10% and +50%
-    costs: appleClimb(10, 40),
+    costs: [...appleClimb(10, 20), ...series('berry', 5, 2), ...series('pumpkin', 5, 2)],
   },
   relentless: {
     id: 'relentless',
     name: 'Acharnement',
     effect: 'dégâts max. sur la même cible',
-    minRunLevel: 35,
+    minRunLevel: 25,
     requiresApples: true,
     maxLevel: 15, // +1% damage per hit on the same target, up to +1% / lvl -> +15%
-    costs: appleClimb(15, 50),
-  },
-  wide_cut: {
-    id: 'wide_cut',
-    name: 'Taille large',
-    effect: 'de toucher une voisine',
-    minRunLevel: 40,
-    requiresApples: true,
-    maxLevel: 10, // +1% / lvl -> 10% chance to also hit a neighbor
-    costs: appleClimb(10, 120),
+    costs: [...appleClimb(5, 300), ...series('berry', 5, 2), ...series('grape', 5, 2)],
   },
   combo_window: {
     id: 'combo_window',
     name: 'Élan',
     effect: 'durée du Combo',
-    minRunLevel: 45,
+    minRunLevel: 30,
     requiresApples: true,
     requiresCombo: true,
     maxLevel: 10, // +5% / lvl -> +50% (2.4s -> 3.6s)
-    costs: appleClimb(10, 100),
-  },
-  sale_gold: {
-    id: 'sale_gold',
-    name: 'Sens du commerce',
-    effect: 'Or des ventes',
-    minRunLevel: 50,
-    requiresMarket: true,
-    maxLevel: 10, // +5% / lvl -> +50% Gold on direct sales
-    costs: appleClimb(10, 200),
-  },
-  damp_soil: {
-    id: 'damp_soil',
-    name: 'Terre humide',
-    effect: 'durée de l’humidité',
-    minRunLevel: 55,
-    requiresWaterer: true,
-    maxLevel: 10, // +10% / lvl -> soil stays damp twice as long (5.5s -> 11s)
-    costs: appleClimb(10, 150),
+    costs: [...appleClimb(4, 1000), ...series('berry', 3, 2), ...series('pumpkin', 3, 2)],
   },
 };
 
@@ -255,16 +172,9 @@ export const UPGRADE_ORDER: readonly UpgradeId[] = [
   'giant_chance',
   'butterfly_chance',
   'water_splash',
-  'blade_temper',
-  'orchard_harvest',
   'apple_xp',
-  'apple_butterfly',
-  'apple_crit',
   'relentless',
-  'wide_cut',
   'combo_window',
-  'sale_gold',
-  'damp_soil',
 ];
 
 export type PrestigeTier = 1 | 2 | 3 | 4 | 5;
@@ -417,31 +327,28 @@ export interface ShopUpgradeConfig {
   costs: number[]; // Costs in Perles de Rosée (permanent F2P / pay-to-fast currency)
 }
 
-/** Ten quick levels, then a long tail that lasts for the whole game. */
-const SHOP_LONG_COSTS: number[] = [
-  2, 3, 5, 8, 12, 18, 25, 35, 50, 70, 90, 115, 145, 180, 220, 265, 315, 370, 430, 500,
-  ...rising(20, 560, 1.07),
-];
+/** Ten levels and no more: a boost on the side, not a steady source of strength. */
+const SHOP_COSTS: number[] = [2, 3, 5, 8, 12, 18, 25, 35, 50, 70];
 
 /** Dew Shop: everything can be earned by playing, and nothing is lost on Prestige. */
 export const SHOP_UPGRADES: Record<ShopUpgradeId, ShopUpgradeConfig> = {
   shop_damage: {
     id: 'shop_damage',
     name: 'Dégâts de Faux',
-    maxLevel: 40, // +20% / lvl -> +800%
-    costs: SHOP_LONG_COSTS,
+    maxLevel: 10, // +20% / lvl -> +200%
+    costs: SHOP_COSTS,
   },
   shop_water: {
     id: 'shop_water',
     name: 'Puissance d’arrosage',
     maxLevel: 10, // +25% / lvl -> +250%
-    costs: SHOP_LONG_COSTS.slice(0, 10),
+    costs: SHOP_COSTS,
   },
   shop_gold: {
     id: 'shop_gold',
     name: 'Prix de vente',
-    maxLevel: 20, // +10% / lvl -> +200% Gold
-    costs: SHOP_LONG_COSTS.slice(0, 20),
+    maxLevel: 10, // +10% / lvl -> +100% Gold
+    costs: SHOP_COSTS,
   },
   shop_capacity: {
     id: 'shop_capacity',

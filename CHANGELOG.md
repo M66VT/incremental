@@ -19,14 +19,17 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Abeilles bien plus tôt** : la Faucheuse rejoint le champ dès le Boss 1 et l’Arroseuse au Boss 5. La Faucheuse donne un coup par seconde, à la moitié de tes dégâts, et ses récoltes profitent de ton Combo.
 - **Vigueur des Abeilles** : cette amélioration en Pommes s’achète maintenant à la Ruche, dès le Boss 8, et reste après un Prestige. Les niveaux pris à l’Établi sont remboursés.
 - **Premier vrai mur entre les vagues 11 et 20** : compte plusieurs jours. La résistance des cultures y monte régulièrement, sans à-coup.
-- **Établi en Pommes** : beaucoup plus de niveaux, plus petits, au prix qui monte régulièrement. Les niveaux déjà achetés sont repris et leurs récoltes **rendues** ; tout le reste de la partie est gardé.
+- **Établi plus court** : 9 améliorations au lieu de 17. Les autres passent au Moulin et au Marché, où elles restent **après un Prestige**. Ce que tu y avais dépensé est **rendu**, et ta Faux, ton Arrosage et ta Récolte gardent leur force.
+- **Marché** : trois améliorations permanentes en Or, Récolte du Verger, Lame Dorée et Sens du commerce.
+- **Moulin** : chaque poste s’ouvre une fois pour toutes avec des **Perles de Rosée** ; le Rat-Roi t’offre le premier. Ceux que tu utilises déjà restent ouverts.
+- **Papillons à Perles** dès le Renard : très rares au début, un peu plus à chaque Boss vaincu.
 - **Moulin plus lent et plus gourmand** : une Farine demande 200 Blés et 10 min. Nouvelle amélioration, la **Grande Cuve**, qui double chaque fournée. Une fournée ne prend jamais plus d’un quart de tes récoltes.
 - **Frénésie** : deux fois moins forte sur les vagues déjà battues.
 - **Des nombres plus petits** : moins de Blé et de fruits par culture, et un million de Pommes devient un vrai cap, celui de la 9ᵉ case.
 - **Hors ligne** : 4 h au plus par absence au départ, 8 h avec toutes les Provisions du Moulin.
 - **Améliorations plus claires** : à l’Établi et au Moulin, chacune dit ce que ses chiffres augmentent.
 - **Papillons plus rares** : les objets redeviennent un vrai coup de pouce.
-- **Boutique** : l’amélioration Récolte disparaît, les Perles dépensées sont rendues.
+- **Boutique** : 10 niveaux au plus par amélioration, et Récolte disparaît. Les Perles dépensées en trop sont rendues.
 - **Boss accessibles à tout moment** : plus de vague à atteindre, il suffit d’avoir vaincu le précédent. Les Boss 1 à 6 demandent en échange bien plus de dégâts.
 - **Combats plus lisibles sur téléphone** : la Faux frappe au-dessus du pouce, un cercle blanc montre où, et les coups simples font moins d’éclats.
 - **Coupe au pouce** : sur téléphone, la Faux et l’Arrosoir passent au-dessus du pouce, qui ne cache plus la culture. Elle penche à chaque coup, puis sa tête s’envole ; vibrations et sons sont plus francs.

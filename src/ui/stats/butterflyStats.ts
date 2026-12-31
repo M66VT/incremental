@@ -5,8 +5,6 @@ import {
   BUTTERFLY_BASE_CHANCE,
   BUTTERFLY_BASE_STOCK,
   BUTTERFLY_DURATION_SECONDS,
-  BUTTERFLY_PEARL_CHANCE,
-  BUTTERFLY_PEARL_MAX,
   BUTTERFLY_SWARM_CHANCE,
   BUTTERFLY_SWARM_SIZE,
   GOLDEN_BUTTERFLY_CHANCE,
@@ -19,16 +17,16 @@ import {
 import { formatDecimal, formatDuration, formatNumber, formatPercent } from '../../engine/format';
 import {
   areGoldenButterfliesUnlocked,
-  arePearlButterfliesUnlocked,
+  isSatchelUnlocked,
   areSwarmsUnlocked,
-  getAppleButterflyChanceAtLevel,
   getBenchButterflyChanceAtLevel,
   getButterflyChance,
+  getButterflyMaxPearls,
   getButterflyStockCapacity,
+  getPearlButterflyChance,
   getItemDurationSeconds,
   getPrestigeButterflyChanceAtLevel,
   getWaitingButterflyCount,
-  isBenchUpgradeRevealed,
   isHiveUnlocked,
   isMillUnlocked,
   isPrestigeUpgradeUnlocked,
@@ -40,10 +38,7 @@ import type { StatEntry } from './types';
 export function getButterflyStats(state: GameState): StatEntry[] {
   const { butterfliesSeen, butterfliesCaught, itemsUsed } = state.lifetime;
   const prestigeOpen = isPrestigeUpgradeUnlocked(state, 'prestige_butterfly');
-  const orchardOpen = isBenchUpgradeRevealed(state, 'apple_butterfly');
-  const benchChance =
-    getBenchButterflyChanceAtLevel(state.upgrades.butterfly_chance) +
-    getAppleButterflyChanceAtLevel(state.upgrades.apple_butterfly);
+  const benchChance = getBenchButterflyChanceAtLevel(state.upgrades.butterfly_chance);
   return [
     {
       label: 'Chance de Papillon',
@@ -73,7 +68,6 @@ export function getButterflyStats(state: GameState): StatEntry[] {
       max: formatPercent(
         BUTTERFLY_BASE_CHANCE +
           getBenchButterflyChanceAtLevel(UPGRADES.butterfly_chance.maxLevel) +
-          (orchardOpen ? getAppleButterflyChanceAtLevel(UPGRADES.apple_butterfly.maxLevel) : 0) +
           (prestigeOpen
             ? getPrestigeButterflyChanceAtLevel(PRESTIGE_UPGRADES.prestige_butterfly.maxLevel)
             : 0),
@@ -111,13 +105,18 @@ export function getButterflyStats(state: GameState): StatEntry[] {
           },
         ]
       : []),
-    ...(arePearlButterfliesUnlocked(state)
+    ...(isSatchelUnlocked(state)
       ? [
           {
             label: 'Papillon porteur de Perles',
-            value: formatPercent(BUTTERFLY_PEARL_CHANCE),
-            help: 'Chance que le Papillon porte aussi des Perles de Rosée.',
-            sources: [{ label: 'Perles portées', value: `1 à ${BUTTERFLY_PEARL_MAX}` }],
+            value: formatPercent(getPearlButterflyChance(state)),
+            help: 'Chance, pour chaque culture fauchée, qu’il en sorte un Papillon avec des Perles de Rosée. Chaque nouveau Boss vaincu l’augmente.',
+            sources: [
+              {
+                label: 'Perles portées',
+                value: getButterflyMaxPearls(state) > 1 ? `1 à ${getButterflyMaxPearls(state)}` : '1',
+              },
+            ],
           },
         ]
       : []),

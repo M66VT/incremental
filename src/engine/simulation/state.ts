@@ -2,6 +2,7 @@
 import {
   ACTIVE_ITEM_ORDER,
   BARN_UPGRADE_ORDER,
+  MARKET_UPGRADE_ORDER,
   BEE_UPGRADE_ORDER,
   CROP_ORDER,
   CROPS,
@@ -147,6 +148,7 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     itemActiveTimers: emptyCounts(ACTIVE_ITEM_ORDER),
     millGoods: emptyCounts(MILL_GOOD_ORDER),
     totalMillGoods: emptyCounts(MILL_GOOD_ORDER),
+    millStations: Object.fromEntries(MILL_GOOD_ORDER.map((id) => [id, false])) as Record<MillGoodId, boolean>,
     millActive: Object.fromEntries(MILL_GOOD_ORDER.map((id) => [id, false])) as Record<MillGoodId, boolean>,
     millProgress: emptyCounts(MILL_GOOD_ORDER),
     defeatedBosses: [],
@@ -158,6 +160,7 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     shopUpgrades: emptyCounts(SHOP_UPGRADE_ORDER),
     millUpgrades: emptyCounts(MILL_UPGRADE_ORDER),
     barnUpgrades: emptyCounts(BARN_UPGRADE_ORDER),
+    marketUpgrades: emptyCounts(MARKET_UPGRADE_ORDER),
     plots: [],
     lifetime: {
       harvests: 0,

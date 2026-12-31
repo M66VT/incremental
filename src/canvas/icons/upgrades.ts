@@ -122,35 +122,6 @@ export function drawAppleBeeIcon(): string {
   return p.toDataUrl();
 }
 
-export function drawAppleButterflyIcon(): string {
-  const p = new PixelPainter(24);
-  p.ellipse(6, 7.5, 4, 4, '#ff8a5c');
-  p.ellipse(15, 7.5, 4, 4, '#ff8a5c');
-  p.ellipse(6, 7, 2.2, 2.2, '#ffe0c8');
-  p.ellipse(15, 7, 2.2, 2.2, '#ffe0c8');
-  p.ellipse(7.5, 14, 2.8, 2.8, '#ffe680');
-  p.ellipse(13.5, 14, 2.8, 2.8, '#ffe680');
-  p.rect(10, 6, 2, 11, '#4a2a14');
-  drawAppleBadge(p);
-  p.outline();
-  return p.toDataUrl();
-}
-
-export function drawAppleCritIcon(): string {
-  const p = new PixelPainter(24);
-  // Bare blade with a spark on its edge
-  p.line(4, 18, 15, 4, '#91a7b5');
-  p.line(5, 18, 16, 4, '#e6f3fa');
-  p.line(6, 18, 17, 4, '#b8cad6');
-  p.rect(3, 17, 4, 3, '#8c5527');
-  p.rect(8, 4, 1, 5, '#ffe066');
-  p.rect(6, 6, 5, 1, '#ffe066');
-  p.px(8, 6, '#ffffff');
-  drawAppleBadge(p);
-  p.outline('#2a2118');
-  return p.toDataUrl();
-}
-
 export function drawRelentlessIcon(): string {
   const p = new PixelPainter(24);
   // Three cuts, each brighter than the last

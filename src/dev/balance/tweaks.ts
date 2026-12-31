@@ -8,6 +8,7 @@ import {
   MAX_WAVE,
   CROPS,
   CROP_ORDER,
+  MARKET_UPGRADES,
   MILL_GOODS,
   MILL_GOOD_ORDER,
   MILL_UPGRADES,
@@ -49,10 +50,9 @@ const slotsOf = (list: readonly number[]) => list.flatMap((n, i) => (n > 0 ? [sl
 
 const PRICES = new Map<string, { name: string; slots: Slot[] }>();
 for (const { id, name, costs } of Object.values(UPGRADES)) {
-  const slots = costs.flatMap((cost) => [slot(cost, 'amount'), ...(cost.gold ? [slot(cost, 'gold')] : [])]);
-  PRICES.set(id, { name, slots });
+  PRICES.set(id, { name, slots: costs.map((cost) => slot(cost, 'amount')) });
 }
-for (const table of [PRESTIGE_UPGRADES, SHOP_UPGRADES, BEE_UPGRADES]) {
+for (const table of [PRESTIGE_UPGRADES, SHOP_UPGRADES, BEE_UPGRADES, MARKET_UPGRADES]) {
   for (const { id, name, costs } of Object.values(table)) PRICES.set(id, { name, slots: slotsOf(costs) });
 }
 for (const { id, name, costs } of Object.values(MILL_UPGRADES)) {

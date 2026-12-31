@@ -17,7 +17,7 @@ import {
   UPGRADES,
   UPGRADE_ORDER,
 } from './config';
-import { OLDER_BENCH_VERSION } from './olderBench';
+import { OLDER_BENCH_VERSION } from './olderSaves';
 import {
   SAVE_STORAGE_KEY,
   deserializeState,
@@ -123,10 +123,22 @@ describe('Save clamping', () => {
     before.crops.apple = 100;
     before.upgrades.scythe_damage = 12;
     const older = { ...JSON.parse(serializeState(before)), version: OLDER_BENCH_VERSION };
-    older.upgrades.apple_bee = 2;
+    delete older.marketUpgrades;
+    delete older.millStations;
+    // Fifteen of the forty Apple levels
+    Object.assign(older.upgrades, { scythe_damage: 30, apple_bee: 2, blade_temper: 1 });
+    older.shopUpgrades.shop_damage = 12;
+    older.totalMillGoods.flour = 3;
+    older.pearls = 5;
     const loaded = deserializeState(JSON.stringify(older))!;
     expect(loaded.crops.apple).toBe(100 + 12 + 42); // The price of its first two levels
-    expect(loaded.upgrades).toEqual(before.upgrades);
+    expect(loaded.crops.berry).toBe(4000);
+    expect(loaded.gold).toBe(600);
+    expect(loaded.upgrades.scythe_damage).toBe(21); // As strong: 1.25 for each 40/15 of the older levels
+    expect(loaded.upgrades).not.toHaveProperty('apple_bee');
+    expect(loaded.shopUpgrades.shop_damage).toBe(SHOP_UPGRADES.shop_damage.maxLevel);
+    expect(loaded.pearls).toBe(5 + 90 + 115);
+    expect(loaded.millStations).toMatchObject({ flour: true, compote: false });
     expect(loaded).toMatchObject({ maxWaveUnlocked: 15, runLevel: 38, defeatedBosses: before.defeatedBosses });
     expect(loaded.version).toBe(SAVE_VERSION);
     expect(deserializeState(serializeState(loaded))!.crops.apple).toBe(loaded.crops.apple);

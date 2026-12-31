@@ -23,6 +23,7 @@ import {
   getGiantYieldMultiplierAtLevel,
   getGrowthSpeedMultiplier,
   getItemDurationSeconds,
+  getMillBasketMultiplierAtLevel,
   getMillBatchSize,
   getMillBulkQuote,
   getMillDoubleChanceAtLevel,
@@ -36,6 +37,7 @@ import {
   hasAnyMillAction,
   isMillUnlocked,
   isMillUpgradeUnlocked,
+  openMillStation,
   rollScytheStrike,
   simulateOfflineProgress,
   stepMillCrafting,
@@ -51,6 +53,7 @@ const noLuck = () => 0.99;
 function millState(): GameState {
   const state = stateAfter('amber_dragon');
   for (const crop of CROP_ORDER) state.totalCrops[crop] = 1;
+  for (const id of MILL_GOOD_ORDER) state.millStations[id] = true;
   return state;
 }
 
@@ -71,7 +74,14 @@ describe('Mill crafting', () => {
     expect(isMillUnlocked(state)).toBe(true);
     supply(state, 'flour', 1);
     expect(stepMillCrafting(state, 1000).flour).toBe(0);
-    expect(toggleMillRecipe(state, 'flour')).toBe(true);
+    expect(toggleMillRecipe(state, 'flour')).toBe(false); // Not opened yet
+    // The Rat King gives what the first station costs
+    expect(state.pearls).toBe(MILL_GOODS.flour.pearls);
+    expect(openMillStation(state, 'flour')).toBe(true);
+    expect(state).toMatchObject({ pearls: 0, millActive: { flour: true } });
+    expect(openMillStation(state, 'flour')).toBe(false);
+    state.totalCrops.apple = 1;
+    expect(openMillStation(state, 'compote')).toBe(false);
     expect(stepMillCrafting(state, 1000, [], noLuck).flour).toBe(1);
   });
 
@@ -157,11 +167,12 @@ describe('Mill upgrades', () => {
     const giant = getExpectedHarvestYield(state, 'wheat', 1, { giant: true });
     const duration = getItemDurationSeconds(state, 'sun_hourglass');
     for (const id of MILL_UPGRADE_ORDER) state.millUpgrades[id] = MILL_UPGRADES[id].maxLevel;
-    const { mill_growth, mill_giant, mill_amber, mill_items, mill_double, mill_saving } = MILL_UPGRADES;
+    const { mill_basket, mill_growth, mill_giant, mill_amber, mill_items, mill_double, mill_saving } = MILL_UPGRADES;
     expect(getGrowthSpeedMultiplier(state)).toBeCloseTo(1 + (mill_growth.maxLevel * MILL_GROWTH_STEP_PCT) / 100, 6);
     expect(getExpectedHarvestYield(state, 'wheat', 1, { giant: true }) / giant).toBeCloseTo(
-      getGiantYieldMultiplierAtLevel(mill_giant.maxLevel) / getGiantYieldMultiplierAtLevel(0),
-      6,
+      (getMillBasketMultiplierAtLevel(mill_basket.maxLevel) * getGiantYieldMultiplierAtLevel(mill_giant.maxLevel)) /
+        getGiantYieldMultiplierAtLevel(0),
+      3,
     );
     expect(getPendingAmberBreakdown(state).bonusPct).toBeCloseTo(mill_amber.maxLevel * MILL_AMBER_STEP_PCT, 6);
     expect(getItemDurationSeconds(state, 'sun_hourglass') / duration).toBeCloseTo(

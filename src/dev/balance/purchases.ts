@@ -3,6 +3,8 @@ import {
   BARN_UPGRADE_ORDER,
   BARN_UPGRADES,
   BEE_UPGRADES,
+  MARKET_UPGRADE_ORDER,
+  MARKET_UPGRADES,
   MILL_GOOD_ORDER,
   MILL_UPGRADE_ORDER,
   MILL_UPGRADES,
@@ -20,6 +22,7 @@ import {
   isBarnUnlocked,
   isBeeUpgradeOpen,
   isBenchUpgradeRevealed,
+  isMarketUnlocked,
   isMillUpgradeUnlocked,
   isPrestigeUpgradeUnlocked,
   isShopUpgradeUnlocked,
@@ -55,9 +58,9 @@ export function listOpenPurchases(
     const level = best.get(id) ?? 0;
     const { costs, maxLevel, minRunLevel } = UPGRADES[id];
     if (level >= maxLevel || !isBenchUpgradeRevealed(state, id)) continue;
-    const { crop, amount, gold } = costs[level];
+    const { crop, amount } = costs[level];
     const missing = state.runLevel < minRunLevel ? minRunLevel : undefined;
-    add('Établi', UPGRADES[id], level, { [crop]: amount, ...(gold ? { gold } : {}) }, missing);
+    add('Établi', UPGRADES[id], level, { [crop]: amount }, missing);
   }
   for (const id of PRESTIGE_UPGRADE_ORDER.filter(allows)) {
     const level = state.prestigeUpgrades[id];
@@ -77,6 +80,13 @@ export function listOpenPurchases(
     const { id, currency, costs, maxLevel } = config;
     const level = state.beeUpgrades[id];
     if (level < maxLevel && isBeeUpgradeOpen(state, id) && allows(id)) add('Ruche', config, level, { [currency]: costs[level] });
+  }
+  if (isMarketUnlocked(state)) {
+    for (const id of MARKET_UPGRADE_ORDER.filter(allows)) {
+      const level = state.marketUpgrades[id];
+      const { costs, maxLevel } = MARKET_UPGRADES[id];
+      if (level < maxLevel) add('Marché', MARKET_UPGRADES[id], level, { gold: costs[level] });
+    }
   }
   for (const id of MILL_UPGRADE_ORDER.filter(allows)) {
     const level = state.millUpgrades[id];

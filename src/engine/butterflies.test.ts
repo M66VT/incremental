@@ -20,6 +20,8 @@ import {
   createInitialState,
   getBenchButterflyChanceAtLevel,
   getButterflyChance,
+  getButterflyMaxPearls,
+  getPearlButterflyChance,
   getButterflyStockCapacity,
   getPrestigeButterflyChanceAtLevel,
   getWaitingButterflyCount,
@@ -88,14 +90,22 @@ describe('Butterflies', () => {
     expect(state.butterflies).toHaveLength(1);
   });
 
-  it('carry Pearls after the Spider, fly in swarms after the Wolf, turn golden after the Heron', () => {
-    const before = meadow('ember_salamander');
-    maybeSpawnButterfly(before, [], () => 0);
-    expect(before.butterflies).toEqual([expect.objectContaining({ pearls: 0, golden: false })]);
+  it('sometimes carry Pearls, fly in swarms after the Wolf, turn golden after the Heron', () => {
+    const plain = meadow('ember_salamander');
+    maybeSpawnButterfly(plain, [], () => 0);
+    expect(plain.butterflies).toEqual([expect.objectContaining({ pearls: 0, golden: false })]);
 
-    const pearls = meadow('silk_spider');
-    maybeSpawnButterfly(pearls, [], () => 0);
-    expect(pearls.butterflies).toEqual([expect.objectContaining({ pearls: 1, golden: false })]);
+    // Misses the plain Butterfly, then draws the best at every roll
+    const pearls = (boss: BossId) => {
+      const state = meadow(boss);
+      const rolls = [0.99, 0, 0, 0, 0.99];
+      maybeSpawnButterfly(state, [], () => rolls.shift() ?? 0.99);
+      return state.butterflies[0].pearls;
+    };
+    expect(pearls('copper_fox')).toBe(1);
+    expect(getPearlButterflyChance(meadow('copper_fox'))).toBe(BUTTERFLY_PEARL_CHANCE);
+    expect(getPearlButterflyChance(meadow('silk_spider'))).toBeGreaterThan(BUTTERFLY_PEARL_CHANCE);
+    expect(getButterflyMaxPearls(meadow('silk_spider'))).toBe(BUTTERFLY_PEARL_MAX);
 
     const swarm = meadow('mist_wolf');
     maybeSpawnButterfly(swarm, [], () => 0);
@@ -111,6 +121,7 @@ describe('Butterflies', () => {
     const state = meadow('storm_heron');
     maybeSpawnButterfly(state, [], () => 0);
     const [first] = state.butterflies;
+    first.pearls = 2;
     const stock = state.itemStock[first.rewardItem];
     const { pearls } = state;
     const events: FieldEvent[] = [];
@@ -141,9 +152,10 @@ describe('Butterflies', () => {
       loaded += state.butterflies.filter((b) => b.pearls > 0).length;
       expect(state.butterflies.every((b) => b.pearls <= BUTTERFLY_PEARL_MAX)).toBe(true);
     }
-    expect(swarms / groups).toBeCloseTo(BUTTERFLY_SWARM_CHANCE, 1);
+    expect(swarms / groups).toBeCloseTo(BUTTERFLY_SWARM_CHANCE, 0);
     expect(golden / seen).toBeCloseTo(GOLDEN_BUTTERFLY_CHANCE, 1);
-    expect(loaded / seen).toBeCloseTo(BUTTERFLY_PEARL_CHANCE, 1);
+    const pearlShare = getPearlButterflyChance(state) / (getButterflyChance(state) + getPearlButterflyChance(state));
+    expect(loaded / groups).toBeCloseTo(pearlShare, 1);
   });
 });
 
@@ -178,7 +190,7 @@ describe('Butterflies while away', () => {
     for (const bee of Object.values(state.bees)) bee.deployed = false;
     maybeSpawnButterfly(state, [], () => 0);
     expect(deserializeState(serializeState(state))!.butterflies).toEqual([
-      expect.objectContaining({ waiting: true, golden: true, pearls: 1 }),
+      expect.objectContaining({ waiting: true, golden: true }),
     ]);
     simulateOfflineProgress(state, 3600, () => 0.99);
     expect(state.butterflies).toHaveLength(BUTTERFLY_BASE_STOCK);

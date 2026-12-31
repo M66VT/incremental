@@ -30,6 +30,7 @@ import {
   shopAtBarn,
   shopAtBench,
   shopAtHive,
+  shopAtMarket,
   shopWithPearls,
   spendAmber,
   useSatchel,
@@ -279,6 +280,7 @@ function play(options: BotOptions, name: string, watcher: Watcher): Progression 
       runMill(state, t - cycleStart, events, allows);
       sellSpareCrops(state, events, allows);
       shopAtBarn(state, events, rng, allows);
+      shopAtMarket(state, events, allows);
       shopAtHive(state, events, allows);
       shopAtBench(state, events, allows);
       shopWithPearls(state, events, allows);

@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { CROPS, CROP_ORDER, SALE_GOLD_STEP_PCT, SHOP_UPGRADES, UPGRADES } from './config';
+import { CROPS, CROP_ORDER, MARKET_UPGRADES, SALE_GOLD_STEP_PCT, SHOP_UPGRADES } from './config';
 import {
   createInitialState,
   getMarketSellValue,
   getShopGoldBonusPct,
   getTotalMarketSellValue,
-  isBenchUpgradeRevealed,
+  getBaseHarvestYield,
+  getMarketBulkQuote,
+  getScytheDamage,
+  buyMarketUpgradeBulk,
+  hasAnyMarketAction,
   isMarketUnlocked,
   sellAllCrops,
   sellCrop,
@@ -22,10 +26,6 @@ describe('Market', () => {
 
     const open = stateAfter('merchant_badger');
     expect(isMarketUnlocked(open)).toBe(true);
-    for (const id of ['blade_temper', 'orchard_harvest', 'sale_gold'] as const) {
-      expect(isBenchUpgradeRevealed(state, id)).toBe(false);
-      expect(isBenchUpgradeRevealed(open, id)).toBe(true);
-    }
   });
 
   it('buys every crop at its own price, newer ones for more', () => {
@@ -48,14 +48,36 @@ describe('Market', () => {
     expect(sellCrop(state, 'apple', -5)).toBe(0);
   });
 
-  it('pays more with the Bench and the Shop, multiplied', () => {
+  it('pays more with Sens du commerce and the Shop, multiplied', () => {
     const state = stateAfter('merchant_badger');
     const base = getMarketSellValue(state, 'apple', 100);
-    state.upgrades.sale_gold = UPGRADES.sale_gold.maxLevel;
-    const bench = 1 + (UPGRADES.sale_gold.maxLevel * SALE_GOLD_STEP_PCT) / 100;
+    state.marketUpgrades.market_sale = MARKET_UPGRADES.market_sale.maxLevel;
+    const bench = 1 + (MARKET_UPGRADES.market_sale.maxLevel * SALE_GOLD_STEP_PCT) / 100;
     expect(getMarketSellValue(state, 'apple', 100)).toBe(Math.floor(base * bench + 1e-6));
     state.shopUpgrades.shop_gold = SHOP_UPGRADES.shop_gold.maxLevel;
     const shop = 1 + getShopGoldBonusPct(SHOP_UPGRADES.shop_gold.maxLevel) / 100;
     expect(getMarketSellValue(state, 'apple', 100) / base).toBeCloseTo(bench * shop, 4);
+  });
+
+  it('sells permanent upgrades for Gold, once open', () => {
+    const closed = createInitialState();
+    closed.gold = 1e30;
+    expect(buyMarketUpgradeBulk(closed, 'market_blade', '1')).toBe(0);
+
+    const state = stateAfter('merchant_badger');
+    state.upgrades.scythe_damage = 40;
+    const { costs, maxLevel } = MARKET_UPGRADES.market_blade;
+    expect(hasAnyMarketAction(state)).toBe(false);
+    const [damage, harvest] = [getScytheDamage(state), getBaseHarvestYield(state)];
+    state.gold = costs[0] + costs[1];
+    expect(getMarketBulkQuote(state, 'market_blade', '5').canAfford).toBe(false);
+    expect(buyMarketUpgradeBulk(state, 'market_blade', 'max')).toBe(2);
+    expect(state.gold).toBe(0);
+    expect(getScytheDamage(state)).toBeGreaterThan(damage);
+    state.gold = 1e40;
+    expect(buyMarketUpgradeBulk(state, 'market_blade', 'max')).toBe(maxLevel - 2);
+    expect(getMarketBulkQuote(state, 'market_blade', '1').maxed).toBe(true);
+    expect(buyMarketUpgradeBulk(state, 'market_basket', '1')).toBe(1);
+    expect(getBaseHarvestYield(state)).toBeGreaterThan(harvest);
   });
 });

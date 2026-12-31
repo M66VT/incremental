@@ -6,6 +6,7 @@ import {
   BOSS_READY_MARGIN,
   BOSS_SKILL_FACTOR,
   MAX_BOSS_STARS,
+  MILL_GOODS,
   SATCHEL_STARTER_PACK,
   getBossFightSeconds,
   getBossMaxHp,
@@ -40,6 +41,10 @@ export function recordBossVictory(
     }
     // The first Butterfly is a gift: the player meets it right away
     addWaitingButterfly(state);
+  } else if (bossId === 'granary_rat_king') {
+    // The first station of the Mill is a gift
+    state.pearls += MILL_GOODS.flour.pearls;
+    state.totalPearls += MILL_GOODS.flour.pearls;
   }
   for (const id of BEE_ORDER) {
     if (BEES[id].boss === bossId) state.bees[id] = { unlocked: true, deployed: true };

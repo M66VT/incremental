@@ -26,6 +26,7 @@ import {
   getUnlockedPlotCount,
   hasAnyBarnAction,
   hasAnyHiveAction,
+  hasAnyMarketAction,
   hasAnyMillAction,
   hasAnyPrestigeAction,
   hasAnyShopAction,
@@ -303,6 +304,7 @@ export function App() {
     shop: shopBadge,
     hive: hiveBadge,
     mill: millBadge,
+    market: hasAnyMarketAction(state),
     barn: hasAnyBarnAction(state),
     plan: planBadge,
   };

@@ -1,4 +1,4 @@
-import { getGoldIconUrl, getUpgradeIconUrl } from '../canvas/menuIcons';
+import { getUpgradeIconUrl } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
 import {
   BUTTERFLY_BASE_CHANCE,
@@ -9,24 +9,16 @@ import {
 } from '../engine/config';
 import { formatDecimal } from '../engine/format';
 import {
-  getAppleButterflyChanceAtLevel,
-  getAppleCritChanceAtLevel,
-  getAppleCritDamageAtLevel,
   getAppleXpBonusPct,
   getBaseHarvestYieldAtLevel,
   getBenchBulkQuote,
   getBenchButterflyChanceAtLevel,
-  getBladeTemperBonusPct,
   getComboWindowBonusPct,
-  getDampSoilBonusPct,
   getGiantChanceAtLevel,
-  getOrchardHarvestBonusPct,
   getRelentlessMaxBonusAtLevel,
-  getSaleGoldBonusPct,
   getScytheDamageAtLevel,
   getWaterPowerBonusPct,
   getWaterSplashRatioAtLevel,
-  getWideCutChanceAtLevel,
   hasAnyUpgradeAffordable,
   isBenchUpgradeRevealed,
   isBenchUpgradeUnlocked,
@@ -67,26 +59,12 @@ function formatBenchStat(id: UpgradeId, level: number): string {
       return pct(BUTTERFLY_BASE_CHANCE + getBenchButterflyChanceAtLevel(level));
     case 'water_splash':
       return pct(getWaterSplashRatioAtLevel(level));
-    case 'blade_temper':
-      return `+${getBladeTemperBonusPct(level)}%`;
-    case 'orchard_harvest':
-      return `+${getOrchardHarvestBonusPct(level)}%`;
     case 'apple_xp':
       return `+${getAppleXpBonusPct(level)}%`;
-    case 'apple_butterfly':
-      return `+${pct(getAppleButterflyChanceAtLevel(level))}`;
-    case 'apple_crit':
-      return `+${pct(getAppleCritChanceAtLevel(level))} / +${pct(getAppleCritDamageAtLevel(level))}`;
     case 'relentless':
       return `+${pct(getRelentlessMaxBonusAtLevel(level))}`;
-    case 'wide_cut':
-      return pct(getWideCutChanceAtLevel(level));
     case 'combo_window':
       return `+${getComboWindowBonusPct(level)}%`;
-    case 'sale_gold':
-      return `+${getSaleGoldBonusPct(level)}%`;
-    case 'damp_soil':
-      return `+${getDampSoilBonusPct(level)}%`;
   }
 }
 
@@ -110,7 +88,6 @@ export function BenchScreen({
   onBuyUpgrade,
   onBuyAll,
 }: BenchScreenProps) {
-  const goldIcon = getGoldIconUrl();
   const visibleIds = UPGRADE_ORDER.filter((id) => isBenchUpgradeRevealed(state, id));
   const openCount = visibleIds.filter((id) => isBenchUpgradeUnlocked(state, id)).length;
   const canBuyAny = hasAnyUpgradeAffordable(state);
@@ -174,16 +151,10 @@ export function BenchScreen({
                   amount: quote.totalCost,
                   unknown: !isCropRevealed(state, quote.crop),
                 },
-                ...(quote.totalGoldCost > 0
-                  ? [{ iconUrl: goldIcon, amount: quote.totalGoldCost }]
-                  : []),
               ]}
               buyCount={quote.count}
               affordable={quote.canAfford}
-              costProgress={Math.min(
-                state.crops[quote.crop] / Math.max(1, quote.totalCost),
-                quote.totalGoldCost > 0 ? state.gold / quote.totalGoldCost : 1,
-              )}
+              costProgress={state.crops[quote.crop] / Math.max(1, quote.totalCost)}
               maxed={quote.maxed}
               gauge={getCropGauge(state, id)}
               lockedLevel={isBenchUpgradeUnlocked(state, id) ? undefined : cfg.minRunLevel}

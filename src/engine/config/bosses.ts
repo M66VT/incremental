@@ -1,6 +1,7 @@
 /** Bosses and what they unlock. */
 import type { BossId } from '../types';
 import { getWaveConfig } from './field';
+import { MILL_GOODS } from './mill';
 
 export interface BossConfig {
   id: BossId;
@@ -78,7 +79,7 @@ export const BOSSES: Record<BossId, BossConfig> = {
     shortName: 'Rat-Roi',
     subtitle: 'Pilleur des Sacs de Farine',
     unlocksLabel: 'Débloque le Moulin',
-    victorySummary: 'Le Moulin est ouvert : ses améliorations sont permanentes. Démarre la Meule !',
+    victorySummary: `Le Moulin est ouvert : voici ${MILL_GOODS.flour.pearls} Perles de Rosée pour lancer la Meule !`,
     fleeMessage: 'Le Rat-Roi a détalé dans les combles du grenier !',
   },
   bramble_hedgehog: {
@@ -132,8 +133,8 @@ export const BOSSES: Record<BossId, BossConfig> = {
     name: 'L’Araignée de Soie',
     shortName: 'Araignée',
     subtitle: 'Geôlière des Papillons',
-    unlocksLabel: 'Les Papillons portent des Perles',
-    victorySummary: 'Les Papillons sont libres : certains portent maintenant des Perles de Rosée !',
+    unlocksLabel: 'Les Papillons portent plus de Perles',
+    victorySummary: 'Les Papillons sont libres : ceux qui portent des Perles en ont maintenant jusqu’à trois !',
     fleeMessage: 'L’Araignée s’est hissée hors de vue !',
   },
   hourglass_owl: {
@@ -294,7 +295,7 @@ export const BOSS_TOUGHNESS: Record<BossId, number> = {
   orchard_boar: 176,
   copper_fox: 140,
   golden_crow: 88,
-  granary_rat_king: 136,
+  granary_rat_king: 90,
   bramble_hedgehog: 12,
   pond_toad: 54,
   merchant_badger: 54,

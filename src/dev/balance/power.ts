@@ -118,7 +118,7 @@ const METRICS: Record<MetricId, (state: GameState) => number> = {
     getComboYieldMultiplier(isHarvestComboUnlocked(s) ? TYPICAL_COMBO : 1, s.prestigeUpgrades.prestige_combo),
   water: (s) => getWaterSurge(s) * (1 + getWaterSplashRatio(s)),
   plots: getUnlockedPlotCount,
-  reach: (s) => getScytheSweepRadiusPx(s, 1) ** 2 * (1 + getWideCutChanceAtLevel(s.upgrades.wide_cut)),
+  reach: (s) => getScytheSweepRadiusPx(s, 1) ** 2 * (1 + getWideCutChanceAtLevel(s.millUpgrades.mill_wide_cut)),
   // Bonus harvest that Frenzies bring for each reap that charges them
   frenzy: (s) =>
     isHarvestComboUnlocked(s) ? (getFrenzySeconds(s) * (FRENZY_YIELD_MULTIPLIER - 1)) / getFrenzyTarget(s) : 0,
@@ -150,6 +150,7 @@ const TABLES = [
   'beeUpgrades',
   'millUpgrades',
   'barnUpgrades',
+  'marketUpgrades',
 ] as const;
 
 function setLevel(state: GameState, id: string, level: number): void {
@@ -177,6 +178,7 @@ export function copyAtBest(state: GameState, best: ReadonlyMap<string, number>):
     beeUpgrades: { ...state.beeUpgrades },
     millUpgrades: { ...state.millUpgrades },
     barnUpgrades: { ...state.barnUpgrades },
+    marketUpgrades: { ...state.marketUpgrades },
   };
   setLevels(copy, best);
   return copy;
