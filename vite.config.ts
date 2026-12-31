@@ -203,8 +203,21 @@ function swPrecachePlugin(): Plugin {
   };
 }
 
+/** A game in progress must never go on under other rules: an engine change reloads the page, save included. */
+function reloadOnEngineChangePlugin(): Plugin {
+  return {
+    name: 'reload-on-engine-change',
+    apply: 'serve',
+    handleHotUpdate({ file, server }) {
+      if (!file.includes('/src/engine/')) return undefined;
+      server.ws.send({ type: 'full-reload' });
+      return [];
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), devRefUploadPlugin(), swPrecachePlugin()],
+  plugins: [react(), tailwindcss(), reloadOnEngineChangePlugin(), devRefUploadPlugin(), swPrecachePlugin()],
   server: {
     host: '0.0.0.0',
     allowedHosts: true,
