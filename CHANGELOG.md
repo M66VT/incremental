@@ -17,6 +17,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Vrais combats de Boss** : points faibles, zones de danger, garde à briser, soins à intercepter, leurres, et une **Rupture** qui étourdit le Boss. Chaque Boss a son style ; le Dragon d’Ambre a trois phases.
 - **Combats plus longs** : 1 min pour les six premiers Boss, puis 1 min 30. Les Boss 1 à 4 et le Boss 6 résistent mieux : il faut viser pour gagner.
 - **Abeille Faucheuse bien plus forte** dès son arrivée : un coup par seconde, à la moitié de tes dégâts. Ses récoltes profitent de ton Combo. Nouvelle amélioration d’Établi en Pommes, la **Vigueur des Abeilles**.
+- **Hors ligne** : 4 h au plus par absence au départ, 8 h avec toutes les Provisions du Moulin.
 - **Papillons plus rares** : les objets redeviennent un vrai coup de pouce.
 - **Boutique** : l’amélioration Récolte disparaît, les Perles dépensées sont rendues.
 - **Boss accessibles à tout moment** : plus de vague à atteindre, il suffit d’avoir vaincu le précédent. Les Boss 1 à 6 demandent en échange bien plus de dégâts.

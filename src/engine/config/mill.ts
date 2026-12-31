@@ -198,7 +198,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_offline: {
     id: 'mill_offline',
     name: 'Provisions',
-    maxLevel: 8, // 8h -> 12h
+    maxLevel: 8, // 4h -> 8h
     costs: {
       bread: rising(8, 20, 2),
       compote: rising(8, 20, 2),

@@ -127,7 +127,7 @@ Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. Les p
 Huit postes : Farine, Pain, Compote, Tarte, Chausson, puis Confiture (Baie), Soupe (Citrouille) et Sirop (Raisin). Les produits et les postes survivent au Prestige. C’est le temps qui limite le Moulin : il avance en fil continu sous les cycles.
 
 ### Hors ligne
-Toute absence compte, jusqu’à 8 h (12 h avec les Provisions), avec les mêmes règles qu’en direct. Combo et Frénésie demandent le joueur.
+Toute absence compte, jusqu’à 4 h (8 h avec les Provisions), avec les mêmes règles qu’en direct. Combo et Frénésie demandent le joueur.
 
 ### Marché
 Vente des récoltes contre de l’Or, dès le Boss 9.
@@ -252,6 +252,7 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-107 | **Plus de Récolte à la Boutique.** Perles déjà dépensées rendues | Demande du concepteur : bien assez de ressources sans elle | Les Perles vont aux dégâts, à l’arrosage, aux ventes et à la réserve |
 | D-108 | **Abeille Faucheuse forte dès son arrivée** : 1 coup par seconde à 50 % des dégâts (au lieu de 4 s et 20 %), puis 250 % et 0,5 s avec l’Or. **Vigueur des Abeilles** à l’Établi, en Pommes, +10 % par niveau. Ses récoltes profitent du Combo en cours et chargent alors la Frénésie | Partie réelle : elle ne servait presque à rien, et ses améliorations attendaient le Boss 9 | Remplace les valeurs de départ de D-65 et le refus des dégâts d’Abeille à l’Établi (§6). Mesuré : seule, 4 fois plus de récoltes à la vague 14 ; à côté du joueur, presque aucun gain, car c’est la **pousse** qui limite le champ (Q-27) |
 | D-109 | **Papillons environ trois fois plus rares** dans une partie en Pommes : 0,3 % de base, +0,05 % et +0,03 % par niveau d’Établi. Prestige inchangé | Partie réelle du 2026-12-31 : 23 Papillons en 26 min, 19 objets en réserve, les 15 niveaux de Faux en Pommes finis en 12 min | Précise D-04. Force des objets inchangée |
+| D-110 | **Hors ligne : 4 h au départ, 8 h avec les Provisions** (au lieu de 8 et 12 h) | Demande du concepteur : l’Abeille servira surtout à l’automatisation et à l’absence, il faut borner ce gain | Remplace les durées de D-42. Mesuré : rythme presque inchangé, seule la nuit dépasse 4 h |
 
 ### À coder
 
@@ -309,7 +310,7 @@ Décidées le 2026-12-28.
 | Q-24 | Comment jouer avec les **saisons**, le **choix des cultures** et leur **position** sur le champ ? | Donne une vraie stratégie aux 25 cases (D-23), et une suite aux parcelles dorées (D-85) |
 | Q-22 | Recaler la **Lame Dorée** (25 → 10 niveaux ?) et les **améliorations en Pommes** | L’Établi à 10 niveaux donne environ 2 fois plus de Pommes par cycle. La Ruche est recalée par D-65 |
 | Q-26 | Peut-on **déposer sa récolte à la Grange** au fur et à mesure, à l’abri du Prestige ? | Aujourd’hui, un Prestige efface ce qu’on épargne pour une case : 58 à 90 % du Blé des jours 1 à 8 se perd ainsi en simulation |
-| Q-27 | Comment rendre l’**Abeille utile pendant qu’on joue** ? Piste : le **pollen**, une culture fauchée par l’Abeille repousse avec de l’avance | Plus de dégâts ou plus d’Abeilles ne suffit pas : la pousse limite le champ, pas les coups |
+| Q-27 | ~~Rendre l’Abeille utile pendant qu’on joue~~ **Tranché** : son rôle est l’automatisation et l’absence | Un faible gain en jeu actif est accepté ; pas de pollen |
 
 `ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.
 
