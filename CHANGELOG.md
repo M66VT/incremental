@@ -19,6 +19,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Abeilles bien plus tôt** : la Faucheuse rejoint le champ dès le Boss 1 et l’Arroseuse au Boss 5. La Faucheuse donne un coup par seconde, à la moitié de tes dégâts, et ses récoltes profitent de ton Combo.
 - **Vigueur des Abeilles** : cette amélioration en Pommes s’achète maintenant à la Ruche, dès le Boss 8, et reste après un Prestige. Les niveaux pris à l’Établi sont remboursés.
 - **Premier vrai mur entre les vagues 11 et 20** : compte plusieurs jours. La résistance des cultures y monte régulièrement, sans à-coup.
+- **Avance plus régulière après la vague 26** : les cultures résistent davantage et les Boss moins. Fini les longues attentes devant un Boss suivies de dix vagues d’un coup.
 - **Établi plus court** : 9 améliorations au lieu de 17. Les autres passent au Moulin et au Marché, où elles restent **après un Prestige**. Ce que tu y avais dépensé est **rendu**, et ta Faux, ton Arrosage et ta Récolte gardent leur force.
 - **Marché** : trois améliorations permanentes en Or, Récolte du Verger, Lame Dorée et Sens du commerce.
 - **Moulin** : chaque poste s’ouvre une fois pour toutes avec des **Perles de Rosée** ; le Rat-Roi t’offre le premier. Ceux que tu utilises déjà restent ouverts.
