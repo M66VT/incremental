@@ -6,34 +6,32 @@ Les **temps** sont la vraie décision ; les quantités de récolte en seront dé
 ## Les règles
 
 1. **Un prix se pense en temps**, au revenu de la vague où l’achat doit se faire.
-2. **Tout se multiplie** : les prix grimpent aussi vite que les gains, et les améliorations multiplient.
+2. **Les dégâts se multiplient, les récoltes s’additionnent** (D-126) : on ne dépasse guère un million de chaque culture avant la vague 100.
 3. **Chaque récolte sert à trois endroits** : Établi (minutes), Moulin (heures), Grange (gros objectif).
 4. **Une ancienne récolte sert toujours** : chaque case et chaque fournée avancée en redemande.
 
 ## Ce qu’on gagne aujourd’hui
 
-**Mesures d’avant D-114** : les quantités de fruits ont été divisées depuis, à refaire quand toutes les mécaniques seront en place.
+Récolte principale par jour, mesurée sur un joueur simulé moyen (2 h 30 par jour, absences comprises), avec l’économie au million (D-126).
 
-Récolte principale par minute de jeu actif, mesurée sur un joueur simulé moyen (2 h 30 par jour).
-
-| Vagues | Jours | Récolte principale | Au début → à la fin |
+| Vagues | Jours | Récolte principale | Par jour, au début → à la fin |
 |---|---|---|---|
-| 1 à 10 | 1 | Blé | 40 → 400 |
-| 10 à 20 | 1 | Pomme | 6 000 → 19 000 |
-| 20 à 32 | 1 à 15 | Baie | 1,5 million → 130 millions |
-| 32 à 46 | 15 à 39 | Citrouille | 1,2 → 62 milliards |
-| 46 à 62 | 39 à 73 | Raisin | 5 000 → 70 000 milliards |
-| 62 à 80 | 73 à 113 | Champi | 2,5 → 35 × 10¹⁵ |
-| 80 à 100 | 113 à 169 | Lotus | 2,3 × 10¹⁹ → 3,1 × 10²² |
+| 1 à 9 | 1 | Blé | 100 000 → 650 000 |
+| 10 à 19 | 1 à 3 | Pomme | 70 000 → 190 000 |
+| 20 à 31 | 3 à 10 | Baie | 6000 → 160 000 |
+| 32 à 45 | 10 à 40 | Citrouille | 45 000 → 1,7 million |
+| 46 à 61 | 40 à 72 | Raisin | 10 000 → 7 millions |
+| 62 à 79 | 72 à 110 | Champi | 50 000 → 6 millions |
+| 80 à 100 | 110 à 159 | Lotus | 330 000 → 12 millions |
 
-Un prix fixe est donc vite dérisoire. C’est la cause des récoltes en trop.
+Ces récoltes se dépensent à mesure : ce que le joueur **garde** culmine entre 0,3 et 1,8 million selon la culture. L’Or, lui, s’accumule après le jour 100 (des dizaines de milliards) : les prix du Marché et de la Ruche n’en absorbent plus assez. À reprendre avec la prochaine mécanique.
 
 ## Le Blé, du début à la fin
 
 Un seul retour en arrière pour récolter 40 000 Blés suffit aujourd’hui à ne plus en manquer. Il doit rester utile pendant tout le jeu.
 
 - **Établi** : 15 premiers niveaux de Faux, d’Arrosage et de Récolte, puis Géantes, Éclaboussure et Papillons. Derniers niveaux : 20 min de récolte.
-- **Moulin** : Farine, donc aussi Pain et Chausson. Une fournée demande 200 Blés, et jusqu’à 200 000 au niveau 10 de la Grande Cuve.
+- **Moulin** : Farine, donc aussi Pain et Chausson. Une fournée demande 200 Blés, et jusqu’à 21 fois plus avec toute la Grande Cuve (2520 avec la Meule économe).
 - **Grange** : seul pour les cases 2 à 5, puis une part de toutes les suivantes.
 - **Source ensuite** : premières vagues retraversées après un Prestige, puis Abeille Glaneuse (Boss 12). Revenir en arrière reste un choix utile.
 
@@ -63,18 +61,18 @@ Ouverte par le **Bélier du Portail**, Boss de la vague 4, avant le Sanglier (le
 |---|---|---|
 | 2 et 3 | Blé | 4 et 8 min |
 | 4 et 5 | Blé | 22 et 32 min |
-| 6 à 9 | Pomme + Blé | 1 h de jeu, puis jours 1 à 3 |
-| 10 à 13 | Baie + Pomme + Blé, **Or** dès la case 12 | Jours 3 à 18 |
-| 14 à 17 | Citrouille, puis Raisin + Blé + Or | Jours 24 à 57 |
-| 18 à 21 | Champi + Raisin + Blé + Or | Jours 78 à 112 |
-| 22 à 25 | Lotus + Champi + Blé + Or | Jours 122 à 146 |
+| 6 à 9 | Pomme + Blé | 1 h 30 de jeu, puis jours 1 à 10 |
+| 10 à 13 | Baie + Pomme + Blé, **Or** dès la case 12 | Jours 16 à 27 |
+| 14 à 17 | Citrouille, puis Raisin + Blé + Or | Jours 27 à 62 |
+| 18 à 21 | Champi + Raisin + Blé + Or | Jours 95 à 112 |
+| 22 à 25 | Lotus + Champi + Blé + Or | Jours 128 à 147 |
 
 Plus tard, dans la Grange : le choix des **parcelles dorées**.
 
 ## Le Moulin
 
 - **Fournées longues** : Farine et Compote 10 min, Pain 20 min, Tarte 30 min, Chausson et Confiture 1 h, Soupe 2 h, Sirop 4 h (fait).
-- **Grande Cuve** (fait) : chaque niveau double les ingrédients **et** les produits d’une fournée. Une fournée prend au plus un quart d’une récolte : l’Établi et la Grange gardent leur part.
+- **Grande Cuve** (fait) : chaque niveau ajoute une part d’ingrédients **et** de produits à une fournée. Une fournée prend au plus un quart d’une récolte : l’Établi et la Grange gardent leur part.
 - **Séries reprises avec chaque nouveau produit** (fait) : le Moulin n’est jamais fini quand la suite s’ouvre.
 - **Postes ouverts avec des Perles** (fait), de 50 à 500.
 

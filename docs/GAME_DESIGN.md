@@ -83,7 +83,8 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 
 ### Vagues
 - 100 vagues calculées : dix premières à la main, puis PV multipliés d’une vague à l’autre (`HP_CURVE`), le levier principal du rythme.
-- Récolte de base : 1 à 10 sur les dix premières vagues d’une culture, puis +20 % par vague. Chaque culture repart de 1.
+- Récolte de base : 1 par culture, puis un peu plus à chaque vague, toujours du même pas (+0,5 pour le Blé, +0,1 pour les autres). Chaque culture repart de 1.
+- **Les bonus de récolte s’additionnent** (Établi, Moulin, Marché, Prestige, Aura, étoiles) : un joueur garde au plus **autour d’un million** de chaque culture jusqu’à la vague 100. Les dégâts et les PV, eux, se multiplient toujours.
 - **Sprint** : jusqu’à 2 vagues sous le record, un seul champ fauché suffit et la vague suivante arrive déjà mûre.
 
 ### Établi (par cycle)
@@ -111,7 +112,7 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 ### Prestige (permanent, en Ambre)
 - **Ambre gagné** : uniquement selon la vague atteinte, multiplié d’une vague à la suivante ; la vague en cours compte au prorata.
 - **L’Ambre mûrit** : une vague jamais récompensée paie tout de suite ; celles déjà payées redonnent leur Ambre peu à peu, en entier après 24 h, absences comprises.
-- **Aura d’Ambre** : multiplie dégâts et récolte d’après tout l’Ambre gagné depuis le début. L’écran montre l’avant et l’après.
+- **Aura d’Ambre** : multiplie les dégâts d’après tout l’Ambre gagné depuis le début, et ajoute +5 % de récolte chaque fois que ce total double. L’écran montre l’avant et l’après.
 - **Palier 1** : dégâts, récolte, arrosage, XP, Géantes, Combo. **Palier 2** : Mémoire des outils, portée, Éclaboussure, Papillons. **Palier 3** : cultures dorées, Frénésie plus longue. **Palier 4** : Abeilles, Ambre. **Palier 5** : parcelles dorées.
 
 ### Boutique de Rosée (permanente, en Perles)
@@ -138,7 +139,7 @@ Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. **Dix
 - **Reine** (Boss 16) : rend toutes les Abeilles plus fortes.
 
 ### Moulin
-Huit postes : Farine, Pain, Compote, Tarte, Chausson, puis Confiture (Baie), Soupe (Citrouille) et Sirop (Raisin). Les produits et les postes survivent au Prestige. Une fournée dure de 10 min (Farine, Compote) à 4 h (Sirop) et peut être grosse : la **Grande Cuve** la double à chaque niveau, sans jamais prendre plus d’un quart d’une récolte. Le Moulin avance en fil continu sous les cycles.
+Huit postes : Farine, Pain, Compote, Tarte, Chausson, puis Confiture (Baie), Soupe (Citrouille) et Sirop (Raisin). Les produits et les postes survivent au Prestige. Une fournée dure de 10 min (Farine, Compote) à 4 h (Sirop) et peut être grosse : la **Grande Cuve** y ajoute une part à chaque niveau (jusqu’à 21), sans jamais prendre plus d’un quart d’une récolte. Le Moulin avance en fil continu sous les cycles.
 
 **Chaque poste s’ouvre une fois pour toutes avec des Perles**, de 50 (Farine, Compote) à 500 (Sirop). Le Boss 6 offre les 50 premières. Le Moulin vend aussi **Pierre à aiguiser** (Faux), **Paniers tressés** (récolte), **Terre humide** et **Taille large** ; ses séries continuent avec les produits des cultures suivantes.
 
@@ -284,6 +285,8 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-123 | **Boutique : 10 niveaux au plus**, Perles en trop rendues. Les **postes du Moulin s’ouvrent avec des Perles** (50 à 500), le Boss 6 offre les 50 premières | Demande du concepteur : la Boutique est un coup de pouce parallèle, et les Perles ont besoin d’un usage | Sans ce cadeau, un joueur qui a vidé ses Perles attendrait plus d’une heure et demie devant le Moulin. Les postes déjà utilisés restent ouverts |
 | D-124 | **Papillons à Perles dès le Boss 4** : 0,1 % par culture, +0,01 % par Boss, tirage séparé des autres Papillons | Demande du concepteur, sur le modèle des bombes à gemmes d’Obelisk Miner | Remplace la date de D-84 et D-90. Le Boss 11 porte le butin à 3 Perles |
 | D-125 | **Les vagues avancent presque chaque jour après la 26** : cultures 5 fois plus résistantes (jusqu’à 75 fois à la vague 100), Boss d’autant plus faibles par rapport à leur vague. Boss 6 un tiers moins résistant | Le joueur attendait des jours devant un Boss, puis passait dix vagues d’un coup ; c’est aussi ce qui rendait brutale l’arrivée de l’Or et de l’Ambre | Simulé, joueur moyen : une vague tous les 1 à 4 jours en général, 10 jours d’attente au pire, Dragon au jour 165 |
+| D-126 | **Environ un million de chaque culture au plus, jusqu’à la vague 100.** Les bonus de récolte **s’additionnent** au lieu de se multiplier, la récolte par vague monte d’un pas fixe, la Grande Cuve ajoute au lieu de doubler, et la part de la Glaneuse ne dépend plus de la force des Abeilles. Tous les prix de l’Établi, du Moulin, de la Grange, du Marché et de la Ruche sont refaits à cette échelle | Demande du concepteur (2026-12-31) : le million doit garder un sens pendant les six mois | Termine D-114, applique D-118, remplace D-86 pour les récoltes, l’Or et les produits. Dégâts, PV et Ambre gardent leurs grands nombres. Anciennes sauvegardes : stocks ramenés à 1 million (2000 par produit), améliorations gardées |
+| D-127 | **Le début est resserré** : Boss 6 un tiers moins résistant, derniers niveaux en Pommes et cases 7 à 9 moins chers, vagues 15 à 18 plus douces | Demande du concepteur : les parties denses du début doivent être équilibrées. Simulé : jusqu’à 27 min sans rien acheter entre les vagues 15 et 18 | Le mur des vagues 11 à 20 reste (D-112) ; il se franchit avec plus d’achats |
 
 ### À coder
 
@@ -296,7 +299,7 @@ Décidées le 2026-12-28.
 | D-34 | **Boss 12**, dernier de la Zone 2 : une **abeille qui récolte dans le passé**. Elle travaille sur le champ actuel, mais rapporte les ressources des paliers inférieurs | Trois cultures (Blé, Pomme, Baie) justifient alors le mécanisme ; le Blé reste à aller chercher en Zone 1 jusque-là |
 | D-84 | Les **Papillons donnent des Perles dès le Boss 9** (décidé le 2026-12-29, remplace la date de D-26). La **Mine** prend leur place, **entre les vagues 41 et 60**. L’**effet principal** des Papillons n’arrive pas avant la **V.40 à 50** (10 à 15 %, D-26) | Trop loin pour ce que c’est ; ils donnent quelque chose à ramasser à chaque retour. Peu de Perles au départ : c’est aussi la monnaie vendue (D-18). Voir `GAME_MAP.md` |
 | D-85 | **Cultures dorées vers la V.30** : récolte **×10** au départ, puis davantage. **Parcelles dorées** vers la V.61 à 80 : le joueur **choisit les cases**, pour préparer ses combos (décidé le 2026-12-29, précise D-28) | Relance les anciennes cultures et fait du champ un vrai choix | Lien avec l’XP de la Faucheuse (Q-20). À confirmer : une Géante dorée cumule-t-elle les deux (×5 et ×10, soit ×50) ? |
-| D-86 | Les **nombres deviennent gigantesques** en fin de jeu (tridécillions et au-delà), c’est un but assumé (2026-12-29) | L’explosion des chiffres fait partie du plaisir d’un incrémental | Gains et prix doivent croître par multiplication d’une vague à l’autre ; prévoir l’affichage au-delà des suffixes actuels |
+| D-86 | **Remplacée par D-126 pour les récoltes, l’Or et les produits.** Les **nombres deviennent gigantesques** en fin de jeu (tridécillions et au-delà), c’est un but assumé (2026-12-29) | L’explosion des chiffres fait partie du plaisir d’un incrémental | Gains et prix doivent croître par multiplication d’une vague à l’autre ; prévoir l’affichage au-delà des suffixes actuels |
 | D-87 | **Aucun saut d’échelle** : une amélioration, une vague ou une mécanique ne fait jamais franchir d’un coup un palier de grandeur (100, 1000, 100 000, 1 million…). Le joueur les traverse un par un (2026-12-29) | Chaque palier doit être vécu : c’est toute la subtilité de l’équilibrage | Une Géante dorée à ×50 reste un coup de chance sur un plant ; c’est le **revenu moyen** qui se surveille |
 | D-88 | **Affichage** repris d’Obelisk Miner : en entier jusqu’aux millions (1000, 100 000, 1 000 000), puis 1,23b (10⁹), t, q, qi, sx, sp, oc, no, dc, udc, ddc, tdc… jusqu’à nvdc (10⁶⁰). Toujours arrondi vers le bas (2026-12-29) | Familier aux joueurs du genre ; voir les millions défiler fait partie du plaisir | Au-delà de 10⁶³ : 1,50e63 |
 | D-63 | **Ouverture déplacée par D-84.** Le **minage** s’ouvre au **Boss 9** et sert à **fabriquer des outils** permanents : de meilleures Faux et de meilleurs Arrosoirs, puis de nouveaux automatismes. L’outil fixe la **base** des dégâts, l’Établi la multiplie. Piste : chaque Faux double la base | En simulation, une Faux ×2 fait gagner environ une vague en Zone 2. Ne pas doubler les améliorations d’Abeille en Or (D-47) |

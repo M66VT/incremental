@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BARN_UPGRADES,
   BEE_UPGRADES,
   BEE_UPGRADE_ORDER,
   CROP_ORDER,
@@ -56,6 +57,12 @@ describe('Price tables', () => {
       const own = costs.filter((cost) => cost.crop === crop);
       expectRising(own.map((cost) => cost.amount));
     }
+  });
+
+  it('never ask for more than a million of a crop', () => {
+    const bench = UPGRADE_ORDER.flatMap((id) => UPGRADES[id].costs.map(({ amount }) => amount));
+    const barn = BARN_UPGRADES.barn_plot.costs.flatMap(({ crops }) => Object.values(crops));
+    expect(Math.max(...bench, ...barn, ...BEE_UPGRADES.bee_vigor.costs)).toBeLessThanOrEqual(1e6);
   });
 
   it.each(MILL_UPGRADE_ORDER)('price every level of %s in Mill goods', (id) => {

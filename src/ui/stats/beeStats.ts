@@ -85,7 +85,7 @@ export function getBeeStats(state: GameState): StatEntry[] {
           {
             label: 'Force des Abeilles',
             value: times(getBeePowerMultiplier(state)),
-            help: 'Multiplie les dégâts de la Faucheuse, l’arrosage de l’Arroseuse et le butin de la Glaneuse.',
+            help: 'Multiplie les dégâts de la Faucheuse et l’arrosage de l’Arroseuse.',
             sources: lines(
               upgradable && {
                 label: BEE_UPGRADES.bee_vigor.name,

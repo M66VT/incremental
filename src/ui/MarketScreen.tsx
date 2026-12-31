@@ -5,7 +5,7 @@ import { formatDecimal, formatNumber } from '../engine/format';
 import {
   SCREEN_UNLOCK_BOSS,
   getCropSellPrice,
-  getMarketBasketMultiplierAtLevel,
+  getMarketBasketBonusPct,
   getMarketBladeMultiplierAtLevel,
   getMarketBulkQuote,
   getMarketSellValue,
@@ -35,7 +35,7 @@ interface MarketScreenProps {
 function formatMarketStat(id: MarketUpgradeId, level: number): string {
   switch (id) {
     case 'market_basket':
-      return `×${formatDecimal(getMarketBasketMultiplierAtLevel(level))}`;
+      return `+${getMarketBasketBonusPct(level)}%`;
     case 'market_blade':
       return `×${formatDecimal(getMarketBladeMultiplierAtLevel(level))}`;
     case 'market_sale':

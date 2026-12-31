@@ -11,7 +11,6 @@ import {
   getBaseHarvestYield,
   getBeeActionInterval,
   getBeeDps,
-  getBeePowerMultiplier,
   getBeeSweepChanceAtLevel,
   getButterflyChance,
   getButterflyStockCapacity,
@@ -32,7 +31,6 @@ import {
   getMillSpeedMultiplier,
   getMillVatSizeAtLevel,
   getOfflineMaxSeconds,
-  getPermanentYieldMultiplier,
   getRememberedLevels,
   getScytheSweepRadiusPx,
   getUnlockedPlotCount,
@@ -113,7 +111,6 @@ const METRICS: Record<MetricId, (state: GameState) => number> = {
   damage: (s) => getEstimatedBossDps(s),
   harvest: (s) =>
     getBaseHarvestYield(s) *
-    getPermanentYieldMultiplier(s) *
     getLuckFactor(s) *
     getComboYieldMultiplier(isHarvestComboUnlocked(s) ? TYPICAL_COMBO : 1, s.prestigeUpgrades.prestige_combo),
   water: (s) => getWaterSurge(s) * (1 + getWaterSplashRatio(s)),
@@ -126,7 +123,7 @@ const METRICS: Record<MetricId, (state: GameState) => number> = {
   reaper: (s) => getBeeDps(s) * (1 + getBeeSweepChanceAtLevel(s.millUpgrades.mill_bee)),
   waterer: (s) => getWatererSurge(s) / (getBeeActionInterval(s, 'waterer') ?? Infinity),
   gleaner: (s) =>
-    isBeeActive(s, 'gleaner') ? getGleanerShareAtLevel(s.beeUpgrades.gleaner_share) * getBeePowerMultiplier(s) : 0,
+    isBeeActive(s, 'gleaner') ? getGleanerShareAtLevel(s.beeUpgrades.gleaner_share) : 0,
   xp: getXpMultiplier,
   amber: (s) => 1 + getAmberBonusPct(s) / 100,
   memory: (s) => 1 + getRememberedLevels(s),

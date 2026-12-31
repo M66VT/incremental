@@ -15,7 +15,8 @@ export interface BarnUpgradeConfig {
 
 /**
  * Plots 2 to 25. Each price is worth a stretch of harvest at the wave where the plot should be
- * bought: minutes for the first ones, hours for the last ones. Wheat is asked for until the end.
+ * bought: minutes for the first ones, hours for the last ones. Wheat is asked for until the end,
+ * and no crop is ever asked for beyond a million.
  */
 const PLOT_COSTS: BarnCost[] = [
   // Plots 2 to 5: Wheat alone
@@ -24,30 +25,30 @@ const PLOT_COSTS: BarnCost[] = [
   { crops: { wheat: 1500 } },
   { crops: { wheat: 5000 } },
   // Plots 6 to 9: Apples
-  { crops: { apple: 8000, wheat: 10_000 } },
-  { crops: { apple: 30_000, wheat: 30_000 } },
-  { crops: { apple: 100_000, wheat: 300_000 } },
-  { crops: { apple: 1e6, wheat: 1.5e7 } },
+  { crops: { apple: 5000, wheat: 8000 } },
+  { crops: { apple: 9000, wheat: 18_000 } },
+  { crops: { apple: 20_000, wheat: 50_000 } },
+  { crops: { apple: 60_000, wheat: 150_000 } },
   // Plots 10 to 13: Dew Berries, then Gold
-  { crops: { berry: 2e6, apple: 1e7, wheat: 5e7 } },
-  { crops: { berry: 2e7, apple: 3e7, wheat: 2e8 } },
-  { crops: { berry: 2e8, apple: 1e8, wheat: 5e8 }, gold: 1e11 },
-  { crops: { berry: 1e9, apple: 4e8, wheat: 1e9 }, gold: 1e12 },
+  { crops: { berry: 15_000, apple: 65_000, wheat: 160_000 } },
+  { crops: { berry: 30_000, apple: 80_000, wheat: 200_000 } },
+  { crops: { berry: 60_000, apple: 110_000, wheat: 260_000 }, gold: 1e6 },
+  { crops: { berry: 120_000, apple: 160_000, wheat: 340_000 }, gold: 4e6 },
   // Plots 14 to 17: Lantern Pumpkins, then Moon Grapes
-  { crops: { pumpkin: 1e10, berry: 2e9, wheat: 3e9 }, gold: 1e14 },
-  { crops: { pumpkin: 2e11, berry: 4e10, wheat: 1e10 }, gold: 1e16 },
-  { crops: { grape: 1e13, pumpkin: 2e12, wheat: 1e12 }, gold: 1e18 },
-  { crops: { grape: 2e14, pumpkin: 4e13, wheat: 5e13 }, gold: 1e19 },
+  { crops: { pumpkin: 100_000, berry: 200_000, wheat: 450_000 }, gold: 1e7 },
+  { crops: { pumpkin: 200_000, berry: 300_000, wheat: 500_000 }, gold: 2e7 },
+  { crops: { grape: 150_000, pumpkin: 300_000, wheat: 525_000 }, gold: 5e7 },
+  { crops: { grape: 300_000, pumpkin: 350_000, wheat: 550_000 }, gold: 1e8 },
   // Plots 18 to 21: Thunder Mushrooms
-  { crops: { mushroom: 6e15, grape: 6e16, wheat: 3e16 }, gold: 3e21 },
-  { crops: { mushroom: 1e17, grape: 4e17, wheat: 5e17 }, gold: 5e22 },
-  { crops: { mushroom: 1e18, grape: 3e18, wheat: 3e18 }, gold: 5e23 },
-  { crops: { mushroom: 2e19, grape: 4e19, wheat: 3e19 }, gold: 1e25 },
+  { crops: { mushroom: 150_000, grape: 400_000, wheat: 600_000 }, gold: 2e8 },
+  { crops: { mushroom: 250_000, grape: 450_000, wheat: 650_000 }, gold: 3e8 },
+  { crops: { mushroom: 350_000, grape: 500_000, wheat: 700_000 }, gold: 4e8 },
+  { crops: { mushroom: 500_000, grape: 600_000, wheat: 800_000 }, gold: 5e8 },
   // Plots 22 to 25: Star Lotus
-  { crops: { lotus: 6e20, mushroom: 6e20, wheat: 1e21 }, gold: 3e27 },
-  { crops: { lotus: 6e21, mushroom: 4e21, wheat: 1e22 }, gold: 3e28 },
-  { crops: { lotus: 4e22, mushroom: 2e22, wheat: 5e22 }, gold: 2e29 },
-  { crops: { lotus: 2e23, mushroom: 1e23, wheat: 3e23 }, gold: 1e30 },
+  { crops: { lotus: 200_000, mushroom: 600_000, wheat: 850_000 }, gold: 7e8 },
+  { crops: { lotus: 350_000, mushroom: 700_000, wheat: 900_000 }, gold: 1e9 },
+  { crops: { lotus: 600_000, mushroom: 800_000, wheat: 950_000 }, gold: 1.5e9 },
+  { crops: { lotus: 1e6, mushroom: 1e6, wheat: 1e6 }, gold: 2e9 },
 ];
 
 export const BARN_UPGRADES: Record<BarnUpgradeId, BarnUpgradeConfig> = {

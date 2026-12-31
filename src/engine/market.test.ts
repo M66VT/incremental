@@ -81,3 +81,21 @@ describe('Market', () => {
     expect(getBaseHarvestYield(state)).toBeGreaterThan(harvest);
   });
 });
+
+describe('Harvest bonuses', () => {
+  it('add up instead of multiplying one another', () => {
+    const state = createInitialState(() => 0.5);
+    const gainOf = (change: () => void) => {
+      const before = getBaseHarvestYield(state);
+      change();
+      return getBaseHarvestYield(state) - before;
+    };
+    state.marketUpgrades.market_basket = 0;
+    const alone = gainOf(() => (state.marketUpgrades.market_basket = 10));
+    state.marketUpgrades.market_basket = 0;
+    Object.assign(state.prestigeUpgrades, { prestige_yield: 100 });
+    state.upgrades.harvest_yield = 55;
+    state.totalAmber = 1e9;
+    expect(gainOf(() => (state.marketUpgrades.market_basket = 10))).toBeCloseTo(alone, 6);
+  });
+});

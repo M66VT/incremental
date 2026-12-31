@@ -1,12 +1,17 @@
 /**
- * What saves written before version 302 get back. Bench upgrades that moved to another place are
- * refunded, and the core ones keep their strength on fewer levels. So are the Shop levels that are
- * no longer sold.
+ * What saves of older versions get back, and what they may keep. From version 301, Bench upgrades
+ * that moved to another place are refunded, and the core ones keep their strength on fewer levels.
+ * The Shop levels that are no longer sold are refunded too.
  */
 import { SHOP_UPGRADES, UPGRADES, WHEAT_LEVELS } from './config';
 import type { CropId, UpgradeId } from './types';
 
 export const OLDER_BENCH_VERSION = 301;
+/** Harvests still multiplied one another, and stocks had no bound. */
+export const OLDER_HARVEST_VERSION = 302;
+
+/** What a save from before harvests were brought down keeps at most: prices were divided too. */
+export const OLDER_STOCK_CAPS = { crops: 1e6, gold: 1e6, goods: 2000 } as const;
 
 interface Price {
   first: number;

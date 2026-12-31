@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { formatDecimal, formatNumber } from '../../engine/format';
+import { formatNumber } from '../../engine/format';
 import type { GlowChange } from '../../engine/simulation';
 import { ArrowRight, Sprout, Swords, type PixelIcon } from '../shared/icons';
 import { BURST_AT, CEREMONY_H, CEREMONY_SECONDS, CEREMONY_W, drawCeremony } from './ceremonyScene';
+import { formatGlowDamage, formatGlowHarvest } from './glow';
 
 const COUNT_SECONDS = 0.9;
 /** Frame shown when motion is reduced: the crystal, complete. */
@@ -15,14 +16,23 @@ interface PrestigeCeremonyProps {
   onDone: () => void;
 }
 
-function GlowCount({ Icon, label, from, to, progress }: { Icon: PixelIcon; label: string; from: number; to: number; progress: number }) {
+interface GlowCountProps {
+  Icon: PixelIcon;
+  label: string;
+  from: number;
+  to: number;
+  progress: number;
+  format: (multiplier: number) => string;
+}
+
+function GlowCount({ Icon, label, from, to, progress, format }: GlowCountProps) {
   return (
     <span className="flex items-center justify-center gap-2 tabular-nums">
       <Icon aria-label={label} className="w-5 h-5 text-[#ffd257]" />
-      <span className="text-[15px] font-black text-[#e8c9a0]">×{formatDecimal(from)}</span>
+      <span className="text-[15px] font-black text-[#e8c9a0]">{format(from)}</span>
       <ArrowRight className="w-3.5 h-3.5 text-[#e8c9a0]" />
       <span className="font-title text-[30px] leading-none text-[#fff6c9]">
-        ×{formatDecimal(from + (to - from) * progress)}
+        {format(from + (to - from) * progress)}
       </span>
     </span>
   );
@@ -83,8 +93,8 @@ export function PrestigeCeremony({ change, reducedMotion, onDone }: PrestigeCere
             +{formatNumber(change.amber)}
           </span>
           <span className="block font-title text-[20px] leading-none text-[#fbeed2]">Aura d’Ambre</span>
-          <GlowCount Icon={Swords} label="Dégâts" from={change.before.damage} to={change.after.damage} progress={progress} />
-          <GlowCount Icon={Sprout} label="Récolte" from={change.before.harvest} to={change.after.harvest} progress={progress} />
+          <GlowCount Icon={Swords} label="Dégâts" from={change.before.damage} to={change.after.damage} format={formatGlowDamage} progress={progress} />
+          <GlowCount Icon={Sprout} label="Récolte" from={change.before.harvest} to={change.after.harvest} format={formatGlowHarvest} progress={progress} />
         </span>
       )}
     </button>

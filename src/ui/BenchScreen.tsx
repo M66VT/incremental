@@ -10,7 +10,7 @@ import {
 import { formatDecimal } from '../engine/format';
 import {
   getAppleXpBonusPct,
-  getBaseHarvestYieldAtLevel,
+  getBenchYieldBonusPct,
   getBenchBulkQuote,
   getBenchButterflyChanceAtLevel,
   getComboWindowBonusPct,
@@ -52,7 +52,7 @@ function formatBenchStat(id: UpgradeId, level: number): string {
     case 'water_power':
       return `+${formatDecimal(getWaterPowerBonusPct(level))}%`;
     case 'harvest_yield':
-      return `×${formatDecimal(getBaseHarvestYieldAtLevel(level))}`;
+      return `+${getBenchYieldBonusPct(level)}%`;
     case 'giant_chance':
       return pct(getGiantChanceAtLevel(level));
     case 'butterfly_chance':

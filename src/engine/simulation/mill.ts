@@ -54,7 +54,7 @@ function getInputStock(state: GameState, input: MillInput): number {
 
 /** Goods made by a full batch. */
 export function getMillVatSizeAtLevel(level: number): number {
-  return Math.pow(2, Math.max(0, Math.floor(level)));
+  return 1 + Math.max(0, Math.floor(level));
 }
 
 /** Goods the next batch makes: a full one when stocks allow it, fewer otherwise, but never none. */

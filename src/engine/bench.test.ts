@@ -6,7 +6,7 @@ import {
   buyUpgradeBulk,
   canBuyUpgrade,
   createInitialState,
-  getBaseHarvestYieldAtLevel,
+  getBenchYieldBonusPct,
   getBenchBulkQuote,
   getScytheDamage,
   getScytheDamageAtLevel,
@@ -54,7 +54,7 @@ describe('Bench', () => {
       expect(getScytheDamageAtLevel(level)).toBeGreaterThan(getScytheDamageAtLevel(level - 1));
     }
     for (let level = 1; level <= UPGRADES.harvest_yield.maxLevel; level++) {
-      expect(getBaseHarvestYieldAtLevel(level)).toBeGreaterThan(getBaseHarvestYieldAtLevel(level - 1));
+      expect(getBenchYieldBonusPct(level)).toBeGreaterThan(getBenchYieldBonusPct(level - 1));
     }
     expect(getWaterPowerBonusPct(2)).toBeGreaterThan(getWaterPowerBonusPct(1));
     const state = createInitialState();
@@ -155,7 +155,7 @@ describe('Buy everything', () => {
     for (const [id, read] of [
       ['scythe_damage', getScytheDamageAtLevel],
       ['water_power', getWaterPowerBonusPct],
-      ['harvest_yield', getBaseHarvestYieldAtLevel],
+      ['harvest_yield', getBenchYieldBonusPct],
     ] as const) {
       for (let level = 1; level <= UPGRADES[id].maxLevel; level++) expect(read(level)).toBeGreaterThan(read(level - 1));
     }

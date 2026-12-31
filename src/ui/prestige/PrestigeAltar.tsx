@@ -21,6 +21,7 @@ import {
 import type { GameState } from '../../engine/types';
 import { InfoToggle } from '../shared/InfoToggle';
 import { ArrowRight, Check, ChevronsUp, Crown, Reset, Sparkles, Sprout, Star, Swords, type PixelIcon } from '../shared/icons';
+import { formatGlowDamage, formatGlowHarvest } from './glow';
 
 interface GlowLineProps {
   Icon: PixelIcon;
@@ -28,18 +29,19 @@ interface GlowLineProps {
   before: number;
   after: number;
   tone: string;
+  format: (multiplier: number) => string;
 }
 
-function GlowLine({ Icon, label, before, after, tone }: GlowLineProps) {
+function GlowLine({ Icon, label, before, after, format, tone }: GlowLineProps) {
   return (
     <div className="flex items-center gap-2 tabular-nums">
       <Icon aria-label={label} className={`w-5 h-5 shrink-0 ${tone}`} />
       <span className="flex-1 text-right text-[13px] font-black text-[var(--ui-text-sub)]">
-        ×{formatDecimal(before)}
+        {format(before)}
       </span>
       <ArrowRight className="w-3.5 h-3.5 shrink-0 text-[var(--ui-text-muted)]" />
       <span className="flex-1 text-[17px] font-black leading-none text-[var(--ui-text-gain)]">
-        ×{formatDecimal(after)}
+        {format(after)}
       </span>
     </div>
   );
@@ -170,6 +172,7 @@ export function PrestigeAltar({ state, onPerformPrestige }: { state: GameState; 
           label="Dégâts"
           before={change.before.damage}
           after={change.after.damage}
+          format={formatGlowDamage}
           tone="text-[#992519]"
         />
         <GlowLine
@@ -177,6 +180,7 @@ export function PrestigeAltar({ state, onPerformPrestige }: { state: GameState; 
           label="Récolte"
           before={change.before.harvest}
           after={change.after.harvest}
+          format={formatGlowHarvest}
           tone="text-[#1f6118]"
         />
         <div
@@ -238,7 +242,7 @@ export function PrestigeAltar({ state, onPerformPrestige }: { state: GameState; 
 
       {stars > 0 && (
         <div
-          title="Dégâts et récolte, pour toujours"
+          title="Dégâts, pour toujours"
           className="flex items-center justify-center gap-1.5 text-[11px] font-black tabular-nums text-[var(--ui-text-sub)]"
         >
           <Star aria-label="Étoiles de Boss" className="w-4 h-4 text-[#c97a12]" />
@@ -249,7 +253,6 @@ export function PrestigeAltar({ state, onPerformPrestige }: { state: GameState; 
             <Crown aria-label="Couronne d’Ambre" className="w-4 h-4 text-[#c97a12]" />
           )}
           <Swords aria-label="Dégâts" className="w-3.5 h-3.5 ml-1.5" />
-          <Sprout aria-label="Récolte" className="w-3.5 h-3.5" />
           <span className="text-[var(--ui-text-gain)]">×{formatDecimal(getTrophyMultiplier(state))}</span>
         </div>
       )}

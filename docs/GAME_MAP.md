@@ -19,25 +19,25 @@ Jour où le Boss de chaque vague est vaincu (ligne 100 : jour où la vague est a
 
 | Vague | Occasionnel | Moyen | Assidu | Ce que le Boss de cette vague ouvre |
 |---|---|---|---|---|
-| 3 à 14 | Jours 1 à 5 | Jour 1 | Jour 1 | **Abeille Faucheuse**, Boutique, **Grange**, Combo et Frénésie, Papillons, Abeille Arroseuse, Moulin |
-| 18 | 8,5 | 2,5 | 1,2 | **Prestige** |
-| 22 | 12 | 4,5 | 2,5 | Améliorations des Abeilles |
-| 26 | 19 | 9 | 6 | Marché et Or, trois améliorations permanentes |
-| 30 | 26 | 13,5 | 9 | Palier 2 |
-| 35 | 39 | 20 | 14 | Papillons : jusqu’à 3 Perles |
-| 40 | 63 | 26 | 20 | Abeille Glaneuse |
-| 45 | 90 | 35 | 29 | Cultures dorées |
-| 50 | 118 | 53 | 42 | Palier 3 |
-| 55 | 143 | 64 | 52 | Essaims de Papillons |
-| 60 | 160 | 72 | 58 | Reine des Abeilles |
-| 66 | 190 | 92 | 77 | Palier 4 |
-| 72 | 222 | 105 | 90 | Plan du champ, parcelles dorées |
-| 80 | plus de 250 | 131 | 117 | Papillons Dorés |
+| 3 à 14 | Jours 1 à 3 | Jour 1 | Jour 1 | **Abeille Faucheuse**, Boutique, **Grange**, Combo et Frénésie, Papillons, Abeille Arroseuse, Moulin |
+| 18 | 6 | 1,5 | 0,6 | **Prestige** |
+| 22 | 11 | 4,6 | 2,4 | Améliorations des Abeilles |
+| 26 | 13 | 6,5 | 3,3 | Marché et Or, trois améliorations permanentes |
+| 30 | 18 | 8 | 4,3 | Palier 2 |
+| 35 | 26 | 15 | 9 | Papillons : jusqu’à 3 Perles |
+| 40 | 45 | 70 | 39 | 25 |
+| 45 | 90 | 222 | 132 | 102 |
+| 50 | 86 | 51 | 32 | Palier 3 |
+| 55 | 106 | 63 | 42 | Essaims de Papillons |
+| 60 | 122 | 72 | 50 | Reine des Abeilles |
+| 66 | 141 | 83 | 60 | Palier 4 |
+| 72 | 165 | 96 | 72 | Plan du champ, parcelles dorées |
+| 80 | 183 | 112 | 84 | Papillons Dorés |
 | 90 | plus de 250 | 152 | plus de 135 | Palier 5 |
-| 100 | plus de 250 | 155 | plus de 135 |  |
-| **Dragon vaincu** | plus de 250 | **165** | plus de 135 | Couronne d’Ambre |
+| 100 | 250 | 159 | 142 |  |
+| **Dragon vaincu** | vers 300 | **166** | 150 | Couronne d’Ambre |
 
-Ces chiffres viennent de robots, pas de vraies personnes : une ou deux parties simulées par profil, mesurées le 2026-12-31 après le relais entre l’Établi, le Moulin et le Marché (D-122 à D-125). Le joueur moyen atteint la vague 100 et bat le Dragon dans la fenêtre visée (jours 145 à 190). L’occasionnel ne vise pas pendant les Boss : il attend 20 à 30 jours devant chacun à partir du Boss 12. Les vraies parties serviront à recaler `HP_CURVE` (`src/engine/config/field.ts`), le réglage qui fixe la vitesse d’avance.
+Ces chiffres viennent de robots, pas de vraies personnes : une ou deux parties simulées par profil, mesurées le 2026-12-31 avec l’économie au million (D-126, D-127). Le joueur moyen atteint la vague 100 et bat le Dragon dans la fenêtre visée (jours 145 à 190), sans attendre plus de 8 jours entre deux vagues. L’occasionnel ne vise pas pendant les Boss : il attend jusqu’à 3 semaines devant les plus durs à partir du Boss 12. Les vraies parties serviront à recaler `HP_CURVE` (`src/engine/config/field.ts`), le réglage qui fixe la vitesse d’avance.
 
 ## Règles d’entrée d’une nouvelle mécanique
 
@@ -47,7 +47,7 @@ Elle doit répondre oui aux quatre questions, sinon elle n’entre pas.
 3. Crée-t-elle une **décision nouvelle**, et pas seulement un pourcentage ?
 4. A-t-elle une **étape nouvelle** jusqu’à la vague 100 ?
 
-**Échelle** : on finit avec des nombres gigantesques (D-86), mais **jamais de saut d’échelle** (D-87).
+**Échelle** : les récoltes restent autour du million (D-126), seuls les dégâts et l’Ambre deviennent gigantesques, et **jamais de saut d’échelle** (D-87).
 
 ## Pistes pour la suite
 

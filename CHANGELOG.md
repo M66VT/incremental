@@ -19,14 +19,16 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Abeilles bien plus tôt** : la Faucheuse rejoint le champ dès le Boss 1 et l’Arroseuse au Boss 5. La Faucheuse donne un coup par seconde, à la moitié de tes dégâts, et ses récoltes profitent de ton Combo.
 - **Vigueur des Abeilles** : cette amélioration en Pommes s’achète maintenant à la Ruche, dès le Boss 8, et reste après un Prestige. Les niveaux pris à l’Établi sont remboursés.
 - **Premier vrai mur entre les vagues 11 et 20** : compte plusieurs jours. La résistance des cultures y monte régulièrement, sans à-coup.
+- **Un million, et pas plus** : jusqu’à la vague 100, tes récoltes restent autour du million au lieu de partir en milliards. Les bonus de récolte s’additionnent, et tous les prix ont été refaits. Une partie en cours garde ses améliorations ; ses stocks trop grands sont ramenés à un million.
+- **Début mieux rythmé** : le Rat-Roi arrive plus tôt, et il y a toujours quelque chose à acheter entre les vagues 15 et 18.
 - **Avance plus régulière après la vague 26** : les cultures résistent davantage et les Boss moins. Fini les longues attentes devant un Boss suivies de dix vagues d’un coup.
 - **Établi plus court** : 9 améliorations au lieu de 17. Les autres passent au Moulin et au Marché, où elles restent **après un Prestige**. Ce que tu y avais dépensé est **rendu**, et ta Faux, ton Arrosage et ta Récolte gardent leur force.
 - **Marché** : trois améliorations permanentes en Or, Récolte du Verger, Lame Dorée et Sens du commerce.
 - **Moulin** : chaque poste s’ouvre une fois pour toutes avec des **Perles de Rosée** ; le Rat-Roi t’offre le premier. Ceux que tu utilises déjà restent ouverts.
 - **Papillons à Perles** dès le Renard : très rares au début, un peu plus à chaque Boss vaincu.
-- **Moulin plus lent et plus gourmand** : une Farine demande 200 Blés et 10 min. Nouvelle amélioration, la **Grande Cuve**, qui double chaque fournée. Une fournée ne prend jamais plus d’un quart de tes récoltes.
+- **Moulin plus lent et plus gourmand** : une Farine demande 200 Blés et 10 min. Nouvelle amélioration, la **Grande Cuve**, qui agrandit chaque fournée. Une fournée ne prend jamais plus d’un quart de tes récoltes.
 - **Frénésie** : deux fois moins forte sur les vagues déjà battues.
-- **Des nombres plus petits** : moins de Blé et de fruits par culture, et un million de Pommes devient un vrai cap, celui de la 9ᵉ case.
+- **Des nombres plus petits** : moins de Blé et de fruits par culture.
 - **Hors ligne** : 4 h au plus par absence au départ, 8 h avec toutes les Provisions du Moulin.
 - **Améliorations plus claires** : à l’Établi et au Moulin, chacune dit ce que ses chiffres augmentent.
 - **Papillons plus rares** : les objets redeviennent un vrai coup de pouce.
@@ -36,7 +38,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Coupe au pouce** : sur téléphone, la Faux et l’Arrosoir passent au-dessus du pouce, qui ne cache plus la culture. Elle penche à chaque coup, puis sa tête s’envole ; vibrations et sons sont plus francs.
 - **Leçons de combat** : la première fois qu’une mécanique apparaît, le combat se fige, une grande carte la montre et dit quoi faire, une main fait le geste, et la réussite est saluée. Ce qui est déjà connu n’interrompt plus le combat.
 - **Étoiles de Boss** : 1 à 3 par combat, avec un bonus permanent. Revanche possible à tout moment.
-- **Prestige plus tardif et bien plus fort** (Boss 7) : l’**Aura d’Ambre** multiplie les dégâts et la récolte pour toujours, et les vagues déjà franchies se retraversent en sprint. Cinq paliers.
+- **Prestige plus tardif et bien plus fort** (Boss 7) : l’**Aura d’Ambre** multiplie les dégâts et augmente la récolte pour toujours, et les vagues déjà franchies se retraversent en sprint. Cinq paliers.
 - **L’Ambre mûrit** : une nouvelle vague paie tout de suite, celles déjà récompensées redonnent leur Ambre en 24 h, même absent.
 - **Grange** : le **Bélier du Portail** (Boss 2, vague 4) en ouvre les portes. Les 24 cases du champ s’y achètent une par une, en récoltes puis avec de l’Or, et restent pour toujours. Elles ne viennent plus des Boss ni du Prestige ; une partie en cours garde les siennes.
 - **Établi** : les séries en Blé et en Pommes deviennent plus chères sur leurs derniers niveaux, pour que la récolte serve toujours.

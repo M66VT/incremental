@@ -21,15 +21,15 @@ type LaterCrop = Exclude<CropId, 'wheat' | 'apple'>;
  * reach when the crop arrives, the last sets how long its Bench lasts.
  */
 export const CROP_PRICES: Record<LaterCrop, { first: number; last: number }> = {
-  berry: { first: 400, last: 1e9 },
-  pumpkin: { first: 4e6, last: 5e10 },
-  grape: { first: 2e9, last: 1.2e14 },
-  mushroom: { first: 2e12, last: 2.6e16 },
-  lotus: { first: 1e15, last: 6e18 },
+  berry: { first: 150, last: 25_000 },
+  pumpkin: { first: 200, last: 35_000 },
+  grape: { first: 250, last: 50_000 },
+  mushroom: { first: 300, last: 70_000 },
+  lotus: { first: 400, last: 100_000 },
 };
 
 /** Apple prices of the secondary upgrades end here: a goal in itself, a week into the game. */
-const APPLE_SUMMIT = 1e6;
+const APPLE_SUMMIT = 30_000;
 
 /** Prices rising by `ratio`, always by at least 1. */
 function rising(count: number, base: number, ratio: number): number[] {
@@ -40,13 +40,18 @@ function rising(count: number, base: number, ratio: number): number[] {
   return out;
 }
 
+/** From the first price to the last one, by an even ratio. */
+function climb(count: number, first: number, last: number): number[] {
+  return rising(count, first, Math.pow(last / first, 1 / (count - 1)));
+}
+
 function cropCosts(crop: CropId, count: number, base: number, ratio: number): UpgradeCost[] {
   return rising(count, base, ratio).map((amount) => ({ crop, amount }));
 }
 
 /** From the first price to the last one. */
 function appleClimb(count: number, first: number, last = APPLE_SUMMIT): UpgradeCost[] {
-  return cropCosts('apple', count, first, Math.pow(last / first, 1 / (count - 1)));
+  return climb(count, first, last).map((amount) => ({ crop: 'apple', amount }));
 }
 
 /** One series paid with a later crop, over the whole time this crop lasts. */
@@ -75,7 +80,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     maxLevel: 66, // 1 -> 23 damage with Wheat, then +25%; the thumb reaches further at 8 and 15
     costs: [
       ...SCYTHE_COSTS,
-      ...appleClimb(15, 12, 300_000),
+      ...appleClimb(15, 12, 20_000),
       ...series('berry', 12), // Apple to Berry: Mill
       ...series('grape', 12), // Pumpkin: Market
       ...series('lotus', 12), // Mushroom: Mill
@@ -89,7 +94,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     maxLevel: 36, // +14% / lvl
     costs: [
       ...cropCosts('wheat', 15, 9, 1.27),
-      ...appleClimb(5, 25, 10_000),
+      ...appleClimb(5, 25, 6000),
       ...series('berry', 8, 1.6), // Apple to Berry: Mill
       ...series('grape', 8, 1.6),
     ],
@@ -98,10 +103,10 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     id: 'harvest_yield',
     name: 'Quantité récoltée',
     minRunLevel: 5,
-    maxLevel: 55, // +11% / lvl with Wheat, then +8%
+    maxLevel: 55, // +11% / lvl with Wheat, then +2%
     costs: [
       ...cropCosts('wheat', 15, 18, 1.33),
-      ...appleClimb(10, 16, 15_000),
+      ...appleClimb(10, 16, 10_000),
       ...series('pumpkin', 10, 1.3), // Berry: Market
       ...series('mushroom', 10, 1.3), // Grape: Mill
       ...series('lotus', 10, 1.3),
@@ -382,7 +387,7 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     name: 'Vigueur des Abeilles',
     maxLevel: 20, // +5% / lvl -> every bee twice as strong
     currency: 'apple',
-    costs: rising(20, 20_000, 2.2),
+    costs: climb(20, 1000, 300_000),
   },
   bee_damage: {
     id: 'bee_damage',
@@ -390,7 +395,7 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     name: 'Dégâts',
     maxLevel: 20, // +10% / lvl -> 50% to 250% of the Scythe damage
     currency: 'gold',
-    costs: rising(20, 3000, 13),
+    costs: climb(20, 5000, 5e8),
   },
   bee_speed: {
     id: 'bee_speed',
@@ -398,7 +403,7 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     name: 'Cadence',
     maxLevel: 15, // one hit every 1s to 0.5s
     currency: 'gold',
-    costs: rising(15, 4000, 25),
+    costs: climb(15, 10_000, 3e8),
   },
   waterer_power: {
     id: 'waterer_power',
@@ -406,7 +411,7 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     name: 'Arrosage',
     maxLevel: 15, // +4% / lvl -> 20% to 80% of the player's watering
     currency: 'gold',
-    costs: rising(15, 4000, 25),
+    costs: climb(15, 10_000, 3e8),
   },
   waterer_speed: {
     id: 'waterer_speed',
@@ -414,7 +419,7 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     name: 'Cadence d’arrosage',
     maxLevel: 15, // one watering every 5s to 0.8s
     currency: 'gold',
-    costs: rising(15, 5000, 25),
+    costs: climb(15, 12_000, 3e8),
   },
   gleaner_share: {
     id: 'gleaner_share',
@@ -422,7 +427,7 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     name: 'Glanage',
     maxLevel: 20, // +4.5% / lvl -> 10% to 100%
     currency: 'gold',
-    costs: rising(20, 1e12, 7),
+    costs: climb(20, 500_000, 8e8),
   },
   queen_power: {
     id: 'queen_power',
@@ -430,7 +435,7 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     name: 'Gelée royale',
     maxLevel: 20, // +15% / lvl -> every bee up to four times stronger
     currency: 'gold',
-    costs: rising(20, 1e18, 5),
+    costs: climb(20, 1e7, 1.2e9),
   },
 };
 

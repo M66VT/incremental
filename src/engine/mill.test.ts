@@ -23,7 +23,7 @@ import {
   getGiantYieldMultiplierAtLevel,
   getGrowthSpeedMultiplier,
   getItemDurationSeconds,
-  getMillBasketMultiplierAtLevel,
+  getMillBasketBonusPct,
   getMillBatchSize,
   getMillBulkQuote,
   getMillDoubleChanceAtLevel,
@@ -170,7 +170,7 @@ describe('Mill upgrades', () => {
     const { mill_basket, mill_growth, mill_giant, mill_amber, mill_items, mill_double, mill_saving } = MILL_UPGRADES;
     expect(getGrowthSpeedMultiplier(state)).toBeCloseTo(1 + (mill_growth.maxLevel * MILL_GROWTH_STEP_PCT) / 100, 6);
     expect(getExpectedHarvestYield(state, 'wheat', 1, { giant: true }) / giant).toBeCloseTo(
-      (getMillBasketMultiplierAtLevel(mill_basket.maxLevel) * getGiantYieldMultiplierAtLevel(mill_giant.maxLevel)) /
+      ((1 + getMillBasketBonusPct(mill_basket.maxLevel) / 100) * getGiantYieldMultiplierAtLevel(mill_giant.maxLevel)) /
         getGiantYieldMultiplierAtLevel(0),
       3,
     );
@@ -206,8 +206,8 @@ describe('Mill upgrades', () => {
       expect(getMillRecipeInputs(state, 'flour')[0].amount).toBe(getMillBatchSize(state, 'flour') * amount);
       return { made: stepMillCrafting(state, seconds, [], noLuck).flour, left: state.crops.wheat };
     };
-    expect(getMillVatSizeAtLevel(3)).toBe(8);
-    expect(craft(100 * amount)).toEqual({ made: 8, left: 92 * amount });
+    expect(getMillVatSizeAtLevel(3)).toBe(4);
+    expect(craft(100 * amount)).toEqual({ made: 4, left: 96 * amount });
     // Never more than its share, one unit aside
     expect(craft(12 * amount)).toEqual({ made: 12 * MILL_CROP_SHARE, left: 9 * amount });
     expect(craft(amount)).toEqual({ made: 1, left: 0 });

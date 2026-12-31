@@ -1,5 +1,5 @@
 /** Tuning constants shared by the whole simulation. */
-export const SAVE_VERSION = 302;
+export const SAVE_VERSION = 303;
 // Butterfly chance per harvested crop: 0.3% at first, about 5% at the very end, mostly from Prestige.
 export const BUTTERFLY_BASE_CHANCE = 0.003;
 export const BUTTERFLY_BENCH_STEP = 0.00045; // Per Bench level
@@ -18,7 +18,16 @@ export const SCYTHE_REACH_STEPS: readonly { minLevel: number; reach: number }[] 
 export const WATER_POWER_STEP_PCT = 14;
 export const WET_GROWTH_BASE = 1.55; // Growth speed on freshly watered soil
 export const WET_GROWTH_STEP = 0.095; // Added by each Water Power level
-export const HARVEST_YIELD_STEP = 0.11;
+/**
+ * Harvest bonuses add up, they never multiply one another: crops stay around a million at most
+ * until wave 100. Damage is free to explode, harvests are not.
+ */
+export const BENCH_YIELD_STEP_PCT = 11; // Per level paid in Wheat
+export const BENCH_LATER_YIELD_STEP_PCT = 2; // Per level paid in the next crops
+export const MILL_BASKET_STEP_PCT = 5;
+export const MARKET_BASKET_STEP_PCT = 3;
+export const PRESTIGE_YIELD_STEP_PCT = 2;
+export const GLOW_YIELD_STEP_PCT = 5; // Each time the Amber ever earned doubles
 export const GIANT_BENCH_STEP = 0.007;
 export const SPLASH_BENCH_STEP = 0.02;
 export const PRESTIGE_SWEEP_STEP_PCT = 5;
@@ -52,13 +61,9 @@ export const MILL_ITEM_DURATION_STEP_PCT = 2.5;
 export const MILL_DOUBLE_STEP = 0.02;
 export const MILL_AMBER_STEP_PCT = 2;
 export const MILL_BLADE_GROWTH = 1.2; // Damage multiplied by each level
-export const MILL_BASKET_GROWTH = 1.1; // Harvest multiplied by each level
 export const MARKET_BLADE_GROWTH = 1.35;
-export const MARKET_BASKET_GROWTH = 1.1;
 export const MILL_BEE_SWEEP_STEP = 0.025;
-export const YIELD_WAVE_GROWTH = 1.2; // Per wave, once a crop is ten waves old
-export const BENCH_YIELD_GROWTH = 1.08; // Harvest multiplied by each level bought with the next crops
-export const WHEAT_YIELD_WAVE_STEP = 0.5; // More units with each wave, during the first ten of a crop
+export const WHEAT_YIELD_WAVE_STEP = 0.5; // More units with each wave, for as long as the crop lasts
 export const CROP_YIELD_WAVE_STEP = 0.1;
 export const TRANSITION_CROP_WAVE_YIELD = 0.5; // Teaser yield on transition waves before a crop's startWave
 export const GRID_SIZE = 5;
@@ -94,7 +99,6 @@ export const FRENZY_BEATEN_WAVE_SHARE = 0.5; // Part of these bonuses left on a 
 // Amber's Glow: all the Amber ever earned strengthens every cycle that follows
 export const GLOW_AMBER_UNIT = 12;
 export const GLOW_DAMAGE_EXPONENT = 0.8;
-export const GLOW_YIELD_EXPONENT = 0.65;
 export const AMBER_BASE = 26; // Earned at `AMBER_BASE_WAVE`
 export const AMBER_BASE_WAVE = 18;
 export const AMBER_WAVE_GROWTH = 1.42;
@@ -128,6 +132,5 @@ export const STAR_BONUS_PCT = 3; // Damage and harvest, per boss star
 export const CROWN_MULTIPLIER = 2; // Damage and harvest, once the last boss is beaten
 
 export const PRESTIGE_DAMAGE_GROWTH = 1.15;
-export const PRESTIGE_YIELD_GROWTH = 1.12;
 export const PRESTIGE_BEE_STEP_PCT = 20;
 export const PRESTIGE_AMBER_STEP_PCT = 5;

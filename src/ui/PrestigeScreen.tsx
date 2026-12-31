@@ -56,7 +56,7 @@ function formatPrestigeStat(state: GameState, id: PrestigeUpgradeId, level: numb
     case 'prestige_damage':
       return bonus(getPrestigeDamageBonusPct(level));
     case 'prestige_yield':
-      return bonus(getPrestigeYieldBonusPct(level));
+      return `+${getPrestigeYieldBonusPct(level)}%`;
     case 'prestige_water':
       return `+${getPrestigeWaterBonusPct(level)}%`;
     case 'prestige_xp':

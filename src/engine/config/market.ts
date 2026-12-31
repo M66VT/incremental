@@ -10,8 +10,9 @@ export interface MarketUpgradeConfig {
   costs: readonly number[];
 }
 
-const rising = (count: number, first: number, ratio: number) =>
-  Array.from({ length: count }, (_, i) => Math.round(first * Math.pow(ratio, i)));
+/** From the first price to the last one, by an even ratio. */
+const climb = (count: number, first: number, last: number) =>
+  Array.from({ length: count }, (_, i) => Math.round(first * Math.pow(last / first, i / (count - 1))));
 
 /** The Market takes over from the Bench: harvest first, with Berries, then damage, with Pumpkins. */
 export const MARKET_UPGRADES: Record<MarketUpgradeId, MarketUpgradeConfig> = {
@@ -19,22 +20,22 @@ export const MARKET_UPGRADES: Record<MarketUpgradeId, MarketUpgradeConfig> = {
     id: 'market_basket',
     name: 'Récolte du Verger',
     effect: 'quantité récoltée',
-    maxLevel: 25, // x1.1 / lvl -> x10.8
-    costs: [...rising(10, 2e9, 2.2), ...rising(15, 1e14, 8)],
+    maxLevel: 25, // +3% / lvl -> +75%
+    costs: [...climb(10, 20_000, 1.5e6), ...climb(15, 5e6, 1e9)],
   },
   market_blade: {
     id: 'market_blade',
     name: 'Lame Dorée',
     effect: 'dégâts de Faux',
     maxLevel: 25, // x1.35 / lvl -> x1800
-    costs: [...rising(15, 2e10, 1.9), ...rising(10, 1e17, 10)],
+    costs: [...climb(15, 100_000, 3e6), ...climb(10, 3e7, 1.5e9)],
   },
   market_sale: {
     id: 'market_sale',
     name: 'Sens du commerce',
     effect: 'Or des ventes',
     maxLevel: 10, // +5% / lvl -> +50% Gold on direct sales
-    costs: rising(10, 1e11, 50),
+    costs: climb(10, 200_000, 1e9),
   },
 };
 

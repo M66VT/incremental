@@ -4,8 +4,13 @@ import {
   FRENZY_BEATEN_WAVE_SHARE,
   WHEAT_YIELD_WAVE_STEP,
   ACTIVE_ITEMS,
+  BENCH_LATER_YIELD_STEP_PCT,
+  BENCH_YIELD_STEP_PCT,
+  GLOW_YIELD_STEP_PCT,
+  MARKET_BASKET_STEP_PCT,
+  MILL_BASKET_STEP_PCT,
+  PRESTIGE_YIELD_STEP_PCT,
   APPLE_XP_STEP_PCT,
-  BENCH_YIELD_GROWTH,
   BOSS_ORDER,
   CROP_ORDER,
   CROWN_MULTIPLIER,
@@ -18,7 +23,6 @@ import {
   FRENZY_YIELD_MULTIPLIER,
   GLOW_AMBER_UNIT,
   GLOW_DAMAGE_EXPONENT,
-  GLOW_YIELD_EXPONENT,
   GOLDEN_BASE_CHANCE,
   GOLDEN_LEVEL_CHANCE,
   GOLDEN_PLOT_BASE_COUNT,
@@ -30,11 +34,9 @@ import {
   HARVEST_COMBO_LEVEL_MAX_STEP,
   HARVEST_COMBO_LEVEL_STEP_PCT,
   PRESTIGE_DAMAGE_GROWTH,
-  PRESTIGE_YIELD_GROWTH,
   SCYTHE_DAMAGE_GROWTH,
   STAR_BONUS_PCT,
   WHEAT_LEVELS,
-  YIELD_WAVE_GROWTH,
   BASE_WATER_SURGE_SECONDS,
   BOSS_HOLD_STRIKE_MS,
   COMBO_WINDOW_STEP_PCT,
@@ -45,10 +47,7 @@ import {
   GIANT_YIELD_MULTIPLIER,
   HARVEST_COMBO_MAX_BONUS,
   HARVEST_COMBO_WINDOW_SECONDS,
-  HARVEST_YIELD_STEP,
-  MARKET_BASKET_GROWTH,
   MARKET_BLADE_GROWTH,
-  MILL_BASKET_GROWTH,
   MILL_BEE_SWEEP_STEP,
   MILL_BLADE_GROWTH,
   MILL_GIANT_YIELD_STEP,
@@ -98,13 +97,13 @@ export function getPrestigeDamageBonusPct(level: number): number {
 }
 
 export function getPrestigeYieldBonusPct(level: number): number {
-  return growthPct(PRESTIGE_YIELD_GROWTH, level);
+  return Math.max(0, Math.floor(level)) * PRESTIGE_YIELD_STEP_PCT;
 }
 
-/** Strength given by all the Amber ever earned. */
+/** Strength given by all the Amber ever earned. Harvests only grow when this Amber doubles. */
 export function getGlowMultipliers(totalAmber: number): { damage: number; harvest: number } {
   const base = 1 + Math.max(0, totalAmber) / GLOW_AMBER_UNIT;
-  return { damage: Math.pow(base, GLOW_DAMAGE_EXPONENT), harvest: Math.pow(base, GLOW_YIELD_EXPONENT) };
+  return { damage: Math.pow(base, GLOW_DAMAGE_EXPONENT), harvest: 1 + (Math.log2(base) * GLOW_YIELD_STEP_PCT) / 100 };
 }
 
 export function getBossStarCount(state: GameState): number {
@@ -114,10 +113,13 @@ export function getBossStarCount(state: GameState): number {
   return sum;
 }
 
-/** Permanent strength won from Bosses: stars, then the Amber Crown. Applies to damage and harvest. */
+export function getStarBonusPct(state: GameState): number {
+  return getBossStarCount(state) * STAR_BONUS_PCT;
+}
+
+/** Damage won from Bosses: stars, then the Amber Crown. */
 export function getTrophyMultiplier(state: GameState): number {
-  const stars = 1 + (getBossStarCount(state) * STAR_BONUS_PCT) / 100;
-  return stars * (hasAmberCrown(state) ? CROWN_MULTIPLIER : 1);
+  return (1 + getStarBonusPct(state) / 100) * (hasAmberCrown(state) ? CROWN_MULTIPLIER : 1);
 }
 
 export function getShopDamageBonusPct(level: number): number {
@@ -134,12 +136,12 @@ export function getMarketBladeMultiplierAtLevel(level: number): number {
   return Math.pow(MARKET_BLADE_GROWTH, Math.max(0, Math.floor(level)));
 }
 
-export function getMillBasketMultiplierAtLevel(level: number): number {
-  return Math.pow(MILL_BASKET_GROWTH, Math.max(0, Math.floor(level)));
+export function getMillBasketBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * MILL_BASKET_STEP_PCT;
 }
 
-export function getMarketBasketMultiplierAtLevel(level: number): number {
-  return Math.pow(MARKET_BASKET_GROWTH, Math.max(0, Math.floor(level)));
+export function getMarketBasketBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * MARKET_BASKET_STEP_PCT;
 }
 
 export function getScytheDamage(state: GameState): number {
@@ -309,31 +311,31 @@ export function getBloomSplashFraction(state: GameState): number {
   return Math.min(0.35, 0.05 + totalSplash * 0.65);
 }
 
-export function getBaseHarvestYieldAtLevel(level: number): number {
+export function getBenchYieldBonusPct(level: number): number {
   const lvl = Math.max(0, Math.floor(level));
-  const first = 1 + Math.min(lvl, WHEAT_LEVELS) * HARVEST_YIELD_STEP;
-  return Math.round(first * Math.pow(BENCH_YIELD_GROWTH, Math.max(0, lvl - WHEAT_LEVELS)) * 10_000) / 10_000;
+  return Math.min(lvl, WHEAT_LEVELS) * BENCH_YIELD_STEP_PCT + Math.max(0, lvl - WHEAT_LEVELS) * BENCH_LATER_YIELD_STEP_PCT;
 }
 
-export function getBaseHarvestYield(state: GameState): number {
-  const relayMult =
-    getMillBasketMultiplierAtLevel(state.millUpgrades.mill_basket) *
-    getMarketBasketMultiplierAtLevel(state.marketUpgrades.market_basket);
-  return Number((getBaseHarvestYieldAtLevel(state.upgrades.harvest_yield) * relayMult).toFixed(4));
-}
-
-/** Harvest bonuses that outlive a Prestige. */
-export function getPermanentYieldMultiplier(state: GameState): number {
+/** Everything that adds to every harvest, whatever the crop. These bonuses never multiply one another. */
+export function getHarvestBonusPct(state: GameState): number {
   return (
-    (1 + getPrestigeYieldBonusPct(state.prestigeUpgrades.prestige_yield) / 100) *
-    getGlowMultipliers(state.totalAmber).harvest *
-    getTrophyMultiplier(state)
+    getBenchYieldBonusPct(state.upgrades.harvest_yield) +
+    getMillBasketBonusPct(state.millUpgrades.mill_basket) +
+    getMarketBasketBonusPct(state.marketUpgrades.market_basket) +
+    getPrestigeYieldBonusPct(state.prestigeUpgrades.prestige_yield) +
+    (getGlowMultipliers(state.totalAmber).harvest - 1) * 100 +
+    getStarBonusPct(state)
   );
 }
 
+/** What multiplies every crop alike, before luck and Combo. */
+export function getBaseHarvestYield(state: GameState): number {
+  return (1 + getHarvestBonusPct(state) / 100) * (hasAmberCrown(state) ? CROWN_MULTIPLIER : 1);
+}
+
 /**
- * Units of one crop on a wave: 0.5 while it is only announced, then 1 and a little more with each of
- * ten waves, then a steady growth. Each crop starts again from 1.
+ * Units of one crop on a wave: 0.5 while it is only announced, then 1 and a little more with each
+ * wave, by the same step. Each crop starts again from 1.
  */
 export function getCropWaveBaseYield(crop: CropId, wave: number): number {
   const safeWave = Math.max(1, Math.floor(wave));
@@ -343,7 +345,7 @@ export function getCropWaveBaseYield(crop: CropId, wave: number): number {
   }
   const age = safeWave - startWave + 1;
   const step = crop === 'wheat' ? WHEAT_YIELD_WAVE_STEP : CROP_YIELD_WAVE_STEP;
-  return (1 + (Math.min(age, 10) - 1) * step) * Math.pow(YIELD_WAVE_GROWTH, Math.max(0, age - 10));
+  return 1 + (age - 1) * step;
 }
 
 export function getGiantYieldMultiplierAtLevel(level: number): number {
@@ -360,7 +362,6 @@ export interface HarvestLuck {
 function getHarvestMultiplier(state: GameState): number {
   return (
     getBaseHarvestYield(state) *
-    getPermanentYieldMultiplier(state) *
     getFrenzyMultiplier(state, FRENZY_YIELD_MULTIPLIER)
   );
 }
@@ -412,7 +413,6 @@ export function getGleanedCrops(state: GameState, crop: CropId): { crop: CropId;
   if (!isBeeActive(state, 'gleaner')) return [];
   const share =
     getGleanerShareAtLevel(state.beeUpgrades.gleaner_share) *
-    getBeePowerMultiplier(state) *
     getHarvestMultiplier(state);
   return CROP_ORDER.slice(0, CROP_ORDER.indexOf(crop)).map((older, i) => {
     const lastWave = CROPS[CROP_ORDER[i + 1]].startWave - 1;

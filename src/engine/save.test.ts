@@ -17,7 +17,7 @@ import {
   UPGRADES,
   UPGRADE_ORDER,
 } from './config';
-import { OLDER_BENCH_VERSION } from './olderSaves';
+import { OLDER_BENCH_VERSION, OLDER_HARVEST_VERSION, OLDER_STOCK_CAPS } from './olderSaves';
 import {
   SAVE_STORAGE_KEY,
   deserializeState,
@@ -142,6 +142,20 @@ describe('Save clamping', () => {
     expect(loaded).toMatchObject({ maxWaveUnlocked: 15, runLevel: 38, defeatedBosses: before.defeatedBosses });
     expect(loaded.version).toBe(SAVE_VERSION);
     expect(deserializeState(serializeState(loaded))!.crops.apple).toBe(loaded.crops.apple);
+  });
+
+  it('brings the huge stocks of the older economy down to its new scale', () => {
+    const older = { ...JSON.parse(serializeState(lateGame())), version: OLDER_HARVEST_VERSION };
+    Object.assign(older.crops, { wheat: 5e20, apple: 120 });
+    older.millGoods.flour = 1e9;
+    const loaded = deserializeState(JSON.stringify(older))!;
+    expect(loaded.crops).toMatchObject({ wheat: OLDER_STOCK_CAPS.crops, apple: 120 });
+    expect(loaded.gold).toBe(OLDER_STOCK_CAPS.gold);
+    expect(loaded.millGoods.flour).toBe(OLDER_STOCK_CAPS.goods);
+    expect(loaded.millUpgrades).toEqual(lateGame().millUpgrades);
+    // Only once: the same game may then grow past these bounds
+    loaded.crops.wheat = 3e6;
+    expect(deserializeState(serializeState(loaded))!.crops.wheat).toBe(3e6);
   });
 
   it('brings the bees that now come with a Boss already beaten', () => {

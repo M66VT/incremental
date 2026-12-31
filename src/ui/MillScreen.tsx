@@ -19,7 +19,7 @@ import {
   getBeeSweepChanceAtLevel,
   getCritChanceAtLevel,
   getDampSoilBonusPct,
-  getMillBasketMultiplierAtLevel,
+  getMillBasketBonusPct,
   getMillBladeMultiplierAtLevel,
   getWideCutChanceAtLevel,
   getCritMultiplierAtLevel,
@@ -71,7 +71,7 @@ function formatMillStat(id: MillUpgradeId, level: number): string {
     case 'mill_blade':
       return `×${formatDecimal(getMillBladeMultiplierAtLevel(level))}`;
     case 'mill_basket':
-      return `×${formatDecimal(getMillBasketMultiplierAtLevel(level))}`;
+      return `+${pct(getMillBasketBonusPct(level))}`;
     case 'mill_wide_cut':
       return pct(getWideCutChanceAtLevel(level) * 100);
     case 'mill_damp_soil':

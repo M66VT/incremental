@@ -2,6 +2,7 @@
 import {
   ACTIVE_ITEMS,
   CROPS,
+  CROWN_MULTIPLIER,
   FRENZY_BASE_SECONDS,
   FRENZY_BEATEN_WAVE_SHARE,
   FRENZY_DAMAGE_MULTIPLIER,
@@ -16,7 +17,7 @@ import { formatDecimal, formatNumber, formatPercent } from '../../engine/format'
 import {
   getAppleXpBonusPct,
   getBaseHarvestYield,
-  getBaseHarvestYieldAtLevel,
+  getBenchYieldBonusPct,
   getComboMaxBonusAtLevel,
   getComboStepBonusPctAtLevel,
   getComboWindowBonusPct,
@@ -26,12 +27,12 @@ import {
   getFrenzyTarget,
   getGlowMultipliers,
   getHarvestXp,
-  getMarketBasketMultiplierAtLevel,
-  getMillBasketMultiplierAtLevel,
-  getPermanentYieldMultiplier,
+  getMarketBasketBonusPct,
+  getMillBasketBonusPct,
   getPrestigeXpBonusPct,
+  getStarBonusPct,
+  hasAmberCrown,
   getPrestigeYieldBonusPct,
-  getTrophyMultiplier,
   getXpMultiplier,
   isBenchUpgradeRevealed,
   isFrenzyActive,
@@ -48,46 +49,35 @@ import type { StatEntry } from './types';
 
 export function getHarvestStats(state: GameState): StatEntry[] {
   const { upgrades, prestigeUpgrades } = state;
-  const permanent = getPermanentYieldMultiplier(state);
+  const extra = (pct: number) => `+${formatDecimal(pct)} %`;
   const stats: StatEntry[] = [
     {
       label: 'Quantité récoltée',
       value: times(getBaseHarvestYield(state)),
-      help: 'Multiplie tout ce que tu récoltes. Les décimales donnent une chance d’obtenir +1.',
+      help: 'Multiplie tout ce que tu récoltes. Ses bonus s’additionnent. Les décimales donnent une chance d’obtenir +1.',
       sources: lines(
-        { label: 'Établi', value: times(getBaseHarvestYieldAtLevel(upgrades.harvest_yield)) },
+        { label: 'Établi', value: extra(getBenchYieldBonusPct(upgrades.harvest_yield)) },
         isMillUpgradeUnlocked(state, 'mill_basket') && {
           label: MILL_UPGRADES.mill_basket.name,
-          value: times(getMillBasketMultiplierAtLevel(state.millUpgrades.mill_basket)),
+          value: extra(getMillBasketBonusPct(state.millUpgrades.mill_basket)),
         },
         isMarketUnlocked(state) && {
           label: MARKET_UPGRADES.market_basket.name,
-          value: times(getMarketBasketMultiplierAtLevel(state.marketUpgrades.market_basket)),
+          value: extra(getMarketBasketBonusPct(state.marketUpgrades.market_basket)),
         },
-      ),
-    },
-  ];
-  if (isPrestigeUnlocked(state) || permanent > 1) {
-    stats.push({
-      label: 'Récolte permanente',
-      value: times(permanent),
-      help: 'S’ajoute à la quantité récoltée, et reste après un Prestige.',
-      sources: lines(
         isPrestigeUnlocked(state) && {
           label: 'Prestige',
-          value: bonus(getPrestigeYieldBonusPct(prestigeUpgrades.prestige_yield)),
+          value: extra(getPrestigeYieldBonusPct(prestigeUpgrades.prestige_yield)),
         },
         isPrestigeUnlocked(state) && {
           label: 'Aura d’Ambre',
-          value: times(getGlowMultipliers(state.totalAmber).harvest),
+          value: extra((getGlowMultipliers(state.totalAmber).harvest - 1) * 100),
         },
-        getTrophyMultiplier(state) > 1 && {
-          label: 'Trophées de Boss',
-          value: times(getTrophyMultiplier(state)),
-        },
+        getStarBonusPct(state) > 0 && { label: 'Étoiles de Boss', value: extra(getStarBonusPct(state)) },
+        hasAmberCrown(state) && { label: 'Couronne d’Ambre', value: times(CROWN_MULTIPLIER) },
       ),
-    });
-  }
+    },
+  ];
   for (const crop of getVisibleCrops(state)) {
     const name = CROPS[crop].shortName;
     stats.push(

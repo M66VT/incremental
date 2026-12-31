@@ -53,9 +53,9 @@ export function getBossStats(state: GameState): StatEntry[] {
         help: `Jusqu’à ${MAX_BOSS_STARS} par Boss. Un Boss vaincu peut être affronté encore pour en gagner plus.`,
       },
       {
-        label: 'Trophées : dégâts et récolte',
+        label: 'Trophées : dégâts',
         value: times(getTrophyMultiplier(state)),
-        help: 'Force permanente gagnée contre les Boss, pour les dégâts et pour la récolte.',
+        help: 'Force permanente gagnée contre les Boss. Les étoiles et la Couronne augmentent aussi la récolte.',
         sources: lines(
           { label: `Étoiles (+${STAR_BONUS_PCT} % chacune)`, value: `+${stars * STAR_BONUS_PCT} %` },
           hasAmberCrown(state) && { label: 'Couronne d’Ambre', value: times(CROWN_MULTIPLIER) },

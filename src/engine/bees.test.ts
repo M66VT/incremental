@@ -233,18 +233,20 @@ describe('Gleaner Bee', () => {
 });
 
 describe('Queen Bee', () => {
-  it('strengthens every other bee, on top of Prestige', () => {
+  it('strengthens the Reaper and the Waterer, on top of Prestige', () => {
     const state = stateAfter('hornet_queen');
     state.upgrades.scythe_damage = 60;
     const level = 5;
     state.beeUpgrades.queen_power = level;
-    const read = () => [getBeeDamage(state), getWatererSurge(state), getGleanedCrops(state, 'apple')[0].amount];
+    const read = () => [getBeeDamage(state), getWatererSurge(state)];
+    const gleaned = getGleanedCrops(state, 'apple')[0].amount;
     rest(state, 'queen');
     expect(getBeePowerMultiplier(state)).toBe(1);
     const alone = read();
     state.bees.queen.deployed = true;
     const queen = 1 + ((level + 1) * QUEEN_POWER_STEP_PCT) / 100; // Helps from level 0
     read().forEach((value, i) => expect(value / alone[i]).toBeCloseTo(queen, 2));
+    expect(getGleanedCrops(state, 'apple')[0].amount).toBe(gleaned); // Harvests only add up
     state.prestigeUpgrades.prestige_bee = 3;
     expect(getBeePowerMultiplier(state)).toBeCloseTo(queen * (1 + (3 * PRESTIGE_BEE_STEP_PCT) / 100), 6);
   });
