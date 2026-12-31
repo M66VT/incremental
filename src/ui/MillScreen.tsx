@@ -263,6 +263,7 @@ export function MillScreen({
               iconUrl={getMillUpgradeIconUrl(id)}
               level={lvl}
               maxLevel={cfg.maxLevel}
+              effect={cfg.effect}
               curStat={formatMillStat(id, lvl)}
               nextStat={quote.maxed ? null : formatMillStat(id, lvl + quote.count)}
               costs={quote.price.map(({ good, amount }) => ({

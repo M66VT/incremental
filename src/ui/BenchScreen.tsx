@@ -168,6 +168,7 @@ export function BenchScreen({
               iconUrl={getUpgradeIconUrl(id)}
               level={level}
               maxLevel={cfg.maxLevel}
+              effect={cfg.effect}
               curStat={formatBenchStat(id, level)}
               nextStat={quote.maxed ? null : formatBenchStat(id, level + quote.count)}
               costs={[

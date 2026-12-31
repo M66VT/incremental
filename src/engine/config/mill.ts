@@ -99,6 +99,8 @@ export const MILL_GOOD_ORDER: readonly MillGoodId[] = [
 export interface MillUpgradeConfig {
   id: MillUpgradeId;
   name: string;
+  /** What the numbers of the row stand for. */
+  effect: string;
   maxLevel: number;
   /** Price of each level, for every good it takes. 0 when a level does without that good. */
   costs: Partial<Record<MillGoodId, readonly number[]>>;
@@ -122,6 +124,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_crit: {
     id: 'mill_crit',
     name: 'Coup Critique',
+    effect: 'chance de critique',
     maxLevel: 10, // 0% -> 25%
     costs: {
       flour: rising(10, 6, 2.1),
@@ -132,6 +135,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_crit_dmg: {
     id: 'mill_crit_dmg',
     name: 'Puissance Critique',
+    effect: 'dégâts critiques',
     maxLevel: 30, // x2.0 -> x6.5
     costs: {
       bread: rising(30, 3, 1.4),
@@ -143,6 +147,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_speed: {
     id: 'mill_speed',
     name: 'Vitesse de Meule',
+    effect: 'vitesse du Moulin',
     maxLevel: 10, // x1 -> x3
     costs: {
       flour: rising(10, 10, 2.2),
@@ -153,6 +158,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_butterfly: {
     id: 'mill_butterfly',
     name: 'Abri à Papillons',
+    effect: 'Papillons gardés hors ligne',
     maxLevel: 4, // 1 -> 5 kept
     costs: {
       bread: [20, 200, 900, 2500],
@@ -163,6 +169,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_saving: {
     id: 'mill_saving',
     name: 'Meule économe',
+    effect: 'par Farine',
     maxLevel: 8, // 36 -> 20 Wheat per Flour
     costs: {
       flour: rising(8, 15, 2),
@@ -171,6 +178,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_growth: {
     id: 'mill_growth',
     name: 'Terreau riche',
+    effect: 'vitesse de pousse',
     maxLevel: 15, // +5% growth speed / lvl -> +75%
     costs: {
       compote: rising(15, 6, 1.75),
@@ -180,6 +188,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_bee: {
     id: 'mill_bee',
     name: 'Long dard',
+    effect: 'chance que l’Abeille touche une voisine',
     maxLevel: 10, // 25% chance that the Bee also hits a neighbor
     costs: {
       compote: rising(10, 10, 2),
@@ -189,6 +198,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_giant: {
     id: 'mill_giant',
     name: 'Géantes généreuses',
+    effect: 'récolte des Géantes',
     maxLevel: 20, // Giant yield x5 -> x10
     costs: {
       tart: rising(20, 3, 1.5),
@@ -198,6 +208,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_offline: {
     id: 'mill_offline',
     name: 'Provisions',
+    effect: 'hors ligne au maximum',
     maxLevel: 8, // 4h -> 8h
     costs: {
       bread: rising(8, 20, 2),
@@ -207,6 +218,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_items: {
     id: 'mill_items',
     name: 'Conserves',
+    effect: 'durée des objets',
     maxLevel: 20, // +50% item duration
     costs: {
       bread: rising(20, 6, 1.5),
@@ -217,6 +229,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_double: {
     id: 'mill_double',
     name: 'Double fournée',
+    effect: 'de doubler la fournée',
     maxLevel: 10, // 20% chance to craft two
     costs: {
       flour: rising(10, 30, 2),
@@ -226,6 +239,7 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   mill_amber: {
     id: 'mill_amber',
     name: 'Banquet',
+    effect: 'Ambre au Prestige',
     maxLevel: 20, // +40% Amber
     costs: {
       tart: rising(20, 4, 1.5),

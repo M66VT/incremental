@@ -5,6 +5,8 @@ import { CROP_ORDER } from './field';
 export interface UpgradeConfig {
   id: UpgradeId;
   name: string;
+  /** What the numbers of the row stand for. Left out when the name already says it. */
+  effect?: string;
   minRunLevel: number; // Steps of 5: each new upgrade takes the next one. The bees slip in between
   requiresSatchel?: boolean; // Hidden until Butterflies exist (Copper Fox)
   requiresApples?: boolean; // Hidden until the first Apple is harvested
@@ -89,6 +91,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   water_power: {
     id: 'water_power',
     name: 'Puissance d’arrosage',
+    effect: 'effet de l’arrosage',
     minRunLevel: 1,
     maxLevel: 45, // +14% / lvl
     costs: [...cropCosts('wheat', 15, 9, 1.27), ...laterCrops(5, 1.6)],
@@ -103,6 +106,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   giant_chance: {
     id: 'giant_chance',
     name: 'Culture Géante',
+    effect: 'chance par culture',
     minRunLevel: 10,
     maxLevel: 15, // +0.7% / lvl -> +10.5% (works right from 1 plot!)
     costs: cropCosts('wheat', 15, 28, 1.5),
@@ -118,6 +122,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   water_splash: {
     id: 'water_splash',
     name: 'Éclaboussure d’eau',
+    effect: 'de l’eau aux cases voisines',
     minRunLevel: 15,
     maxLevel: 15, // +2% / lvl -> 30% (splashes orthogonal neighbor plots)
     costs: cropCosts('wheat', 15, 34, 1.5),
@@ -125,6 +130,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   blade_temper: {
     id: 'blade_temper',
     name: 'Lame Dorée',
+    effect: 'dégâts de Faux',
     minRunLevel: 30,
     requiresMarket: true,
     maxLevel: 60, // +8% / lvl -> +480%
@@ -133,6 +139,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   orchard_harvest: {
     id: 'orchard_harvest',
     name: 'Récolte du Verger',
+    effect: 'quantité récoltée',
     minRunLevel: 35,
     requiresMarket: true,
     maxLevel: 60, // +6% / lvl -> +360%
@@ -149,6 +156,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   apple_bee: {
     id: 'apple_bee',
     name: 'Vigueur des Abeilles',
+    effect: 'force des Abeilles',
     minRunLevel: 22,
     requiresApples: true,
     requiresHive: true,
@@ -158,6 +166,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   apple_butterfly: {
     id: 'apple_butterfly',
     name: 'Verger aux Papillons',
+    effect: 'chance de Papillon',
     minRunLevel: 25,
     requiresApples: true,
     requiresSatchel: true,
@@ -167,6 +176,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   apple_crit: {
     id: 'apple_crit',
     name: 'Fil tranchant',
+    effect: 'chance / dégâts critiques',
     minRunLevel: 30,
     requiresApples: true,
     requiresCrit: true,
@@ -176,6 +186,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   relentless: {
     id: 'relentless',
     name: 'Acharnement',
+    effect: 'dégâts max. sur la même cible',
     minRunLevel: 35,
     requiresApples: true,
     maxLevel: 15, // +1% damage per hit on the same target, up to +1% / lvl -> +15%
@@ -184,6 +195,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   wide_cut: {
     id: 'wide_cut',
     name: 'Taille large',
+    effect: 'de toucher une voisine',
     minRunLevel: 40,
     requiresApples: true,
     maxLevel: 10, // +1% / lvl -> 10% chance to also hit a neighbor
@@ -192,6 +204,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   combo_window: {
     id: 'combo_window',
     name: 'Élan',
+    effect: 'durée du Combo',
     minRunLevel: 45,
     requiresApples: true,
     requiresCombo: true,
@@ -201,6 +214,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   sale_gold: {
     id: 'sale_gold',
     name: 'Sens du commerce',
+    effect: 'Or des ventes',
     minRunLevel: 50,
     requiresMarket: true,
     maxLevel: 10, // +5% / lvl -> +50% Gold on direct sales
@@ -209,6 +223,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   damp_soil: {
     id: 'damp_soil',
     name: 'Terre humide',
+    effect: 'durée de l’humidité',
     minRunLevel: 55,
     requiresWaterer: true,
     maxLevel: 10, // +10% / lvl -> soil stays damp twice as long (5.5s -> 11s)

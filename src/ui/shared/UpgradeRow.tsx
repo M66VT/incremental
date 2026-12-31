@@ -24,6 +24,8 @@ interface UpgradeRowProps {
   iconUrl: string;
   level: number;
   maxLevel: number;
+  /** What the two numbers stand for, when the name does not say it. */
+  effect?: string;
   curStat: string;
   nextStat: string | null;
   /** One entry per resource it takes. */
@@ -60,6 +62,7 @@ export function UpgradeRow({
   iconUrl,
   level,
   maxLevel,
+  effect,
   curStat,
   nextStat,
   costs,
@@ -143,6 +146,9 @@ export function UpgradeRow({
                 <span className="text-[var(--ui-text-muted)] mx-1">&gt;</span>
                 <span className="text-[var(--ui-text-gain)]">{nextStat}</span>
               </>
+            )}
+            {effect && (
+              <span className="ml-1 text-[10px] font-bold text-[var(--ui-text-sub)]">{effect}</span>
             )}
           </div>
 
