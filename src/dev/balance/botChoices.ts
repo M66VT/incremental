@@ -37,6 +37,7 @@ import {
   getGoldenPlotCapacity,
   getItemStock,
   getMillSpeedMultiplier,
+  getMillVatSizeAtLevel,
   getOfflineMaxSeconds,
   getPendingAmber,
   getPrestigeUpgradeCost,
@@ -125,7 +126,7 @@ function getMillReserve(state: GameState, crop: CropId): number {
   return MILL_GOOD_ORDER.reduce((sum, id) => {
     const { inputs, craftSeconds } = MILL_GOODS[id];
     const input = inputs.find((i) => i.kind === 'crop' && i.id === crop);
-    return input ? sum + (input.amount * seconds) / craftSeconds : sum;
+    return input ? sum + (input.amount * getMillVatSizeAtLevel(state.millUpgrades.mill_vat) * seconds) / craftSeconds : sum;
   }, 0);
 }
 

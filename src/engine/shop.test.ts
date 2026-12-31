@@ -78,7 +78,7 @@ describe('Dew Pearls', () => {
 describe('Dew Shop', () => {
   it('multiplies damage, watering and prices', () => {
     const state = stateAfter('merchant_badger');
-    state.upgrades.scythe_damage = 40;
+    state.upgrades.scythe_damage = 80; // Damage is rounded: large enough not to show
     const read = () => [
       getScytheDamage(state),
       getWaterSurge(state),

@@ -90,6 +90,7 @@ export type MillUpgradeId =
   | 'mill_bee'
   | 'mill_giant'
   | 'mill_offline'
+  | 'mill_vat'
   | 'mill_items'
   | 'mill_double'
   | 'mill_amber';

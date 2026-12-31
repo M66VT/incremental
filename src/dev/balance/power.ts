@@ -30,6 +30,7 @@ import {
   getMaxPearlCharges,
   getMillDoubleChanceAtLevel,
   getMillSpeedMultiplier,
+  getMillVatSizeAtLevel,
   getOfflineMaxSeconds,
   getPermanentYieldMultiplier,
   getRememberedLevels,
@@ -137,7 +138,7 @@ const METRICS: Record<MetricId, (state: GameState) => number> = {
   pearls: getMaxPearlCharges,
   absence: getOfflineMaxSeconds,
   mill: (s) =>
-    (getMillSpeedMultiplier(s) * (1 + getMillDoubleChanceAtLevel(s.millUpgrades.mill_double))) /
+    (getMillSpeedMultiplier(s) * getMillVatSizeAtLevel(s.millUpgrades.mill_vat) * (1 + getMillDoubleChanceAtLevel(s.millUpgrades.mill_double))) /
     getWheatPerFlourAtLevel(s.millUpgrades.mill_saving),
 };
 const METRIC_IDS = Object.keys(METRICS) as MetricId[];

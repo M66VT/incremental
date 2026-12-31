@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  FRENZY_BEATEN_WAVE_SHARE,
   FRENZY_COMBO_CHARGE,
   COMBO_WINDOW_STEP_PCT,
   FRENZY_DAMAGE_MULTIPLIER,
@@ -18,6 +19,7 @@ import {
   getComboYieldMultiplier,
   getEstimatedBossDps,
   getExpectedHarvestYield,
+  getFrenzyMultiplier,
   getFrenzySeconds,
   getFrenzyTarget,
   getGrowthSpeedMultiplier,
@@ -159,6 +161,7 @@ describe('Harvest Frenzy', () => {
         boss: getEstimatedBossDps(state),
       };
     };
+    state.currentWave = state.maxWaveUnlocked;
     const calm = read();
     state.frenzyTimer = 1;
     const frenzy = read();
@@ -166,6 +169,16 @@ describe('Harvest Frenzy', () => {
     expect(frenzy.growth / calm.growth).toBeCloseTo(FRENZY_GROWTH_MULTIPLIER, 6);
     expect(frenzy.harvest / calm.harvest).toBeCloseTo(FRENZY_YIELD_MULTIPLIER, 6);
     expect(frenzy.boss).toBe(calm.boss);
+  });
+
+  it('is weaker on the waves already beaten', () => {
+    const { state } = comboState();
+    Object.assign(state, { currentWave: 8, maxWaveUnlocked: 9 });
+    expect(getFrenzyMultiplier(state, 3)).toBe(1);
+    state.frenzyTimer = 1;
+    expect(getFrenzyMultiplier(state, 3)).toBeCloseTo(1 + 2 * FRENZY_BEATEN_WAVE_SHARE, 6);
+    state.currentWave = 9;
+    expect(getFrenzyMultiplier(state, 3)).toBe(3);
   });
 
   it('lasts longer with Prestige and asks for more on a bigger field', () => {

@@ -295,7 +295,7 @@ export const BOSS_TOUGHNESS: Record<BossId, number> = {
   copper_fox: 140,
   golden_crow: 88,
   granary_rat_king: 136,
-  bramble_hedgehog: 54,
+  bramble_hedgehog: 12,
   pond_toad: 54,
   merchant_badger: 54,
   ember_salamander: 48,

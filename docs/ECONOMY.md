@@ -1,6 +1,6 @@
 # L’économie sur une page
 
-**En place** : la Grange, les prix de l’Établi en Blé et en Pommes, et les Boss plus longs avec leurs leçons. Le Moulin et le Prestige doré restent à coder. Base : retour de jeu du 2026-12-30. Le champ, les Boss, les points faibles et la Frénésie restent.
+**En place** : la Grange, les prix de l’Établi en Blé et en Pommes, et les Boss plus longs avec leurs leçons. Aussi : le premier mur (vagues 11 à 20) et le Moulin lent. Le Prestige doré reste à coder. Base : retour de jeu du 2026-12-30. Le champ, les Boss, les points faibles et la Frénésie restent.
 Les **temps** sont la vraie décision ; les quantités de récolte en seront déduites par simulation.
 
 ## Les règles
@@ -11,6 +11,8 @@ Les **temps** sont la vraie décision ; les quantités de récolte en seront dé
 4. **Une ancienne récolte sert toujours** : chaque case et chaque fournée avancée en redemande.
 
 ## Ce qu’on gagne aujourd’hui
+
+**Mesures d’avant D-114** : les quantités de fruits ont été divisées depuis, à refaire quand toutes les mécaniques seront en place.
 
 Récolte principale par minute de jeu actif, mesurée sur un joueur simulé moyen (2 h 30 par jour).
 
@@ -31,7 +33,7 @@ Un prix fixe est donc vite dérisoire. C’est la cause des récoltes en trop.
 Un seul retour en arrière pour récolter 40 000 Blés suffit aujourd’hui à ne plus en manquer. Il doit rester utile pendant tout le jeu.
 
 - **Établi** : 15 premiers niveaux de Faux, d’Arrosage et de Récolte, puis Géantes, Éclaboussure et Papillons. Derniers niveaux : 20 min de récolte.
-- **Moulin** : Farine, donc aussi Pain et Chausson. Avec la Grande Cuve, une fournée passe de 36 Blés à environ 37 000 au niveau 10.
+- **Moulin** : Farine, donc aussi Pain et Chausson. Une fournée demande 200 Blés, et jusqu’à 200 000 au niveau 10 de la Grande Cuve.
 - **Grange** : seul pour les cases 2 à 5, puis une part de toutes les suivantes.
 - **Source ensuite** : premières vagues retraversées après un Prestige, puis Abeille Glaneuse (Boss 12). Revenir en arrière reste un choix utile.
 
@@ -71,9 +73,9 @@ Plus tard, dans la Grange : le choix des **parcelles dorées**.
 
 ## Le Moulin
 
-- **Fournées longues** : Farine 5 min, Compote 10 min, Pain 20 min, Tarte 30 min, Chausson et Confiture 1 h, Soupe 2 h, Sirop 4 h (aujourd’hui : 6 s à 2 min).
-- **Nouvelle amélioration, Grande Cuve** : chaque niveau double les ingrédients **et** les produits d’une fournée. Le Moulin suit ainsi les gains jusqu’à la vague 100.
-- **Séries de 20 niveaux**, prix × 1,5 par niveau : le 20ᵉ coûte environ 2 200 fois le premier.
+- **Fournées longues** : Farine et Compote 10 min, Pain 20 min, Tarte 30 min, Chausson et Confiture 1 h, Soupe 2 h, Sirop 4 h (fait).
+- **Grande Cuve** (fait) : chaque niveau double les ingrédients **et** les produits d’une fournée. Une fournée prend au plus un quart d’une récolte : l’Établi et la Grange gardent leur part.
+- **Séries de 20 niveaux**, prix × 1,8 par niveau environ.
 
 ## Le Prestige
 
@@ -95,4 +97,4 @@ Plus tard, dans la Grange : le choix des **parcelles dorées**.
 
 ## Ordre de construction
 
-1. ~~Grange et prix en temps~~ (fait). 2. Moulin. 3. Prestige doré. 4. ~~Boss plus longs et leçons~~ (fait). Une partie jouable après chaque étape.
+1. ~~Grange et prix en temps~~ (fait). 2. ~~Moulin et premier mur~~ (fait). 3. Prestige doré. 4. ~~Boss plus longs et leçons~~ (fait). Une partie jouable après chaque étape.

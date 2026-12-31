@@ -1,6 +1,7 @@
 /** Mill crafting and permanent Mill upgrades. */
 import {
   MILL_AMBER_STEP_PCT,
+  MILL_CROP_SHARE,
   MILL_DOUBLE_STEP,
   MILL_GOOD_ORDER,
   MILL_GOODS,
@@ -21,7 +22,7 @@ export function getMillSpeedMultiplier(state: GameState): number {
   return getMillSpeedMultiplierAtLevel(state.millUpgrades.mill_speed);
 }
 
-/** Chance that a batch gives two goods instead of one. */
+/** Chance that a batch gives twice as many goods. */
 export function getMillDoubleChanceAtLevel(level: number): number {
   return Number((Math.max(0, Math.floor(level)) * MILL_DOUBLE_STEP).toFixed(4));
 }
@@ -51,11 +52,27 @@ function getInputStock(state: GameState, input: MillInput): number {
   return Math.floor(input.kind === 'crop' ? state.crops[input.id] : state.millGoods[input.id]);
 }
 
-/** What one batch of this recipe uses up, next to what the player owns. */
+/** Goods made by a full batch. */
+export function getMillVatSizeAtLevel(level: number): number {
+  return Math.pow(2, Math.max(0, Math.floor(level)));
+}
+
+/** Goods the next batch makes: a full one when stocks allow it, fewer otherwise, but never none. */
+export function getMillBatchSize(state: GameState, id: MillGoodId): number {
+  let size = getMillVatSizeAtLevel(state.millUpgrades.mill_vat);
+  for (const input of MILL_GOODS[id].inputs) {
+    const share = input.kind === 'crop' ? MILL_CROP_SHARE : 1;
+    size = Math.min(size, Math.floor((getInputStock(state, input) * share) / getInputAmount(state, id, input)));
+  }
+  return Math.max(1, size);
+}
+
+/** What the next batch of this recipe uses up, next to what the player owns. */
 export function getMillRecipeInputs(state: GameState, id: MillGoodId): MillRecipeInput[] {
+  const size = getMillBatchSize(state, id);
   return MILL_GOODS[id].inputs.map((input) => ({
     ...input,
-    amount: getInputAmount(state, id, input),
+    amount: getInputAmount(state, id, input) * size,
     have: getInputStock(state, input),
   }));
 }
@@ -120,12 +137,13 @@ export function stepMillCrafting(
     let produced = 0;
     while (state.millProgress[id] >= cycleSec && hasMillRecipeInput(state, id)) {
       state.millProgress[id] -= cycleSec;
+      const size = getMillBatchSize(state, id);
       for (const input of cfg.inputs) {
-        const amount = getInputAmount(state, id, input);
+        const amount = getInputAmount(state, id, input) * size;
         if (input.kind === 'crop') state.crops[input.id] -= amount;
         else state.millGoods[input.id] -= amount;
       }
-      const amount = doubleChance > 0 && rng() < doubleChance ? 2 : 1;
+      const amount = doubleChance > 0 && rng() < doubleChance ? 2 * size : size;
       state.millGoods[id] += amount;
       state.totalMillGoods[id] += amount;
       produced += amount;

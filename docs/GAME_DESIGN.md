@@ -79,7 +79,7 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 - **Culture Géante** : PV ×3, récolte ×5, XP ×4. **Culture dorée** (Boss 13) : récolte ×10, XP ×5. Les deux se cumulent.
 - **Parcelles dorées** (Boss 18) : le joueur choisit 3 à 9 cases. Récolte ×3, chance de culture dorée ×3.
 - **Combo** (Boss 3) : faucher une case *différente* de la précédente. +4 % par case, jusqu’à +100 % ; davantage avec le Prestige. L’Abeille ne le fait pas monter, mais ses récoltes en profitent.
-- **Frénésie** : chaque culture fauchée à la main, ou par l’Abeille pendant un Combo, remplit une jauge, deux fois plus vite pendant un Combo. Elle s’allonge quand le champ grandit. Dégâts ×3, pousse ×4, récolte ×2 pendant 8 s ou plus. Sur le champ seulement, jamais contre un Boss.
+- **Frénésie** : chaque culture fauchée à la main, ou par l’Abeille pendant un Combo, remplit une jauge, deux fois plus vite pendant un Combo. Elle s’allonge quand le champ grandit. Dégâts ×3, pousse ×4, récolte ×2 pendant 8 s ou plus ; la moitié de ces bonus sur une vague déjà battue. Sur le champ seulement, jamais contre un Boss.
 
 ### Vagues
 - 100 vagues calculées : dix premières à la main, puis PV multipliés d’une vague à l’autre (`HP_CURVE`), le levier principal du rythme.
@@ -124,7 +124,7 @@ Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. Les p
 - **Reine** (Boss 16) : rend toutes les Abeilles plus fortes.
 
 ### Moulin
-Huit postes : Farine, Pain, Compote, Tarte, Chausson, puis Confiture (Baie), Soupe (Citrouille) et Sirop (Raisin). Les produits et les postes survivent au Prestige. C’est le temps qui limite le Moulin : il avance en fil continu sous les cycles.
+Huit postes : Farine, Pain, Compote, Tarte, Chausson, puis Confiture (Baie), Soupe (Citrouille) et Sirop (Raisin). Les produits et les postes survivent au Prestige. Une fournée dure de 10 min (Farine, Compote) à 4 h (Sirop) et peut être grosse : la **Grande Cuve** la double à chaque niveau, sans jamais prendre plus d’un quart d’une récolte. Le Moulin avance en fil continu sous les cycles.
 
 ### Hors ligne
 Toute absence compte, jusqu’à 4 h (8 h avec les Provisions), avec les mêmes règles qu’en direct. Combo et Frénésie demandent le joueur.
@@ -254,6 +254,14 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-109 | **Papillons environ trois fois plus rares** dans une partie en Pommes : 0,3 % de base, +0,05 % et +0,03 % par niveau d’Établi. Prestige inchangé | Partie réelle du 2026-12-31 : 23 Papillons en 26 min, 19 objets en réserve, les 15 niveaux de Faux en Pommes finis en 12 min | Précise D-04. Force des objets inchangée |
 | D-110 | **Hors ligne : 4 h au départ, 8 h avec les Provisions** (au lieu de 8 et 12 h) | Demande du concepteur : l’Abeille servira surtout à l’automatisation et à l’absence, il faut borner ce gain | Remplace les durées de D-42. Mesuré : rythme presque inchangé, seule la nuit dépasse 4 h |
 | D-111 | Chaque amélioration de l’Établi et du Moulin **dit ce qu’elle augmente**, en quelques mots après ses chiffres | Demande du concepteur : « 0 % > 2 % » seul ne dit rien | Texte `effect` dans `config/` ; laissé vide seulement quand le nom suffit |
+| D-112 | **Les vagues 11 à 20 sont le premier vrai mur** : 3 jours au moins, à 2 h par jour. PV toujours ×2,4 par vague de la 11 à la 22 ; Boss 7 allégé, car c’est la vague qui doit tenir | Demande du concepteur : vague 20 atteinte le premier jour | Simulé sur trois hasards : 3,7 à 4,3 jours. Après la vague 22, rien n’est encore réglé |
+| D-113 | **Établi en Pommes : beaucoup de petits niveaux, prix ×1,3 à chaque fois** (Faux 40, Arrosage 25, Récolte 27). Force totale inchangée | Obelisk Miner, référence du concepteur : ×1,3 par niveau, jamais de saut | Règle à reprendre pour les cultures suivantes |
+| D-114 | **Le million est un cap** : quantités de fruits réduites (prix de vente relevés d’autant), 9ᵉ case et derniers niveaux en Pommes à 1 million | Demande du concepteur : 1,5 million la première semaine ne voulait rien dire | Provisoire : à terme, 1 million doit devenir le **sommet de la vague 100**. À lisser quand toutes les mécaniques seront en place |
+| D-115 | **Moulin lent et gourmand** : Farine 200 Blés en 10 min, prix plus raides, **Grande Cuve** (×2 par niveau). Une fournée prend au plus un quart d’une récolte | Demande du concepteur : il était fini trop vite et n’absorbait rien | Remplace les 36 Blés de D-62 et les valeurs de D-39 (200 → 120). Simulé : la moitié du Moulin vers le jour 7 |
+| D-116 | **Frénésie : moitié des bonus sur une vague déjà battue** | Demande du concepteur : avancer doit rapporter plus que revenir | La raccourcir à 5 s ne changeait presque rien |
+| D-117 | **Blé : 1, puis 1,5, puis 2…** par vague, au lieu de 1, 2, 3 | Demande du concepteur : trop de Blé trop tôt | Fruits : +10 % par vague |
+| D-118 | **Aucun nouveau bonus ne multiplie les récoltes sans limite** | Les gains qui se multiplient sont la cause des nombres démesurés | Vaut pour toute mécanique à venir |
+| D-119 | **Un nouveau système n’a pas à être fini tout de suite** : ses premiers niveaux aident à passer le mur du moment, les suivants attendent des vagues bien plus lointaines | Demande du concepteur | À vérifier par simulation pour chaque mécanique ajoutée : quelle part est achetée quand la suivante s’ouvre |
 
 ### À coder
 
@@ -312,7 +320,6 @@ Décidées le 2026-12-28.
 | Q-22 | Recaler la **Lame Dorée** (25 → 10 niveaux ?) et les **améliorations en Pommes** | L’Établi à 10 niveaux donne environ 2 fois plus de Pommes par cycle. La Ruche est recalée par D-65 |
 | Q-26 | Peut-on **déposer sa récolte à la Grange** au fur et à mesure, à l’abri du Prestige ? | Aujourd’hui, un Prestige efface ce qu’on épargne pour une case : 58 à 90 % du Blé des jours 1 à 8 se perd ainsi en simulation |
 | Q-27 | ~~Rendre l’Abeille utile pendant qu’on joue~~ **Tranché** : son rôle est l’automatisation et l’absence | Un faible gain en jeu actif est accepté ; pas de pollen |
-| Q-28 | Comment le **Moulin et les vagues 11 à 20** deviennent-ils le premier vrai mur ? | Simulé depuis la partie réelle du 2026-12-31 (2 h par jour) : Moulin à 50 % en moins d’un jour, 73 % au jour 5, 100 % vers le jour 36 (vague 45, faute de Raisin avant) ; il absorbe 3 % des Pommes à la vague 20, 0,1 % à la vague 30. Vague 20 atteinte le premier jour, même sans les améliorations de puissance du Moulin : le ralentir ne suffira pas |
 
 `ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.
 

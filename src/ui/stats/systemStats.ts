@@ -21,6 +21,7 @@ import {
   getMillAmberBonusPct,
   getMillDoubleChanceAtLevel,
   getMillRecipeDurationSeconds,
+  getMillVatSizeAtLevel,
   getMillSpeedMultiplier,
   getMillSpeedMultiplierAtLevel,
   getPendingAmberBreakdown,
@@ -213,7 +214,7 @@ export function getMillStats(state: GameState): StatEntry[] {
           {
             label: 'Production doublée',
             value: formatPercent(getMillDoubleChanceAtLevel(state.millUpgrades.mill_double)),
-            help: 'Chance de fabriquer deux produits au lieu d’un, tous postes compris.',
+            help: 'Chance qu’une fournée donne deux fois plus, tous postes compris.',
             sources: [{ label: MILL_UPGRADES.mill_double.name, value: 'Moulin' }],
             max: formatPercent(getMillDoubleChanceAtLevel(MILL_UPGRADES.mill_double.maxLevel)),
           },
@@ -224,10 +225,10 @@ export function getMillStats(state: GameState): StatEntry[] {
       const seconds = getMillRecipeDurationSeconds(state, id);
       return [
         {
-          label: `${shortName} par minute`,
-          value: formatDecimal(60 / seconds),
-          help: 'Poste en marche, hors production doublée.',
-          sources: [{ label: 'Temps par unité', value: `${formatDecimal(seconds)} s` }],
+          label: `${shortName} par heure`,
+          value: formatDecimal((3600 / seconds) * getMillVatSizeAtLevel(state.millUpgrades.mill_vat)),
+          help: 'Poste en marche, fournées pleines, hors production doublée.',
+          sources: [{ label: 'Temps par fournée', value: formatDuration(seconds) }],
         },
         {
           label: `Total : ${shortName}`,

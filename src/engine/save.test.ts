@@ -16,7 +16,9 @@ import {
   SHOP_UPGRADE_ORDER,
   UPGRADES,
   UPGRADE_ORDER,
+  WHEAT_LEVELS,
 } from './config';
+import { OLDER_BENCH_VERSION } from './olderBench';
 import {
   SAVE_STORAGE_KEY,
   deserializeState,
@@ -114,6 +116,24 @@ describe('Save clamping', () => {
       for (const id of BEE_UPGRADE_ORDER) expect(loaded.beeUpgrades[id]).toBe(atMax ? BEE_UPGRADES[id].maxLevel : 0);
       for (const id of MILL_UPGRADE_ORDER) expect(loaded.millUpgrades[id]).toBe(atMax ? MILL_UPGRADES[id].maxLevel : 0);
     }
+  });
+
+  it('takes back the later Bench levels of the version before, and gives back their crops, once', () => {
+    const before = stateAfter('granary_rat_king');
+    Object.assign(before.upgrades, { scythe_damage: 17, water_power: 9, apple_xp: 2, giant_chance: 4 });
+    Object.assign(before, { maxWaveUnlocked: 15, bestWave: 15, runLevel: 38 });
+    before.crops.apple = 100;
+    before.millUpgrades.mill_speed = 3;
+    const raw = JSON.stringify({ ...JSON.parse(serializeState(before)), version: OLDER_BENCH_VERSION });
+    const loaded = deserializeState(raw)!;
+    expect(loaded.upgrades).toMatchObject({ scythe_damage: WHEAT_LEVELS, water_power: 9, apple_xp: 0, giant_chance: 4 });
+    // Two Scythe levels at 12 and 18 Apples, two XP levels at 8 and 14
+    expect(loaded.crops.apple).toBe(100 + 12 + 18 + 8 + 14);
+    expect(loaded).toMatchObject({ maxWaveUnlocked: 15, runLevel: 38, defeatedBosses: before.defeatedBosses });
+    expect(loaded.millUpgrades.mill_speed).toBe(3);
+    expect(loaded.version).toBe(SAVE_VERSION);
+    const again = deserializeState(serializeState(loaded))!;
+    expect(again.crops.apple).toBe(loaded.crops.apple);
   });
 
   it('gives back the Pearls of the harvest upgrade the Shop no longer sells, once', () => {

@@ -11,7 +11,7 @@ import {
   MILL_UPGRADE_ORDER,
   MILL_UPGRADES,
 } from '../engine/config';
-import { formatDecimal, formatNumber } from '../engine/format';
+import { formatDecimal, formatDuration, formatNumber } from '../engine/format';
 import {
   SCREEN_UNLOCK_BOSS,
   getBeeSweepChanceAtLevel,
@@ -19,6 +19,7 @@ import {
   getCritMultiplierAtLevel,
   getGiantYieldMultiplierAtLevel,
   getMillAmberBonusPct,
+  getMillBatchSize,
   getMillBulkQuote,
   getMillDoubleChanceAtLevel,
   getMillGrowthBonusPct,
@@ -27,6 +28,7 @@ import {
   getMillRecipeInputs,
   getMillSpeedMultiplier,
   getMillSpeedMultiplierAtLevel,
+  getMillVatSizeAtLevel,
   getOfflineMaxSecondsAtLevel,
   getRevealedMillGoods,
   getWheatPerFlourAtLevel,
@@ -77,6 +79,8 @@ function formatMillStat(id: MillUpgradeId, level: number): string {
       return `×${formatDecimal(getGiantYieldMultiplierAtLevel(level))}`;
     case 'mill_offline':
       return `${formatDecimal(getOfflineMaxSecondsAtLevel(level) / 3600)} h`;
+    case 'mill_vat':
+      return `×${formatNumber(getMillVatSizeAtLevel(level))}`;
     case 'mill_items':
       return `+${pct(getMillItemDurationBonusPct(level))}`;
     case 'mill_double':
@@ -166,7 +170,7 @@ export function MillScreen({
                   {cfg.stationName}
                 </span>
                 <span className="text-[9.5px] font-extrabold text-[#8a5209] tabular-nums shrink-0">
-                  {formatDecimal(cycleSec)} s
+                  {formatDuration(cycleSec)}
                 </span>
               </div>
 
@@ -180,7 +184,7 @@ export function MillScreen({
                         alt={input.name}
                         className="w-4 h-4 pixelated"
                       />
-                      <span>{input.amount}</span>
+                      <span>{formatNumber(input.amount)}</span>
                     </span>
                   </Fragment>
                 ))}
@@ -192,7 +196,7 @@ export function MillScreen({
                     aria-hidden="true"
                     className="w-4 h-4 pixelated"
                   />
-                  <span>1</span>
+                  <span>{formatNumber(getMillBatchSize(state, id))}</span>
                 </span>
               </div>
 
@@ -211,7 +215,7 @@ export function MillScreen({
                   running
                     ? 'En marche'
                     : active && missing
-                      ? `Attend : ${formatNumber(missing.have)}/${missing.amount} ${missing.name}`
+                      ? `Attend : ${formatNumber(missing.have)}/${formatNumber(missing.amount)} ${missing.name}`
                       : 'À l’arrêt'
                 }
               />
@@ -245,7 +249,7 @@ export function MillScreen({
       {showInfo && (
         <div className="ui-well px-2.5 py-2 text-[10.5px] font-bold text-[var(--ui-text-sub)] leading-snug">
           Le Moulin garde tout au Prestige : produits, postes en marche et améliorations. Ses postes
-          utilisent tes récoltes : arrête-les pour les garder.
+          prennent au plus un quart de tes récoltes à chaque fournée : arrête-les pour tout garder.
         </div>
       )}
 

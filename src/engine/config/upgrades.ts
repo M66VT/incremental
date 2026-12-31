@@ -20,17 +20,20 @@ export interface UpgradeConfig {
 }
 
 /**
- * Price of the first and last Scythe level of each crop; every core upgrade follows it. The first
- * is within reach when the crop arrives, the last sets how long the Bench of that crop lasts.
+ * Price of the first and last Scythe level of each crop after the Apple; every core upgrade follows
+ * it. The first is within reach when the crop arrives, the last sets how long its Bench lasts.
  */
-export const CROP_PRICES: Record<Exclude<CropId, 'wheat'>, { first: number; last: number }> = {
-  apple: { first: 12, last: 3000 },
-  berry: { first: 2000, last: 5e9 },
-  pumpkin: { first: 2e7, last: 2.5e11 },
-  grape: { first: 1e10, last: 6e14 },
-  mushroom: { first: 1e13, last: 1.3e17 },
-  lotus: { first: 5e15, last: 3e19 },
+export const CROP_PRICES: Record<Exclude<CropId, 'wheat' | 'apple'>, { first: number; last: number }> = {
+  berry: { first: 400, last: 1e9 },
+  pumpkin: { first: 4e6, last: 5e10 },
+  grape: { first: 2e9, last: 1.2e14 },
+  mushroom: { first: 2e12, last: 2.6e16 },
+  lotus: { first: 1e15, last: 6e18 },
 };
+
+/** Most Apple upgrades end on this price: a goal in itself, a week into the game. */
+const APPLE_SUMMIT = 1e6;
+const APPLE_PRICE_GROWTH = 1.3; // From one level to the next of a core upgrade
 
 /** Prices rising by `ratio`, always by at least 1. */
 function rising(count: number, base: number, ratio: number): number[] {
@@ -57,10 +60,20 @@ function dualCosts(
   return cropCosts(crop, count, cropBase, cropRatio).map((cost, i) => ({ ...cost, gold: gold[i] }));
 }
 
-/** The core upgrades go on for the whole game: `perCrop` more levels with each crop after Wheat. */
+/** Core upgrades: many small steps, always dearer by the same factor. */
+function appleSteps(count: number, first: number): UpgradeCost[] {
+  return cropCosts('apple', count, first, APPLE_PRICE_GROWTH);
+}
+
+/** Other Apple upgrades: from their first price to the summit. */
+function appleClimb(count: number, first: number): UpgradeCost[] {
+  return cropCosts('apple', count, first, Math.pow(APPLE_SUMMIT / first, 1 / (count - 1)));
+}
+
+/** The core upgrades go on for the whole game: `perCrop` more levels with each crop after the Apple. */
 function laterCrops(perCrop: number, share: number): UpgradeCost[] {
   return CROP_ORDER.flatMap((crop) => {
-    if (crop === 'wheat') return [];
+    if (crop === 'wheat' || crop === 'apple') return [];
     const { first, last } = CROP_PRICES[crop];
     return cropCosts(crop, perCrop, first * share, Math.pow(last / first, 1 / (perCrop - 1)));
   });
@@ -72,6 +85,13 @@ const SCYTHE_COSTS: UpgradeCost[] = [
 ].map((amount) => ({ crop: 'wheat', amount }));
 
 export const WHEAT_LEVELS = 15; // Of each core upgrade, before the next crops take over
+
+/** Apple levels of the core upgrades: `steps` is the strength they add up to, counted in levels of the other crops. */
+export const APPLE_LEVELS = {
+  scythe_damage: { levels: 40, steps: 15 },
+  water_power: { levels: 25, steps: 5 },
+  harvest_yield: { levels: 27, steps: 10 },
+} as const;
 
 /**
  * Bench upgrades, reset by each Prestige:
@@ -85,23 +105,31 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     id: 'scythe_damage',
     name: 'Dégâts de Faux',
     minRunLevel: 1,
-    maxLevel: 105, // 1 -> 23 damage with Wheat, then +25% per level; the thumb reaches further at 8 and 15
-    costs: [...SCYTHE_COSTS, ...laterCrops(15, 1)],
+    maxLevel: 130, // 1 -> 23 damage with Wheat, +8.7% per Apple level, then +25%; the thumb reaches further at 8 and 15
+    costs: [...SCYTHE_COSTS, ...appleSteps(APPLE_LEVELS.scythe_damage.levels, 12), ...laterCrops(15, 1)],
   },
   water_power: {
     id: 'water_power',
     name: 'Puissance d’arrosage',
     effect: 'effet de l’arrosage',
     minRunLevel: 1,
-    maxLevel: 45, // +14% / lvl
-    costs: [...cropCosts('wheat', 15, 9, 1.27), ...laterCrops(5, 1.6)],
+    maxLevel: 65, // +14% / lvl, +2.8% per Apple level
+    costs: [
+      ...cropCosts('wheat', 15, 9, 1.27),
+      ...appleSteps(APPLE_LEVELS.water_power.levels, 19),
+      ...laterCrops(5, 1.6),
+    ],
   },
   harvest_yield: {
     id: 'harvest_yield',
     name: 'Quantité récoltée',
     minRunLevel: 5,
-    maxLevel: 75, // +11% / lvl with Wheat, then +8% multiplied
-    costs: [...cropCosts('wheat', 15, 18, 1.33), ...laterCrops(10, 1.3)],
+    maxLevel: 92, // +11% / lvl with Wheat, +2.9% multiplied per Apple level, then +8%
+    costs: [
+      ...cropCosts('wheat', 15, 18, 1.33),
+      ...appleSteps(APPLE_LEVELS.harvest_yield.levels, 16),
+      ...laterCrops(10, 1.3),
+    ],
   },
   giant_chance: {
     id: 'giant_chance',
@@ -134,7 +162,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 30,
     requiresMarket: true,
     maxLevel: 60, // +8% / lvl -> +480%
-    costs: dualCosts('berry', 60, 20_000, 1.58, 600, 2.4),
+    costs: dualCosts('berry', 60, 4000, 1.58, 600, 2.4),
   },
   orchard_harvest: {
     id: 'orchard_harvest',
@@ -143,7 +171,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 35,
     requiresMarket: true,
     maxLevel: 60, // +6% / lvl -> +360%
-    costs: dualCosts('berry', 60, 30_000, 1.58, 1000, 2.4),
+    costs: dualCosts('berry', 60, 6000, 1.58, 1000, 2.4),
   },
   apple_xp: {
     id: 'apple_xp',
@@ -151,7 +179,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 20,
     requiresApples: true,
     maxLevel: 20, // +5% / lvl -> +100% (multiplies the Prestige bonus)
-    costs: cropCosts('apple', 20, 8, 1.75),
+    costs: appleClimb(20, 8),
   },
   apple_bee: {
     id: 'apple_bee',
@@ -161,7 +189,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     requiresApples: true,
     requiresHive: true,
     maxLevel: 10, // +10% / lvl -> every bee twice as strong
-    costs: cropCosts('apple', 10, 12, 2.4),
+    costs: appleClimb(10, 12),
   },
   apple_butterfly: {
     id: 'apple_butterfly',
@@ -171,7 +199,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     requiresApples: true,
     requiresSatchel: true,
     maxLevel: 20, // +0.03% / lvl -> +0.6%
-    costs: cropCosts('apple', 20, 15, 1.8),
+    costs: appleClimb(20, 15),
   },
   apple_crit: {
     id: 'apple_crit',
@@ -181,7 +209,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     requiresApples: true,
     requiresCrit: true,
     maxLevel: 10, // +1% crit chance and +5% crit damage / lvl -> +10% and +50%
-    costs: cropCosts('apple', 10, 40, 2.4),
+    costs: appleClimb(10, 40),
   },
   relentless: {
     id: 'relentless',
@@ -190,7 +218,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 35,
     requiresApples: true,
     maxLevel: 15, // +1% damage per hit on the same target, up to +1% / lvl -> +15%
-    costs: cropCosts('apple', 15, 50, 2),
+    costs: appleClimb(15, 50),
   },
   wide_cut: {
     id: 'wide_cut',
@@ -199,7 +227,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 40,
     requiresApples: true,
     maxLevel: 10, // +1% / lvl -> 10% chance to also hit a neighbor
-    costs: cropCosts('apple', 10, 120, 2.6),
+    costs: appleClimb(10, 120),
   },
   combo_window: {
     id: 'combo_window',
@@ -209,7 +237,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     requiresApples: true,
     requiresCombo: true,
     maxLevel: 10, // +5% / lvl -> +50% (2.4s -> 3.6s)
-    costs: cropCosts('apple', 10, 100, 3),
+    costs: appleClimb(10, 100),
   },
   sale_gold: {
     id: 'sale_gold',
@@ -218,7 +246,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 50,
     requiresMarket: true,
     maxLevel: 10, // +5% / lvl -> +50% Gold on direct sales
-    costs: cropCosts('apple', 10, 200, 4),
+    costs: appleClimb(10, 200),
   },
   damp_soil: {
     id: 'damp_soil',
@@ -227,7 +255,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 55,
     requiresWaterer: true,
     maxLevel: 10, // +10% / lvl -> soil stays damp twice as long (5.5s -> 11s)
-    costs: cropCosts('apple', 10, 150, 4),
+    costs: appleClimb(10, 150),
   },
 };
 

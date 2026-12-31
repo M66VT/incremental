@@ -108,7 +108,7 @@ describe('Reaper Bee', () => {
   it('cuts ripe crops for a share of the Scythe, and never waters', () => {
     const state = sprout(stateAfter('golden_crow'));
     state.upgrades.scythe_damage = 30;
-    expect(getBeeDamage(state)).toBeCloseTo((getScytheDamage(state) * BEE_BASE_DAMAGE_PCT) / 100, 0);
+    expect(getBeeDamage(state) / getScytheDamage(state)).toBeCloseTo(BEE_BASE_DAMAGE_PCT / 100, 1);
     expect(getBeeDps(state)).toBeGreaterThan(0);
     const interval = getBeeActionInterval(state)!;
     const events: FieldEvent[] = [];

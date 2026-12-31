@@ -20,8 +20,8 @@ export const MILL_GOODS: Record<MillGoodId, MillGoodConfig> = {
     name: 'Farine Dorée',
     shortName: 'Farine',
     stationName: 'Meule à Grain',
-    inputs: [{ kind: 'crop', id: 'wheat', amount: 36 }],
-    craftSeconds: 6,
+    inputs: [{ kind: 'crop', id: 'wheat', amount: 200 }],
+    craftSeconds: 600,
   },
   bread: {
     id: 'bread',
@@ -29,15 +29,15 @@ export const MILL_GOODS: Record<MillGoodId, MillGoodConfig> = {
     shortName: 'Pain',
     stationName: 'Four du Moulin',
     inputs: [{ kind: 'mill_good', id: 'flour', amount: 3 }],
-    craftSeconds: 10,
+    craftSeconds: 1200,
   },
   compote: {
     id: 'compote',
     name: 'Compote de Braise',
     shortName: 'Compote',
     stationName: 'Chaudron',
-    inputs: [{ kind: 'crop', id: 'apple', amount: 4 }],
-    craftSeconds: 8,
+    inputs: [{ kind: 'crop', id: 'apple', amount: 200 }],
+    craftSeconds: 600,
   },
   tart: {
     id: 'tart',
@@ -45,7 +45,7 @@ export const MILL_GOODS: Record<MillGoodId, MillGoodConfig> = {
     shortName: 'Tarte',
     stationName: 'Four à Tartes',
     inputs: [{ kind: 'mill_good', id: 'compote', amount: 3 }],
-    craftSeconds: 12,
+    craftSeconds: 1800,
   },
   // Crosses Wheat and Apples: a night on a single wave never brings both in quantity
   turnover: {
@@ -57,33 +57,36 @@ export const MILL_GOODS: Record<MillGoodId, MillGoodConfig> = {
       { kind: 'mill_good', id: 'bread', amount: 1 },
       { kind: 'mill_good', id: 'compote', amount: 1 },
     ],
-    craftSeconds: 14,
+    craftSeconds: 3600,
   },
   jam: {
     id: 'jam',
     name: 'Confiture de Rosée',
     shortName: 'Confiture',
     stationName: 'Bassine de Cuivre',
-    inputs: [{ kind: 'crop', id: 'berry', amount: 4 }],
-    craftSeconds: 30,
+    inputs: [{ kind: 'crop', id: 'berry', amount: 1000 }],
+    craftSeconds: 3600,
   },
   soup: {
     id: 'soup',
     name: 'Soupe Lanterne',
     shortName: 'Soupe',
     stationName: 'Marmite Hantée',
-    inputs: [{ kind: 'crop', id: 'pumpkin', amount: 4 }],
-    craftSeconds: 60,
+    inputs: [{ kind: 'crop', id: 'pumpkin', amount: 2e6 }],
+    craftSeconds: 7200,
   },
   syrup: {
     id: 'syrup',
     name: 'Sirop de Lune',
     shortName: 'Sirop',
     stationName: 'Alambic Lunaire',
-    inputs: [{ kind: 'crop', id: 'grape', amount: 4 }],
-    craftSeconds: 120,
+    inputs: [{ kind: 'crop', id: 'grape', amount: 2e9 }],
+    craftSeconds: 14_400,
   },
 };
+
+/** Harvests are shared with the Bench and the Barn: a batch takes no more than this part of them. */
+export const MILL_CROP_SHARE = 0.25;
 
 export const MILL_GOOD_ORDER: readonly MillGoodId[] = [
   'flour',
@@ -127,9 +130,9 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     effect: 'chance de critique',
     maxLevel: 10, // 0% -> 25%
     costs: {
-      flour: rising(10, 6, 2.1),
-      compote: from(5, rising(5, 60, 2)),
-      jam: from(8, [200, 600]),
+      flour: rising(10, 6, 2.95),
+      compote: from(5, rising(5, 330, 2.8)),
+      jam: from(8, [3000, 13_000]),
     },
   },
   mill_crit_dmg: {
@@ -138,9 +141,9 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     effect: 'dégâts critiques',
     maxLevel: 30, // x2.0 -> x6.5
     costs: {
-      bread: rising(30, 3, 1.4),
-      jam: from(10, rising(20, 20, 1.3)),
-      syrup: from(20, rising(10, 100, 1.35)),
+      bread: rising(30, 3, 1.57),
+      jam: from(10, rising(20, 62, 1.46)),
+      syrup: from(20, rising(10, 970, 1.51)),
     },
     requiresCrit: true,
   },
@@ -150,9 +153,9 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     effect: 'vitesse du Moulin',
     maxLevel: 10, // x1 -> x3
     costs: {
-      flour: rising(10, 10, 2.2),
-      turnover: from(5, rising(5, 40, 2.2)),
-      soup: from(8, [300, 800]),
+      flour: rising(10, 10, 3.1),
+      turnover: from(5, rising(5, 220, 3.1)),
+      soup: from(8, [4500, 17_000]),
     },
   },
   mill_butterfly: {
@@ -161,18 +164,18 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     effect: 'Papillons gardés hors ligne',
     maxLevel: 4, // 1 -> 5 kept
     costs: {
-      bread: [20, 200, 900, 2500],
-      turnover: from(2, [300, 0]),
-      soup: from(3, [600]),
+      bread: [20, 470, 4900, 32_000],
+      turnover: from(2, [1600, 0]),
+      soup: from(3, [7700]),
     },
   },
   mill_saving: {
     id: 'mill_saving',
     name: 'Meule économe',
     effect: 'par Farine',
-    maxLevel: 8, // 36 -> 20 Wheat per Flour
+    maxLevel: 8, // 200 -> 120 Wheat per Flour
     costs: {
-      flour: rising(8, 15, 2),
+      flour: rising(8, 15, 3.05),
     },
   },
   mill_growth: {
@@ -181,8 +184,8 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     effect: 'vitesse de pousse',
     maxLevel: 15, // +5% growth speed / lvl -> +75%
     costs: {
-      compote: rising(15, 6, 1.75),
-      soup: from(10, rising(5, 100, 1.6)),
+      compote: rising(15, 6, 2.2),
+      soup: from(10, rising(5, 970, 2)),
     },
   },
   mill_bee: {
@@ -191,8 +194,8 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     effect: 'chance que l’Abeille touche une voisine',
     maxLevel: 10, // 25% chance that the Bee also hits a neighbor
     costs: {
-      compote: rising(10, 10, 2),
-      jam: from(6, rising(4, 100, 1.9)),
+      compote: rising(10, 10, 2.8),
+      jam: from(6, rising(4, 770, 2.65)),
     },
   },
   mill_giant: {
@@ -201,8 +204,18 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     effect: 'récolte des Géantes',
     maxLevel: 20, // Giant yield x5 -> x10
     costs: {
-      tart: rising(20, 3, 1.5),
-      soup: from(10, rising(10, 60, 1.45)),
+      tart: rising(20, 3, 1.78),
+      soup: from(10, rising(10, 330, 1.72)),
+    },
+  },
+  mill_vat: {
+    id: 'mill_vat',
+    name: 'Grande Cuve',
+    effect: 'par fournée, ingrédients compris',
+    maxLevel: 20, // Doubles the batch each time: the Mill keeps up with the harvests
+    costs: {
+      flour: rising(20, 6, 2.3),
+      compote: from(2, rising(18, 20, 2.3)),
     },
   },
   mill_offline: {
@@ -211,8 +224,8 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     effect: 'hors ligne au maximum',
     maxLevel: 8, // 4h -> 8h
     costs: {
-      bread: rising(8, 20, 2),
-      compote: rising(8, 20, 2),
+      bread: rising(8, 20, 3.05),
+      compote: rising(8, 20, 3.05),
     },
   },
   mill_items: {
@@ -221,9 +234,9 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     effect: 'durée des objets',
     maxLevel: 20, // +50% item duration
     costs: {
-      bread: rising(20, 6, 1.5),
-      jam: from(8, rising(12, 30, 1.4)),
-      syrup: from(14, rising(6, 100, 1.4)),
+      bread: rising(20, 6, 1.78),
+      jam: from(8, rising(12, 117, 1.66)),
+      syrup: from(14, rising(6, 1080, 1.66)),
     },
   },
   mill_double: {
@@ -232,8 +245,8 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     effect: 'de doubler la fournée',
     maxLevel: 10, // 20% chance to craft two
     costs: {
-      flour: rising(10, 30, 2),
-      turnover: from(5, rising(5, 60, 2)),
+      flour: rising(10, 30, 2.8),
+      turnover: from(5, rising(5, 330, 2.8)),
     },
   },
   mill_amber: {
@@ -242,9 +255,9 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     effect: 'Ambre au Prestige',
     maxLevel: 20, // +40% Amber
     costs: {
-      tart: rising(20, 4, 1.5),
-      turnover: rising(20, 5, 1.5),
-      syrup: from(10, rising(10, 60, 1.45)),
+      tart: rising(20, 4, 1.78),
+      turnover: rising(20, 5, 1.78),
+      syrup: from(10, rising(10, 330, 1.72)),
     },
   },
 };
@@ -253,6 +266,7 @@ export const MILL_UPGRADE_ORDER: readonly MillUpgradeId[] = [
   'mill_crit',
   'mill_crit_dmg',
   'mill_speed',
+  'mill_vat',
   'mill_saving',
   'mill_butterfly',
   'mill_growth',

@@ -108,6 +108,7 @@ export const MECHANICS: readonly Mechanic[] = [
       'mill_growth',
       'mill_giant',
       'mill_offline',
+      'mill_vat',
       'mill_double',
       'mill_amber',
     ],

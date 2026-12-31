@@ -167,6 +167,21 @@ export function drawMillOfflineIcon(): string {
   return p.toDataUrl();
 }
 
+export function drawMillVatIcon(): string {
+  const p = new PixelPainter(24);
+  // Wide copper vat, full to the brim, on short feet
+  p.rect(6, 19, 3, 3, '#5a3216');
+  p.rect(15, 19, 3, 3, '#5a3216');
+  p.ellipse(12, 14, 9, 7, '#a8562c');
+  p.ellipse(11, 13.4, 7, 5.4, '#d97e42');
+  p.ellipse(12, 8, 9.4, 3.2, '#f0a566');
+  p.ellipse(12, 8, 7.4, 2, '#f7d76a');
+  p.rect(8, 7, 3, 1, '#fff5c2');
+  p.rect(5, 12, 2, 4, '#f7c08e');
+  p.outline('#2e1408');
+  return p.toDataUrl();
+}
+
 export function drawMillItemsIcon(): string {
   const p = new PixelPainter(24);
   // Sealed blue preserve jar with a clock face

@@ -46,6 +46,7 @@ import {
   getWideCutChanceAtLevel,
   isBeeActive,
   isBenchUpgradeRevealed,
+  getFrenzyMultiplier,
   isFrenzyActive,
   isItemActive,
   isMillUnlocked,
@@ -216,7 +217,7 @@ export function getWaterStats(state: GameState): StatEntry[] {
           value: bonus(getMillGrowthBonusPct(state.millUpgrades.mill_growth)),
         },
         itemLine(state, 'sun_hourglass', times(ACTIVE_ITEMS.sun_hourglass.growthMultiplier ?? 1)),
-        isFrenzyActive(state) && { label: 'Frénésie', value: times(FRENZY_GROWTH_MULTIPLIER) },
+        isFrenzyActive(state) && { label: 'Frénésie', value: times(getFrenzyMultiplier(state, FRENZY_GROWTH_MULTIPLIER)) },
         nectarHelps && {
           label: ACTIVE_ITEMS.royal_nectar.name,
           value: times(ACTIVE_ITEMS.royal_nectar.waterFallbackMultiplier ?? 1),

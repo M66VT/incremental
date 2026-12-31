@@ -1,5 +1,9 @@
 /** Read-only formulas: scythe, water, giant, yield, XP, combo and crit. */
 import {
+  APPLE_LEVELS,
+  CROP_YIELD_WAVE_STEP,
+  FRENZY_BEATEN_WAVE_SHARE,
+  WHEAT_YIELD_WAVE_STEP,
   ACTIVE_ITEMS,
   APPLE_CRIT_CHANCE_STEP,
   APPLE_CRIT_DAMAGE_STEP,
@@ -78,11 +82,16 @@ import {
   hasAmberCrown,
 } from './unlocks';
 
+/** Strength of a core upgrade past its Wheat levels. Apple levels are small steps: several make up one of the others. */
+function getLaterSteps(id: keyof typeof APPLE_LEVELS, level: number): number {
+  const { levels, steps } = APPLE_LEVELS[id];
+  const later = Math.max(0, Math.floor(level) - WHEAT_LEVELS);
+  return later <= levels ? (later * steps) / levels : later - levels + steps;
+}
+
 export function getScytheDamageAtLevel(level: number): number {
-  const last = SCYTHE_DAMAGE_BY_LEVEL.length - 1;
-  const lvl = Math.max(0, Math.floor(level));
-  const first = SCYTHE_DAMAGE_BY_LEVEL[Math.min(last, lvl)];
-  return first * Math.pow(SCYTHE_DAMAGE_GROWTH, Math.max(0, lvl - last));
+  const wheat = Math.max(0, Math.min(WHEAT_LEVELS, Math.floor(level)));
+  return SCYTHE_DAMAGE_BY_LEVEL[wheat] * Math.pow(SCYTHE_DAMAGE_GROWTH, getLaterSteps('scythe_damage', level));
 }
 
 /** Bonus of an upgrade whose levels multiply each other, in percent. */
@@ -157,8 +166,12 @@ export function getScytheSweepRadiusPx(state: GameState, tileSize: number): numb
   return tileSize * factor * prestigeMult * itemMult;
 }
 
+function getWaterSteps(level: number): number {
+  return Math.max(0, Math.min(WHEAT_LEVELS, Math.floor(level))) + getLaterSteps('water_power', level);
+}
+
 export function getWaterPowerBonusPct(level: number): number {
-  return Math.max(0, Math.floor(level)) * WATER_POWER_STEP_PCT;
+  return Number((getWaterSteps(level) * WATER_POWER_STEP_PCT).toFixed(2));
 }
 
 export function getPrestigeWaterBonusPct(level: number): number {
@@ -187,9 +200,15 @@ export function getFrenzySeconds(state: GameState): number {
   return FRENZY_BASE_SECONDS + state.prestigeUpgrades.prestige_frenzy * FRENZY_LEVEL_SECONDS;
 }
 
+/** Weaker on the waves below the highest one: a Frenzy pays most where the player moves forward. */
+export function getFrenzyMultiplier(state: GameState, full: number): number {
+  if (!isFrenzyActive(state)) return 1;
+  return state.currentWave < state.maxWaveUnlocked ? 1 + (full - 1) * FRENZY_BEATEN_WAVE_SHARE : full;
+}
+
 /** Damage on the field only: a Frenzy never follows the player into a Boss fight. */
 export function getFieldDamageMultiplier(state: GameState): number {
-  return isFrenzyActive(state) ? FRENZY_DAMAGE_MULTIPLIER : 1;
+  return getFrenzyMultiplier(state, FRENZY_DAMAGE_MULTIPLIER);
 }
 
 /** Speeds up natural growth and watering alike. */
@@ -197,7 +216,7 @@ export function getGrowthSpeedMultiplier(state: GameState): number {
   const itemMult = isItemActive(state, 'sun_hourglass')
     ? (ACTIVE_ITEMS.sun_hourglass.growthMultiplier ?? 1)
     : 1;
-  const frenzyMult = isFrenzyActive(state) ? FRENZY_GROWTH_MULTIPLIER : 1;
+  const frenzyMult = getFrenzyMultiplier(state, FRENZY_GROWTH_MULTIPLIER);
   return itemMult * frenzyMult * (1 + getMillGrowthBonusPct(state.millUpgrades.mill_growth) / 100);
 }
 
@@ -235,7 +254,7 @@ export function getWetnessDecayPerSecond(state: GameState): number {
 }
 
 export function getWetGrowthMultiplier(state: GameState): number {
-  return WET_GROWTH_BASE + state.upgrades.water_power * WET_GROWTH_STEP;
+  return WET_GROWTH_BASE + getWaterSteps(state.upgrades.water_power) * WET_GROWTH_STEP;
 }
 
 export function getWaterSplashRatioAtLevel(level: number): number {
@@ -288,7 +307,7 @@ export function getBloomSplashFraction(state: GameState): number {
 export function getBaseHarvestYieldAtLevel(level: number): number {
   const lvl = Math.max(0, Math.floor(level));
   const first = 1 + Math.min(lvl, WHEAT_LEVELS) * HARVEST_YIELD_STEP;
-  return Math.round(first * Math.pow(BENCH_YIELD_GROWTH, Math.max(0, lvl - WHEAT_LEVELS)) * 10_000) / 10_000;
+  return Math.round(first * Math.pow(BENCH_YIELD_GROWTH, getLaterSteps('harvest_yield', lvl)) * 10_000) / 10_000;
 }
 
 export function getBaseHarvestYield(state: GameState): number {
@@ -306,8 +325,8 @@ export function getPermanentYieldMultiplier(state: GameState): number {
 }
 
 /**
- * Units of one crop on a wave: 0.5 while it is only announced, then 1, 2, 3... for ten waves, then
- * a steady growth. Each crop starts again from 1.
+ * Units of one crop on a wave: 0.5 while it is only announced, then 1 and a little more with each of
+ * ten waves, then a steady growth. Each crop starts again from 1.
  */
 export function getCropWaveBaseYield(crop: CropId, wave: number): number {
   const safeWave = Math.max(1, Math.floor(wave));
@@ -316,7 +335,8 @@ export function getCropWaveBaseYield(crop: CropId, wave: number): number {
     return TRANSITION_CROP_WAVE_YIELD;
   }
   const age = safeWave - startWave + 1;
-  return age <= 10 ? age : 10 * Math.pow(YIELD_WAVE_GROWTH, age - 10);
+  const step = crop === 'wheat' ? WHEAT_YIELD_WAVE_STEP : CROP_YIELD_WAVE_STEP;
+  return (1 + (Math.min(age, 10) - 1) * step) * Math.pow(YIELD_WAVE_GROWTH, Math.max(0, age - 10));
 }
 
 export function getGiantYieldMultiplierAtLevel(level: number): number {
@@ -334,7 +354,7 @@ function getHarvestMultiplier(state: GameState): number {
   return (
     getBaseHarvestYield(state) *
     getPermanentYieldMultiplier(state) *
-    (isFrenzyActive(state) ? FRENZY_YIELD_MULTIPLIER : 1)
+    getFrenzyMultiplier(state, FRENZY_YIELD_MULTIPLIER)
   );
 }
 

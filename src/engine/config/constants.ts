@@ -1,5 +1,5 @@
 /** Tuning constants shared by the whole simulation. */
-export const SAVE_VERSION = 300;
+export const SAVE_VERSION = 301;
 // Butterfly chance per harvested crop: 0.3% at first, about 5% at the very end, mostly from Prestige.
 export const BUTTERFLY_BASE_CHANCE = 0.003;
 export const BUTTERFLY_BENCH_STEP = 0.0005; // Per level of the Wheat upgrade
@@ -48,7 +48,7 @@ export const PEARL_AMOUNT_PER_CHARGE = 1;
 export const OFFLINE_REPORT_MIN_SECONDS = 60; // Shorter absences count too, but without the recap
 export const OFFLINE_MAX_SECONDS = 4 * 3600; // Per absence, before the Mill extends it
 export const MILL_OFFLINE_STEP_SECONDS = 1800;
-export const MILL_SAVING_STEP = 2; // Less Wheat per Flour, per level
+export const MILL_SAVING_STEP = 10; // Less Wheat per Flour, per level
 export const MILL_GROWTH_STEP_PCT = 5;
 export const MILL_GIANT_YIELD_STEP = 0.25;
 export const MILL_ITEM_DURATION_STEP_PCT = 2.5;
@@ -57,6 +57,8 @@ export const MILL_AMBER_STEP_PCT = 2;
 export const MILL_BEE_SWEEP_STEP = 0.025;
 export const YIELD_WAVE_GROWTH = 1.2; // Per wave, once a crop is ten waves old
 export const BENCH_YIELD_GROWTH = 1.08; // Harvest multiplied by each level bought with the next crops
+export const WHEAT_YIELD_WAVE_STEP = 0.5; // More units with each wave, during the first ten of a crop
+export const CROP_YIELD_WAVE_STEP = 0.1;
 export const TRANSITION_CROP_WAVE_YIELD = 0.5; // Teaser yield on transition waves before a crop's startWave
 export const GRID_SIZE = 5;
 export const PLOT_COUNT = GRID_SIZE * GRID_SIZE;
@@ -86,6 +88,7 @@ export const FRENZY_LEVEL_SECONDS = 0.6;
 export const FRENZY_DAMAGE_MULTIPLIER = 3;
 export const FRENZY_GROWTH_MULTIPLIER = 4;
 export const FRENZY_YIELD_MULTIPLIER = 2;
+export const FRENZY_BEATEN_WAVE_SHARE = 0.5; // Part of these bonuses left on a wave below the highest one
 
 // Amber's Glow: all the Amber ever earned strengthens every cycle that follows
 export const GLOW_AMBER_UNIT = 12;

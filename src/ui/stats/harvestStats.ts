@@ -3,6 +3,7 @@ import {
   ACTIVE_ITEMS,
   CROPS,
   FRENZY_BASE_SECONDS,
+  FRENZY_BEATEN_WAVE_SHARE,
   FRENZY_DAMAGE_MULTIPLIER,
   FRENZY_GROWTH_MULTIPLIER,
   FRENZY_YIELD_MULTIPLIER,
@@ -164,6 +165,7 @@ function getFrenzyStats(state: GameState): StatEntry[] {
         { label: 'Dégâts', value: times(FRENZY_DAMAGE_MULTIPLIER) },
         { label: 'Pousse', value: times(FRENZY_GROWTH_MULTIPLIER) },
         { label: 'Récolte', value: times(FRENZY_YIELD_MULTIPLIER) },
+        { label: 'Vagues déjà battues', value: `${formatPercent(FRENZY_BEATEN_WAVE_SHARE)} du bonus` },
       ),
       max: longer
         ? `${formatDecimal(

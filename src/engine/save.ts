@@ -36,6 +36,7 @@ import {
   getMaxPearlChargesAtLevel,
   getUnlockedSet,
 } from './simulation';
+import { OLDER_BENCH_VERSION, takeBackOlderLevels } from './olderBench';
 import type {
   ActiveItemId,
   BossId,
@@ -71,26 +72,28 @@ export function serializeState(state: GameState): string {
   state.lastSavedAt = now;
   return JSON.stringify({
     ...state,
-    version: SAVE_VERSION,
     lastSavedAt: now,
   });
 }
 
-/** Reads a save of the current version and clamps every field. Any other one gives `null`. */
+/** Reads a save of this version or of the one before the Bench prices changed, and clamps every field. Any other gives `null`. */
 export function deserializeState(raw: string): GameState | null {
   try {
     const parsed = JSON.parse(raw) as Partial<GameState>;
-    if (!parsed || typeof parsed !== 'object' || parsed.version !== SAVE_VERSION) {
-      return null;
-    }
+    if (!parsed || typeof parsed !== 'object') return null;
+    const older = parsed.version === OLDER_BENCH_VERSION;
+    if (parsed.version !== SAVE_VERSION && !older) return null;
 
     const fresh = createInitialState();
-    const upgrades = { ...fresh.upgrades };
+    let upgrades = { ...fresh.upgrades };
     const rawUpgrades = parsed.upgrades as Record<string, unknown> | undefined;
     for (const id of UPGRADE_ORDER) {
       const n = Math.floor(finiteOr(rawUpgrades?.[id], 0));
       upgrades[id] = Math.max(0, Math.min(UPGRADES[id].maxLevel, n));
     }
+
+    let refundedCrops: Partial<Record<CropId, number>> = {};
+    if (older) ({ levels: upgrades, refund: refundedCrops } = takeBackOlderLevels(upgrades));
 
     const prestigeUpgrades = { ...fresh.prestigeUpgrades };
     const rawPrestige = parsed.prestigeUpgrades as Record<string, unknown> | undefined;
@@ -203,7 +206,7 @@ export function deserializeState(raw: string): GameState | null {
     const crops = { ...fresh.crops };
     const totalCrops = { ...fresh.totalCrops };
     for (const id of CROP_ORDER) {
-      crops[id] = Math.max(0, finiteOr(parsed.crops?.[id], 0));
+      crops[id] = Math.max(0, finiteOr(parsed.crops?.[id], 0)) + (refundedCrops[id] ?? 0);
       totalCrops[id] = Math.max(crops[id], finiteOr(parsed.totalCrops?.[id], 0));
     }
 
@@ -376,7 +379,7 @@ export function saveToLocalStorage(state: GameState): void {
 }
 
 /**
- * Loads the current save. An unreadable one (corrupted, or written by another version) is copied
+ * Loads the current save. One from another version, converted or not, and a corrupted one are copied
  * to a backup slot first, because the fresh game that follows overwrites the main slot.
  */
 export function loadFromLocalStorage(): GameState | null {
@@ -384,7 +387,7 @@ export function loadFromLocalStorage(): GameState | null {
     const raw = localStorage.getItem(SAVE_STORAGE_KEY);
     if (!raw) return null;
     const state = deserializeState(raw);
-    if (!state) localStorage.setItem(SAVE_BACKUP_STORAGE_KEY, raw);
+    if (!state || JSON.parse(raw).version !== SAVE_VERSION) localStorage.setItem(SAVE_BACKUP_STORAGE_KEY, raw);
     return state;
   } catch {
     return null;

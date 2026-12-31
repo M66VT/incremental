@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UPGRADES, UPGRADE_ORDER, WHEAT_LEVELS } from './config';
+import { APPLE_LEVELS, UPGRADES, UPGRADE_ORDER, WHEAT_LEVELS } from './config';
 import {
   buyAllUpgrades,
   buyUpgrade,
@@ -150,6 +150,20 @@ describe('Buy everything', () => {
     buyAllUpgrades(state);
     for (const id of UPGRADE_ORDER) {
       if (!isBenchUpgradeUnlocked(state, id)) expect(state.upgrades[id]).toBe(0);
+    }
+  });
+
+  it('grows by small regular steps with Apples, and never drops from one crop to the next', () => {
+    const apple = UPGRADES.scythe_damage.costs.filter(({ crop }) => crop === 'apple').map(({ amount }) => amount);
+    expect(apple).toHaveLength(APPLE_LEVELS.scythe_damage.levels);
+    apple.slice(5).forEach((amount, i) => expect(amount / apple[i + 4]).toBeCloseTo(1.3, 1));
+    for (const [id, read] of [
+      ['scythe_damage', getScytheDamageAtLevel],
+      ['water_power', getWaterPowerBonusPct],
+      ['harvest_yield', getBaseHarvestYieldAtLevel],
+    ] as const) {
+      expect(UPGRADES[id].costs).toHaveLength(UPGRADES[id].maxLevel);
+      for (let level = 1; level <= UPGRADES[id].maxLevel; level++) expect(read(level)).toBeGreaterThan(read(level - 1));
     }
   });
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CROP_ORDER,
   MILL_AMBER_STEP_PCT,
+  MILL_CROP_SHARE,
   MILL_GOODS,
   MILL_GOOD_ORDER,
   MILL_GROWTH_STEP_PCT,
@@ -22,10 +23,13 @@ import {
   getGiantYieldMultiplierAtLevel,
   getGrowthSpeedMultiplier,
   getItemDurationSeconds,
+  getMillBatchSize,
   getMillBulkQuote,
   getMillDoubleChanceAtLevel,
   getMillRecipeDurationSeconds,
+  getMillRecipeInputs,
   getMillSpeedMultiplier,
+  getMillVatSizeAtLevel,
   getPendingAmberBreakdown,
   getRevealedMillGoods,
   getWheatPerFlourAtLevel,
@@ -172,10 +176,34 @@ describe('Mill upgrades', () => {
     expect(wheat).toBeLessThan(getWheatPerFlourAtLevel(0));
     const chance = getMillDoubleChanceAtLevel(mill_double.maxLevel);
     toggleMillRecipe(state, 'flour');
+    state.millUpgrades.mill_vat = 0;
+    const batch = getMillRecipeDurationSeconds(state, 'flour');
     state.crops.wheat = wheat;
-    expect(stepMillCrafting(state, 100, [], () => chance - 0.01).flour).toBe(2);
+    expect(stepMillCrafting(state, batch, [], () => chance - 0.01).flour).toBe(2);
     state.crops.wheat = wheat;
-    expect(stepMillCrafting(state, 100, [], () => chance).flour).toBe(1);
+    expect(stepMillCrafting(state, batch, [], () => chance).flour).toBe(1);
+  });
+
+  it('make bigger batches, without ever emptying the harvests', () => {
+    const state = millState();
+    toggleMillRecipe(state, 'flour');
+    state.millUpgrades.mill_vat = 3;
+    const [{ amount }] = MILL_GOODS.flour.inputs;
+    const seconds = getMillRecipeDurationSeconds(state, 'flour');
+    const craft = (wheat: number) => {
+      state.crops.wheat = wheat;
+      expect(getMillRecipeInputs(state, 'flour')[0].amount).toBe(getMillBatchSize(state, 'flour') * amount);
+      return { made: stepMillCrafting(state, seconds, [], noLuck).flour, left: state.crops.wheat };
+    };
+    expect(getMillVatSizeAtLevel(3)).toBe(8);
+    expect(craft(100 * amount)).toEqual({ made: 8, left: 92 * amount });
+    // Never more than its share, one unit aside
+    expect(craft(12 * amount)).toEqual({ made: 12 * MILL_CROP_SHARE, left: 9 * amount });
+    expect(craft(amount)).toEqual({ made: 1, left: 0 });
+    // Goods have no other use: a batch may take them all
+    toggleMillRecipe(state, 'tart');
+    state.millGoods.compote = 6;
+    expect(getMillBatchSize(state, 'tart')).toBe(2);
   });
 
   it('extend the longest absence', () => {

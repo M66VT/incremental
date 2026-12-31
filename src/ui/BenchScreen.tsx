@@ -59,7 +59,7 @@ function formatBenchStat(id: UpgradeId, level: number): string {
     case 'scythe_damage':
       return formatDecimal(getScytheDamageAtLevel(level));
     case 'water_power':
-      return `+${getWaterPowerBonusPct(level)}%`;
+      return `+${formatDecimal(getWaterPowerBonusPct(level))}%`;
     case 'harvest_yield':
       return `×${formatDecimal(getBaseHarvestYieldAtLevel(level))}`;
     case 'giant_chance':
