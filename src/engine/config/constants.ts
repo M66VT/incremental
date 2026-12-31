@@ -1,9 +1,9 @@
 /** Tuning constants shared by the whole simulation. */
 export const SAVE_VERSION = 300;
-// Butterfly chance per harvested crop: 0.5% at first, about 10% at the very end.
-export const BUTTERFLY_BASE_CHANCE = 0.005;
-export const BUTTERFLY_BENCH_STEP = 0.0025; // Per level of the Wheat upgrade
-export const BUTTERFLY_APPLE_STEP = 0.001; // Per level of the Apple upgrade
+// Butterfly chance per harvested crop: 0.3% at first, about 5% at the very end, mostly from Prestige.
+export const BUTTERFLY_BASE_CHANCE = 0.003;
+export const BUTTERFLY_BENCH_STEP = 0.0005; // Per level of the Wheat upgrade
+export const BUTTERFLY_APPLE_STEP = 0.0003; // Per level of the Apple upgrade
 export const BUTTERFLY_PRESTIGE_STEP = 0.002;
 /** Scythe damage at each Bench level of the first crop: small frequent steps, then bigger ones. */
 export const SCYTHE_DAMAGE_BY_LEVEL: readonly number[] = [

@@ -111,7 +111,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     name: 'Chance de Papillon',
     minRunLevel: 10,
     requiresSatchel: true,
-    maxLevel: 10, // 0.5% -> 3% per harvested crop (+0.25% / lvl)
+    maxLevel: 10, // +0.05% / lvl -> +0.5% per harvested crop
     costs: cropCosts('wheat', 10, 70, 1.75),
   },
   water_splash: {
@@ -151,7 +151,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     minRunLevel: 25,
     requiresApples: true,
     requiresSatchel: true,
-    maxLevel: 20, // +0.1% / lvl -> +2%
+    maxLevel: 20, // +0.03% / lvl -> +0.6%
     costs: cropCosts('apple', 20, 15, 1.8),
   },
   apple_crit: {
