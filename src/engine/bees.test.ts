@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BEES,
   BEE_BASE_DAMAGE_PCT,
+  BENCH_BEE_STEP_PCT,
   BEE_ORDER,
   BEE_UPGRADES,
   BEE_UPGRADE_ORDER,
@@ -20,6 +21,7 @@ import {
   getBeeDamagePctAtLevel,
   getBeeDps,
   getBeePowerMultiplier,
+  isBenchUpgradeRevealed,
   getDampSoilBonusPct,
   getExpectedHarvestYield,
   getGleanedCrops,
@@ -241,5 +243,16 @@ describe('Queen Bee', () => {
     expect(isBeeActive(state, 'queen')).toBe(false);
     expect(recordBossVictory(state, 'hornet_queen')).toBe(true);
     expect(isBeeActive(state, 'queen')).toBe(true);
+  });
+
+  it('grow stronger at the Bench, once the Hive and the Apples are there', () => {
+    const state = stateAfter('copper_fox');
+    state.totalCrops.apple = 1;
+    expect(isBenchUpgradeRevealed(state, 'apple_bee')).toBe(false);
+    recordBossVictory(state, 'golden_crow');
+    expect(isBenchUpgradeRevealed(state, 'apple_bee')).toBe(true);
+    const { maxLevel } = UPGRADES.apple_bee;
+    state.upgrades.apple_bee = maxLevel;
+    expect(getBeePowerMultiplier(state)).toBeCloseTo(1 + (maxLevel * BENCH_BEE_STEP_PCT) / 100, 6);
   });
 });

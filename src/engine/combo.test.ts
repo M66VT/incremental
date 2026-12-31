@@ -121,6 +121,21 @@ describe('Harvest Frenzy', () => {
     expect(state.frenzyCharge).toBeGreaterThan(0);
   });
 
+  it('pays the bees too, without rising or lasting longer thanks to them', () => {
+    const reap = (combo: number) => {
+      const state = stateAfter('golden_crow');
+      Object.assign(state, { harvestCombo: combo, harvestComboTimer: combo > 0 ? 1 : 0, currentWave: 10, maxWaveUnlocked: 10 });
+      state.goldenPlots = [];
+      Object.assign(state.plots[12], { unlocked: true, stage: 'mature', crop: 'wheat', giant: false, golden: false, hp: 0.1, maxHp: 10 });
+      strikePlot(state, 12, 1, 0, [], () => 0.999, 'bee');
+      return state;
+    };
+    const alone = reap(0);
+    const together = reap(20);
+    expect(together.totalCrops.wheat).toBeGreaterThan(alone.totalCrops.wheat);
+    expect(together).toMatchObject({ harvestCombo: 20, harvestComboTimer: 1 });
+  });
+
   it('charges more slowly without a combo, and never with the bees', () => {
     const { state, a, b } = comboState();
     reap(state, a, [], 'bee');

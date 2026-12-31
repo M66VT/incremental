@@ -5,11 +5,12 @@ import { CROP_ORDER } from './field';
 export interface UpgradeConfig {
   id: UpgradeId;
   name: string;
-  minRunLevel: number; // Clean steps of 5: each new upgrade takes the next one
+  minRunLevel: number; // Steps of 5: each new upgrade takes the next one. The bees slip in between
   requiresSatchel?: boolean; // Hidden until Butterflies exist (Copper Fox)
   requiresApples?: boolean; // Hidden until the first Apple is harvested
   requiresCrit?: boolean; // Hidden until the Mill unlocks Critical Hits
   requiresCombo?: boolean; // Hidden until the Boar opens the harvest Combo
+  requiresHive?: boolean; // Hidden until the Reaper Bee opens the Hive (Golden Crow)
   requiresWaterer?: boolean; // Hidden until the Waterer Bee joins the Hive (Dew Toad)
   requiresMarket?: boolean; // Hidden until the Market opens (Merchant Badger)
   maxLevel: number;
@@ -145,6 +146,15 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     maxLevel: 20, // +5% / lvl -> +100% (multiplies the Prestige bonus)
     costs: cropCosts('apple', 20, 8, 1.75),
   },
+  apple_bee: {
+    id: 'apple_bee',
+    name: 'Vigueur des Abeilles',
+    minRunLevel: 22,
+    requiresApples: true,
+    requiresHive: true,
+    maxLevel: 10, // +10% / lvl -> every bee twice as strong
+    costs: cropCosts('apple', 10, 12, 2.4),
+  },
   apple_butterfly: {
     id: 'apple_butterfly',
     name: 'Verger aux Papillons',
@@ -216,6 +226,7 @@ export const UPGRADE_ORDER: readonly UpgradeId[] = [
   'blade_temper',
   'orchard_harvest',
   'apple_xp',
+  'apple_bee',
   'apple_butterfly',
   'apple_crit',
   'relentless',
@@ -430,14 +441,14 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     id: 'bee_damage',
     bee: 'reaper',
     name: 'Dégâts',
-    maxLevel: 20, // +15% / lvl -> 20% to 320% of the Scythe damage
+    maxLevel: 20, // +10% / lvl -> 50% to 250% of the Scythe damage
     costs: rising(20, 3000, 13),
   },
   bee_speed: {
     id: 'bee_speed',
     bee: 'reaper',
     name: 'Cadence',
-    maxLevel: 15, // one hit every 4s to 0.5s
+    maxLevel: 15, // one hit every 1s to 0.5s
     costs: rising(15, 4000, 25),
   },
   waterer_power: {

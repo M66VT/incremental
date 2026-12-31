@@ -6,6 +6,7 @@ import {
   MILL_UPGRADES,
   PRESTIGE_BEE_STEP_PCT,
   PRESTIGE_UPGRADES,
+  UPGRADES,
   getWaveCrops,
 } from '../../engine/config';
 import { formatDecimal, formatPercent } from '../../engine/format';
@@ -17,6 +18,7 @@ import {
   getBeeDamagePctAtLevel,
   getBeeDps,
   getBeePowerMultiplier,
+  getBenchBeeBonusPct,
   getBeeSweepChanceAtLevel,
   getGleanedCrops,
   getGleanerShareAtLevel,
@@ -24,6 +26,7 @@ import {
   getWatererPowerPctAtLevel,
   getWatererSurge,
   isBeeActive,
+  isBenchUpgradeRevealed,
   isItemActive,
   isMillUpgradeUnlocked,
   isPrestigeUpgradeUnlocked,
@@ -37,6 +40,7 @@ export function getBeeStats(state: GameState): StatEntry[] {
   const interval = getBeeActionInterval(state);
   const upgradable = areBeeUpgradesUnlocked(state);
   const prestigeOpen = isPrestigeUpgradeUnlocked(state, 'prestige_bee');
+  const benchOpen = isBenchUpgradeRevealed(state, 'apple_bee');
   const queenHere = state.bees.queen.unlocked;
   return [
     {
@@ -79,13 +83,17 @@ export function getBeeStats(state: GameState): StatEntry[] {
       : []),
     ...(state.bees.waterer.unlocked ? getWatererStats(state) : []),
     ...(state.bees.gleaner.unlocked ? getGleanerStats(state) : []),
-    ...(queenHere || prestigeOpen
+    ...(queenHere || prestigeOpen || benchOpen
       ? [
           {
             label: 'Force des Abeilles',
             value: times(getBeePowerMultiplier(state)),
             help: 'Multiplie les dégâts de la Faucheuse, l’arrosage de l’Arroseuse et le butin de la Glaneuse.',
             sources: lines(
+              benchOpen && {
+                label: `Établi : ${UPGRADES.apple_bee.name}`,
+                value: `+${getBenchBeeBonusPct(state.upgrades.apple_bee)} %`,
+              },
               queenHere && {
                 label: isBeeActive(state, 'queen') ? BEES.queen.name : `${BEES.queen.name} (au repos)`,
                 value: `+${getQueenPowerPctAtLevel(state.beeUpgrades.queen_power)} %`,
@@ -98,6 +106,7 @@ export function getBeeStats(state: GameState): StatEntry[] {
             max: times(
               getBeePowerMultiplier({
                 ...state,
+                upgrades: { ...state.upgrades, apple_bee: benchOpen ? UPGRADES.apple_bee.maxLevel : 0 },
                 beeUpgrades: { ...state.beeUpgrades, queen_power: BEE_UPGRADES.queen_power.maxLevel },
                 prestigeUpgrades: {
                   ...state.prestigeUpgrades,

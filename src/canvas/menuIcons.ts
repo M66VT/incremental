@@ -100,6 +100,7 @@ import {
 import {
   drawAppleButterflyIcon,
   drawAppleCritIcon,
+  drawAppleBeeIcon,
   drawAppleXpIcon,
   drawBladeTemperIcon,
   drawExtraPlotIcon,
@@ -150,6 +151,7 @@ const UPGRADE_DRAWERS: Record<UpgradeId, () => string> = {
   blade_temper: drawBladeTemperIcon,
   orchard_harvest: drawOrchardHarvestIcon,
   apple_xp: drawAppleXpIcon,
+  apple_bee: drawAppleBeeIcon,
   apple_butterfly: drawAppleButterflyIcon,
   apple_crit: drawAppleCritIcon,
   relentless: drawRelentlessIcon,

@@ -110,6 +110,18 @@ export function drawAppleXpIcon(): string {
   return p.toDataUrl();
 }
 
+export function drawAppleBeeIcon(): string {
+  const p = new PixelPainter(24);
+  p.ellipse(8, 5.5, 3.4, 2.6, '#d9f2ff');
+  p.ellipse(10, 11.5, 6.4, 4.8, '#ffd859');
+  p.rect(7, 7, 2, 9, '#3b2414');
+  p.rect(11, 7, 2, 9, '#3b2414');
+  p.px(15, 10, '#2a170f');
+  drawAppleBadge(p);
+  p.outline();
+  return p.toDataUrl();
+}
+
 export function drawAppleButterflyIcon(): string {
   const p = new PixelPainter(24);
   p.ellipse(6, 7.5, 4, 4, '#ff8a5c');

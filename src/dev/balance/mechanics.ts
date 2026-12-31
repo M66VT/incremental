@@ -94,7 +94,7 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'reaper',
     name: 'Abeille Faucheuse',
     opensWith: getBossMilestone('golden_crow'),
-    upgrades: ['bee_damage', 'bee_speed', 'mill_bee'],
+    upgrades: ['apple_bee', 'bee_damage', 'bee_speed', 'mill_bee'],
   },
   {
     id: 'mill',

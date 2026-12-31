@@ -20,6 +20,7 @@ export type UpgradeId =
   | 'blade_temper'
   | 'orchard_harvest'
   | 'apple_xp'
+  | 'apple_bee'
   | 'apple_butterfly'
   | 'apple_crit'
   | 'relentless'

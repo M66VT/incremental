@@ -10,6 +10,7 @@ import {
 import { formatDecimal } from '../engine/format';
 import {
   getAppleButterflyChanceAtLevel,
+  getBenchBeeBonusPct,
   getAppleCritChanceAtLevel,
   getAppleCritDamageAtLevel,
   getAppleXpBonusPct,
@@ -73,6 +74,8 @@ function formatBenchStat(id: UpgradeId, level: number): string {
       return `+${getOrchardHarvestBonusPct(level)}%`;
     case 'apple_xp':
       return `+${getAppleXpBonusPct(level)}%`;
+    case 'apple_bee':
+      return `+${getBenchBeeBonusPct(level)}%`;
     case 'apple_butterfly':
       return `+${pct(getAppleButterflyChanceAtLevel(level))}`;
     case 'apple_crit':

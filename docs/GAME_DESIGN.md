@@ -78,8 +78,8 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 - **Replantation d’un bloc** : une case fauchée reste vide jusqu’à ce que toutes le soient.
 - **Culture Géante** : PV ×3, récolte ×5, XP ×4. **Culture dorée** (Boss 13) : récolte ×10, XP ×5. Les deux se cumulent.
 - **Parcelles dorées** (Boss 18) : le joueur choisit 3 à 9 cases. Récolte ×3, chance de culture dorée ×3.
-- **Combo** (Boss 3) : faucher une case *différente* de la précédente. +4 % par case, jusqu’à +100 % ; davantage avec le Prestige. L’Abeille n’y contribue pas.
-- **Frénésie** : chaque culture fauchée à la main remplit une jauge, deux fois plus vite pendant un Combo. Elle s’allonge quand le champ grandit. Dégâts ×3, pousse ×4, récolte ×2 pendant 8 s ou plus. Sur le champ seulement, jamais contre un Boss.
+- **Combo** (Boss 3) : faucher une case *différente* de la précédente. +4 % par case, jusqu’à +100 % ; davantage avec le Prestige. L’Abeille ne le fait pas monter, mais ses récoltes en profitent.
+- **Frénésie** : chaque culture fauchée à la main, ou par l’Abeille pendant un Combo, remplit une jauge, deux fois plus vite pendant un Combo. Elle s’allonge quand le champ grandit. Dégâts ×3, pousse ×4, récolte ×2 pendant 8 s ou plus. Sur le champ seulement, jamais contre un Boss.
 
 ### Vagues
 - 100 vagues calculées : dix premières à la main, puis PV multipliés d’une vague à l’autre (`HP_CURVE`), le levier principal du rythme.
@@ -103,10 +103,10 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 - **Palier 1** : dégâts, récolte, arrosage, XP, Géantes, Combo. **Palier 2** : Mémoire des outils, portée, Éclaboussure, Papillons. **Palier 3** : cultures dorées, Frénésie plus longue. **Palier 4** : Abeilles, Ambre. **Palier 5** : parcelles dorées.
 
 ### Boutique de Rosée (permanente, en Perles)
-Dégâts, récolte, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. Les premiers niveaux sont rapides ; les derniers durent tout le jeu. Tout s’obtient en jouant.
+Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. Les premiers niveaux sont rapides ; les derniers durent tout le jeu. Tout s’obtient en jouant.
 
 ### Papillons et Besace
-- Chaque culture fauchée, par le joueur ou l’Abeille, peut libérer un Papillon : 0,5 % au départ, autour de 9 % à la fin.
+- Chaque culture fauchée, par le joueur ou l’Abeille, peut libérer un Papillon : 0,3 % au départ, autour de 5 % à la fin, surtout grâce au Prestige.
 - Étapes : objets (Boss 4), Perles (Boss 11), essaims de quatre (Boss 15), Papillons Dorés au butin ×5 (Boss 19).
 - Hors ligne, ils attendent sur le champ : 1 au départ, 5 avec le Moulin.
 
@@ -118,7 +118,7 @@ Dégâts, récolte, arrosage, prix de vente (dès le Marché) et Réserve de Ros
 | Nectar Royal | 30 s | Abeille ×2, fenêtre de Combo ×2,5 ; arrosage +50 % si l’Abeille est inactive |
 
 ### Ruche (en Or, permanente)
-- **Faucheuse** (Boss 5) : fauche seule, 20 % des dégâts de la Faux au départ.
+- **Faucheuse** (Boss 5) : fauche seule, un coup par seconde à 50 % des dégâts de la Faux au départ. À l’Établi, la **Vigueur des Abeilles** (Pommes, niveau 22) renforce toutes les Abeilles jusqu’à ×2.
 - **Arroseuse** (Boss 8) : arrose la case la plus sèche.
 - **Glaneuse** (Boss 12) : chaque récolte rapporte aussi une part de toutes les cultures précédentes.
 - **Reine** (Boss 16) : rend toutes les Abeilles plus fortes.
@@ -249,6 +249,9 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-104 | **L’outil agit au-dessus du pouce** sur écran tactile (environ une case plus haut). Appuyer sur la culture elle-même marche encore si aucune case n’est à portée au-dessus. La culture penche à chaque coup, puis sa tête s’envole ; vibrations et sons plus francs | Retour de jeu sur téléphone : le pouce cachait toute la culture et la coupe ne se sentait pas | Champ seulement. Hauteur et force des vibrations **à éprouver** ; l’arène des Boss garde le pouce sur la cible |
 | D-105 | **Un Boss s’affronte dès que le précédent est vaincu**, quelle que soit la vague. Seule sa force fait barrière : Boss 1 à 6 de 1,4 à 2,2 fois plus résistants. Il garde toujours la sortie de sa vague | Partie réelle : Renard déjà faisable à la vague 7, mais interdit avant la 8. Établi et Grange n’avaient rien à résoudre | En simulation, le Sanglier tombe avec 3 cases et le Renard avec 5. PV **à éprouver**, surtout l’attente devant le Renard |
 | D-106 | **Dans l’arène aussi, la Faux frappe au-dessus du pouce**, avec un cercle blanc au point exact de frappe. C’est lui, et non le pouce, qui doit quitter les zones de danger. Boss un peu plus haut, coups simples plus discrets | Retour de jeu sur téléphone : combats trop fouillis, pouce gênant | Remplace la dernière phrase de D-104 |
+| D-107 | **Plus de Récolte à la Boutique.** Perles déjà dépensées rendues | Demande du concepteur : bien assez de ressources sans elle | Les Perles vont aux dégâts, à l’arrosage, aux ventes et à la réserve |
+| D-108 | **Abeille Faucheuse forte dès son arrivée** : 1 coup par seconde à 50 % des dégâts (au lieu de 4 s et 20 %), puis 250 % et 0,5 s avec l’Or. **Vigueur des Abeilles** à l’Établi, en Pommes, +10 % par niveau. Ses récoltes profitent du Combo en cours et chargent alors la Frénésie | Partie réelle : elle ne servait presque à rien, et ses améliorations attendaient le Boss 9 | Remplace les valeurs de départ de D-65 et le refus des dégâts d’Abeille à l’Établi (§6). Mesuré : seule, 4 fois plus de récoltes à la vague 14 ; à côté du joueur, presque aucun gain, car c’est la **pousse** qui limite le champ (Q-27) |
+| D-109 | **Papillons environ trois fois plus rares** dans une partie en Pommes : 0,3 % de base, +0,05 % et +0,03 % par niveau d’Établi. Prestige inchangé | Partie réelle du 2026-12-31 : 23 Papillons en 26 min, 19 objets en réserve, les 15 niveaux de Faux en Pommes finis en 12 min | Précise D-04. Force des objets inchangée |
 
 ### À coder
 
@@ -306,6 +309,7 @@ Décidées le 2026-12-28.
 | Q-24 | Comment jouer avec les **saisons**, le **choix des cultures** et leur **position** sur le champ ? | Donne une vraie stratégie aux 25 cases (D-23), et une suite aux parcelles dorées (D-85) |
 | Q-22 | Recaler la **Lame Dorée** (25 → 10 niveaux ?) et les **améliorations en Pommes** | L’Établi à 10 niveaux donne environ 2 fois plus de Pommes par cycle. La Ruche est recalée par D-65 |
 | Q-26 | Peut-on **déposer sa récolte à la Grange** au fur et à mesure, à l’abri du Prestige ? | Aujourd’hui, un Prestige efface ce qu’on épargne pour une case : 58 à 90 % du Blé des jours 1 à 8 se perd ainsi en simulation |
+| Q-27 | Comment rendre l’**Abeille utile pendant qu’on joue** ? Piste : le **pollen**, une culture fauchée par l’Abeille repousse avec de l’avance | Plus de dégâts ou plus d’Abeilles ne suffit pas : la pousse limite le champ, pas les coups |
 
 `ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.
 

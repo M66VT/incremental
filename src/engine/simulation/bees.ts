@@ -7,6 +7,7 @@ import {
   BEE_INTERVAL_STEP_SECONDS,
   BEE_UPGRADE_ORDER,
   BEE_UPGRADES,
+  BENCH_BEE_STEP_PCT,
   GLEANER_BASE_SHARE,
   GLEANER_SHARE_STEP,
   PRESTIGE_BEE_STEP_PCT,
@@ -58,10 +59,16 @@ export function isBeeActive(state: GameState, beeId: BeeId = 'reaper'): boolean 
   return isHiveUnlocked(state) && unlocked && deployed;
 }
 
-/** Strength given to every bee by the Queen and by Prestige. */
+/** Added by the Apple upgrade of the Bench (reset on Prestige). */
+export function getBenchBeeBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * BENCH_BEE_STEP_PCT;
+}
+
+/** Strength given to every bee by the Queen, the Bench and Prestige. */
 export function getBeePowerMultiplier(state: GameState): number {
   const queen = isBeeActive(state, 'queen') ? 1 + getQueenPowerPctAtLevel(state.beeUpgrades.queen_power) / 100 : 1;
-  return queen * (1 + (state.prestigeUpgrades.prestige_bee * PRESTIGE_BEE_STEP_PCT) / 100);
+  const bench = 1 + getBenchBeeBonusPct(state.upgrades.apple_bee) / 100;
+  return queen * bench * (1 + (state.prestigeUpgrades.prestige_bee * PRESTIGE_BEE_STEP_PCT) / 100);
 }
 
 /** The Queen helps as soon as she arrives, then more with each level. */

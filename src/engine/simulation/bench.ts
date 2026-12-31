@@ -1,11 +1,12 @@
 /** Bench upgrade purchases (reset on Prestige). */
 import { UPGRADE_ORDER, UPGRADES } from '../config';
 import type { BuyMode, CropId, FieldEvent, GameState, UpgradeCost, UpgradeId } from '../types';
-import { isHarvestComboUnlocked, isMarketUnlocked, isSatchelUnlocked } from './unlocks';
+import { isHarvestComboUnlocked, isHiveUnlocked, isMarketUnlocked, isSatchelUnlocked } from './unlocks';
 
 /** Whether the Bench shows this upgrade at all, even if its level gate is still closed. */
 export function isBenchUpgradeRevealed(state: GameState, id: UpgradeId): boolean {
   const cfg = UPGRADES[id];
+  if (cfg.requiresHive && !isHiveUnlocked(state)) return false;
   if (cfg.requiresWaterer && !state.bees.waterer.unlocked) return false;
   if (cfg.requiresMarket && !isMarketUnlocked(state)) return false;
   if (cfg.requiresApples && state.totalCrops.apple <= 0) return false;

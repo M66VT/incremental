@@ -301,6 +301,10 @@ function strikeOnePlot(
         state.harvestComboTimer = 0;
         state.lastReapedTile = null;
       }
+    } else if (state.harvestComboTimer > 0) {
+      // A bee never raises the Combo, but shares the one under way and its Frenzy: working beside the player costs nothing
+      activeComboForYield = Math.max(1, state.harvestCombo);
+      chargeFrenzy(state, events);
     }
 
     const wasGiant = plot.giant;
