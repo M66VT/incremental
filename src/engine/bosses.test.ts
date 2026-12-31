@@ -57,12 +57,11 @@ describe('Boss table', () => {
 });
 
 describe('Boss order', () => {
-  it('opens each Boss at its wave, once the previous one is beaten', () => {
+  it('opens each Boss once the previous one is beaten, whatever the wave', () => {
     const state = createInitialState(() => 0.5);
-    expect(isBossUnlocked(state, 'amber_marmot')).toBe(false);
-    state.bestWave = BOSSES.amber_marmot.wave;
+    expect(state.bestWave).toBe(1);
     expect(isBossUnlocked(state, 'amber_marmot')).toBe(true);
-    state.bestWave = MAX_WAVE;
+    expect(getBossOutlook(state, 'amber_marmot')).toBe('outmatched');
     expect(isBossUnlocked(state, 'orchard_boar')).toBe(false);
     expect(recordBossVictory(state, 'orchard_boar')).toBe(false);
 
@@ -89,9 +88,8 @@ describe('Boss order', () => {
     expect(early).toMatchObject({ maxWaveUnlocked: 3, waveProgress: 1 });
   });
 
-  it('keeps a Boss open after a Prestige, thanks to the record', () => {
+  it('keeps a Boss open after a Prestige', () => {
     const state = stateAfter('bramble_hedgehog');
-    state.bestWave = BOSSES.pond_toad.wave;
     state.maxWaveUnlocked = 1;
     expect(isBossUnlocked(state, 'pond_toad')).toBe(true);
     expect(isBossUnlocked(state, 'amber_marmot')).toBe(true); // Can be fought again for its stars

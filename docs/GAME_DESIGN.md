@@ -22,7 +22,7 @@ Objectif : **six mois jusqu’à la vague 100** pour le joueur moyen (2 h 30 par
 
 ### Les 21 Boss
 
-Chaque Boss se tient à une vague et **barre la route** tant qu’il n’a pas été battu une fois. Il reste battu après un Prestige.
+Chaque Boss peut être affronté dès que le précédent est vaincu. Il se tient à une vague et **barre la route** tant qu’il n’a pas été battu une fois. Il reste battu après un Prestige.
 
 | Boss | Vague | Ouvre |
 |---|---|---|
@@ -247,6 +247,8 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-102 | Combats d’**1 min (Boss 1 à 6), puis 1 min 30**, avec une **leçon au ralenti** par mécanique nouvelle | Demande du concepteur : trop courts pour comprendre les zones et les cœurs | PV et soins suivent la durée |
 | D-103 | **Boss 1 à 4 et 6 plus résistants** : on y arrive en devant viser, et le combat prend 40 à 55 s | Partie réelle du 2026-12-30 : Boss 1 à 3 battus en 6 à 9 s, avec deux fois les dégâts nécessaires pouce immobile | Le Boss 5 et les suivants étaient déjà au bon niveau : seule leur durée change |
 | D-104 | **L’outil agit au-dessus du pouce** sur écran tactile (environ une case plus haut). Appuyer sur la culture elle-même marche encore si aucune case n’est à portée au-dessus. La culture penche à chaque coup, puis sa tête s’envole ; vibrations et sons plus francs | Retour de jeu sur téléphone : le pouce cachait toute la culture et la coupe ne se sentait pas | Champ seulement. Hauteur et force des vibrations **à éprouver** ; l’arène des Boss garde le pouce sur la cible |
+| D-105 | **Un Boss s’affronte dès que le précédent est vaincu**, quelle que soit la vague. Seule sa force fait barrière : Boss 1 à 6 de 1,4 à 2,2 fois plus résistants. Il garde toujours la sortie de sa vague | Partie réelle : Renard déjà faisable à la vague 7, mais interdit avant la 8. Établi et Grange n’avaient rien à résoudre | En simulation, le Sanglier tombe avec 3 cases et le Renard avec 5. PV **à éprouver**, surtout l’attente devant le Renard |
+| D-106 | **Dans l’arène aussi, la Faux frappe au-dessus du pouce**, avec un cercle blanc au point exact de frappe. C’est lui, et non le pouce, qui doit quitter les zones de danger. Boss un peu plus haut, coups simples plus discrets | Retour de jeu sur téléphone : combats trop fouillis, pouce gênant | Remplace la dernière phrase de D-104 |
 
 ### À coder
 

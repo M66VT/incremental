@@ -1,7 +1,8 @@
-import { BOSS_ORDER, BOSSES, getBossFightSeconds, MAX_BOSS_STARS } from '../../engine/config';
+import { BOSSES, getBossFightSeconds, MAX_BOSS_STARS } from '../../engine/config';
 import { FAST_WIN_SHARE } from '../../engine/config/bossFights';
 import { formatDecimal } from '../../engine/format';
 import {
+  getActiveBossId,
   getBossOutlook,
   getBossRequiredDps,
   getEstimatedBossDps,
@@ -55,7 +56,7 @@ export function BossActionStrip({
               <span>{isBossDefeated(state, bossId) ? 'Revanche' : 'Lancer le défi !'}</span>
             </button>
           ) : (
-            <LockedButton bossId={bossId} state={state} onSelectBoss={onSelectBoss} onClose={onClose} />
+            <LockedButton previous={getActiveBossId(state)} onSelectBoss={onSelectBoss} />
           )}
         </>
       )}
@@ -117,25 +118,20 @@ function BossBrief({ bossId, state }: { bossId: BossId; state: GameState }) {
 }
 
 interface LockedButtonProps {
-  bossId: BossId;
-  state: GameState;
+  previous: BossId;
   onSelectBoss: (bossId: BossId) => void;
-  onClose: () => void;
 }
 
-/** Leads to the previous boss, or back to the field when only the wave is missing. */
-function LockedButton({ bossId, state, onSelectBoss, onClose }: LockedButtonProps) {
-  const { order, wave } = BOSSES[bossId];
-  const previous = BOSS_ORDER[order - 2];
-  const blockedBy = previous && !isBossDefeated(state, previous) ? previous : null;
+/** Leads to the previous boss, which must fall first. */
+function LockedButton({ previous, onSelectBoss }: LockedButtonProps) {
   return (
     <button
       type="button"
-      onClick={() => (blockedBy ? onSelectBoss(blockedBy) : onClose())}
+      onClick={() => onSelectBoss(previous)}
       className="pointer-events-auto ui-btn ui-btn-muted w-full max-w-[270px] min-h-[46px] text-xs flex items-center justify-center gap-1.5"
     >
       <Lock className="w-3.5 h-3.5" />
-      <span>{blockedBy ? `Vaincs d’abord ${BOSSES[blockedBy].name}` : `Atteins la vague ${wave}`}</span>
+      <span>Vaincs d’abord {BOSSES[previous].name}</span>
     </button>
   );
 }

@@ -79,11 +79,10 @@ export function isBossDefeated(state: GameState, bossId: BossId): boolean {
   return state.defeatedBosses.includes(bossId);
 }
 
-/** A Boss can be faced once the previous one is beaten and its wave has been reached. */
+/** A Boss can be faced as soon as the previous one is beaten: only its strength stands in the way. */
 export function isBossUnlocked(state: GameState, bossId: BossId): boolean {
   const previous = BOSS_ORDER[BOSSES[bossId].order - 2];
-  if (previous && !isBossDefeated(state, previous)) return false;
-  return isBossDefeated(state, bossId) || state.bestWave >= BOSSES[bossId].wave;
+  return !previous || isBossDefeated(state, previous);
 }
 
 /** Next Boss to beat, reached or not (the last one once all are beaten). */

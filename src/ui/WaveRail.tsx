@@ -44,7 +44,7 @@ export function WaveRail({
   const atFrontier = state.currentWave === state.maxWaveUnlocked && quota > 0;
   const pct = atFrontier ? Math.min(100, Math.round((state.waveProgress / quota) * 100)) : 100;
   const rushing = atFrontier && isRushWave(state, state.currentWave);
-  // The Boss can be faced as soon as its wave is reached; the gate shows once nothing else is left
+  // The next Boss can be faced at any time; the gate shows once nothing else is left
   const gateBossId = getBlockingBoss(state);
   const atGate = gateBossId !== null && state.waveProgress >= getWaveQuota(state, state.maxWaveUnlocked);
 

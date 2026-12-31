@@ -187,7 +187,7 @@ function play(options: BotOptions, name: string, watcher: Watcher): Progression 
     watcher.onBoss?.('before', id, state, now());
     if (plan === 'blade') activateItem(state, 'wide_scythe', events);
     t += getBossFightSeconds(id); // The field waits during the fight
-    if (!recordBossVictory(state, id, events)) return;
+    if (!recordBossVictory(state, id, events, rng)) return;
     recordBossStars(state, id, Math.max(1, getStarsInReach(state, id, options.bossStyle)), events);
     add(bossStep(id));
     watcher.onBoss?.('after', id, state, now());

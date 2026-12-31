@@ -239,6 +239,7 @@ describe('Queen Bee', () => {
   it('is not there before her Boss', () => {
     const state = stateAfter('mist_wolf');
     expect(isBeeActive(state, 'queen')).toBe(false);
-    expect(recordBossVictory(state, 'hornet_queen')).toBe(false); // Wave not reached yet
+    expect(recordBossVictory(state, 'hornet_queen')).toBe(true);
+    expect(isBeeActive(state, 'queen')).toBe(true);
   });
 });

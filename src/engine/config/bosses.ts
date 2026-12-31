@@ -284,16 +284,17 @@ export const MAX_BOSS_STARS = 3;
 export const BOSS_REGEN_SHARE = 0.12; // Of its full HP, over a whole fight
 
 /**
- * HP of a boss compared with one crop of its wave: the lever that sets when it falls. The first
- * ones are set for a player who arrives with everything the Bench sells, and aims.
+ * HP of a boss compared with one crop of its wave: the lever that sets when it falls. It is
+ * the only gate: a Boss can be faced at once, so the first ones ask for more than their wave gives,
+ * and send the player to the Bench and the Barn.
  */
 export const BOSS_TOUGHNESS: Record<BossId, number> = {
-  amber_marmot: 120,
-  barn_ram: 112,
-  orchard_boar: 104,
-  copper_fox: 64,
-  golden_crow: 40,
-  granary_rat_king: 80,
+  amber_marmot: 168,
+  barn_ram: 180,
+  orchard_boar: 176,
+  copper_fox: 140,
+  golden_crow: 88,
+  granary_rat_king: 136,
   bramble_hedgehog: 54,
   pond_toad: 54,
   merchant_badger: 54,

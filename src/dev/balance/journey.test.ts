@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES, UPGRADES } from '../../engine/config';
+import { UPGRADES } from '../../engine/config';
 import { createInitialState, getBossOutlook, getGoldenPlotCapacity, simulateOfflineProgress } from '../../engine/simulation';
 import { getSessionStart, simulateProgression } from './bot';
 import { spendAbsence } from './botAbsence';
@@ -151,11 +151,10 @@ describe('simulated player over days', () => {
     expect(state.upgrades.scythe_damage).toBeLessThanOrEqual(UPGRADES.scythe_damage.maxLevel);
   });
 
-  it('fights a boss once its wave is reached, as soon as its skill allows', () => {
+  it('fights a boss at any wave, as soon as its skill allows', () => {
     const state = createInitialState(() => 0.5);
     state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
-    expect(planBossFight(state, 'hold')).toBeNull();
-    state.bestWave = BOSSES.amber_marmot.wave;
+    expect(state.bestWave).toBe(1);
     expect(planBossFight(state, 'hold')).toBe('ready');
     const level = Array.from({ length: UPGRADES.scythe_damage.maxLevel }, (_, i) => i).find((i) => {
       state.upgrades.scythe_damage = i;

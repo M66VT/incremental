@@ -16,6 +16,8 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **21 Boss**, dont treize nouveaux. Chacun barre la route à sa vague et ouvre un système.
 - **Vrais combats de Boss** : points faibles, zones de danger, garde à briser, soins à intercepter, leurres, et une **Rupture** qui étourdit le Boss. Chaque Boss a son style ; le Dragon d’Ambre a trois phases.
 - **Combats plus longs** : 1 min pour les six premiers Boss, puis 1 min 30. Les Boss 1 à 4 et le Boss 6 résistent mieux : il faut viser pour gagner.
+- **Boss accessibles à tout moment** : plus de vague à atteindre, il suffit d’avoir vaincu le précédent. Les Boss 1 à 6 demandent en échange bien plus de dégâts.
+- **Combats plus lisibles sur téléphone** : la Faux frappe au-dessus du pouce, un cercle blanc montre où, et les coups simples font moins d’éclats.
 - **Coupe au pouce** : sur téléphone, la Faux et l’Arrosoir passent au-dessus du pouce, qui ne cache plus la culture. Elle penche à chaque coup, puis sa tête s’envole ; vibrations et sons sont plus francs.
 - **Leçons de combat** : la première fois qu’une mécanique apparaît, tout ralentit, la caméra s’approche et une main montre le geste.
 - **Étoiles de Boss** : 1 à 3 par combat, avec un bonus permanent. Revanche possible à tout moment.
