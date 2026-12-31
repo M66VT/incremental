@@ -389,12 +389,6 @@ export const SHOP_UPGRADES: Record<ShopUpgradeId, ShopUpgradeConfig> = {
     maxLevel: 40, // +20% / lvl -> +800%
     costs: SHOP_LONG_COSTS,
   },
-  shop_yield: {
-    id: 'shop_yield',
-    name: 'Récolte',
-    maxLevel: 40, // +15% / lvl -> +600%
-    costs: SHOP_LONG_COSTS,
-  },
   shop_water: {
     id: 'shop_water',
     name: 'Puissance d’arrosage',
@@ -417,7 +411,6 @@ export const SHOP_UPGRADES: Record<ShopUpgradeId, ShopUpgradeConfig> = {
 
 export const SHOP_UPGRADE_ORDER: readonly ShopUpgradeId[] = [
   'shop_damage',
-  'shop_yield',
   'shop_water',
   'shop_gold',
   'shop_capacity',

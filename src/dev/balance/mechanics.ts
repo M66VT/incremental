@@ -64,7 +64,7 @@ export const MECHANICS: readonly Mechanic[] = [
     name: 'Boutique',
     opensWith: getBossMilestone('amber_marmot'),
     apart: true,
-    upgrades: ['shop_damage', 'shop_yield', 'shop_water', 'shop_gold', 'shop_capacity'],
+    upgrades: ['shop_damage', 'shop_water', 'shop_gold', 'shop_capacity'],
   },
   {
     id: 'barn',

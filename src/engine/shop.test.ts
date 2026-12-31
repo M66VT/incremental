@@ -14,7 +14,6 @@ import {
   createInitialState,
   getClaimablePearls,
   getCropSellPrice,
-  getExpectedHarvestYield,
   getMaxPearlCharges,
   getMaxPearlChargesAtLevel,
   getPearlSecondsUntilNext,
@@ -24,7 +23,6 @@ import {
   getShopDamageBonusPct,
   getShopGoldBonusPct,
   getShopWaterBonusPct,
-  getShopYieldBonusPct,
   getWaterSurge,
   hasAnyShopAction,
   isShopUnlocked,
@@ -78,19 +76,18 @@ describe('Dew Pearls', () => {
 });
 
 describe('Dew Shop', () => {
-  it('multiplies damage, harvest, watering and prices', () => {
+  it('multiplies damage, watering and prices', () => {
     const state = stateAfter('merchant_badger');
     state.upgrades.scythe_damage = 40;
     const read = () => [
       getScytheDamage(state),
-      getExpectedHarvestYield(state, 'wheat'),
       getWaterSurge(state),
       getCropSellPrice(state, 'apple'),
     ];
     const before = read();
-    const bonuses = (['shop_damage', 'shop_yield', 'shop_water', 'shop_gold'] as const).map((id, i) => {
+    const bonuses = (['shop_damage', 'shop_water', 'shop_gold'] as const).map((id, i) => {
       state.shopUpgrades[id] = SHOP_UPGRADES[id].maxLevel;
-      const pct = [getShopDamageBonusPct, getShopYieldBonusPct, getShopWaterBonusPct, getShopGoldBonusPct][i];
+      const pct = [getShopDamageBonusPct, getShopWaterBonusPct, getShopGoldBonusPct][i];
       return 1 + pct(SHOP_UPGRADES[id].maxLevel) / 100;
     });
     read().forEach((value, i) => expect(value / before[i]).toBeCloseTo(bonuses[i], 2));

@@ -63,7 +63,6 @@ import {
   drawPrestigeYieldIcon,
   drawQueenPowerIcon,
   drawShopGoldIcon,
-  drawShopYieldIcon,
 } from './icons/lateUpgrades';
 import {
   drawBeeDamageIcon,
@@ -184,7 +183,6 @@ const BARN_UPGRADE_DRAWERS: Record<BarnUpgradeId, () => string> = {
 
 const SHOP_UPGRADE_DRAWERS: Record<ShopUpgradeId, () => string> = {
   shop_damage: drawShopDamageIcon,
-  shop_yield: drawShopYieldIcon,
   shop_water: drawShopWaterIcon,
   shop_gold: drawShopGoldIcon,
   shop_capacity: drawShopCapacityIcon,

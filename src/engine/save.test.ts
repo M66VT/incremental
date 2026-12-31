@@ -116,6 +116,16 @@ describe('Save clamping', () => {
     }
   });
 
+  it('gives back the Pearls of the harvest upgrade the Shop no longer sells, once', () => {
+    const raw = JSON.parse(serializeState({ ...createInitialState(), pearls: 5 }));
+    raw.shopUpgrades.shop_yield = 2;
+    const loaded = deserializeState(JSON.stringify(raw))!;
+    const [first, second] = SHOP_UPGRADES.shop_damage.costs;
+    expect(loaded.pearls).toBe(5 + first + second);
+    expect(loaded.shopUpgrades).not.toHaveProperty('shop_yield');
+    expect(deserializeState(serializeState(loaded))!.pearls).toBe(loaded.pearls);
+  });
+
   it('keeps waves in order: current, open, record', () => {
     const high = loadWith((raw) => Object.assign(raw, { currentWave: 1e9, maxWaveUnlocked: 1e9, bestWave: 1e9 }));
     expect(high).toMatchObject({ currentWave: MAX_WAVE, maxWaveUnlocked: MAX_WAVE, bestWave: MAX_WAVE });

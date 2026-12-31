@@ -10,7 +10,6 @@ import {
   getShopDamageBonusPct,
   getShopGoldBonusPct,
   getShopWaterBonusPct,
-  getShopYieldBonusPct,
   isShopUnlocked,
   isShopUpgradeUnlocked,
 } from '../engine/simulation';
@@ -36,8 +35,6 @@ function formatShopStat(id: ShopUpgradeId, level: number): string {
   switch (id) {
     case 'shop_damage':
       return `+${getShopDamageBonusPct(level)}%`;
-    case 'shop_yield':
-      return `+${getShopYieldBonusPct(level)}%`;
     case 'shop_water':
       return `+${getShopWaterBonusPct(level)}%`;
     case 'shop_gold':

@@ -106,6 +106,10 @@ export function deserializeState(raw: string): GameState | null {
       shopUpgrades[id] = Math.max(0, Math.min(SHOP_UPGRADES[id].maxLevel, n));
     }
 
+    // The Shop no longer sells harvest: its Pearls come back (same prices as the Scythe)
+    const retiredYield = Math.max(0, Math.floor(finiteOr(rawShop?.shop_yield, 0)));
+    const refund = SHOP_UPGRADES.shop_damage.costs.slice(0, retiredYield).reduce((sum, cost) => sum + cost, 0);
+
     const millUpgrades = { ...fresh.millUpgrades };
     const rawMillUpgrades = parsed.millUpgrades as Record<string, unknown> | undefined;
     for (const id of MILL_UPGRADE_ORDER) {
@@ -208,7 +212,7 @@ export function deserializeState(raw: string): GameState | null {
     const gold = Math.max(0, Math.floor(finiteOr(parsed.gold, 0)));
     const totalGold = Math.max(gold, Math.floor(finiteOr(parsed.totalGold, gold)));
     const prestigeCount = Math.max(0, Math.floor(finiteOr(parsed.prestigeCount, 0)));
-    const pearls = Math.max(0, Math.floor(finiteOr(parsed.pearls, 0)));
+    const pearls = Math.max(0, Math.floor(finiteOr(parsed.pearls, 0))) + refund;
     const totalPearls = Math.max(pearls, Math.floor(finiteOr(parsed.totalPearls, pearls)));
     const maxPearlCharges = getMaxPearlChargesAtLevel(shopUpgrades.shop_capacity);
     const pearlCharges = Math.max(

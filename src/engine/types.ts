@@ -45,7 +45,7 @@ export type PrestigeUpgradeId =
   | 'prestige_splash'
   | 'prestige_sweep';
 
-export type ShopUpgradeId = 'shop_damage' | 'shop_yield' | 'shop_water' | 'shop_gold' | 'shop_capacity';
+export type ShopUpgradeId = 'shop_damage' | 'shop_water' | 'shop_gold' | 'shop_capacity';
 
 /** Barn upgrades, paid in crops and Gold. */
 export type BarnUpgradeId = 'barn_plot';

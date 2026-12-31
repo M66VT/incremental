@@ -98,10 +98,6 @@ export function getPrestigeYieldBonusPct(level: number): number {
   return growthPct(PRESTIGE_YIELD_GROWTH, level);
 }
 
-export function getShopYieldBonusPct(level: number): number {
-  return Math.max(0, Math.floor(level)) * 15;
-}
-
 /** Strength given by all the Amber ever earned. */
 export function getGlowMultipliers(totalAmber: number): { damage: number; harvest: number } {
   const base = 1 + Math.max(0, totalAmber) / GLOW_AMBER_UNIT;
@@ -304,7 +300,6 @@ export function getBaseHarvestYield(state: GameState): number {
 export function getPermanentYieldMultiplier(state: GameState): number {
   return (
     (1 + getPrestigeYieldBonusPct(state.prestigeUpgrades.prestige_yield) / 100) *
-    (1 + getShopYieldBonusPct(state.shopUpgrades.shop_yield) / 100) *
     getGlowMultipliers(state.totalAmber).harvest *
     getTrophyMultiplier(state)
   );

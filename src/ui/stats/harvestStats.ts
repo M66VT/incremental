@@ -28,7 +28,6 @@ import {
   getPermanentYieldMultiplier,
   getPrestigeXpBonusPct,
   getPrestigeYieldBonusPct,
-  getShopYieldBonusPct,
   getTrophyMultiplier,
   getXpMultiplier,
   isBenchUpgradeRevealed,
@@ -37,14 +36,13 @@ import {
   isItemActive,
   isPrestigeUnlocked,
   isPrestigeUpgradeUnlocked,
-  isShopUnlocked,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { bonus, getVisibleCrops, itemLine, lines, times } from './helpers';
 import type { StatEntry } from './types';
 
 export function getHarvestStats(state: GameState): StatEntry[] {
-  const { upgrades, prestigeUpgrades, shopUpgrades } = state;
+  const { upgrades, prestigeUpgrades } = state;
   const permanent = getPermanentYieldMultiplier(state);
   const orchardPct = getOrchardHarvestBonusPct(upgrades.orchard_harvest);
   const stats: StatEntry[] = [
@@ -62,16 +60,12 @@ export function getHarvestStats(state: GameState): StatEntry[] {
           : times(getBaseHarvestYieldAtLevel(UPGRADES.harvest_yield.maxLevel)),
     },
   ];
-  if (isShopUnlocked(state) || isPrestigeUnlocked(state) || permanent > 1) {
+  if (isPrestigeUnlocked(state) || permanent > 1) {
     stats.push({
       label: 'Récolte permanente',
       value: times(permanent),
       help: 'S’ajoute à la quantité récoltée, et reste après un Prestige.',
       sources: lines(
-        isShopUnlocked(state) && {
-          label: 'Boutique',
-          value: bonus(getShopYieldBonusPct(shopUpgrades.shop_yield)),
-        },
         isPrestigeUnlocked(state) && {
           label: 'Prestige',
           value: bonus(getPrestigeYieldBonusPct(prestigeUpgrades.prestige_yield)),

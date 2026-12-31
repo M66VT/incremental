@@ -125,16 +125,6 @@ export function drawGoldenPlotIcon(): string {
   return p.toDataUrl();
 }
 
-export function drawShopYieldIcon(): string {
-  const p = new PixelPainter(24);
-  // Dew-laden ears
-  drawWheatEar(p, 6, 6, '#136b94', '#2ec4eb', '#e3fdff');
-  drawWheatEar(p, 12, 4, '#1782b8', '#6ee3ff', '#ffffff');
-  drawUpArrow(p, 17, 14, '#38d2f5', '#fff5b8');
-  p.outline('#0c2d42');
-  return p.toDataUrl();
-}
-
 export function drawShopGoldIcon(): string {
   const p = new PixelPainter(24);
   // Coin under a drop of dew
