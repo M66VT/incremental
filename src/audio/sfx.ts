@@ -204,8 +204,8 @@ class TactileSfx {
 
     // Crisp metallic scythe slice through air + weighted vegetal impact
     const pitchBoost = 1 + Math.min(0.4, (combo - 1) * 0.04);
-    this.playNoiseSweep(2400 * pitchBoost, 680, 0.085, crit ? 0.095 : 0.065, 1.9);
-    this.playTone(195 * pitchBoost, 105, 0.07, crit ? 0.09 : 0.06, 'triangle');
+    this.playNoiseSweep(2400 * pitchBoost, 680, 0.085, crit ? 0.12 : 0.095, 1.9);
+    this.playTone(195 * pitchBoost, 105, 0.08, crit ? 0.12 : 0.1, 'triangle');
 
     if (crit) {
       // Bright forged-steel ring!
@@ -224,7 +224,8 @@ class TactileSfx {
 
     const note = getComboNote(combo) * CROP_PITCH[crop];
     // Clean cut, then a marimba pop
-    this.playNoiseSweep(3200, 900, 0.11, 0.08, 1.6);
+    this.playNoiseSweep(3200, 900, 0.12, 0.12, 1.6);
+    this.playTone(150, 62, 0.1, 0.13, 'triangle');
     this.playTone(note * 0.5, note, 0.13, 0.085, 'triangle');
     if (combo >= 6) this.playTone(note * 2, note * 2, 0.1, Math.min(0.045, 0.012 + combo * 0.0015), 'sine', 0.03);
     if (combo >= 10 && combo % 10 === 0) {

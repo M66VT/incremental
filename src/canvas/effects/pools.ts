@@ -34,6 +34,20 @@ interface SplashArc {
   maxLife: number;
 }
 
+/** Top of a crop that has just been cut: it tumbles away from its stem. */
+interface CutCrop {
+  sprite: HTMLCanvasElement;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rot: number;
+  vrot: number;
+  size: number;
+  life: number;
+  maxLife: number;
+}
+
 /** Harvested crop flying to its counter at the top of the screen. */
 interface CropOrb {
   crop: CropId;
@@ -81,6 +95,7 @@ export const MAX_PARTICLES = 260;
 export const MAX_RINGS = 32;
 export const MAX_SLASHES = 28;
 export const MAX_SPLASHES = 24;
+export const MAX_CUTS = 25;
 export const MAX_ORBS = 36;
 const MAX_TEXTS = 26;
 export const MAX_TRAIL = 20;
@@ -95,6 +110,7 @@ export interface EffectPools {
   rings: Ring[];
   slashes: SlashArc[];
   splashes: SplashArc[];
+  cuts: CutCrop[];
   orbs: CropOrb[];
   texts: FloatingText[];
   trail: TrailNode[];
@@ -120,6 +136,7 @@ export function createEffectPools(): EffectPools {
     rings: [],
     slashes: [],
     splashes: [],
+    cuts: [],
     orbs: [],
     texts: [],
     trail: [],

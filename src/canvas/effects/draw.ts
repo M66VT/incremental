@@ -1,5 +1,6 @@
 /** Draws the pooled field effects above the plots. */
 import { getGoldenSprite, getSprite } from '../sprites';
+import { CUT_LINE, drawSlice } from '../field/cropCut';
 import { drawGlow } from '../sprites/recolor';
 import { drawParticles } from '../vfx';
 import type { EffectPools, FloatingText } from './pools';
@@ -140,6 +141,16 @@ export function drawEffects(ctx: CanvasRenderingContext2D, fx: EffectPools): voi
       ctx.stroke();
       ctx.restore();
     }
+  }
+
+  // 4.5. Tops of the crops just cut
+  for (const c of fx.cuts) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, (c.life / c.maxLife) * 2);
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.rot);
+    drawSlice(ctx, c.sprite, -c.size / 2, (-c.size * CUT_LINE) / 2, c.size, 0, CUT_LINE);
+    ctx.restore();
   }
 
   // 5. Physical rotating particles (water drops, straw, golden chaff)

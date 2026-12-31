@@ -33,6 +33,8 @@ interface FieldCanvasProps {
 
 const HIT_COOLDOWN_MS = 195;
 const WATER_COOLDOWN_MS = 145;
+/** Pressing a crop this long shows how to keep it in view. */
+const HIDDEN_CROP_HINT_SECONDS = 0.5;
 /** Many crops may land on their counter at once: it bumps at most this often. */
 const HUD_PULSE_REST_MS = 120;
 
@@ -52,6 +54,9 @@ export function FieldCanvas({
 
   const draggingRef = useRef(false);
   const pointerIdRef = useRef<number | null>(null);
+  const touchRef = useRef(false);
+  /** Seconds spent pressing a crop directly, where the thumb hides it. */
+  const hiddenCropRef = useRef(0);
   const pointerPosRef = useRef<{ x: number; y: number } | null>(null);
   const lastSwipePosRef = useRef<{ x: number; y: number } | null>(null);
   const landmarkTapRef = useRef<{ screen: LandmarkTarget; x: number; y: number } | null>(null);
@@ -89,7 +94,7 @@ export function FieldCanvas({
     for (const ev of events) {
       if (ev.kind === 'water') {
         sfx.water(sound, ev.combo, ev.splash || ev.source === 'bee');
-        if (!ev.splash && ev.source !== 'bee') haptics.tap(vib);
+        if (!ev.splash && ev.source !== 'bee') haptics.water(vib);
       } else if (ev.kind === 'bloom') {
         sfx.bloom(sound, ev.combo, ev.giant);
         if (ev.golden) sfx.goldenBloom(sound);
@@ -98,7 +103,7 @@ export function FieldCanvas({
         sfx.hit(sound, ev.crit, ev.combo);
         if (ev.source !== 'bee') {
           if (ev.crit) haptics.crit(vib);
-          else haptics.tap(vib);
+          else haptics.strike(vib);
         }
       } else if (ev.kind === 'reap') {
         sawReap = true;
@@ -140,8 +145,8 @@ export function FieldCanvas({
   };
 
   const applyThumbAt = (
-    localX: number,
-    localY: number,
+    thumbX: number,
+    thumbY: number,
     dx: number,
     dy: number,
     isMove: boolean,
@@ -152,7 +157,11 @@ export function FieldCanvas({
     const now = simTimeMsRef.current;
 
     // Priority tap: catch a field butterfly
-    const butterfly = renderer.hitTestButterfly(localX, localY, state);
+    const aim = renderer.getAim(thumbX, thumbY, touchRef.current, state);
+    const { x: localX, y: localY } = aim;
+    const butterfly =
+      renderer.hitTestButterfly(thumbX, thumbY, state) ??
+      renderer.hitTestButterfly(localX, localY, state);
     if (butterfly) {
       catchButterfly(state, butterfly, pendingEventsRef.current);
       flushEvents(pendingEventsRef.current, renderer, { x: localX, y: localY });
@@ -190,7 +199,7 @@ export function FieldCanvas({
       }
     }
 
-    if (isMove) {
+    if (isMove && !(touchRef.current && aim.direct)) {
       const primary = renderer.hitTestPrimaryTile(localX, localY);
       const primaryPlot = primary !== null ? state.plots[primary] : undefined;
       const trailMode: 'water' | 'scythe' =
@@ -265,6 +274,9 @@ export function FieldCanvas({
         callbacksRef.current.onSyncUi();
       }
 
+      const aim = rect ? renderer.getAim(holdX, holdY, touchRef.current, state) : null;
+      hiddenCropRef.current = touchRef.current && aim?.direct ? hiddenCropRef.current + dt : 0;
+
       const cssW = canvas.clientWidth;
       const cssH = canvas.clientHeight;
       if (!coveredRef.current && cssW >= 20 && cssH >= 20) {
@@ -283,7 +295,7 @@ export function FieldCanvas({
             cssH,
             state,
             dt * Math.min(timeScale, 4),
-            rect ? { x: holdX, y: holdY } : null,
+            aim,
           );
         } finally {
           ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -339,7 +351,8 @@ export function FieldCanvas({
     landmarkTapRef.current = null;
   };
 
-  const showHint = stateRef.current.totalReaped < 4;
+  const pressesCrop = hiddenCropRef.current > HIDDEN_CROP_HINT_SECONDS;
+  const showHint = pressesCrop || stateRef.current.totalReaped < 4;
 
   return (
     <div className="relative flex-1 w-full select-none overflow-hidden touch-none">
@@ -352,6 +365,7 @@ export function FieldCanvas({
         onPointerDown={(e) => {
           if (pointerIdRef.current !== null && pointerIdRef.current !== e.pointerId) return;
           pointerIdRef.current = e.pointerId;
+          touchRef.current = e.pointerType !== 'mouse';
           draggingRef.current = true;
           pointerPosRef.current = { x: e.clientX, y: e.clientY };
           const rect = e.currentTarget.getBoundingClientRect();
@@ -401,7 +415,11 @@ export function FieldCanvas({
 
       {showHint && (
         <div className="pointer-events-none absolute bottom-10 left-1/2 -translate-x-1/2 bg-[#2e1a0e]/90 border border-[#e8a848]/70 text-[#fff4d6] text-[11px] font-extrabold px-3 py-1 rounded-full shadow-md whitespace-nowrap">
-          Glisse ou maintiens le pouce : arroser &amp; faucher
+          {pressesCrop
+            ? 'Pose le pouce sous la culture : l’outil passe au-dessus'
+            : navigator.maxTouchPoints > 0
+              ? 'Pose le pouce sous la culture et maintiens'
+              : 'Glisse ou maintiens le clic : arroser & faucher'}
         </div>
       )}
     </div>

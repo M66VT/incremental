@@ -28,12 +28,31 @@ class MobileHaptics {
     this.vibrate(8, true);
   }
 
+  /** Light drip while watering. */
+  public water(enabled: boolean): void {
+    this.pulse(12, enabled);
+  }
+
+  /** A blow of the scythe. Under 20 ms, most phone motors barely start. */
+  public strike(enabled: boolean): void {
+    this.pulse(22, enabled);
+  }
+
+  /** Frequent pulse, which never cuts a stronger one short. */
+  private pulse(ms: number, enabled: boolean): void {
+    if (!enabled) return;
+    const now = performance.now();
+    if (now - this.lastTapAt < 60 || now - this.lastStrongAt < 80) return;
+    this.lastTapAt = now;
+    this.vibrate(ms, true);
+  }
+
   public crit(enabled: boolean): void {
     if (!enabled) return;
     const now = performance.now();
     if (now - this.lastStrongAt < 80) return;
     this.lastStrongAt = now;
-    this.vibrate([12, 18, 16], true);
+    this.vibrate([28, 22, 34], true);
   }
 
   public special(enabled: boolean): void {
@@ -50,7 +69,7 @@ class MobileHaptics {
     const now = performance.now();
     if (now - this.lastStrongAt < 70) return;
     this.lastStrongAt = now;
-    this.vibrate(15, true);
+    this.vibrate(42, true);
   }
 
   public golden(enabled: boolean): void {

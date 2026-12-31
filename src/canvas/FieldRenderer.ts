@@ -8,7 +8,9 @@ import { BeeCompanion } from './field/companions';
 import { FrenzyView } from './field/frenzy';
 import { drawLandmarks, getLandmarks, type LandmarkTarget } from './field/landmarks';
 import { computeLayout, getTileCenter, type FieldLayout } from './field/layout';
+import { getAimPoint, type AimPoint } from './field/aim';
 import { drawPlot } from './field/plots';
+import { FieldTool } from './field/tool';
 
 /** Center of the first crop counter of the HUD, then the usual width of one. */
 const COUNTER_X = 20;
@@ -22,6 +24,7 @@ export class FieldRenderer {
   private readonly backdrop = new PastoralBackdrop();
   private readonly effects = new TactileEffects();
   private readonly bees = BEE_ORDER.map((id) => new BeeCompanion(id));
+  private readonly tool = new FieldTool();
   private readonly frenzy = new FrenzyView();
   private counters: readonly CropId[] = []; // Crops shown by the HUD, in order
   private elapsed = 0;
@@ -62,6 +65,7 @@ export class FieldRenderer {
     reduced: boolean,
     pointerPos: { x: number; y: number } | null = null,
   ): void {
+    this.tool.pushEvents(events);
     for (const bee of this.bees) bee.pushEvents(events, this.layout, reduced);
     this.effects.pushEvents(events, {
       getCenter: (idx) => this.getTileCenter(idx),
@@ -79,6 +83,16 @@ export class FieldRenderer {
 
   public getTileCenter(index: number): { cx: number; cy: number } {
     return getTileCenter(this.layout, index);
+  }
+
+  /** Where the tool acts for a thumb, or a mouse, at this point. */
+  public getAim(localX: number, localY: number, touch: boolean, state: GameState): AimPoint {
+    return getAimPoint(
+      { x: localX, y: localY },
+      this.layout.tileSize,
+      touch,
+      (x, y) => this.hitTestTiles(x, y, state).length > 0,
+    );
   }
 
   /** Closest butterfly under the finger. */
@@ -160,7 +174,7 @@ export class FieldRenderer {
     height: number,
     state: GameState,
     dt: number,
-    activePointer: { x: number; y: number } | null = null,
+    activePointer: AimPoint | null = null,
   ): void {
     if (width < 20 || height < 20) return;
 
@@ -233,6 +247,13 @@ export class FieldRenderer {
       ctx.arc(auraPos.x, auraPos.y, drawR, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
+    }
+
+    // 2.9. Tool held above the thumb
+    if (activePointer && !activePointer.direct) {
+      const near = this.hitTestTiles(activePointer.x, activePointer.y, state)[0];
+      const mode = near !== undefined && state.plots[near].stage === 'growing' ? 'water' : 'scythe';
+      this.tool.updateAndDraw(ctx, activePointer, mode, this.layout.tileSize, dt, reduced);
     }
 
     // 3. Foreground Juicy VFX (ripples, splash arcs, scythe arcs, trails, particles, orbs, numbers)

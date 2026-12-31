@@ -13,7 +13,7 @@ Les valeurs ci-dessous sont des repères (départ → maximum). Les coûts et le
 
 ## 1. Boucle de jeu
 
-1. **Arroser** les cultures au pouce pour accélérer leur pousse, puis **faucher** les mûres : elles ont des PV, la Faux des dégâts.
+1. **Arroser** les cultures au pouce pour accélérer leur pousse, puis **faucher** les mûres : elles ont des PV, la Faux des dégâts. Sur téléphone, l’outil passe au-dessus du pouce, qui ne cache donc pas la culture.
 2. Enchaîner des cases différentes : le **Combo** monte, puis la **Frénésie** éclate (dégâts, pousse et récolte dopés quelques secondes).
 3. Dépenser la récolte à l’**Établi**, passer les vagues, battre le **Boss** qui barre la route : il ouvre un système.
 4. Face à un mur, faire un **Prestige** : l’**Aura d’Ambre** grandit pour toujours, et le chemin déjà fait se retraverse en **sprint**.
@@ -246,6 +246,7 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-101 | **Un prix se pense en temps de récolte** à la vague de l’achat, jamais selon les bonus du joueur | Les gains se multiplient, les prix doivent suivre | Séries en Blé et en Pommes de l’Établi plus raides ; la suite dans `ECONOMY.md` |
 | D-102 | Combats d’**1 min (Boss 1 à 6), puis 1 min 30**, avec une **leçon au ralenti** par mécanique nouvelle | Demande du concepteur : trop courts pour comprendre les zones et les cœurs | PV et soins suivent la durée |
 | D-103 | **Boss 1 à 4 et 6 plus résistants** : on y arrive en devant viser, et le combat prend 40 à 55 s | Partie réelle du 2026-12-30 : Boss 1 à 3 battus en 6 à 9 s, avec deux fois les dégâts nécessaires pouce immobile | Le Boss 5 et les suivants étaient déjà au bon niveau : seule leur durée change |
+| D-104 | **L’outil agit au-dessus du pouce** sur écran tactile (environ une case plus haut). Appuyer sur la culture elle-même marche encore si aucune case n’est à portée au-dessus. La culture penche à chaque coup, puis sa tête s’envole ; vibrations et sons plus francs | Retour de jeu sur téléphone : le pouce cachait toute la culture et la coupe ne se sentait pas | Champ seulement. Hauteur et force des vibrations **à éprouver** ; l’arène des Boss garde le pouce sur la cible |
 
 ### À coder
 

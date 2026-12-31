@@ -5,6 +5,7 @@ import { toneIn, type ZoneTheme } from '../backdrop/themes';
 import type { PlotSpring } from '../effects/pools';
 import { getFlashSprite, getGoldenSprite, getSprite, type SpriteId } from '../sprites';
 import { GOLDEN_PAD, drawGlow } from '../sprites/recolor';
+import { drawCutCrop, getRipeSpriteSize } from './cropCut';
 import type { FieldLayout } from './layout';
 import { drawWildMeadowProp } from './meadowProps';
 import { drawSparkle } from './sparkle';
@@ -130,8 +131,6 @@ export function drawPlot(
     }
   } else {
     spriteId = plot.crop;
-    const giantScale = plot.giant ? 1.34 : 1;
-    baseScale = (plot.crop === 'wheat' ? 0.96 : 1.04) * giantScale;
   }
 
   // Gentle living breeze sway on growing & mature plants (Giant plants sway slightly slower & heavier!)
@@ -141,9 +140,11 @@ export function drawPlot(
       : Math.sin(elapsed * (plot.giant ? 2.0 : 2.6) + index * 0.7) *
         (plot.stage === 'mature' ? (plot.giant ? 0.04 : 0.055) : 0.035);
 
-  const spriteSize = Math.floor(tileSize * 0.88 * baseScale);
-  const pivotY = y + tileSize - 6;
   const ripe = plot.stage === 'mature';
+  const spriteSize = ripe
+    ? getRipeSpriteSize(plot.crop, plot.giant, tileSize)
+    : Math.floor(tileSize * 0.88 * baseScale);
+  const pivotY = y + tileSize - 6;
   const golden = ripe && plot.golden;
 
   // Halo behind ripe crops: gold for golden ones, embers during a Frenzy
@@ -175,19 +176,26 @@ export function drawPlot(
   ctx.rotate(sp.tilt + breeze);
   ctx.scale(sp.scaleX, sp.scaleY);
   const drawTop = -spriteSize + 3;
+  // A struck crop opens at its stem and leans over, a little more with each hit
+  const cut = ripe && plot.maxHp > 0 ? 1 - Math.max(0, plot.hp / plot.maxHp) : 0;
+  const drawCrop = (sprite: HTMLCanvasElement, pad: number) => {
+    const size = spriteSize + pad * 2;
+    if (cut > 0) drawCutCrop(ctx, sprite, -size / 2, drawTop - pad, size, cut, index % 2 === 0 ? 1 : -1);
+    else ctx.drawImage(sprite, -size / 2, drawTop - pad, size, size);
+  };
   if (golden) {
     // The golden sprite is a little larger, to hold its bright rim
     const sprite = getGoldenSprite(spriteId);
     const pad = (spriteSize * GOLDEN_PAD) / (sprite.width - GOLDEN_PAD * 2);
-    ctx.drawImage(sprite, -spriteSize / 2 - pad, drawTop - pad, spriteSize + pad * 2, spriteSize + pad * 2);
+    drawCrop(sprite, pad);
   } else {
-    ctx.drawImage(getSprite(spriteId), -spriteSize / 2, drawTop, spriteSize, spriteSize);
+    drawCrop(getSprite(spriteId), 0);
   }
 
   // Pixel-perfect warm-white silhouette flash on hit / bloom (zero background bleed!)
   if (sp.flash > 0.08) {
     ctx.globalAlpha = Math.min(1, sp.flash * 0.9);
-    ctx.drawImage(getFlashSprite(spriteId), -spriteSize / 2, drawTop, spriteSize, spriteSize);
+    drawCrop(getFlashSprite(spriteId), 0);
   }
   ctx.restore();
 

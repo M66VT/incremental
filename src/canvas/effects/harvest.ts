@@ -1,8 +1,10 @@
 /** Effects for scythe hits and harvests. */
 import { CROPS } from '../../engine/config';
 import { formatDecimal, formatNumber } from '../../engine/format';
+import { getRipeSpriteSize } from '../field/cropCut';
 import { getGoldenSprite, getSprite } from '../sprites';
 import {
+  MAX_CUTS,
   MAX_ORBS,
   MAX_PARTICLES,
   MAX_RINGS,
@@ -30,7 +32,7 @@ export function spawnHit(fx: EffectPools, ev: EventOf<'hit'>, view: SpawnView): 
   sp.flash = ev.crit ? 1.0 : 0.72;
 
   const byBee = ev.source === 'bee';
-  if (!reduced && !byBee) addImpact(fx, ev.crit ? 3.6 : 1.1, ev.crit ? 0.028 : 0);
+  if (!reduced && !byBee) addImpact(fx, ev.crit ? 3.6 : 1.6, ev.crit ? 0.028 : 0);
 
   if (!reduced) {
     const angle = Math.atan2(ev.dy, ev.dx);
@@ -163,7 +165,7 @@ function getReapStyle(ev: EventOf<'reap'>): ReapStyle {
   const heat = getComboHeat(ev.combo);
   return {
     shake: ev.source === 'bee' ? 0 : 1.4 + heat * 1.4,
-    hitstop: 0,
+    hitstop: ev.source === 'bee' ? 0 : 0.035,
     ringRadius: 0.72 + heat * 0.3,
     ringColor: CROPS[ev.crop].particleColors[0],
     ringWidth: 2.6 + heat,
@@ -207,6 +209,7 @@ export function spawnReap(fx: EffectPools, ev: EventOf<'reap'>, view: SpawnView)
         MAX_RINGS,
       );
     }
+    spawnCutCrop(fx, ev, cx, cy, tileSize);
     spawnChips(fx, ev, style, cx, cy);
     spawnOrbs(fx, ev, style, cx, cy, view);
   }
@@ -227,6 +230,34 @@ export function spawnReap(fx: EffectPools, ev: EventOf<'reap'>, view: SpawnView)
     life: style.textLife,
     maxLife: style.textLife,
   });
+}
+
+/** The crop comes apart at its stem and its top is thrown the way of the blade. */
+function spawnCutCrop(
+  fx: EffectPools,
+  ev: EventOf<'reap'>,
+  cx: number,
+  cy: number,
+  tileSize: number,
+): void {
+  const side = ev.dx >= 0 ? 1 : -1;
+  const size = getRipeSpriteSize(ev.crop, ev.giant, tileSize);
+  pushCapped(
+    fx.cuts,
+    {
+      sprite: ev.golden ? getGoldenSprite(ev.crop) : getSprite(ev.crop),
+      x: cx,
+      y: cy + tileSize / 2 - size * 0.7,
+      vx: side * (60 + Math.random() * 30),
+      vy: -150,
+      rot: 0,
+      vrot: side * (5 + Math.random() * 2),
+      size,
+      life: 0.45,
+      maxLife: 0.45,
+    },
+    MAX_CUTS,
+  );
 }
 
 function spawnChips(fx: EffectPools, ev: EventOf<'reap'>, style: ReapStyle, cx: number, cy: number): void {

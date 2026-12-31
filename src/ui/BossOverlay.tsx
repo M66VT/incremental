@@ -41,7 +41,7 @@ const MAX_STEPS_PER_FRAME = 30;
 function buzz(event: BossFightEvent, enabled: boolean): void {
   switch (event.kind) {
     case 'strike':
-      return event.crit || event.on === 'weak' ? haptics.crit(enabled) : haptics.tap(enabled);
+      return event.crit || event.on === 'weak' ? haptics.crit(enabled) : haptics.strike(enabled);
     case 'stun':
     case 'rupture':
     case 'guard_break':

@@ -14,6 +14,8 @@ import { MAX_TRAIL, createEffectPools, pushCapped, type PlotSpring } from './eff
 import type { SpawnView } from './effects/spawnTypes';
 import { stepDriftingTexts, stepLifetimes, stepParticles } from './vfx';
 
+const CUT_GRAVITY = 620;
+
 /** Field effects: turns simulation events into springs, particles, rings and floating texts. */
 export class TactileEffects {
   private readonly pools = createEffectPools();
@@ -149,6 +151,13 @@ export class TactileEffects {
     stepLifetimes(this.pools.rings, dt);
     stepLifetimes(this.pools.slashes, dt);
     stepLifetimes(this.pools.splashes, dt);
+    for (const c of this.pools.cuts) {
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+      c.vy += CUT_GRAVITY * dt;
+      c.rot += c.vrot * dt;
+    }
+    stepLifetimes(this.pools.cuts, dt);
 
     for (let i = this.pools.orbs.length - 1; i >= 0; i--) {
       const o = this.pools.orbs[i];
