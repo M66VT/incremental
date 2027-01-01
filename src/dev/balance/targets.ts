@@ -5,7 +5,7 @@
 import { DAY, getClock, getDroughts, getRelays } from './journey';
 import type { BotOptions, Progression } from './types';
 
-export type ProfileId = 'casual' | 'average' | 'optimized';
+export type ProfileId = 'casual' | 'average' | 'optimized' | 'logs';
 
 export interface Profile {
   id: ProfileId;
@@ -41,8 +41,16 @@ export const PROFILES: Record<ProfileId, Profile> = {
     options: { strikesPerSecond: 5, bossStyle: 'aim', sessionMinutes: 30, sessionsPerDay: 10, prestigePatience: 4 },
     scale: 0.7,
   },
+  // Fitted on the real games of `.dev-logs/` from 2026-12-28 to 31: waves 1 to 15 only, the rest is a guess
+  logs: {
+    id: 'logs',
+    name: 'Journaux',
+    hint: '2 h par jour, en 12 sessions',
+    options: { strikesPerSecond: 4, bossStyle: 'aim', sessionMinutes: 10, sessionsPerDay: 12, prestigePatience: 4 },
+    scale: 1,
+  },
 };
-export const PROFILE_ORDER: readonly ProfileId[] = ['casual', 'average', 'optimized'];
+export const PROFILE_ORDER: readonly ProfileId[] = ['casual', 'average', 'optimized', 'logs'];
 
 /** About six months from wave 1 to the Dragon, quick at first, then slower and slower. */
 export const MILESTONE_WINDOWS: readonly { milestone: string; from: number; to: number }[] = [

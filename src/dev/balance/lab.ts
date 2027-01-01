@@ -272,8 +272,8 @@ export function getProfileBot(id: ProfileId, days: number): BotOptions {
 export async function makeBaseline(simulate: Simulate, days: number, seeds: number): Promise<Baseline> {
   const runs = await simulate(PROFILE_ORDER.flatMap((id) => withSeeds(getProfileBot(id, days), seeds)));
   const summaries = PROFILE_ORDER.map((_, i) => summarize(runs.slice(i * seeds, (i + 1) * seeds)));
-  const [casual, average, optimized] = summaries;
-  return { days, seeds, profiles: { casual, average, optimized } };
+  const [casual, average, optimized, logs] = summaries;
+  return { days, seeds, profiles: { casual, average, optimized, logs } };
 }
 
 /** Same games as the baseline, with the balance of today. */

@@ -19,6 +19,7 @@ import { ALL_UPGRADE_IDS, MECHANICS } from './mechanics';
 import { copyAtBest, getLevelGain, getPowerFactors } from './power';
 import { TWEAKS, describeTweak, withTweaks } from './tweaks';
 import { DEFAULT_BOT, type BotOptions, type Progression } from './types';
+import { PROFILE_ORDER } from './targets';
 
 // Frail bosses, so that this game opens enough whatever the balance
 const frail = Object.fromEntries(BOSS_ORDER.map((id) => [`boss:${id}`, 0.05]));
@@ -154,7 +155,7 @@ describe('lab', () => {
     const moved = async (days: number) =>
       (await checkBaseline(fakeSimulate(() => days), baseline)).filter(({ real, id }) => real && id === 'Boss 6').length;
     expect(await moved(3)).toBe(0);
-    expect(await moved(5)).toBe(3); // One per profile
+    expect(await moved(5)).toBe(PROFILE_ORDER.length);
   });
 
   it('compares the simulated player with a real one, and stops early when asked', () => {
