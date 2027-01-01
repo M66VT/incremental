@@ -81,10 +81,9 @@ export const GIANT_XP_MULTIPLIER = 4;
 export const BOSS_HOLD_STRIKE_MS = 165; // Delay between strikes while the thumb is held down
 export const STUBBLE_DURATION_SECONDS = 0.5;
 export const BASE_WATER_SURGE_SECONDS = 0.58; // Growth gained per watering gesture before bonuses
-export const HARVEST_COMBO_MAX_BONUS = 1; // The combo adds at most +100% yield, before Prestige
+// The combo never goes higher than the number of plots: +24% on 6 plots, +100% on 25, before Prestige
 export const HARVEST_COMBO_BASE_STEP_PCT = 4; // Yield added by each step of the combo
-export const HARVEST_COMBO_LEVEL_STEP_PCT = 1; // More per step, per Prestige level
-export const HARVEST_COMBO_LEVEL_MAX_STEP = 0.1; // Higher ceiling, per Prestige level
+export const HARVEST_COMBO_LEVEL_STEP_PCT = 0.4; // More per step, per Prestige level
 export const HARVEST_COMBO_WINDOW_SECONDS = 2.4;
 export const BLOOM_COMBO_WINDOW_SECONDS = 1.8;
 export const REPLANT_GROWTH_FRACTION = 0.04; // Fresh sprouts after a replant or a manual wave change

@@ -28,6 +28,7 @@ import {
   getGoldenChance,
   getXpForNextLevel,
   getHarvestXp,
+  getMaxCombo,
   getWideCutChanceAtLevel,
   isFrenzyActive,
   rollScytheStrike,
@@ -285,7 +286,7 @@ function strikeOnePlot(
           state.lastReapedTile !== tileIndex &&
           state.harvestComboTimer > 0
         ) {
-          state.harvestCombo += 1;
+          state.harvestCombo = Math.min(getMaxCombo(state), state.harvestCombo + 1);
         } else {
           state.harvestCombo = 1;
         }

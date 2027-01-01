@@ -78,7 +78,7 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 - **Replantation d’un bloc** : une case fauchée reste vide jusqu’à ce que toutes le soient.
 - **Culture Géante** : PV ×3, récolte ×5, XP ×4. **Culture dorée** (Boss 13) : récolte ×10, XP ×5. Les deux se cumulent.
 - **Parcelles dorées** (Boss 18) : le joueur choisit 3 à 9 cases. Récolte ×3, chance de culture dorée ×3.
-- **Combo** (Boss 3) : faucher une case *différente* de la précédente. +4 % par case, jusqu’à +100 % ; davantage avec le Prestige. L’Abeille ne le fait pas monter, mais ses récoltes en profitent.
+- **Combo** (Boss 3) : faucher une case *différente* de la précédente. +4 % de récolte par case, et **jamais plus de combos que de cases** : +24 % avec 6 cases, +100 % avec 25. Le Prestige double ce bonus. L’Abeille ne le fait pas monter, mais ses récoltes en profitent.
 - **Frénésie** : chaque culture fauchée à la main, ou par l’Abeille pendant un Combo, remplit une jauge, deux fois plus vite pendant un Combo. Elle s’allonge quand le champ grandit. Dégâts ×3, pousse ×4, récolte ×2 pendant 8 s ou plus ; la moitié de ces bonus sur une vague déjà battue. Sur le champ seulement, jamais contre un Boss.
 
 ### Vagues
@@ -334,6 +334,7 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-132 | **Le Moulin s’ouvre culture après culture, jusqu’à la vague 100** (2027-01-01) : 23 améliorations et 10 postes, au lieu de 17 et 8. Nouveaux : Poêlée, Thé et six améliorations pour les trois dernières cultures | Demande du concepteur : il n’avait plus rien de neuf après la Pomme. Dans le Workshop d’Obelisk Miner, 37 améliorations s’ouvrent une à une, payées en trois lingots | À l’essai. Simulé, joueur moyen : 50 % à la vague 50, 82 % à la vague 80, 93 % à la vague 100 ; avant, tout était fini à la vague 72. Une amélioration déjà achetée reste visible. PV des vagues 55 à 80 allégés pour garder le rythme. Dans le sens de Q-31 |
 | D-133 | **Rester longtemps sur le million, sans atteindre le milliard** avant la toute fin (2027-01-01). Dépasser le million en fin de partie n’est pas un défaut ; la Boutique finie tôt non plus | Précision du concepteur | Assouplit D-126. Simulé jusqu’au Dragon : 12 millions de Pommes, 88 millions de Champis et 85 millions de Raisins au plus |
 | D-134 | **Les listes s’allongent peu à peu** (2027-01-01) : au Moulin, une ou deux améliorations apparaissent à la fois, de la vague 14 à la 83, selon la plus haute vague jamais atteinte ; un poste apparaît quand celui qui le nourrit est ouvert. À l’Établi, seule la prochaine ligne fermée est montrée | Demande du concepteur : pas de liste trop longue dès le début | `minWave` dans `config/mill.ts`. L’écran annonce la prochaine vague. Simulé : rythme inchangé |
+| D-135 | **Le Combo ne dépasse jamais le nombre de cases** (2027-01-01) : +4 % par case, +8 % avec le Palier 1. Plus de plafond en % à part | Demande du concepteur : affaiblir le Combo au début, et lui laisser de quoi grandir avec la Grange | À 25 cases, rien ne change (+100 %, puis +200 %). Simulé, joueur moyen : vague 20 au jour 6 au lieu de 3, vague 100 au jour 158 au lieu de 149 |
 
 ### À coder
 

@@ -34,6 +34,7 @@ import {
   getGoldenPlotCapacity,
   getGoldenYieldMultiplierAtLevel,
   getItemDurationSeconds,
+  getMaxCombo,
   getMaxPearlCharges,
   getMillDoubleChanceAtLevel,
   getMillSpeedMultiplier,
@@ -111,7 +112,8 @@ export const METRIC_NAMES: Record<MetricId, string> = {
   mill: 'Moulin',
 };
 
-const TYPICAL_COMBO = 15;
+/** Part of the highest combo that the player holds on average. */
+const TYPICAL_COMBO_SHARE = 0.7;
 
 /** Average yield of a reap next to a plain crop: giants, golden crops and golden plots together. */
 function getLuckFactor(s: GameState): number {
@@ -128,7 +130,7 @@ const METRICS: Record<MetricId, (state: GameState) => number> = {
   harvest: (s) =>
     getBaseHarvestYield(s) *
     getLuckFactor(s) *
-    getComboYieldMultiplier(isHarvestComboUnlocked(s) ? TYPICAL_COMBO : 1, s.prestigeUpgrades.prestige_combo),
+    getComboYieldMultiplier(isHarvestComboUnlocked(s) ? getMaxCombo(s) * TYPICAL_COMBO_SHARE : 1, s.prestigeUpgrades.prestige_combo),
   water: (s) => getWaterSurge(s) * (1 + getWaterSplashRatio(s)),
   plots: getUnlockedPlotCount,
   reach: (s) => getScytheSweepRadiusPx(s, 1) ** 2 * (1 + getWideCutChanceAtLevel(s.millUpgrades.mill_wide_cut)),

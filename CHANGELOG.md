@@ -49,6 +49,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Grange** : le **Bélier du Portail** (Boss 2, vague 4) en ouvre les portes. Les 24 cases du champ s’y achètent une par une, en récoltes puis avec de l’Or, et restent pour toujours. Elles ne viennent plus des Boss ni du Prestige ; une partie en cours garde les siennes.
 - **Établi** : les séries en Blé et en Pommes deviennent plus chères sur leurs derniers niveaux, pour que la récolte serve toujours.
 - L’**Or**, les produits et les postes du **Moulin** ne sont plus perdus au Prestige.
+- **Combo lié au champ** : ton Combo ne dépasse plus le nombre de tes cases. Modeste au début, il grandit avec la Grange et retrouve toute sa force à 25 cases.
 - **Frénésie** : le Combo, ouvert dès le Boss 3, remplit une jauge ; pleine, tout s’accélère pendant quelques secondes.
 - **Cultures dorées** (récolte ×10) et **parcelles dorées** que tu places toi-même dans le nouveau **Plan du champ**.
 - **Papillons** : le premier est garanti ; plus tard ils portent des Perles, arrivent en essaim, puis deviennent Dorés.

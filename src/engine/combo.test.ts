@@ -13,10 +13,10 @@ import {
 } from './config';
 import {
   createInitialState,
-  getComboMaxBonusAtLevel,
   getComboStepBonusPctAtLevel,
   getComboWindowSeconds,
   getComboYieldMultiplier,
+  getMaxCombo,
   getEstimatedBossDps,
   getExpectedHarvestYield,
   getFrenzyMultiplier,
@@ -70,15 +70,24 @@ describe('Harvest Combo', () => {
     expect(state).toMatchObject({ harvestCombo: 0, lastReapedTile: null, bestCombo: 3 });
   });
 
-  it('adds yield at each step up to a ceiling, both raised by Prestige', () => {
+  it('adds yield at each step, more with Prestige', () => {
     for (const level of [0, PRESTIGE_UPGRADES.prestige_combo.maxLevel]) {
       expect(getComboYieldMultiplier(1, level)).toBe(1);
-      expect(getComboYieldMultiplier(2, level)).toBeCloseTo(1 + getComboStepBonusPctAtLevel(level) / 100, 4);
-      expect(getComboYieldMultiplier(1e6, level)).toBeCloseTo(1 + getComboMaxBonusAtLevel(level), 4);
+      expect(getComboYieldMultiplier(6, level)).toBeCloseTo(1 + (6 * getComboStepBonusPctAtLevel(level)) / 100, 4);
     }
     const max = PRESTIGE_UPGRADES.prestige_combo.maxLevel;
     expect(getComboStepBonusPctAtLevel(max)).toBeGreaterThan(getComboStepBonusPctAtLevel(0));
-    expect(getComboMaxBonusAtLevel(max)).toBeGreaterThan(getComboMaxBonusAtLevel(0));
+  });
+
+  it('never goes higher than the number of plots', () => {
+    const { state, a, b } = comboState();
+    const plots = openPlots(state).length;
+    expect(getMaxCombo(state)).toBe(plots);
+    for (let i = 0; i < plots * 3; i++) reap(state, i % 2 ? b : a);
+    expect(state.harvestCombo).toBe(plots);
+    reap(state, a); // A full combo still breaks on the same plot
+    reap(state, a);
+    expect(state.harvestCombo).toBe(1);
   });
 
   it('lasts longer with the Bench', () => {

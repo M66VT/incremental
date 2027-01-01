@@ -249,7 +249,7 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     id: 'prestige_combo',
     tier: 1,
     name: 'Combo de Récolte',
-    maxLevel: 10, // +1% yield per step and +10% to its ceiling / lvl
+    maxLevel: 10, // +0.4% yield per step / lvl -> twice the bonus
     costs: rising(10, 6, 1.7),
   },
   prestige_memory: {

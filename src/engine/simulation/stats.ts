@@ -32,7 +32,6 @@ import {
   GOLDEN_XP_MULTIPLIER,
   GOLDEN_YIELD_MULTIPLIER,
   HARVEST_COMBO_BASE_STEP_PCT,
-  HARVEST_COMBO_LEVEL_MAX_STEP,
   HARVEST_COMBO_LEVEL_STEP_PCT,
   PRESTIGE_DAMAGE_GROWTH,
   SCYTHE_DAMAGE_GROWTH,
@@ -45,7 +44,6 @@ import {
   GIANT_BENCH_STEP,
   GIANT_XP_MULTIPLIER,
   GIANT_YIELD_MULTIPLIER,
-  HARVEST_COMBO_MAX_BONUS,
   HARVEST_COMBO_WINDOW_SECONDS,
   MARKET_BLADE_GROWTH,
   MILL_BEE_SWEEP_STEP,
@@ -514,18 +512,18 @@ export function getHarvestXp(state: GameState, crop: CropId, giant = false, gold
 }
 
 export function getComboStepBonusPctAtLevel(level: number): number {
-  return HARVEST_COMBO_BASE_STEP_PCT + Math.max(0, Math.floor(level)) * HARVEST_COMBO_LEVEL_STEP_PCT;
+  return Number((HARVEST_COMBO_BASE_STEP_PCT + Math.max(0, Math.floor(level)) * HARVEST_COMBO_LEVEL_STEP_PCT).toFixed(2));
 }
 
-export function getComboMaxBonusAtLevel(level: number): number {
-  return Number((HARVEST_COMBO_MAX_BONUS + Math.max(0, Math.floor(level)) * HARVEST_COMBO_LEVEL_MAX_STEP).toFixed(4));
+/** Highest combo within reach: one step per plot of the field. */
+export function getMaxCombo(state: GameState): number {
+  return getUnlockedPlotCount(state);
 }
 
-/** The combo only counts once the Boar has opened it: `combo` then goes above 1. */
+/** A lone reap is no combo yet. Then every reap of the chain counts, the first one included. */
 export function getComboYieldMultiplier(combo: number, comboLevel = 0): number {
   if (combo <= 1) return 1;
-  const bonus = (combo - 1) * (getComboStepBonusPctAtLevel(comboLevel) / 100);
-  return Number((1 + Math.min(getComboMaxBonusAtLevel(comboLevel), bonus)).toFixed(4));
+  return Number((1 + (combo * getComboStepBonusPctAtLevel(comboLevel)) / 100).toFixed(4));
 }
 
 export function getComboWindowBonusPct(level: number): number {
