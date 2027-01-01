@@ -90,12 +90,13 @@ export function hasMillRecipeInput(state: GameState, id: MillGoodId): boolean {
   );
 }
 
-/** A recipe stays hidden until its first crop is harvested. */
+/** A recipe stays hidden until its crop is harvested and the station that feeds it is open. */
 export function isMillGoodRevealed(state: GameState, id: MillGoodId): boolean {
+  if (state.millStations[id]) return true;
   return MILL_GOODS[id].inputs.every((input) =>
     input.kind === 'crop'
       ? input.id === 'wheat' || state.totalCrops[input.id] > 0
-      : isMillGoodRevealed(state, input.id),
+      : state.millStations[input.id],
   );
 }
 
@@ -206,9 +207,16 @@ function canPay(state: GameState, price: MillPrice[]): boolean {
 export function isMillUpgradeUnlocked(state: GameState, id: MillUpgradeId): boolean {
   if (!isMillUnlocked(state)) return false;
   const cfg = MILL_UPGRADES[id];
+  if (state.bestWave < cfg.minWave) return false;
   if (cfg.requiresCrit && state.millUpgrades.mill_crit < 1) return false;
   if (state.millUpgrades[id] > 0) return true; // Never hides what is already bought
   return getMillPrice(id, 0, 1).every(({ good }) => isMillGoodRevealed(state, good));
+}
+
+/** Wave that brings the next upgrade, or `null` once they are all known. */
+export function getNextMillUpgradeWave(state: GameState): number | null {
+  const waves = MILL_UPGRADE_ORDER.map((id) => MILL_UPGRADES[id].minWave).filter((wave) => wave > state.bestWave);
+  return waves.length > 0 ? Math.min(...waves) : null;
 }
 
 export function canBuyMillUpgrade(state: GameState, id: MillUpgradeId): boolean {

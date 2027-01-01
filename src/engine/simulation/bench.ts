@@ -16,6 +16,15 @@ export function isBenchUpgradeUnlocked(state: GameState, id: UpgradeId): boolean
   return isBenchUpgradeRevealed(state, id) && state.runLevel >= UPGRADES[id].minRunLevel;
 }
 
+/** Rows of the Bench: everything open, then only the next one to come, so that the list stays short. */
+export function getVisibleBenchUpgrades(state: GameState): UpgradeId[] {
+  const revealed = UPGRADE_ORDER.filter((id) => isBenchUpgradeRevealed(state, id));
+  const closed = revealed.map((id) => UPGRADES[id].minRunLevel).filter((level) => level > state.runLevel);
+  const next = Math.min(...closed);
+  const teaser = revealed.find((id) => UPGRADES[id].minRunLevel === next);
+  return revealed.filter((id) => UPGRADES[id].minRunLevel <= state.runLevel || id === teaser);
+}
+
 export function getUpgradeCost(state: GameState, id: UpgradeId): UpgradeCost | null {
   const cfg = UPGRADES[id];
   const lvl = state.upgrades[id];

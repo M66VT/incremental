@@ -13,6 +13,7 @@ import {
   getScytheDamage,
   getScytheSweepRadiusPx,
   getUpgradeCost,
+  getVisibleBenchUpgrades,
   getWaterPowerBonusPct,
   hasAnyUpgradeAffordable,
   isBenchUpgradeRevealed,
@@ -188,5 +189,20 @@ describe('Buy everything', () => {
     expect(scythe.has('pumpkin')).toBe(false);
     expect(scythe.has('mushroom')).toBe(false);
     for (const crop of CROP_ORDER) expect(UPGRADE_ORDER.some((id) => paidWith(id).has(crop)), crop).toBe(true);
+  });
+});
+
+describe('Bench list', () => {
+  it('shows what is open and only the next row to come', () => {
+    const state = createInitialState();
+    expect(getVisibleBenchUpgrades(state)).toEqual(['scythe_damage', 'water_power', 'harvest_yield']);
+    for (const crop of CROP_ORDER) state.totalCrops[crop] = 1;
+    for (let level = 1; level <= 140; level++) {
+      state.runLevel = level;
+      const visible = getVisibleBenchUpgrades(state);
+      const closed = visible.filter((id) => !isBenchUpgradeUnlocked(state, id));
+      expect(closed.length).toBeLessThanOrEqual(1);
+      expect(visible.length - closed.length).toBe(UPGRADE_ORDER.filter((id) => isBenchUpgradeUnlocked(state, id)).length);
+    }
   });
 });

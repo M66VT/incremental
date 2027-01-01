@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BOSSES,
+  CROPS,
   CROP_ORDER,
+  MAX_WAVE,
   MILL_AMBER_STEP_PCT,
   MILL_CROP_SHARE,
   MILL_GOODS,
@@ -47,6 +50,7 @@ import {
   getBeeDamage,
   getConvoySupplies,
   getFrenzySeconds,
+  getNextMillUpgradeWave,
 } from './simulation';
 import { ripenAll, sharpenScythe, stateAfter } from './testStates';
 import type { FieldEvent, GameState, MillGoodId } from './types';
@@ -86,6 +90,8 @@ describe('Mill crafting', () => {
     expect(openMillStation(state, 'flour')).toBe(false);
     state.totalCrops.apple = 1;
     expect(openMillStation(state, 'compote')).toBe(false);
+    // Bread shows up with the Flour it is made of, not before
+    expect(getRevealedMillGoods(state)).toEqual(['flour', 'bread', 'compote']);
     expect(stepMillCrafting(state, 1000, [], noLuck).flour).toBe(1);
   });
 
@@ -114,6 +120,7 @@ describe('Mill crafting', () => {
     const state = millState();
     expect(getRevealedMillGoods(state)).toEqual(MILL_GOOD_ORDER);
     for (const crop of CROP_ORDER) state.totalCrops[crop] = 0;
+    for (const id of MILL_GOOD_ORDER) state.millStations[id] = id === 'flour' || id === 'bread';
     const wheatOnly = getRevealedMillGoods(state);
     expect(wheatOnly).toContain('flour');
     expect(wheatOnly).not.toContain('compote');
@@ -121,6 +128,9 @@ describe('Mill crafting', () => {
     expect(isMillUpgradeUnlocked(state, 'mill_speed')).toBe(true);
     expect(isMillUpgradeUnlocked(state, 'mill_growth')).toBe(false);
     state.totalCrops.apple = 1;
+    expect(getRevealedMillGoods(state)).toContain('compote');
+    expect(getRevealedMillGoods(state)).not.toContain('turnover');
+    state.millStations.compote = true;
     expect(getRevealedMillGoods(state)).toContain('turnover');
     expect(isMillUpgradeUnlocked(state, 'mill_growth')).toBe(true);
   });
@@ -141,18 +151,23 @@ describe('Mill upgrades', () => {
     expect(state.millGoods).toMatchObject({ turnover: 0, jam: 1e6 - jam[0] - jam[1] });
   });
 
-  it('keep opening with each crop, and never ask for more than three goods', () => {
+  it('open a few at a time until the last crop, and never ask for more than three goods', () => {
     const state = millState();
     for (const crop of CROP_ORDER) state.totalCrops[crop] = 0;
     state.millUpgrades.mill_crit = 1;
+    let announced: number | null = null;
     const open = () => MILL_UPGRADE_ORDER.filter((id) => isMillUpgradeUnlocked(state, id)).length;
-    let known = open();
-    for (const crop of CROP_ORDER.slice(1)) {
-      state.totalCrops[crop] = 1;
-      expect(open()).toBeGreaterThan(known);
+    let known = 0;
+    for (let wave = BOSSES.granary_rat_king.wave; wave <= MAX_WAVE; wave++) {
+      state.bestWave = wave;
+      for (const crop of CROP_ORDER) if (wave >= CROPS[crop].startWave) state.totalCrops[crop] = 1;
+      expect(open() - known).toBeLessThanOrEqual(2);
+      // The screen announces the wave that brings the next ones
+      if (open() > known && known > 0) expect(announced).toBe(wave);
       known = open();
+      announced = getNextMillUpgradeWave(state);
     }
-    expect(known).toBe(MILL_UPGRADE_ORDER.length);
+    expect([known, announced]).toEqual([MILL_UPGRADE_ORDER.length, null]);
     for (const { costs, maxLevel } of Object.values(MILL_UPGRADES)) {
       expect(Object.keys(costs).length).toBeLessThanOrEqual(3);
       for (const amounts of Object.values(costs)) expect(amounts).toHaveLength(maxLevel);
@@ -162,6 +177,7 @@ describe('Mill upgrades', () => {
   it('never hide levels bought before their crop was asked for', () => {
     const state = millState();
     state.totalCrops.grape = 0;
+    state.millStations.syrup = false;
     expect(isMillUpgradeUnlocked(state, 'mill_amber')).toBe(false);
     state.millUpgrades.mill_amber = 3;
     expect(isMillUpgradeUnlocked(state, 'mill_amber')).toBe(true);

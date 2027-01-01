@@ -29,6 +29,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Établi allégé** : une partie des améliorations de l’Établi passent au Moulin et au Marché, où elles restent **après un Prestige**. Ce que tu y avais dépensé est **rendu**, et ta Faux, ton Arrosage et ta Récolte gardent leur force.
 - **Marché** : trois améliorations permanentes en Or, Récolte du Verger, Lame Dorée et Sens du commerce.
 - **Moulin** : chaque poste s’ouvre une fois pour toutes avec des **Perles de Rosée** ; le Rat-Roi t’offre le premier. Ceux que tu utilises déjà restent ouverts.
+- **Des listes plus courtes** : au Moulin, les améliorations et les postes apparaissent peu à peu au fil des vagues, et l’écran annonce la prochaine. À l’Établi, seule la prochaine ligne fermée est montrée.
 - **Le Moulin dure jusqu’à la fin** : chaque culture y ouvre ses améliorations, au lieu de tout donner dès la Pomme. Deux postes de plus, la **Poêle à Éclairs** (Champi) et la **Théière Étoilée** (Lotus), et six améliorations : Panier-repas, Cire dorée, Coup de Foudre, Festin, Infusion d’Ambre et Récolte dorée. Les prix mêlent jusqu’à trois produits, donc le Blé et la Pomme servent toujours. Tes niveaux déjà achetés restent ; les améliorations finies se rangent en bas.
 - **Papillons à Perles** dès le Renard : très rares au début, un peu plus à chaque Boss vaincu.
 - **Moulin plus lent et plus gourmand** : une Farine demande 200 Blés et 10 min. Nouvelle amélioration, la **Grande Cuve**, qui agrandit chaque fournée. Une fournée ne prend jamais plus d’un quart de tes récoltes.

@@ -4,7 +4,6 @@ import {
   BUTTERFLY_BASE_CHANCE,
   CROP_ORDER,
   CROPS,
-  UPGRADE_ORDER,
   UPGRADES,
 } from '../engine/config';
 import { formatDecimal } from '../engine/format';
@@ -19,9 +18,9 @@ import {
   getScytheRowMultiplier,
   getWaterPowerBonusPct,
   getWaterSplashRatioAtLevel,
+  getVisibleBenchUpgrades,
   getYieldRowBonusPct,
   hasAnyUpgradeAffordable,
-  isBenchUpgradeRevealed,
   isBenchUpgradeUnlocked,
   isCropRevealed,
 } from '../engine/simulation';
@@ -103,7 +102,7 @@ export function BenchScreen({
   onBuyUpgrade,
   onBuyAll,
 }: BenchScreenProps) {
-  const visibleIds = UPGRADE_ORDER.filter((id) => isBenchUpgradeRevealed(state, id));
+  const visibleIds = getVisibleBenchUpgrades(state);
   const isFinished = (id: UpgradeId) => state.upgrades[id] >= UPGRADES[id].maxLevel;
   const openCount = visibleIds.filter((id) => isBenchUpgradeUnlocked(state, id)).length;
   const canBuyAny = hasAnyUpgradeAffordable(state);

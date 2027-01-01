@@ -41,6 +41,7 @@ import {
   getMillVatSizeAtLevel,
   getMillWaxBonusPct,
   getOfflineMaxSecondsAtLevel,
+  getNextMillUpgradeWave,
   getRevealedMillGoods,
   getThunderChanceAtLevel,
   getWheatPerFlourAtLevel,
@@ -57,7 +58,7 @@ import { InfoToggle } from './shared/InfoToggle';
 import { LockedScreen } from './shared/LockedScreen';
 import { RunStatusLabel, RunToggleButton } from './shared/RunControl';
 import { UpgradeRow } from './shared/UpgradeRow';
-import { ArrowRight } from './shared/icons';
+import { ArrowRight, Lock } from './shared/icons';
 
 const MAX_STAGE_STATIONS = 4;
 
@@ -157,6 +158,7 @@ export function MillScreen({
 
   const upgrades = MILL_UPGRADE_ORDER.filter((id) => isMillUpgradeUnlocked(state, id));
   const isFinished = (id: MillUpgradeId) => state.millUpgrades[id] >= MILL_UPGRADES[id].maxLevel;
+  const nextWave = getNextMillUpgradeWave(state);
   const speedMult = getMillSpeedMultiplier(state);
   const goods = getRevealedMillGoods(state);
   const stations = goods.map((id) => {
@@ -307,6 +309,12 @@ export function MillScreen({
             onToggle={() => setShowInfo((v) => !v)}
             label="Règles du Moulin"
           />
+          {nextWave !== null && (
+            <span className="inline-flex items-center gap-0.5 font-sans text-[11px] font-extrabold tabular-nums opacity-80">
+              <Lock className="w-3 h-3" aria-label="Prochaine amélioration" />
+              Vague {nextWave}
+            </span>
+          )}
         </div>
         <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
       </div>
