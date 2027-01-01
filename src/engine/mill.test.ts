@@ -44,7 +44,7 @@ import {
   strikePlot,
   toggleMillRecipe,
 } from './simulation';
-import { ripenAll, stateAfter } from './testStates';
+import { ripenAll, sharpenScythe, stateAfter } from './testStates';
 import type { FieldEvent, GameState, MillGoodId } from './types';
 
 const noLuck = () => 0.99;
@@ -153,7 +153,7 @@ describe('Mill upgrades', () => {
     state.millUpgrades.mill_crit = 1;
     expect(isMillUpgradeUnlocked(state, 'mill_crit_dmg')).toBe(true);
     expect(getCritChance(state)).toBeCloseTo(getCritChanceAtLevel(1), 6);
-    state.upgrades.scythe_damage = 40;
+    sharpenScythe(state);
     state.millUpgrades.mill_crit_dmg = MILL_UPGRADES.mill_crit_dmg.maxLevel;
     const crit = rollScytheStrike(state, () => 0);
     const normal = rollScytheStrike(state, noLuck);

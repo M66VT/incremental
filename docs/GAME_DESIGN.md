@@ -88,19 +88,20 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 - **Sprint** : jusqu’à 2 vagues sous le record, un seul champ fauché suffit et la vague suivante arrive déjà mûre.
 
 ### Établi (par cycle)
-- **Dégâts de Faux, Arrosage et Récolte** se poursuivent pendant tout le jeu : quinze niveaux en Blé, puis des séries dans les cultures suivantes. Un achat groupé ne mélange jamais deux cultures.
-- **Neuf améliorations** en tout. Géante, Papillon, Éclaboussure, XP, Acharnement et Élan s’étalent elles aussi sur plusieurs cultures.
+- **Une ligne par culture** pour les Dégâts de Faux, l’Arrosage et la Quantité récoltée (D-130) : quinze niveaux en Blé, puis dix au plus pour chaque culture suivante. Chaque ligne s’ouvre à un niveau de cycle, sans attendre que la précédente soit finie.
+- Géante, Papillon, Éclaboussure, XP, Acharnement et Élan restent des lignes uniques, qui s’étalent sur plusieurs cultures.
+- Une ligne finie quitte la liste : il n’en reste qu’une vignette en bas de l’écran.
 - **Le relais** : une culture ne donne pas chaque bonus au même endroit. L’Établi passe la main au Moulin ou au Marché, puis la reprend.
 
-| Culture | Faux | Récolte | Arrosage |
+| Culture | Dégâts de Faux | Quantité récoltée | Arrosage |
 |---|---|---|---|
-| Blé | Établi | Établi | Établi |
-| Pomme | Établi, puis Moulin | Établi | Établi (5 niveaux), puis Moulin (Terre humide) |
-| Baie | Établi | Marché | Établi |
-| Citrouille | Marché | Établi | |
-| Raisin | Établi | Moulin | Établi |
-| Champi | Moulin | Établi | |
-| Lotus | Établi | Établi | |
+| Blé | I, 15 niveaux | I, 15 niveaux | I, 15 niveaux |
+| Pomme | II, niv. 40, puis Moulin | II, niv. 30 | II, niv. 35 (5 niveaux), puis Moulin (Terre humide) |
+| Baie | III, niv. 50 | Marché | III, niv. 48 |
+| Citrouille | Marché | III, niv. 65 | |
+| Raisin | IV, niv. 85 | Moulin | IV, niv. 80 |
+| Champi | Moulin | IV, niv. 105 | |
+| Lotus | V, niv. 130 | V, niv. 125 | |
 
 - **Tout acheter** : du moins cher au plus cher, pour relancer un cycle d’un appui.
 
@@ -152,15 +153,23 @@ Ouvert par le Boss 11. Le joueur le **bâtit** lui-même ; rien n’est pris aux
 - **Route** : un convoi brise des obstacles et rapporte Bois, Argile (Étape 5) et Fer (Étape 11). Sans Vivres, il rentre et repart de l’Étape 1 ; son chargement attend qu’on le décharge. Un **éclat** brille de temps en temps : le toucher frappe fort sans coûter de Vivres.
 - La meilleure Étape atteinte ouvre les bâtiments suivants.
 
-| Bâtiment | Ce qu’il fait grandir | Aime à côté |
-|---|---|---|
-| Maison (6) | Force du convoi | Halle, Atelier |
-| Relais | Vivres | Dépôt |
-| Atelier | Vitesse des chantiers | Dépôt, Forge |
-| Dépôt (2) | Matériaux rapportés | Relais, Atelier |
-| Tour de guet | Force des éclats | Forge, Relais |
-| **Forge** | **Champ** : dégâts de Faux, ×1,15 par niveau | Atelier, Tour de guet |
-| **Halle** | **Champ** : récolte, +3 % par niveau, ajoutés aux autres bonus | Maison |
+**Deux familles, jamais mélangées** (D-131). Les bois du départ paient une Maison **ou** une Forge, et un seul chantier avance à la fois : le joueur choisit sans cesse entre les deux. L’écran donne le pourcentage bâti de chacune.
+
+| Pour le Village | Ce qu’il fait grandir | Au niveau 10 | Aime à côté |
+|---|---|---|---|
+| Maison (6) | Force du convoi | +250 % chacune | Halle, Atelier |
+| Relais | Vivres | +150 % | Dépôt |
+| Atelier | Vitesse des chantiers | +200 % | Dépôt, Forge |
+| Dépôt (2) | Matériaux rapportés | +100 % chacun | Relais, Atelier |
+| Tour de guet | Force des éclats | +200 % | Forge, Relais |
+
+| Pour la ferme | Ce qu’il fait grandir | Au niveau 10 | Aime à côté |
+|---|---|---|---|
+| Forge | Dégâts de Faux, ×1,5 par niveau | ×57 | Atelier, Tour de guet |
+| Puits | Effet de l’arrosage | +300 % | Maison, Miellerie |
+| Halle | Quantité récoltée, ajoutée aux autres bonus | +200 % | Maison, Dépôt |
+| Miellerie | Force des Abeilles | +300 % | Puits, Halle |
+| Chapelle | Ambre des Prestiges | +200 % | Tour de guet, Halle |
 
 ### Hors ligne
 Toute absence compte, jusqu’à 4 h (8 h avec les Provisions), avec les mêmes règles qu’en direct. Combo et Frénésie demandent le joueur.
@@ -307,7 +316,9 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-126 | **Environ un million de chaque culture au plus, jusqu’à la vague 100.** Les bonus de récolte **s’additionnent** au lieu de se multiplier, la récolte par vague monte d’un pas fixe, la Grande Cuve ajoute au lieu de doubler, et la part de la Glaneuse ne dépend plus de la force des Abeilles. Tous les prix de l’Établi, du Moulin, de la Grange, du Marché et de la Ruche sont refaits à cette échelle | Demande du concepteur (2026-12-31) : le million doit garder un sens pendant les six mois | Termine D-114, applique D-118, remplace D-86 pour les récoltes, l’Or et les produits. Dégâts, PV et Ambre gardent leurs grands nombres. Anciennes sauvegardes : stocks ramenés à 1 million (2000 par produit), améliorations gardées |
 | D-127 | **Le début est resserré** : Boss 6 un tiers moins résistant, derniers niveaux en Pommes et cases 7 à 9 moins chers, vagues 15 à 18 plus douces | Demande du concepteur : les parties denses du début doivent être équilibrées. Simulé : jusqu’à 27 min sans rien acheter entre les vagues 15 et 18 | Le mur des vagues 11 à 20 reste (D-112) ; il se franchit avec plus d’achats |
 | D-128 | **Le Village se bâtit** (2026-12-31) : le joueur défriche, choisit quoi construire et où, et voit les chantiers monter. Ouverture au **Boss 11**. Le convoi ne sert qu’à le nourrir. Ce qui est bâti **ne s’efface jamais**, ni au Prestige ni, plus tard, aux changements d’âge | Demande du concepteur : « que le village soit quelque chose que l’on construit » | Règle Q-30. Les vagues 36 à 100 sont durcies d’autant que la Forge aide (jusqu’à ×4) : vague 100 au jour 161, Dragon au jour 172. Suites prévues : habitants et ateliers, Commandes, Savoirs, monuments, âges |
-| D-129 | **Chaque système évolue pour son propre compte** (2027-01-01) : ses améliorations le renforcent d’abord lui-même, payées avec ses ressources. La durée du jeu se mesure au **100 % de chaque système** ; les vagues sont des étapes qui ouvrent du contenu | Philosophie du concepteur. Simulé avant le Village : 59 % des améliorations achetées au jour 30 et 95 % au Dragon, les derniers mois n’étaient que des murs de PV | Au Village, cinq bâtiments sur sept ne servent que le Village, et il ne coûte pas d’Or. Simulé, joueur moyen : 31 % en 6 jours, 55 % en un mois, 98 % après 7 mois. Les autres systèmes restent à étaler (Q-31) |
+| D-129 | **Chaque système évolue pour son propre compte** (2027-01-01) : ses améliorations le renforcent d’abord lui-même, payées avec ses ressources. La durée du jeu se mesure au **100 % de chaque système** ; les vagues sont des étapes qui ouvrent du contenu | Philosophie du concepteur. Simulé avant le Village : 59 % des améliorations achetées au jour 30 et 95 % au Dragon, les derniers mois n’étaient que des murs de PV | Le Village ne coûte pas d’Or ; ses bâtiments sont partagés en deux familles depuis D-131. Simulé, joueur moyen : 31 % en 6 jours, 55 % en un mois, 98 % après 7 mois. Les autres systèmes restent à étaler (Q-31) |
+| D-130 | **L’Établi vend une ligne par culture** (2027-01-01) : 15 niveaux en Blé, puis 10 au plus par culture, ouverts par le niveau de cycle (Faux en Pommes au niveau 40) | Demande du concepteur : plus de 60 améliorations de Faux dans la même case | Chaque niveau de Faux après le Blé vaut ×1,3 au lieu de ×1,25, mais il y en a moins : la Faux en Pommes est deux fois moins forte qu’avant. La Mémoire des outils compte les lignes d’une même amélioration ensemble. Précise D-122 |
+| D-131 | **Le Village a deux familles à parts égales** (2027-01-01) : cinq bâtiments pour lui seul, cinq pour la ferme, avec de **gros** bonus. Le début du jeu est affaibli pour leur laisser la place | Demande du concepteur, sur le modèle de la pêche et de l’archéologie d’Obelisk Miner : toute une partie du système doit améliorer le jeu de base | Précise D-129. Forge ×1,5 par niveau au lieu de ×1,15 ; Puits, Miellerie et Chapelle sont nouveaux. Simulé, joueur moyen : vague 20 au jour 5 à 6 (3 avant), vague 100 au jour 150, Dragon au jour 157. **Sans le Village, il est encore à la vague 60 au jour 190.** Réserve : après la vague 90, les stocks de Pommes et de Raisins montent à 10 ou 20 millions (D-126) ; l’Ours de Givre (Boss 20) est allégé, car l’occasionnel y restait 76 jours |
 
 ### À coder
 

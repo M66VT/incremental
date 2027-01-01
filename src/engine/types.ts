@@ -12,8 +12,19 @@ export type PlotStage = 'growing' | 'mature' | 'stubble';
 
 export type UpgradeId =
   | 'scythe_damage'
+  | 'scythe_apple'
+  | 'scythe_berry'
+  | 'scythe_grape'
+  | 'scythe_lotus'
   | 'water_power'
+  | 'water_apple'
+  | 'water_berry'
+  | 'water_grape'
   | 'harvest_yield'
+  | 'harvest_apple'
+  | 'harvest_pumpkin'
+  | 'harvest_mushroom'
+  | 'harvest_lotus'
   | 'giant_chance'
   | 'butterfly_chance'
   | 'water_splash'
@@ -229,7 +240,9 @@ export interface LifetimeCounters {
 }
 
 export type VillageMaterialId = 'wood' | 'clay' | 'iron';
-export type VillageBuildingId = 'house' | 'stable' | 'workshop' | 'store' | 'forge' | 'tower' | 'hall';
+export type VillageBuildingId = 'house' | 'stable' | 'workshop' | 'store' | 'tower' | 'forge' | 'well' | 'hall' | 'apiary' | 'shrine';
+/** What a building makes grow: the Village itself, or the fields. */
+export type VillageFamily = 'village' | 'farm';
 
 export interface VillageLot {
   open: boolean; // Cleared by the player

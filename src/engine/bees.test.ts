@@ -11,7 +11,6 @@ import {
   MILL_UPGRADES,
   PRESTIGE_BEE_STEP_PCT,
   QUEEN_POWER_STEP_PCT,
-  UPGRADES,
 } from './config';
 import {
   buyBeeUpgradeBulk,
@@ -44,7 +43,7 @@ import {
   toggleBeeDeployed,
 } from './simulation';
 import { pickWatererTarget } from './simulation/tick';
-import { beatBosses, openPlots, ripen, stateAfter } from './testStates';
+import { beatBosses, openPlots, ripen, sharpenScythe, stateAfter } from './testStates';
 import type { CropId, FieldEvent, GameState } from './types';
 
 const noLuck = () => 0.99;
@@ -118,7 +117,7 @@ describe('Hive', () => {
 describe('Reaper Bee', () => {
   it('cuts ripe crops for a share of the Scythe, and never waters', () => {
     const state = sprout(stateAfter('amber_marmot'));
-    state.upgrades.scythe_damage = 30;
+    sharpenScythe(state);
     expect(getBeeDamage(state) / getScytheDamage(state)).toBeCloseTo(BEE_BASE_DAMAGE_PCT / 100, 1);
     expect(getBeeDps(state)).toBeGreaterThan(0);
     const interval = getBeeActionInterval(state)!;
@@ -147,7 +146,7 @@ describe('Reaper Bee', () => {
     const nightGold = (wave: number, crop: CropId) => {
       const state = stateAfter('merchant_badger');
       for (const id of BEE_UPGRADE_ORDER) state.beeUpgrades[id] = BEE_UPGRADES[id].maxLevel;
-      state.upgrades.scythe_damage = 30;
+      sharpenScythe(state);
       state.maxWaveUnlocked = CROPS.apple.startWave + 2;
       goToWave(state, wave);
       state.autoAdvanceWave = false;
@@ -178,7 +177,7 @@ describe('Waterer Bee', () => {
   it('speeds up the field while the player is away too', () => {
     const harvest = (waterer: boolean) => {
       const state = sprout(stateAfter('golden_crow'));
-      state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
+      sharpenScythe(state);
       state.autoAdvanceWave = false;
       state.bees.waterer.deployed = waterer;
       return simulateOfflineProgress(state, 3600, noLuck)!.reapedCount;
@@ -235,7 +234,7 @@ describe('Gleaner Bee', () => {
 describe('Queen Bee', () => {
   it('strengthens the Reaper and the Waterer, on top of Prestige', () => {
     const state = stateAfter('hornet_queen');
-    state.upgrades.scythe_damage = 60;
+    sharpenScythe(state);
     const level = 5;
     state.beeUpgrades.queen_power = level;
     const read = () => [getBeeDamage(state), getWatererSurge(state)];

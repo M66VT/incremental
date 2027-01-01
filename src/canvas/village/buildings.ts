@@ -190,6 +190,77 @@ function drawHall(p: PixelPainter, look: number, c: Palette): void {
   roof(p, MID - 6, GROUND - h - 14 - look, 12, 4, c);
 }
 
+function drawWell(p: PixelPainter, look: number, c: Palette): void {
+  const w = 20 + look * 3;
+  const x = MID - w / 2;
+  // Posts, windlass and rope under a small roof
+  p.rect(x + 1, GROUND - 24 - look, 3, 20, c.beam);
+  p.rect(x + w - 4, GROUND - 24 - look, 3, 20, c.beam);
+  p.rect(x + 2, GROUND - 19, w - 4, 2, '#8a5a2e');
+  p.rect(MID - 1, GROUND - 18, 1, 7, '#e8d6a8');
+  p.rect(MID - 3, GROUND - 13, 5, 4, '#a5642f');
+  p.rect(MID - 3, GROUND - 13, 5, 1, '#8fe0ff');
+  roof(p, x - 3, GROUND - 22 - look, w + 6, 8 + look, c);
+  // Round stone kerb, full of water
+  const stone = look === 0 ? c.wall : '#aeb5ba';
+  const shade = look === 0 ? c.shade : '#767e86';
+  p.rect(x - 1, GROUND - 9, w + 2, 9, stone);
+  p.rect(x + w - 3, GROUND - 9, 4, 9, shade);
+  p.rect(x - 1, GROUND - 9, w + 2, 2, '#4fb9e8');
+  p.rect(x + 3, GROUND - 9, 5, 1, '#c9f2ff');
+  for (let i = 0; i < w - 2; i += 6) {
+    p.rect(x + i, GROUND - 4, 1, 4, shade);
+    p.rect(x + i + 3, GROUND - 7, 1, 3, shade);
+  }
+  p.rect(x - 1, GROUND - 4, w + 2, 1, shade);
+}
+
+function drawApiary(p: PixelPainter, look: number, c: Palette): void {
+  const w = 22 + look * 3;
+  const h = 13 + look * 2;
+  const x = MID - w / 2 - 6;
+  wall(p, x, GROUND, w, h, c);
+  roof(p, x - 2, GROUND - h + 1, w + 4, 9 + look, c);
+  door(p, x + 3, 5, 8, c);
+  // Honeycomb on the front
+  for (const [dx, dy] of [[0, 0], [5, 0], [2, 4]] as const) {
+    p.rect(x + w - 12 + dx, GROUND - h + 3 + dy, 4, 3, '#e09a1c');
+    p.rect(x + w - 11 + dx, GROUND - h + 3 + dy, 2, 2, GOLD);
+  }
+  // Straw hives beside it, with their bees
+  for (const at of look === 2 ? [0, 6] : [2]) {
+    const hx = x + w + 1 + at;
+    for (let row = 0; row < 9; row++) {
+      const inset = row < 2 ? 2 - row : 0;
+      p.rect(hx + inset, GROUND - 9 + row, 7 - inset * 2, 1, row % 2 ? '#c58a2a' : '#f0c258');
+    }
+    p.rect(hx + 2, GROUND - 3, 3, 2, DARK);
+  }
+  for (const [bx, by] of [[3, 15], [9, 20]] as const) {
+    p.rect(x + w + bx, GROUND - by, 2, 2, GOLD);
+    p.px(x + w + bx + 1, GROUND - by - 1, '#ffffff');
+  }
+}
+
+function drawShrine(p: PixelPainter, look: number, c: Palette): void {
+  const w = 20 + look * 3;
+  const h = 15 + look * 2;
+  const x = MID - w / 2;
+  // Steeple behind the nave, crowned with Amber
+  p.rect(MID - 4, GROUND - h - 17, 8, 14, c.wall);
+  p.rect(MID + 2, GROUND - h - 17, 2, 14, c.shade);
+  roof(p, MID - 6, GROUND - h - 15, 12, 6, c);
+  p.rect(MID - 2, GROUND - h - 25, 4, 5, '#f08a1c');
+  p.rect(MID - 1, GROUND - h - 25, 2, 3, '#ffd88a');
+  wall(p, x, GROUND, w, h, c);
+  roof(p, x - 2, GROUND - h + 1, w + 4, 8 + look, c);
+  door(p, MID - 3, 7, 9, c);
+  // Round window glowing like Amber
+  p.ellipse(MID, GROUND - h + 3, 3, 3, c.beam);
+  p.ellipse(MID, GROUND - h + 3, 2, 2, '#ffa62e');
+  if (look > 0) for (const at of [2, w - 6]) p.rect(x + at, GROUND - 10, 3, 6, '#ffb84d');
+}
+
 const DRAWERS: Record<VillageBuildingId, (p: PixelPainter, look: number, c: Palette) => void> = {
   house: drawHouse,
   stable: drawStable,
@@ -198,6 +269,9 @@ const DRAWERS: Record<VillageBuildingId, (p: PixelPainter, look: number, c: Pale
   forge: drawForge,
   tower: drawTower,
   hall: drawHall,
+  well: drawWell,
+  apiary: drawApiary,
+  shrine: drawShrine,
 };
 
 /** Wood until level 3, bricks until level 7, then stone. */

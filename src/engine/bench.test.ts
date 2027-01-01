@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { CROP_ORDER, UPGRADES, UPGRADE_ORDER, WHEAT_LEVELS } from './config';
+import { BENCH_FAMILIES, BENCH_FAMILY_ORDER, CROP_ORDER, UPGRADES, UPGRADE_ORDER } from './config';
 import {
   buyAllUpgrades,
   buyUpgrade,
   buyUpgradeBulk,
   canBuyUpgrade,
   createInitialState,
+  getBenchDamage,
+  getBenchWaterBonusPct,
   getBenchYieldBonusPct,
   getBenchBulkQuote,
   getScytheDamage,
-  getScytheDamageAtLevel,
   getScytheSweepRadiusPx,
   getUpgradeCost,
   getWaterPowerBonusPct,
@@ -18,7 +19,7 @@ import {
   isBenchUpgradeUnlocked,
 } from './simulation';
 import { cropCounts, stateAfter } from './testStates';
-import type { FieldEvent, GameState } from './types';
+import type { FieldEvent, GameState, UpgradeId } from './types';
 
 const sum = (levels: readonly { amount: number }[]) => levels.reduce((total, c) => total + c.amount, 0);
 
@@ -32,6 +33,11 @@ function richState(amount: number): GameState {
   }
   return state;
 }
+
+const CORE_BONUSES = { scythe_damage: getBenchDamage, water_power: getBenchWaterBonusPct, harvest_yield: getBenchYieldBonusPct };
+/** Paid in Wheat first, then in Apples. */
+const TWO_CROPS = 'giant_chance';
+const WHEAT_LEVELS = UPGRADES[TWO_CROPS].costs.filter(({ crop }) => crop === 'wheat').length;
 
 describe('Bench', () => {
   it('opens its upgrades with the Run Level', () => {
@@ -50,11 +56,15 @@ describe('Bench', () => {
   });
 
   it('makes each core level stronger than the one before, on every crop', () => {
-    for (let level = 1; level <= UPGRADES.scythe_damage.maxLevel; level++) {
-      expect(getScytheDamageAtLevel(level)).toBeGreaterThan(getScytheDamageAtLevel(level - 1));
-    }
-    for (let level = 1; level <= UPGRADES.harvest_yield.maxLevel; level++) {
-      expect(getBenchYieldBonusPct(level)).toBeGreaterThan(getBenchYieldBonusPct(level - 1));
+    for (const family of BENCH_FAMILY_ORDER) {
+      const state = createInitialState();
+      for (const id of BENCH_FAMILIES[family]) {
+        for (let level = 1; level <= UPGRADES[id].maxLevel; level++) {
+          const before = CORE_BONUSES[family](state);
+          state.upgrades[id] = level;
+          expect(CORE_BONUSES[family](state), `${id} ${level}`).toBeGreaterThan(before);
+        }
+      }
     }
     expect(getWaterPowerBonusPct(2)).toBeGreaterThan(getWaterPowerBonusPct(1));
     const state = createInitialState();
@@ -77,32 +87,33 @@ describe('Bench', () => {
   });
 
   it('crosses from one crop to the next in a single "max" purchase', () => {
-    const { costs } = UPGRADES.scythe_damage;
+    const { costs } = UPGRADES[TWO_CROPS];
     const state = createInitialState();
+    state.runLevel = UPGRADES[TWO_CROPS].minRunLevel;
     state.totalCrops.apple = 1;
     state.crops = cropCounts({
       wheat: sum(costs.slice(0, WHEAT_LEVELS)) + 3,
       apple: sum(costs.slice(WHEAT_LEVELS, WHEAT_LEVELS + 2)) + 1,
     });
-    const quote = getBenchBulkQuote(state, 'scythe_damage', 'max');
+    const quote = getBenchBulkQuote(state, TWO_CROPS, 'max');
     expect(quote).toMatchObject({ crop: 'wheat', count: WHEAT_LEVELS, canAfford: true });
-    expect(buyUpgradeBulk(state, 'scythe_damage', 'max')).toBe(WHEAT_LEVELS + 2);
+    expect(buyUpgradeBulk(state, TWO_CROPS, 'max')).toBe(WHEAT_LEVELS + 2);
     expect(state.crops).toEqual(cropCounts({ wheat: 3, apple: 1 }));
-    expect(getUpgradeCost(state, 'scythe_damage')?.crop).toBe('apple');
+    expect(getUpgradeCost(state, TWO_CROPS)?.crop).toBe('apple');
   });
 
   it('stops "x5" at the crop change instead of mixing two prices', () => {
-    const { costs } = UPGRADES.scythe_damage;
+    const { costs } = UPGRADES[TWO_CROPS];
     const state = richState(1e9);
-    state.upgrades.scythe_damage = WHEAT_LEVELS - 2;
-    const quote = getBenchBulkQuote(state, 'scythe_damage', '5');
+    state.upgrades[TWO_CROPS] = WHEAT_LEVELS - 2;
+    const quote = getBenchBulkQuote(state, TWO_CROPS, '5');
     expect(quote).toMatchObject({
       crop: 'wheat',
       count: 2,
       totalCost: sum(costs.slice(WHEAT_LEVELS - 2, WHEAT_LEVELS)),
     });
-    expect(buyUpgradeBulk(state, 'scythe_damage', '5')).toBe(2);
-    expect(getBenchBulkQuote(state, 'scythe_damage', '5')).toMatchObject({ crop: 'apple', count: 5 });
+    expect(buyUpgradeBulk(state, TWO_CROPS, '5')).toBe(2);
+    expect(getBenchBulkQuote(state, TWO_CROPS, '5')).toMatchObject({ crop: 'apple', count: 5 });
   });
 });
 
@@ -151,20 +162,31 @@ describe('Buy everything', () => {
     }
   });
 
-  it('never drops from one crop to the next', () => {
-    for (const [id, read] of [
-      ['scythe_damage', getScytheDamageAtLevel],
-      ['water_power', getWaterPowerBonusPct],
-      ['harvest_yield', getBenchYieldBonusPct],
-    ] as const) {
-      for (let level = 1; level <= UPGRADES[id].maxLevel; level++) expect(read(level)).toBeGreaterThan(read(level - 1));
+  it('gives each crop its own short row of the core upgrades, opened by a higher level', () => {
+    const state = richState(1e9);
+    for (const family of BENCH_FAMILY_ORDER) {
+      const rows = BENCH_FAMILIES[family].map((id) => UPGRADES[id]);
+      rows.forEach(({ costs, maxLevel, minRunLevel, requiresCrop }, i) => {
+        expect(new Set(costs.map(({ crop }) => crop)).size).toBe(1);
+        expect(maxLevel).toBeLessThanOrEqual(i === 0 ? 15 : 10);
+        if (i === 0) return;
+        expect(minRunLevel).toBeGreaterThan(rows[i - 1].minRunLevel);
+        expect(requiresCrop).toBe(costs[0].crop);
+      });
     }
+    state.runLevel = UPGRADES.scythe_apple.minRunLevel - 1;
+    expect(buyUpgrade(state, 'scythe_apple')).toBe(false);
+    state.runLevel += 1;
+    expect(buyUpgrade(state, 'scythe_apple')).toBe(true); // Whatever the level of the first row
+    state.totalCrops.apple = 0;
+    expect(isBenchUpgradeRevealed(state, 'scythe_apple')).toBe(false);
   });
 
   it('hands damage over to the Mill or the Market, and always keeps something to sell itself', () => {
-    const paidWith = (id: (typeof UPGRADE_ORDER)[number]) => new Set(UPGRADES[id].costs.map(({ crop }) => crop));
-    expect(paidWith('scythe_damage').has('pumpkin')).toBe(false);
-    expect(paidWith('scythe_damage').has('mushroom')).toBe(false);
+    const paidWith = (...ids: readonly UpgradeId[]) => new Set(ids.flatMap((id) => UPGRADES[id].costs.map(({ crop }) => crop)));
+    const scythe = paidWith(...BENCH_FAMILIES.scythe_damage);
+    expect(scythe.has('pumpkin')).toBe(false);
+    expect(scythe.has('mushroom')).toBe(false);
     for (const crop of CROP_ORDER) expect(UPGRADE_ORDER.some((id) => paidWith(id).has(crop)), crop).toBe(true);
   });
 });

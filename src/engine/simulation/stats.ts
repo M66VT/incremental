@@ -4,6 +4,7 @@ import {
   FRENZY_BEATEN_WAVE_SHARE,
   WHEAT_YIELD_WAVE_STEP,
   ACTIVE_ITEMS,
+  BENCH_FAMILIES,
   BENCH_LATER_YIELD_STEP_PCT,
   BENCH_YIELD_STEP_PCT,
   GLOW_YIELD_STEP_PCT,
@@ -36,7 +37,6 @@ import {
   PRESTIGE_DAMAGE_GROWTH,
   SCYTHE_DAMAGE_GROWTH,
   STAR_BONUS_PCT,
-  WHEAT_LEVELS,
   BASE_WATER_SURGE_SECONDS,
   BOSS_HOLD_STRIKE_MS,
   COMBO_WINDOW_STEP_PCT,
@@ -65,6 +65,7 @@ import {
   WIDE_CUT_STEP,
   getWaveConfig,
 } from '../config';
+import type { BenchFamilyId } from '../config';
 import type { ActionSource, CropId, GameState } from '../types';
 import {
   getBeeActionInterval,
@@ -83,9 +84,26 @@ import {
 } from './unlocks';
 import { getVillageEffectPct } from './village';
 
+/** Levels of a core upgrade bought beyond its first row, whatever the crops. */
+function getLaterLevels(state: GameState, family: BenchFamilyId): number {
+  const rows = BENCH_FAMILIES[family];
+  let sum = 0;
+  for (let i = 1; i < rows.length; i++) sum += state.upgrades[rows[i]];
+  return sum;
+}
+
+/** Damage given by the first Scythe row. */
 export function getScytheDamageAtLevel(level: number): number {
-  const wheat = Math.max(0, Math.min(WHEAT_LEVELS, Math.floor(level)));
-  return SCYTHE_DAMAGE_BY_LEVEL[wheat] * Math.pow(SCYTHE_DAMAGE_GROWTH, Math.max(0, Math.floor(level) - WHEAT_LEVELS));
+  return SCYTHE_DAMAGE_BY_LEVEL[Math.max(0, Math.min(SCYTHE_DAMAGE_BY_LEVEL.length - 1, Math.floor(level)))];
+}
+
+/** By how much a later Scythe row multiplies it. */
+export function getScytheRowMultiplier(level: number): number {
+  return Math.pow(SCYTHE_DAMAGE_GROWTH, Math.max(0, Math.floor(level)));
+}
+
+export function getBenchDamage(state: GameState): number {
+  return getScytheDamageAtLevel(state.upgrades.scythe_damage) * getScytheRowMultiplier(getLaterLevels(state, 'scythe_damage'));
 }
 
 /** Bonus of an upgrade whose levels multiply each other, in percent. */
@@ -146,7 +164,7 @@ export function getMarketBasketBonusPct(level: number): number {
 }
 
 export function getScytheDamage(state: GameState): number {
-  const bench = getScytheDamageAtLevel(state.upgrades.scythe_damage);
+  const bench = getBenchDamage(state);
   const relayMult =
     getMillBladeMultiplierAtLevel(state.millUpgrades.mill_blade) *
     getMarketBladeMultiplierAtLevel(state.marketUpgrades.market_blade);
@@ -175,12 +193,12 @@ export function getScytheSweepRadiusPx(state: GameState, tileSize: number): numb
   return tileSize * factor * prestigeMult * itemMult;
 }
 
-function getWaterSteps(level: number): number {
-  return Math.max(0, Math.floor(level));
+export function getWaterPowerBonusPct(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * WATER_POWER_STEP_PCT).toFixed(2));
 }
 
-export function getWaterPowerBonusPct(level: number): number {
-  return Number((getWaterSteps(level) * WATER_POWER_STEP_PCT).toFixed(2));
+export function getBenchWaterBonusPct(state: GameState): number {
+  return getWaterPowerBonusPct(state.upgrades.water_power + getLaterLevels(state, 'water_power'));
 }
 
 export function getPrestigeWaterBonusPct(level: number): number {
@@ -230,7 +248,7 @@ export function getGrowthSpeedMultiplier(state: GameState): number {
 }
 
 export function getWaterSurge(state: GameState): number {
-  const benchMult = 1 + getWaterPowerBonusPct(state.upgrades.water_power) / 100;
+  const benchMult = 1 + getBenchWaterBonusPct(state) / 100;
   const prestigeMult = 1 + getPrestigeWaterBonusPct(state.prestigeUpgrades.prestige_water) / 100;
   const shopMult = 1 + getShopWaterBonusPct(state.shopUpgrades.shop_water) / 100;
   const nectarFallbackMult =
@@ -242,6 +260,7 @@ export function getWaterSurge(state: GameState): number {
     benchMult *
     prestigeMult *
     shopMult *
+    (1 + getVillageEffectPct(state, 'well') / 100) *
     getGrowthSpeedMultiplier(state) *
     nectarFallbackMult
   );
@@ -263,7 +282,7 @@ export function getWetnessDecayPerSecond(state: GameState): number {
 }
 
 export function getWetGrowthMultiplier(state: GameState): number {
-  return WET_GROWTH_BASE + getWaterSteps(state.upgrades.water_power) * WET_GROWTH_STEP;
+  return WET_GROWTH_BASE + (state.upgrades.water_power + getLaterLevels(state, 'water_power')) * WET_GROWTH_STEP;
 }
 
 export function getWaterSplashRatioAtLevel(level: number): number {
@@ -313,15 +332,19 @@ export function getBloomSplashFraction(state: GameState): number {
   return Math.min(0.35, 0.05 + totalSplash * 0.65);
 }
 
-export function getBenchYieldBonusPct(level: number): number {
-  const lvl = Math.max(0, Math.floor(level));
-  return Math.min(lvl, WHEAT_LEVELS) * BENCH_YIELD_STEP_PCT + Math.max(0, lvl - WHEAT_LEVELS) * BENCH_LATER_YIELD_STEP_PCT;
+/** Harvest added by one row: the first crop gives far more than the next ones. */
+export function getYieldRowBonusPct(level: number, first: boolean): number {
+  return Math.max(0, Math.floor(level)) * (first ? BENCH_YIELD_STEP_PCT : BENCH_LATER_YIELD_STEP_PCT);
+}
+
+export function getBenchYieldBonusPct(state: GameState): number {
+  return getYieldRowBonusPct(state.upgrades.harvest_yield, true) + getYieldRowBonusPct(getLaterLevels(state, 'harvest_yield'), false);
 }
 
 /** Everything that adds to every harvest, whatever the crop. These bonuses never multiply one another. */
 export function getHarvestBonusPct(state: GameState): number {
   return (
-    getBenchYieldBonusPct(state.upgrades.harvest_yield) +
+    getBenchYieldBonusPct(state) +
     getMillBasketBonusPct(state.millUpgrades.mill_basket) +
     getMarketBasketBonusPct(state.marketUpgrades.market_basket) +
     getPrestigeYieldBonusPct(state.prestigeUpgrades.prestige_yield) +

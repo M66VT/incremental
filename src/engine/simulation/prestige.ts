@@ -4,6 +4,7 @@ import {
   AMBER_BASE_WAVE,
   AMBER_RIPEN_SECONDS,
   AMBER_WAVE_GROWTH,
+  BENCH_FAMILIES,
   CROP_ORDER,
   MAX_WAVE,
   MEMORY_LEVELS,
@@ -12,18 +13,19 @@ import {
   PRESTIGE_UPGRADES,
   UPGRADE_ORDER,
 } from '../config';
-import type { BuyMode, FieldEvent, GameState, PrestigeUpgradeId } from '../types';
+import type { BuyMode, FieldEvent, GameState, PrestigeUpgradeId, UpgradeId } from '../types';
 import { getMillAmberBonusPct } from './mill';
 import { emptyCounts, populateWavePlots } from './state';
 import { getGlowMultipliers } from './stats';
 import { getWaveQuota, isPrestigeUnlocked, isPrestigeUpgradeUnlocked } from './unlocks';
+import { getVillageEffectPct } from './village';
 
 export interface PendingAmberBreakdown {
   total: number;
   newPart: number; // Waves never paid before, in full at once
   knownPart: number; // Waves already paid, as far as they have ripened
   ripeness: number; // 0 to 1
-  bonusPct: number; // Mill and Prestige bonus
+  bonusPct: number; // Mill, Village and Prestige bonus
   nextWaveGain: number | null;
 }
 
@@ -35,7 +37,8 @@ function getWaveAmber(wave: number): number {
 export function getAmberBonusPct(state: GameState): number {
   const pure = state.prestigeUpgrades.prestige_amber * PRESTIGE_AMBER_STEP_PCT;
   const banquet = getMillAmberBonusPct(state.millUpgrades.mill_amber);
-  return Number(((1 + pure / 100) * (1 + banquet / 100) * 100 - 100).toFixed(2));
+  const village = getVillageEffectPct(state, 'shrine');
+  return Number(((1 + pure / 100) * (1 + banquet / 100) * (1 + village / 100) * 100 - 100).toFixed(2));
 }
 
 /** How deep this cycle has gone: the current wave counts in proportion to its quota. */
@@ -179,9 +182,24 @@ export function buyPrestigeUpgradeBulk(
   return bought;
 }
 
-/** Levels of every Bench upgrade that a Prestige leaves in place. */
+/** Levels of every Bench upgrade that a Prestige leaves in place, all its rows together. */
 export function getRememberedLevels(state: GameState): number {
   return state.prestigeUpgrades.prestige_memory * MEMORY_LEVELS;
+}
+
+function keepRememberedLevels(state: GameState): void {
+  const memory = getRememberedLevels(state);
+  const families: readonly (readonly UpgradeId[])[] = Object.values(BENCH_FAMILIES);
+  for (const id of UPGRADE_ORDER) {
+    if (!families.some((rows) => rows.includes(id))) state.upgrades[id] = Math.min(state.upgrades[id], memory);
+  }
+  for (const rows of families) {
+    let left = memory;
+    for (const id of rows) {
+      state.upgrades[id] = Math.min(state.upgrades[id], left);
+      left -= state.upgrades[id];
+    }
+  }
 }
 
 /**
@@ -225,8 +243,7 @@ export function performPrestige(
   state.frenzyCharge = 0;
   state.frenzyTimer = 0;
 
-  const kept = getRememberedLevels(state);
-  for (const id of UPGRADE_ORDER) state.upgrades[id] = Math.min(state.upgrades[id], kept);
+  keepRememberedLevels(state);
 
   state.plots = populateWavePlots(state, 1, rng, () => 1);
   events.push({ kind: 'prestige', amberEarned: earned, prestigeCount: state.prestigeCount });

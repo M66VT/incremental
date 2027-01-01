@@ -42,6 +42,8 @@ import {
 import {
   OLDER_BENCH_VERSION,
   OLDER_HARVEST_VERSION,
+  SINGLE_ROW_VERSION,
+  splitCoreRows,
   OLDER_STOCK_CAPS,
   convertOlderBench,
   refundOlderShop,
@@ -86,14 +88,15 @@ export function serializeState(state: GameState): string {
   });
 }
 
-/** Reads a save of this version or of the two before it, and clamps every field. Any other gives `null`. */
+/** Reads a save of this version or of the three before it, and clamps every field. Any other gives `null`. */
 export function deserializeState(raw: string): GameState | null {
   try {
     const parsed = JSON.parse(raw) as Partial<GameState>;
     if (!parsed || typeof parsed !== 'object') return null;
     const olderBench = parsed.version === OLDER_BENCH_VERSION;
     const older = olderBench || parsed.version === OLDER_HARVEST_VERSION;
-    if (parsed.version !== SAVE_VERSION && !older) return null;
+    const singleRow = parsed.version === SINGLE_ROW_VERSION || parsed.version === OLDER_HARVEST_VERSION;
+    if (parsed.version !== SAVE_VERSION && !older && !singleRow) return null;
     const caps = older ? OLDER_STOCK_CAPS : { crops: Infinity, gold: Infinity, goods: Infinity };
 
     const fresh = createInitialState();
@@ -106,6 +109,7 @@ export function deserializeState(raw: string): GameState | null {
 
     const converted = olderBench ? convertOlderBench(rawUpgrades ?? {}, upgrades) : null;
     if (converted) upgrades = converted.levels;
+    if (singleRow) splitCoreRows(upgrades, (id) => Math.max(0, Math.floor(finiteOr(rawUpgrades?.[id], 0))));
 
     const prestigeUpgrades = { ...fresh.prestigeUpgrades };
     const rawPrestige = parsed.prestigeUpgrades as Record<string, unknown> | undefined;

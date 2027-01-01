@@ -2,11 +2,13 @@
 import {
   BARN_UPGRADES,
   BEE_UPGRADES,
+  BENCH_FAMILIES,
   MARKET_UPGRADES,
   MILL_UPGRADES,
   PRESTIGE_UPGRADES,
   SHOP_UPGRADES,
   UPGRADES,
+  VILLAGE_BUILDING_ORDER,
   VILLAGE_BUILDINGS,
 } from '../../engine/config';
 import type {
@@ -57,7 +59,7 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'bench',
     name: 'Établi',
     opensWith: null,
-    upgrades: ['scythe_damage', 'water_power', 'harvest_yield', 'giant_chance', 'water_splash', 'apple_xp', 'relentless'],
+    upgrades: [...Object.values(BENCH_FAMILIES).flat(), 'giant_chance', 'water_splash', 'apple_xp', 'relentless'],
   },
   {
     id: 'shop',
@@ -139,7 +141,7 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'village',
     name: 'Village',
     opensWith: getBossMilestone('silk_spider'),
-    upgrades: ['house', 'stable', 'workshop', 'store', 'forge', 'tower', 'hall'],
+    upgrades: VILLAGE_BUILDING_ORDER,
   },
   {
     id: 'prestige2',

@@ -19,25 +19,25 @@ Jour où le Boss de chaque vague est vaincu (ligne 100 : jour où la vague est a
 
 | Vague | Occasionnel | Moyen | Assidu | Ce que le Boss de cette vague ouvre |
 |---|---|---|---|---|
-| 3 à 14 | Jours 1 à 3 | Jour 1 | Jour 1 | **Abeille Faucheuse**, Boutique, **Grange**, Combo et Frénésie, Papillons, Abeille Arroseuse, Moulin |
-| 18 | 6 | 1,5 | 0,6 | **Prestige** |
-| 22 | 11 | 4,6 | 2,4 | Améliorations des Abeilles |
-| 26 | 13 | 6,5 | 3,3 | Marché et Or, trois améliorations permanentes |
-| 30 | 18 | 8 | 4,3 | Palier 2 |
-| 35 | 26 | 15 | 9 | **Village** ; Papillons : jusqu’à 3 Perles |
-| 40 | 43 | 26 | 16 | Débloque l’Abeille Glaneuse |
-| 45 | 75 | 39 | 27 | Débloque les cultures dorées |
-| 50 | 88 | 50 | 35 | Palier 3 |
-| 55 | 108 | 65 | 44 | Essaims de Papillons |
-| 60 | 119 | 71 | 51 | Reine des Abeilles |
-| 66 | 140 | 80 | 61 | Palier 4 |
-| 72 | 155 | 95 | 74 | Plan du champ, parcelles dorées |
-| 80 | 174 | 111 | 87 | Papillons Dorés |
-| 90 | 208 | 131 | 105 | Palier 5 |
-| 100 | 235 | 161 | 153 |  |
-| **Dragon vaincu** | plus de 280 | **172** | 162 | Couronne d’Ambre |
+| 3 à 14 | Jours 1 à 5 | Jour 1 | Jour 1 | **Abeille Faucheuse**, Boutique, **Grange**, Combo et Frénésie, Papillons, Abeille Arroseuse, Moulin |
+| 18 | 10 | 3 | 0,9 | **Prestige** |
+| 22 | 16 | 7 | 4 | Améliorations des Abeilles |
+| 26 | 19 | 9 | 4 | Marché et Or, trois améliorations permanentes |
+| 30 | 22 | 10 | 5 | Palier 2 |
+| 35 | 29 | 16 | 9 | **Village** ; Papillons : jusqu’à 3 Perles |
+| 40 | 40 | 22 | 14 | Débloque l’Abeille Glaneuse |
+| 45 | 63 | 34 | 24 | Débloque les cultures dorées |
+| 50 | 80 | 50 | 33 | Palier 3 |
+| 55 | 95 | 62 | 47 | Essaims de Papillons |
+| 60 | 111 | 73 | 54 | Reine des Abeilles |
+| 66 | 140 | 88 | 67 | Palier 4 |
+| 72 | 161 | 101 | 78 | Plan du champ, parcelles dorées |
+| 80 | 172 | 115 | 91 | Papillons Dorés |
+| 90 | 194 | 129 | 109 | Palier 5 |
+| 100 | 209 | 150 | 141 |  |
+| **Dragon vaincu** | 251 | **157** | 147 | Couronne d’Ambre |
 
-Ces chiffres viennent de robots, pas de vraies personnes : une ou deux parties simulées par profil, mesurées le 2027-01-01 avec le Village (D-128). Le joueur moyen atteint la vague 100 et bat le Dragon dans la fenêtre visée (jours 145 à 190), L’occasionnel ne vise pas pendant les Boss : il attend jusqu’à 3 semaines devant les plus durs à partir du Boss 12. Les vraies parties serviront à recaler `HP_CURVE` (`src/engine/config/field.ts`), le réglage qui fixe la vitesse d’avance.
+Ces chiffres viennent de robots, pas de vraies personnes : une à trois parties simulées par profil, mesurées le 2027-01-01 avec le Village en deux familles (D-131). Le joueur moyen atteint la vague 100 et bat le Dragon dans la fenêtre visée (jours 145 à 190). L’occasionnel ne vise pas pendant les Boss : il attend environ 3 semaines devant les plus durs à partir du Boss 13, et 6 devant le Dragon. Les vraies parties serviront à recaler `HP_CURVE` (`src/engine/config/field.ts`), le réglage qui fixe la vitesse d’avance.
 
 ## Règles d’entrée d’une nouvelle mécanique
 

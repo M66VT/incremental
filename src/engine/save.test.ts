@@ -17,7 +17,7 @@ import {
   UPGRADES,
   UPGRADE_ORDER,
 } from './config';
-import { OLDER_BENCH_VERSION, OLDER_HARVEST_VERSION, OLDER_STOCK_CAPS } from './olderSaves';
+import { OLDER_BENCH_VERSION, OLDER_HARVEST_VERSION, SINGLE_ROW_VERSION, OLDER_STOCK_CAPS } from './olderSaves';
 import {
   SAVE_STORAGE_KEY,
   deserializeState,
@@ -125,7 +125,6 @@ describe('Save clamping', () => {
     const older = { ...JSON.parse(serializeState(before)), version: OLDER_BENCH_VERSION };
     delete older.marketUpgrades;
     delete older.millStations;
-    // Fifteen of the forty Apple levels
     Object.assign(older.upgrades, { scythe_damage: 30, apple_bee: 2, blade_temper: 1 });
     older.shopUpgrades.shop_damage = 12;
     older.totalMillGoods.flour = 3;
@@ -134,7 +133,7 @@ describe('Save clamping', () => {
     expect(loaded.crops.apple).toBe(100 + 12 + 42); // The price of its first two levels
     expect(loaded.crops.berry).toBe(4000);
     expect(loaded.gold).toBe(600);
-    expect(loaded.upgrades.scythe_damage).toBe(21); // As strong: 1.25 for each 40/15 of the older levels
+    expect(loaded.upgrades).toMatchObject({ scythe_damage: 15, scythe_apple: 4, scythe_berry: 0 }); // Fifteen of the forty Apple levels
     expect(loaded.upgrades).not.toHaveProperty('apple_bee');
     expect(loaded.shopUpgrades.shop_damage).toBe(SHOP_UPGRADES.shop_damage.maxLevel);
     expect(loaded.pearls).toBe(5 + 90 + 115);
@@ -142,6 +141,25 @@ describe('Save clamping', () => {
     expect(loaded).toMatchObject({ maxWaveUnlocked: 15, runLevel: 38, defeatedBosses: before.defeatedBosses });
     expect(loaded.version).toBe(SAVE_VERSION);
     expect(deserializeState(serializeState(loaded))!.crops.apple).toBe(loaded.crops.apple);
+  });
+
+  it('shares the single Bench rows of version 303 out between the crops', () => {
+    const older = { ...JSON.parse(serializeState(stateAfter('silk_spider'))), version: SINGLE_ROW_VERSION };
+    older.upgrades = { scythe_damage: 15 + 15 + 6, water_power: 9, harvest_yield: 55, relentless: 4 };
+    older.crops.wheat = 5e6;
+    const loaded = deserializeState(JSON.stringify(older))!;
+    expect(loaded.upgrades).toMatchObject({
+      scythe_damage: 15,
+      scythe_apple: 10,
+      scythe_berry: 5,
+      scythe_grape: 0,
+      water_power: 9,
+      water_apple: 0,
+      harvest_lotus: 10,
+      relentless: 4,
+    });
+    expect(loaded.crops.wheat).toBe(5e6);
+    expect(loaded.version).toBe(SAVE_VERSION);
   });
 
   it('brings the huge stocks of the older economy down to its new scale', () => {

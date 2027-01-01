@@ -6,7 +6,7 @@ import { isHarvestComboUnlocked, isSatchelUnlocked } from './unlocks';
 /** Whether the Bench shows this upgrade at all, even if its level gate is still closed. */
 export function isBenchUpgradeRevealed(state: GameState, id: UpgradeId): boolean {
   const cfg = UPGRADES[id];
-  if (cfg.requiresApples && state.totalCrops.apple <= 0) return false;
+  if (cfg.requiresCrop && state.totalCrops[cfg.requiresCrop] <= 0) return false;
   if (cfg.requiresCombo && !isHarvestComboUnlocked(state)) return false;
   if (cfg.requiresSatchel && !isSatchelUnlocked(state)) return false;
   return true;

@@ -1,14 +1,17 @@
 /**
  * What saves of older versions get back, and what they may keep. From version 301, Bench upgrades
  * that moved to another place are refunded, and the core ones keep their strength on fewer levels.
- * The Shop levels that are no longer sold are refunded too.
+ * The Shop levels that are no longer sold are refunded too. Until version 303, the core upgrades were
+ * a single row each, whatever the crop.
  */
-import { SHOP_UPGRADES, UPGRADES, WHEAT_LEVELS } from './config';
+import { BENCH_FAMILIES, BENCH_FAMILY_ORDER, SHOP_UPGRADES, UPGRADES, type BenchFamilyId } from './config';
 import type { CropId, UpgradeId } from './types';
 
 export const OLDER_BENCH_VERSION = 301;
 /** Harvests still multiplied one another, and stocks had no bound. */
 export const OLDER_HARVEST_VERSION = 302;
+/** Each core upgrade of the Bench was a single row. */
+export const SINGLE_ROW_VERSION = 303;
 
 /** What a save from before harvests were brought down keeps at most: prices were divided too. */
 export const OLDER_STOCK_CAPS = { crops: 1e6, gold: 1e6, goods: 2000 } as const;
@@ -45,13 +48,34 @@ function sumPrices(count: number, { first, growth }: Price): number {
   return sum;
 }
 
-/** Level of today at least as strong as this one, as far as the Bench goes. */
-function convertCoreLevel(id: keyof typeof CORE_APPLES, level: number): number {
+const WHEAT_LEVELS = 15;
+
+/** Level in the single row of version 303, at least as strong as this one of version 301. */
+function convertCoreLevel(id: BenchFamilyId, level: number): number {
   const later = level - WHEAT_LEVELS;
   if (later <= 0) return level;
   const { levels, steps } = CORE_APPLES[id];
-  const now = later <= levels ? Math.ceil((later * steps) / levels) : later - levels + steps;
-  return Math.min(UPGRADES[id].maxLevel, WHEAT_LEVELS + now);
+  return WHEAT_LEVELS + (later <= levels ? Math.ceil((later * steps) / levels) : later - levels + steps);
+}
+
+/** Levels that each crop sold in the single row of version 303. */
+const SINGLE_ROW_LEVELS: Record<BenchFamilyId, readonly number[]> = {
+  scythe_damage: [WHEAT_LEVELS, 15, 12, 12, 12],
+  water_power: [WHEAT_LEVELS, 5, 8, 8],
+  harvest_yield: [WHEAT_LEVELS, 10, 10, 10, 10],
+};
+
+/** Shares a single row out between the rows of today, each crop finished to the same extent. */
+export function splitCoreRows(levels: Record<UpgradeId, number>, readTotal: (id: BenchFamilyId) => number): void {
+  for (const family of BENCH_FAMILY_ORDER) {
+    let left = readTotal(family);
+    BENCH_FAMILIES[family].forEach((id, i) => {
+      const older = SINGLE_ROW_LEVELS[family][i];
+      const taken = Math.min(left, older);
+      levels[id] = Math.ceil((taken * UPGRADES[id].maxLevel) / older);
+      left -= taken;
+    });
+  }
 }
 
 export interface BenchConversion {
@@ -64,7 +88,7 @@ export interface BenchConversion {
 export function convertOlderBench(raw: Record<string, unknown>, clamped: Record<UpgradeId, number>): BenchConversion {
   const read = (id: string) => Math.max(0, Math.floor(Number(raw[id]) || 0));
   const result: BenchConversion = { levels: { ...clamped }, crops: {}, gold: 0 };
-  for (const id of ['scythe_damage', 'water_power', 'harvest_yield'] as const) result.levels[id] = convertCoreLevel(id, read(id));
+  splitCoreRows(result.levels, (id) => convertCoreLevel(id, read(id)));
   for (const [id, { crop, maxLevel, price, gold }] of Object.entries(RETIRED)) {
     const count = Math.min(maxLevel, read(id));
     if (count === 0) continue;

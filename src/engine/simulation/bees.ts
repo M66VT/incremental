@@ -20,6 +20,7 @@ import {
 import type { BeeId, BeeUpgradeId, BuyMode, FieldEvent, GameState } from '../types';
 import { isItemActive } from './items';
 import { HIVE_UPGRADES_BOSS, isBossDefeated, isHiveUnlocked, isMarketUnlocked } from './unlocks';
+import { getVillageEffectPct } from './village';
 
 export function getBeeDamagePctAtLevel(level: number): number {
   return BEE_BASE_DAMAGE_PCT + Math.max(0, Math.floor(level)) * BEE_DAMAGE_STEP_PCT;
@@ -64,11 +65,12 @@ export function getBeeVigorBonusPct(level: number): number {
   return Math.max(0, Math.floor(level)) * BEE_VIGOR_STEP_PCT;
 }
 
-/** Strength given to every bee by the Queen, Vigour and Prestige. */
+/** Strength given to every bee by the Queen, Vigour, the Village and Prestige. */
 export function getBeePowerMultiplier(state: GameState): number {
   const queen = isBeeActive(state, 'queen') ? 1 + getQueenPowerPctAtLevel(state.beeUpgrades.queen_power) / 100 : 1;
   const vigor = 1 + getBeeVigorBonusPct(state.beeUpgrades.bee_vigor) / 100;
-  return queen * vigor * (1 + (state.prestigeUpgrades.prestige_bee * PRESTIGE_BEE_STEP_PCT) / 100);
+  const village = 1 + getVillageEffectPct(state, 'apiary') / 100;
+  return queen * vigor * village * (1 + (state.prestigeUpgrades.prestige_bee * PRESTIGE_BEE_STEP_PCT) / 100);
 }
 
 /** The Queen helps as soon as she arrives, then more with each level. */

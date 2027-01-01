@@ -20,11 +20,13 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Vigueur des Abeilles** : cette amélioration en Pommes s’achète maintenant à la Ruche, dès le Boss 8, et reste après un Prestige. Les niveaux pris à l’Établi sont remboursés.
 - **Premier vrai mur entre les vagues 11 et 20** : compte plusieurs jours. La résistance des cultures y monte régulièrement, sans à-coup.
 - **Le Village** : bats l’Araignée de Soie et bâtis le tien. Défriche la forêt, choisis quoi construire et où, tape sur le chantier pour aider, rapproche les bâtiments qui s’aiment. Un convoi parcourt la Route et rapporte Bois, Argile et Fer, même en ton absence. Le Village ne coûte rien à tes champs et reste après un Prestige.
-- **Vagues 36 à 100** : un peu plus résistantes, pour tenir compte de la Forge du Village.
+- **Deux sortes de bâtiments** au Village : cinq ne servent que lui, cinq renforcent ta ferme pour de bon. Forge (dégâts ×1,5 par niveau), Puits (arrosage), Halle (récolte), Miellerie (Abeilles) et Chapelle (Ambre). Dès la première bûche, à toi de choisir par où commencer.
+- **Le Village compte vraiment** : la ferme seule est moins forte qu’avant au début, et les vagues après la 36 résistent plus. Ce sont tes bâtiments qui font la différence.
 - **Un million, et pas plus** : jusqu’à la vague 100, tes récoltes restent autour du million au lieu de partir en milliards. Les bonus de récolte s’additionnent, et tous les prix ont été refaits. Une partie en cours garde ses améliorations ; ses stocks trop grands sont ramenés à un million.
 - **Début mieux rythmé** : le Rat-Roi arrive plus tôt, et il y a toujours quelque chose à acheter entre les vagues 15 et 18.
 - **Avance plus régulière après la vague 26** : les cultures résistent davantage et les Boss moins. Fini les longues attentes devant un Boss suivies de dix vagues d’un coup.
-- **Établi plus court** : 9 améliorations au lieu de 17. Les autres passent au Moulin et au Marché, où elles restent **après un Prestige**. Ce que tu y avais dépensé est **rendu**, et ta Faux, ton Arrosage et ta Récolte gardent leur force.
+- **Établi rangé par culture** : plus de case à 66 niveaux. Dégâts de Faux, Arrosage et Quantité récoltée ont une ligne par culture, de 15 niveaux en Blé puis 10 au plus, qui s’ouvre à un certain niveau. Une ligne finie se range en bas de l’écran. Tes niveaux en cours sont répartis entre les nouvelles lignes.
+- **Établi allégé** : une partie des améliorations de l’Établi passent au Moulin et au Marché, où elles restent **après un Prestige**. Ce que tu y avais dépensé est **rendu**, et ta Faux, ton Arrosage et ta Récolte gardent leur force.
 - **Marché** : trois améliorations permanentes en Or, Récolte du Verger, Lame Dorée et Sens du commerce.
 - **Moulin** : chaque poste s’ouvre une fois pour toutes avec des **Perles de Rosée** ; le Rat-Roi t’offre le premier. Ceux que tu utilises déjà restent ouverts.
 - **Papillons à Perles** dès le Renard : très rares au début, un peu plus à chaque Boss vaincu.

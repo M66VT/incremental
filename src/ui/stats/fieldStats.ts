@@ -2,6 +2,7 @@
 import {
   ACTIVE_ITEMS,
   BASE_WATER_SURGE_SECONDS,
+  BENCH_FAMILIES,
   BOSS_SKILL_FACTOR,
   CROPS,
   FRENZY_GROWTH_MULTIPLIER,
@@ -33,12 +34,12 @@ import {
   getPrestigeWaterBonusPct,
   getRelentlessMaxBonusAtLevel,
   getScytheDamage,
-  getScytheDamageAtLevel,
+  getBenchDamage,
   getScytheSweepRadiusPx,
   getShopDamageBonusPct,
   getShopWaterBonusPct,
   getTrophyMultiplier,
-  getWaterPowerBonusPct,
+  getBenchWaterBonusPct,
   getWaterSplashRatio,
   getWaterSplashRatioAtLevel,
   getWaterSurge,
@@ -63,6 +64,8 @@ import type { GameState } from '../../engine/types';
 import { bonus, getVisibleCrops, itemLine, lines, observed, times } from './helpers';
 import type { StatEntry } from './types';
 
+const NO_WATER = Object.fromEntries(BENCH_FAMILIES.water_power.map((id) => [id, 0]));
+
 export function getScytheStats(state: GameState): StatEntry[] {
   const { upgrades, prestigeUpgrades, shopUpgrades, millUpgrades, lifetime } = state;
   const damage = getScytheDamage(state);
@@ -74,7 +77,7 @@ export function getScytheStats(state: GameState): StatEntry[] {
       help: 'PV retirés à chaque coup, sur le champ et contre les Boss.',
       boosted: wide,
       sources: lines(
-        { label: 'Établi', value: formatDecimal(getScytheDamageAtLevel(upgrades.scythe_damage)) },
+        { label: 'Établi', value: formatDecimal(getBenchDamage(state)) },
         isMillUnlocked(state) && {
           label: MILL_UPGRADES.mill_blade.name,
           value: times(getMillBladeMultiplierAtLevel(millUpgrades.mill_blade)),
@@ -190,6 +193,7 @@ export function getScytheStats(state: GameState): StatEntry[] {
 export function getWaterStats(state: GameState): StatEntry[] {
   const { upgrades, prestigeUpgrades, shopUpgrades } = state;
   const speed = getGrowthSpeedMultiplier(state);
+  const dryBench = { ...state, upgrades: { ...upgrades, ...NO_WATER } };
   const sunny = isItemActive(state, 'sun_hourglass');
   const nectarHelps = isItemActive(state, 'royal_nectar') && !isBeeActive(state);
   const splashPrestige = getPrestigeSplashRatioAtLevel(prestigeUpgrades.prestige_splash);
@@ -201,7 +205,7 @@ export function getWaterStats(state: GameState): StatEntry[] {
       boosted: sunny || nectarHelps || isFrenzyActive(state),
       sources: lines(
         { label: 'Base', value: `${formatDecimal(BASE_WATER_SURGE_SECONDS)} s` },
-        { label: 'Établi', value: bonus(getWaterPowerBonusPct(upgrades.water_power)) },
+        { label: 'Établi', value: bonus(getBenchWaterBonusPct(state)) },
         isPrestigeUnlocked(state) && {
           label: 'Prestige',
           value: bonus(getPrestigeWaterBonusPct(prestigeUpgrades.prestige_water)),
@@ -209,6 +213,10 @@ export function getWaterStats(state: GameState): StatEntry[] {
         isShopUnlocked(state) && {
           label: 'Boutique',
           value: bonus(getShopWaterBonusPct(shopUpgrades.shop_water)),
+        },
+        getVillageLevel(state, 'well') > 0 && {
+          label: VILLAGE_BUILDINGS.well.name,
+          value: bonus(getVillageEffectPct(state, 'well')),
         },
         isMillUpgradeUnlocked(state, 'mill_growth') && {
           label: MILL_UPGRADES.mill_growth.name,
@@ -233,14 +241,14 @@ export function getWaterStats(state: GameState): StatEntry[] {
         {
           label: 'Base',
           value: times(
-            getWetGrowthMultiplier({ ...state, upgrades: { ...upgrades, water_power: 0 } }),
+            getWetGrowthMultiplier(dryBench),
           ),
         },
         {
           label: 'Établi',
           value: `+${formatDecimal(
             getWetGrowthMultiplier(state) -
-              getWetGrowthMultiplier({ ...state, upgrades: { ...upgrades, water_power: 0 } }),
+              getWetGrowthMultiplier(dryBench),
           )}`,
         },
         ...(isMillUpgradeUnlocked(state, 'mill_damp_soil')

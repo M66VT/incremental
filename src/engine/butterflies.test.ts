@@ -30,7 +30,7 @@ import {
   stepSimulation,
   strikePlot,
 } from './simulation';
-import { createRng, openPlots, ripen, stateAfter } from './testStates';
+import { createRng, openPlots, ripen, sharpenScythe, stateAfter } from './testStates';
 import type { BossId, FieldEvent, GameState } from './types';
 
 /** After this Boss, with the gift of the Fox already caught. */
@@ -44,7 +44,7 @@ function meadow(boss: BossId): GameState {
 function busyHive(): GameState {
   const state = meadow('golden_crow');
   state.beeUpgrades = { ...state.beeUpgrades, bee_damage: 9, bee_speed: 9 };
-  state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
+  sharpenScythe(state);
   return state;
 }
 

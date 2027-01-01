@@ -1,8 +1,8 @@
 /** Small builders shared by the stat tabs. */
-import { ACTIVE_ITEMS, CROP_ORDER } from '../../engine/config';
+import { ACTIVE_ITEMS, CROP_ORDER, VILLAGE_BUILDINGS, VILLAGE_MAX_LEVEL } from '../../engine/config';
 import { formatDecimal, formatNumber, formatPercent } from '../../engine/format';
-import { isCropRevealed, isItemActive } from '../../engine/simulation';
-import type { ActiveItemId, CropId, GameState } from '../../engine/types';
+import { getVillageBonusPct, getVillageEffectPct, isCropRevealed, isItemActive, isVillageUnlocked } from '../../engine/simulation';
+import type { ActiveItemId, CropId, GameState, VillageBuildingId } from '../../engine/types';
 import type { StatLine } from './types';
 
 export const times = (mult: number) => `×${formatDecimal(mult)}`;
@@ -22,6 +22,13 @@ export function observed(count: number, outOf: number): string {
   return outOf > 0
     ? `${formatNumber(count)} (${formatPercent(count / outOf)})`
     : formatNumber(count);
+}
+
+/** By how much a lone building of the Village can still multiply what it helps. */
+export function getVillageRoom(state: GameState, id: VillageBuildingId): number {
+  if (!isVillageUnlocked(state)) return 1;
+  const best = getVillageBonusPct(id, VILLAGE_MAX_LEVEL, VILLAGE_BUILDINGS[id].likes.length);
+  return (1 + best / 100) / (1 + getVillageEffectPct(state, id) / 100);
 }
 
 export function getVisibleCrops(state: GameState): CropId[] {

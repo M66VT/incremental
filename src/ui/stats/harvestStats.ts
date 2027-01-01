@@ -59,7 +59,7 @@ export function getHarvestStats(state: GameState): StatEntry[] {
       value: times(getBaseHarvestYield(state)),
       help: 'Multiplie tout ce que tu récoltes. Ses bonus s’additionnent. Les décimales donnent une chance d’obtenir +1.',
       sources: lines(
-        { label: 'Établi', value: extra(getBenchYieldBonusPct(upgrades.harvest_yield)) },
+        { label: 'Établi', value: extra(getBenchYieldBonusPct(state)) },
         isMillUpgradeUnlocked(state, 'mill_basket') && {
           label: MILL_UPGRADES.mill_basket.name,
           value: extra(getMillBasketBonusPct(state.millUpgrades.mill_basket)),

@@ -10,15 +10,16 @@ import {
 import { formatDecimal } from '../engine/format';
 import {
   getAppleXpBonusPct,
-  getBenchYieldBonusPct,
   getBenchBulkQuote,
   getBenchButterflyChanceAtLevel,
   getComboWindowBonusPct,
   getGiantChanceAtLevel,
   getRelentlessMaxBonusAtLevel,
   getScytheDamageAtLevel,
+  getScytheRowMultiplier,
   getWaterPowerBonusPct,
   getWaterSplashRatioAtLevel,
+  getYieldRowBonusPct,
   hasAnyUpgradeAffordable,
   isBenchUpgradeRevealed,
   isBenchUpgradeUnlocked,
@@ -49,10 +50,23 @@ function formatBenchStat(id: UpgradeId, level: number): string {
   switch (id) {
     case 'scythe_damage':
       return formatDecimal(getScytheDamageAtLevel(level));
+    case 'scythe_apple':
+    case 'scythe_berry':
+    case 'scythe_grape':
+    case 'scythe_lotus':
+      return `×${formatDecimal(getScytheRowMultiplier(level))}`;
     case 'water_power':
+    case 'water_apple':
+    case 'water_berry':
+    case 'water_grape':
       return `+${formatDecimal(getWaterPowerBonusPct(level))}%`;
     case 'harvest_yield':
-      return `+${getBenchYieldBonusPct(level)}%`;
+      return `+${getYieldRowBonusPct(level, true)}%`;
+    case 'harvest_apple':
+    case 'harvest_pumpkin':
+    case 'harvest_mushroom':
+    case 'harvest_lotus':
+      return `+${getYieldRowBonusPct(level, false)}%`;
     case 'giant_chance':
       return pct(getGiantChanceAtLevel(level));
     case 'butterfly_chance':
@@ -69,7 +83,7 @@ function formatBenchStat(id: UpgradeId, level: number): string {
 }
 
 /** Shows along the gauge which crop pays for which levels. Crops not met yet stay plain. */
-function getCropGauge(state: GameState, id: UpgradeId): GaugePart[] | undefined {
+function getCropGauge(state: GameState, id: UpgradeId): GaugePart[] {
   const { costs } = UPGRADES[id];
   const parts = CROP_ORDER.flatMap((crop) => {
     const levels = costs.filter((cost) => cost.crop === crop).length;
@@ -77,7 +91,26 @@ function getCropGauge(state: GameState, id: UpgradeId): GaugePart[] | undefined 
     const color = isCropRevealed(state, crop) ? CROPS[crop].orbColor : UNKNOWN_CROP_COLOR;
     return [{ color, share: levels / costs.length }];
   });
-  return parts.length > 1 ? parts : undefined;
+  return parts;
+}
+
+/** Finished upgrades leave the list: only their icon and what they give stay, out of the way. */
+function FinishedUpgrades({ ids }: { ids: readonly UpgradeId[] }) {
+  if (ids.length === 0) return null;
+  return (
+    <div className="grid grid-cols-5 gap-1.5" aria-label="Améliorations terminées">
+      {ids.map((id) => (
+        <div
+          key={id}
+          title={UPGRADES[id].name}
+          className="ui-well flex flex-col items-center gap-0.5 py-1 text-[9.5px] font-black tabular-nums"
+        >
+          <img src={getUpgradeIconUrl(id)} alt={UPGRADES[id].name} className="w-6 h-6 pixelated" />
+          {formatBenchStat(id, UPGRADES[id].maxLevel)}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function BenchScreen({
@@ -89,6 +122,7 @@ export function BenchScreen({
   onBuyAll,
 }: BenchScreenProps) {
   const visibleIds = UPGRADE_ORDER.filter((id) => isBenchUpgradeRevealed(state, id));
+  const isFinished = (id: UpgradeId) => state.upgrades[id] >= UPGRADES[id].maxLevel;
   const openCount = visibleIds.filter((id) => isBenchUpgradeUnlocked(state, id)).length;
   const canBuyAny = hasAnyUpgradeAffordable(state);
   const nextLevels = visibleIds
@@ -130,7 +164,7 @@ export function BenchScreen({
       </div>
 
       <div className="space-y-2">
-        {visibleIds.map((id) => {
+        {visibleIds.filter((id) => !isFinished(id)).map((id) => {
           const cfg = UPGRADES[id];
           const level = state.upgrades[id];
           const quote = getBenchBulkQuote(state, id, buyMode);
@@ -164,6 +198,7 @@ export function BenchScreen({
           );
         })}
       </div>
+      <FinishedUpgrades ids={visibleIds.filter(isFinished)} />
     </div>
   );
 }

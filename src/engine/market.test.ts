@@ -14,7 +14,7 @@ import {
   sellAllCrops,
   sellCrop,
 } from './simulation';
-import { cropCounts, stateAfter } from './testStates';
+import { cropCounts, sharpenScythe, stateAfter } from './testStates';
 
 describe('Market', () => {
   it('opens with the Merchant Badger', () => {
@@ -65,7 +65,7 @@ describe('Market', () => {
     expect(buyMarketUpgradeBulk(closed, 'market_blade', '1')).toBe(0);
 
     const state = stateAfter('merchant_badger');
-    state.upgrades.scythe_damage = 40;
+    sharpenScythe(state);
     const { costs, maxLevel } = MARKET_UPGRADES.market_blade;
     expect(hasAnyMarketAction(state)).toBe(false);
     const [damage, harvest] = [getScytheDamage(state), getBaseHarvestYield(state)];

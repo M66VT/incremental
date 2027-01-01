@@ -11,10 +11,10 @@ import {
   rollScytheStrike,
   strikePlot,
 } from './simulation';
-import { cropCounts, ripenAll, stateAfter } from './testStates';
+import { cropCounts, ripenAll, sharpenScythe, stateAfter } from './testStates';
 import type { FieldEvent, GameState } from './types';
 
-const APPLE_IDS = UPGRADE_ORDER.filter((id) => UPGRADES[id].requiresApples);
+const APPLE_IDS = UPGRADE_ORDER.filter((id) => UPGRADES[id].requiresCrop === 'apple');
 const noCrit = () => 0.99;
 
 function orchardState(): GameState {
@@ -56,7 +56,7 @@ describe('Bench upgrades paid in Apples', () => {
 
   it('Relentless grows with each hit on the same target up to its level, for the player only', () => {
     const state = orchardState();
-    state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
+    sharpenScythe(state);
     const dps = getEstimatedBossDps(state);
     const base = rollScytheStrike(state, noCrit).damage;
     const level = UPGRADES.relentless.maxLevel;

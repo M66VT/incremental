@@ -15,6 +15,7 @@ import {
   VILLAGE_BUILD_SECONDS,
   VILLAGE_COLS,
   VILLAGE_COPY_GROWTH,
+  VILLAGE_FAMILIES,
   VILLAGE_FIRST_LOTS,
   VILLAGE_FIRST_WOOD,
   VILLAGE_HAMMER_SECONDS,
@@ -26,7 +27,7 @@ import {
   VILLAGE_NEIGHBOUR_PCT,
 } from '../config';
 import type { VillagePrice } from '../config';
-import type { FieldEvent, GameState, VillageBuildingId, VillageMaterialId, VillageState } from '../types';
+import type { FieldEvent, GameState, VillageBuildingId, VillageFamily, VillageMaterialId, VillageState } from '../types';
 import { isVillageUnlocked } from './unlocks';
 
 export function noMaterials(): Record<VillageMaterialId, number> {
@@ -110,6 +111,13 @@ export function countVillageCopies(state: GameState, id: VillageBuildingId): num
 /** Levels of every building of this kind, added up. */
 export function getVillageLevel(state: GameState, id: VillageBuildingId): number {
   return state.village.lots.reduce((sum, { building, level }) => sum + (building === id ? level : 0), 0);
+}
+
+/** How far a family has been built, from 0 to 1. */
+export function getVillageProgress(state: GameState, family: VillageFamily): number {
+  const ids = VILLAGE_FAMILIES[family];
+  const built = ids.reduce((sum, id) => sum + getVillageLevel(state, id), 0);
+  return built / ids.reduce((sum, id) => sum + VILLAGE_BUILDINGS[id].maxCopies * VILLAGE_MAX_LEVEL, 0);
 }
 
 export function isVillageBuildingKnown(state: GameState, id: VillageBuildingId): boolean {

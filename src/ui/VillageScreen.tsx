@@ -9,6 +9,7 @@ import { LockedScreen } from './shared/LockedScreen';
 import { LandMap } from './village/LandMap';
 import { LotPanel } from './village/LotPanel';
 import { RoadStrip } from './village/RoadStrip';
+import { VillageBonuses } from './village/VillageFamilies';
 
 interface VillageScreenProps {
   state: GameState;
@@ -38,7 +39,7 @@ export function VillageScreen({ state, actions, onGoToBoss }: VillageScreenProps
 
   const tapLot = (lot: number) => {
     if (moving === null) {
-      setSelected(lot);
+      setSelected(lot === selected && site?.lot !== lot ? null : lot);
       return;
     }
     if (lot !== moving && !actions.moveBuilding(moving, lot)) return;
@@ -85,7 +86,10 @@ export function VillageScreen({ state, actions, onGoToBoss }: VillageScreenProps
           </button>
         </div>
       ) : selected === null ? (
-        <div className="ui-well px-2.5 py-2 text-[11px] font-bold">Touche un terrain pour bâtir ou défricher.</div>
+        <>
+          <div className="ui-well px-2.5 py-2 text-[11px] font-bold">Touche un terrain pour bâtir ou défricher.</div>
+          <VillageBonuses state={state} />
+        </>
       ) : (
         <LotPanel
           state={state}

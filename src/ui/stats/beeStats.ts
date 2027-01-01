@@ -6,6 +6,7 @@ import {
   MILL_UPGRADES,
   PRESTIGE_BEE_STEP_PCT,
   PRESTIGE_UPGRADES,
+  VILLAGE_BUILDINGS,
   getWaveCrops,
 } from '../../engine/config';
 import { formatDecimal, formatPercent } from '../../engine/format';
@@ -22,6 +23,8 @@ import {
   getGleanedCrops,
   getGleanerShareAtLevel,
   getQueenPowerPctAtLevel,
+  getVillageEffectPct,
+  getVillageLevel,
   getWatererPowerPctAtLevel,
   getWatererSurge,
   isBeeActive,
@@ -30,7 +33,7 @@ import {
   isPrestigeUpgradeUnlocked,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
-import { lines, times } from './helpers';
+import { getVillageRoom, lines, times } from './helpers';
 import type { StatEntry } from './types';
 
 export function getBeeStats(state: GameState): StatEntry[] {
@@ -95,13 +98,17 @@ export function getBeeStats(state: GameState): StatEntry[] {
                 label: isBeeActive(state, 'queen') ? BEES.queen.name : `${BEES.queen.name} (au repos)`,
                 value: `+${getQueenPowerPctAtLevel(state.beeUpgrades.queen_power)} %`,
               },
+              getVillageLevel(state, 'apiary') > 0 && {
+                label: VILLAGE_BUILDINGS.apiary.name,
+                value: `+${formatDecimal(getVillageEffectPct(state, 'apiary'))} %`,
+              },
               prestigeOpen && {
                 label: 'Prestige',
                 value: `+${state.prestigeUpgrades.prestige_bee * PRESTIGE_BEE_STEP_PCT} %`,
               },
             ),
             max: times(
-              getBeePowerMultiplier({
+              getVillageRoom(state, 'apiary') * getBeePowerMultiplier({
                 ...state,
                 beeUpgrades: {
                   ...state.beeUpgrades,

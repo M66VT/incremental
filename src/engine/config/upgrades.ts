@@ -8,7 +8,7 @@ export interface UpgradeConfig {
   effect?: string;
   minRunLevel: number;
   requiresSatchel?: boolean; // Hidden until Butterflies exist (Copper Fox)
-  requiresApples?: boolean; // Hidden until the first Apple is harvested
+  requiresCrop?: CropId; // Hidden until the first one is harvested
   requiresCombo?: boolean; // Hidden until the Boar opens the harvest Combo
   maxLevel: number;
   costs: UpgradeCost[];
@@ -60,58 +60,65 @@ function series(crop: LaterCrop, count: number, share = 1): UpgradeCost[] {
   return cropCosts(crop, count, first * share, Math.pow(last / first, 1 / (count - 1)));
 }
 
+/** A core upgrade taken over by a later crop. */
+function laterRow(
+  id: UpgradeId,
+  name: string,
+  crop: LaterCrop | 'apple',
+  minRunLevel: number,
+  costs: UpgradeCost[],
+  effect?: string,
+): UpgradeConfig {
+  return { id, name, effect, minRunLevel, requiresCrop: crop, maxLevel: costs.length, costs };
+}
+
 /** Eight cheap levels keep the start lively, then the price climbs fast. */
 const SCYTHE_COSTS: UpgradeCost[] = [
   4, 6, 10, 22, 32, 45, 60, 90, 180, 380, 700, 1200, 1900, 2900, 4500,
 ].map((amount) => ({ crop: 'wheat', amount }));
 
-export const WHEAT_LEVELS = 15; // Of each core upgrade, before the next crops take over
-
 /**
  * Bench upgrades, reset by each Prestige. Damage, watering and harvest pass from one place to the
- * next as crops follow each other: the crops missing from a list below are those during which the
- * Mill or the Market sells that strength instead. The other upgrades spread over several crops.
+ * next as crops follow each other: the crops missing from a family below are those during which the
+ * Mill or the Market sells that strength instead. Each crop has its own row, opened by a Run Level.
+ * The other upgrades spread over several crops.
  */
 export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
   scythe_damage: {
     id: 'scythe_damage',
     name: 'Dégâts de Faux',
     minRunLevel: 1,
-    maxLevel: 66, // 1 -> 23 damage with Wheat, then +25%; the thumb reaches further at 8 and 15
-    costs: [
-      ...SCYTHE_COSTS,
-      ...appleClimb(15, 12, 20_000),
-      ...series('berry', 12), // Apple to Berry: Mill
-      ...series('grape', 12), // Pumpkin: Market
-      ...series('lotus', 12), // Mushroom: Mill
-    ],
+    maxLevel: 15, // 1 -> 23 damage; the thumb reaches further at 8 and 15
+    costs: SCYTHE_COSTS,
   },
+  // The next rows multiply the first one: x1.3 / lvl. Apple to Berry: Mill. Pumpkin: Market. Mushroom: Mill
+  scythe_apple: laterRow('scythe_apple', 'Dégâts de Faux II', 'apple', 40, appleClimb(10, 40, 20_000)),
+  scythe_berry: laterRow('scythe_berry', 'Dégâts de Faux III', 'berry', 50, series('berry', 10)),
+  scythe_grape: laterRow('scythe_grape', 'Dégâts de Faux IV', 'grape', 85, series('grape', 10)),
+  scythe_lotus: laterRow('scythe_lotus', 'Dégâts de Faux V', 'lotus', 130, series('lotus', 10)),
   water_power: {
     id: 'water_power',
-    name: 'Puissance d’arrosage',
+    name: 'Arrosage',
     effect: 'effet de l’arrosage',
     minRunLevel: 1,
-    maxLevel: 36, // +14% / lvl
-    costs: [
-      ...cropCosts('wheat', 15, 9, 1.27),
-      ...appleClimb(5, 25, 6000),
-      ...series('berry', 8, 1.6), // Apple to Berry: Mill
-      ...series('grape', 8, 1.6),
-    ],
+    maxLevel: 15, // +14% / lvl, in every row
+    costs: cropCosts('wheat', 15, 9, 1.27),
   },
+  water_apple: laterRow('water_apple', 'Arrosage II', 'apple', 35, appleClimb(5, 25, 6000), 'effet de l’arrosage'),
+  water_berry: laterRow('water_berry', 'Arrosage III', 'berry', 48, series('berry', 8, 1.6), 'effet de l’arrosage'),
+  water_grape: laterRow('water_grape', 'Arrosage IV', 'grape', 80, series('grape', 8, 1.6), 'effet de l’arrosage'),
   harvest_yield: {
     id: 'harvest_yield',
     name: 'Quantité récoltée',
     minRunLevel: 5,
-    maxLevel: 55, // +11% / lvl with Wheat, then +2%
-    costs: [
-      ...cropCosts('wheat', 15, 18, 1.33),
-      ...appleClimb(10, 16, 10_000),
-      ...series('pumpkin', 10, 1.3), // Berry: Market
-      ...series('mushroom', 10, 1.3), // Grape: Mill
-      ...series('lotus', 10, 1.3),
-    ],
+    maxLevel: 15, // +11% / lvl, then +2% in the next rows
+    costs: cropCosts('wheat', 15, 18, 1.33),
   },
+  // Berry: Market. Grape: Mill
+  harvest_apple: laterRow('harvest_apple', 'Quantité récoltée II', 'apple', 30, appleClimb(10, 16, 10_000)),
+  harvest_pumpkin: laterRow('harvest_pumpkin', 'Quantité récoltée III', 'pumpkin', 65, series('pumpkin', 10, 1.3)),
+  harvest_mushroom: laterRow('harvest_mushroom', 'Quantité récoltée IV', 'mushroom', 105, series('mushroom', 10, 1.3)),
+  harvest_lotus: laterRow('harvest_lotus', 'Quantité récoltée V', 'lotus', 125, series('lotus', 10, 1.3)),
   giant_chance: {
     id: 'giant_chance',
     name: 'Culture Géante',
@@ -145,7 +152,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     id: 'apple_xp',
     name: 'Gain d’XP',
     minRunLevel: 20,
-    requiresApples: true,
+    requiresCrop: 'apple',
     maxLevel: 20, // +5% / lvl -> +100% (multiplies the Prestige bonus)
     costs: [...appleClimb(10, 20), ...series('berry', 5, 2), ...series('pumpkin', 5, 2)],
   },
@@ -154,7 +161,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     name: 'Acharnement',
     effect: 'dégâts max. sur la même cible',
     minRunLevel: 25,
-    requiresApples: true,
+    requiresCrop: 'apple',
     maxLevel: 15, // +1% damage per hit on the same target, up to +1% / lvl -> +15%
     costs: [...appleClimb(5, 300), ...series('berry', 5, 2), ...series('grape', 5, 2)],
   },
@@ -163,17 +170,26 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     name: 'Élan',
     effect: 'durée du Combo',
     minRunLevel: 30,
-    requiresApples: true,
+    requiresCrop: 'apple',
     requiresCombo: true,
     maxLevel: 10, // +5% / lvl -> +50% (2.4s -> 3.6s)
     costs: [...appleClimb(4, 1000), ...series('berry', 3, 2), ...series('pumpkin', 3, 2)],
   },
 };
 
+/** Rows of the same upgrade, one per crop, from the first to the last. */
+export const BENCH_FAMILIES = {
+  scythe_damage: ['scythe_damage', 'scythe_apple', 'scythe_berry', 'scythe_grape', 'scythe_lotus'],
+  water_power: ['water_power', 'water_apple', 'water_berry', 'water_grape'],
+  harvest_yield: ['harvest_yield', 'harvest_apple', 'harvest_pumpkin', 'harvest_mushroom', 'harvest_lotus'],
+} as const satisfies Partial<Record<UpgradeId, readonly UpgradeId[]>>;
+export type BenchFamilyId = keyof typeof BENCH_FAMILIES;
+export const BENCH_FAMILY_ORDER = Object.keys(BENCH_FAMILIES) as BenchFamilyId[];
+
 export const UPGRADE_ORDER: readonly UpgradeId[] = [
-  'scythe_damage',
-  'water_power',
-  'harvest_yield',
+  ...BENCH_FAMILIES.scythe_damage,
+  ...BENCH_FAMILIES.water_power,
+  ...BENCH_FAMILIES.harvest_yield,
   'giant_chance',
   'butterfly_chance',
   'water_splash',

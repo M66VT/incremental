@@ -299,8 +299,8 @@ export const BOSS_TOUGHNESS: Record<BossId, number> = {
   bramble_hedgehog: 12,
   pond_toad: 54,
   merchant_badger: 10.8,
-  ember_salamander: 9.6,
-  silk_spider: 9.6,
+  ember_salamander: 8.6,
+  silk_spider: 7.2,
   hourglass_owl: 9.6,
   gilded_stag: 7,
   stone_tortoise: 7,
@@ -309,8 +309,8 @@ export const BOSS_TOUGHNESS: Record<BossId, number> = {
   iron_mole: 1.6,
   cursed_scarecrow: 0.8,
   storm_heron: 0.5,
-  frost_bear: 0.15,
-  amber_dragon: 0.08,
+  frost_bear: 0.045,
+  amber_dragon: 0.03,
 };
 
 export function getBossFightSeconds(bossId: BossId): number {

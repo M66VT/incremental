@@ -6,7 +6,6 @@ import {
   OFFLINE_MAX_SECONDS,
   OFFLINE_REPORT_MIN_SECONDS,
   PRESTIGE_UPGRADES,
-  UPGRADES,
 } from './config';
 import {
   createInitialState,
@@ -16,7 +15,7 @@ import {
   simulateOfflineProgress,
   stepSimulation,
 } from './simulation';
-import { createRng, openPlots, stateAfter } from './testStates';
+import { createRng, openPlots, sharpenScythe, stateAfter } from './testStates';
 import type { GameState } from './types';
 
 /** Four bees, golden plots and a running Mill, on a field they can clear. */
@@ -87,7 +86,7 @@ describe('Offline = live', () => {
   it('stops in front of a Boss, with the quota filled', () => {
     const { wave } = BOSSES.pond_toad;
     const state = stateAfter('bramble_hedgehog');
-    state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
+    sharpenScythe(state);
     state.maxWaveUnlocked = state.bestWave = wave;
     goToWave(state, wave);
     const report = simulateOfflineProgress(state, OFFLINE_MAX_SECONDS, createRng(5))!;

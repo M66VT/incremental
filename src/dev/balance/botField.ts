@@ -1,5 +1,6 @@
 /** Where the simulated player goes, and what the thumb does there. */
 import {
+  BENCH_FAMILIES,
   CROPS,
   CROP_ORDER,
   MILL_GOODS,
@@ -22,6 +23,7 @@ import {
   getWaveQuota,
   isBarnUnlocked,
   isBeeActive,
+  isBenchUpgradeUnlocked,
   isMillUnlocked,
   strikePlot,
   waterPlot,
@@ -121,7 +123,7 @@ function pickFarmWave(state: GameState, crop: CropId, force: Workforce): number 
   return best;
 }
 
-/** What the next Scythe level asks for, or the most advanced crop when it cannot be grown yet. */
+/** What the next Scythe level open asks for, or the most advanced crop when it cannot be grown yet. */
 function getWantedCrop(state: GameState): CropId {
   const open = CROP_ORDER.filter((crop) => {
     for (let wave = 1; wave <= state.maxWaveUnlocked; wave++) if (getWaveCropShare(wave, crop) > 0) return true;
@@ -133,7 +135,8 @@ function getWantedCrop(state: GameState): CropId {
     const [only] = missing;
     if (missing.length === 1 && only.resource !== 'gold' && open.includes(only.resource)) return only.resource;
   }
-  const next = getUpgradeCost(state, 'scythe_damage')?.crop;
+  const rows = BENCH_FAMILIES.scythe_damage.filter((id) => isBenchUpgradeUnlocked(state, id));
+  const next = rows.flatMap((id) => getUpgradeCost(state, id)?.crop ?? [])[0];
   return next && open.includes(next) ? next : open[open.length - 1];
 }
 

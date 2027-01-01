@@ -29,7 +29,7 @@ import {
   simulateOfflineProgress,
   stepSimulation,
 } from './simulation';
-import { stateAfter } from './testStates';
+import { sharpenScythe, stateAfter } from './testStates';
 import type { FieldEvent } from './types';
 
 const half = () => 0.5;
@@ -78,7 +78,7 @@ describe('Dew Pearls', () => {
 describe('Dew Shop', () => {
   it('multiplies damage, watering and prices', () => {
     const state = stateAfter('merchant_badger');
-    state.upgrades.scythe_damage = 80; // Damage is rounded: large enough not to show
+    sharpenScythe(state); // Damage is rounded: large enough not to show
     const read = () => [
       getScytheDamage(state),
       getWaterSurge(state),

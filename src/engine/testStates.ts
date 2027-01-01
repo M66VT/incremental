@@ -1,5 +1,5 @@
 /** States and dice shared by the engine tests. Never imported by the game. */
-import { BOSS_ORDER, BOSSES, CROP_ORDER, PLOT_COUNT } from './config';
+import { BENCH_FAMILIES, BOSS_ORDER, BOSSES, CROP_ORDER, PLOT_COUNT, UPGRADES } from './config';
 import { createInitialState, recordBossVictory } from './simulation';
 import { openNewPlots } from './simulation/state';
 import type { BossId, CropId, GameState } from './types';
@@ -26,6 +26,11 @@ export function beatBosses(state: GameState, last: BossId): GameState {
 export function stateAfter(last?: BossId): GameState {
   const state = createInitialState(() => 0.5);
   return last ? beatBosses(state, last) : state;
+}
+
+/** Buys every Scythe level of the Bench, whatever the crop. */
+export function sharpenScythe(state: GameState): void {
+  for (const id of BENCH_FAMILIES.scythe_damage) state.upgrades[id] = UPGRADES[id].maxLevel;
 }
 
 /** Opens this many more plots, as if they had been bought at the Barn. */

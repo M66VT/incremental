@@ -7,6 +7,7 @@ import {
   VILLAGE_BUILDING_ORDER,
   VILLAGE_BUILD_SECONDS,
   VILLAGE_COPY_GROWTH,
+  VILLAGE_FAMILIES,
   VILLAGE_FIRST_LOTS,
   VILLAGE_HAMMER_SECONDS,
   VILLAGE_LAND_COSTS,
@@ -22,16 +23,23 @@ import {
   countLikedNeighbours,
   enlargeBuilding,
   foundBuilding,
+  getAmberBonusPct,
+  getBeePowerMultiplier,
   getConvoyForce,
   getConvoySupplies,
   getFoundingPrice,
+  getGlintStrikes,
   getHarvestBonusPct,
+  getLootMultiplier,
   getLotPrice,
   getObstacleMaterial,
   getScytheDamage,
   getVillageBonusPct,
   getVillageEffectPct,
   getVillageNeighbours,
+  getVillageProgress,
+  getWaterSurge,
+  getWorksSpeed,
   hammerSite,
   hasAnyVillageAction,
   hasDelivery,
@@ -44,7 +52,7 @@ import {
   tapGlint,
   unloadDelivery,
 } from './simulation';
-import { stateAfter } from './testStates';
+import { sharpenScythe, stateAfter } from './testStates';
 import type { FieldEvent, GameState, VillageBuildingId } from './types';
 
 const [FIRST, SECOND, THIRD] = VILLAGE_FIRST_LOTS; // 6 and 7 side by side, 11 under 6
@@ -119,9 +127,9 @@ describe('Building the Village', () => {
 
   it('opens new buildings along the Road', () => {
     const state = rich();
-    expect(foundBuilding(state, FIRST, 'forge')).toBe(false);
-    state.village.road.bestStage = VILLAGE_BUILDINGS.forge.fromStage;
-    expect(foundBuilding(state, FIRST, 'forge')).toBe(true);
+    expect(foundBuilding(state, FIRST, 'hall')).toBe(false);
+    state.village.road.bestStage = VILLAGE_BUILDINGS.hall.fromStage;
+    expect(foundBuilding(state, FIRST, 'hall')).toBe(true);
   });
 
   it('clears land step by step, from the lots already open', () => {
@@ -182,16 +190,52 @@ describe('Neighbours', () => {
   });
 });
 
-describe('What the Village brings to the fields', () => {
-  it('is the Forge and the Hall, and nothing else', () => {
+describe('The two families', () => {
+  const farm = (state: GameState) => ({
+    forge: getScytheDamage(state),
+    well: getWaterSurge(state),
+    hall: 100 + getHarvestBonusPct(state),
+    apiary: getBeePowerMultiplier(state),
+    shrine: 100 + getAmberBonusPct(state),
+  });
+  const own = (state: GameState) => ({
+    house: getConvoyForce(state),
+    stable: getConvoySupplies(state),
+    workshop: getWorksSpeed(state),
+    store: getLootMultiplier(state),
+    tower: getGlintStrikes(state),
+  });
+  const ids = [...VILLAGE_FAMILIES.village, ...VILLAGE_FAMILIES.farm];
+
+  it('share every building out, in equal numbers', () => {
+    expect([...ids].sort()).toEqual([...VILLAGE_BUILDING_ORDER].sort());
+    expect(Object.keys(farm(village())).sort()).toEqual([...VILLAGE_FAMILIES.farm].sort());
+    expect(Object.keys(own(village())).sort()).toEqual([...VILLAGE_FAMILIES.village].sort());
+  });
+
+  it.each(ids)('%s helps one thing, in its own family only', (id) => {
     const state = village();
-    const [damage, harvest] = [getScytheDamage(state), getHarvestBonusPct(state)];
-    for (const id of ['house', 'stable', 'workshop', 'store', 'tower'] as const) put(state, FIRST, id, 10);
-    expect([getScytheDamage(state), getHarvestBonusPct(state)]).toEqual([damage, harvest]);
-    put(state, FIRST, 'forge', 10);
-    put(state, THIRD + 1, 'hall', 10);
-    expect(getScytheDamage(state)).toBeGreaterThan(damage);
-    expect(getHarvestBonusPct(state)).toBe(harvest + getVillageBonusPct('hall', 10));
+    sharpenScythe(state);
+    const before = { ...farm(state), ...own(state) };
+    put(state, FIRST, id, VILLAGE_MAX_LEVEL);
+    const after = { ...farm(state), ...own(state) };
+    for (const other of ids) {
+      if (other === id) expect(after[other] / before[other], other).toBeGreaterThanOrEqual(1.5);
+      else expect(after[other], other).toBe(before[other]);
+    }
+  });
+
+  it('count how far they have been built', () => {
+    const state = village();
+    expect(getVillageProgress(state, 'farm')).toBe(0);
+    for (const [lot, id] of VILLAGE_FAMILIES.farm.entries()) put(state, lot, id, VILLAGE_MAX_LEVEL);
+    expect(getVillageProgress(state, 'farm')).toBe(1);
+    expect(getVillageProgress(state, 'village')).toBe(0);
+  });
+
+  it('both offer a first building the starting wood can pay', () => {
+    const state = village();
+    for (const id of ['house', 'forge'] as const) expect(foundBuilding(structuredClone(state), FIRST, id)).toBe(true);
   });
 });
 

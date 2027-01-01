@@ -1,12 +1,12 @@
 import { getVillageBuildingIconUrl, getVillageMaterialIconUrl } from '../../canvas/menuIcons';
 import {
   VILLAGE_BUILDINGS,
-  VILLAGE_BUILDING_ORDER,
+  VILLAGE_FAMILIES,
   VILLAGE_MATERIAL_ORDER,
   VILLAGE_MAX_LEVEL,
   type VillagePrice,
 } from '../../engine/config';
-import { formatDecimal, formatNumber } from '../../engine/format';
+import { formatNumber } from '../../engine/format';
 import {
   canFound,
   canPayVillage,
@@ -22,6 +22,7 @@ import {
 import type { GameState, VillageBuildingId } from '../../engine/types';
 import { Lock } from '../shared/icons';
 import { UpgradeRow } from '../shared/UpgradeRow';
+import { FamilyTitle, formatVillageBonus } from './VillageFamilies';
 
 interface LotPanelProps {
   state: GameState;
@@ -46,8 +47,7 @@ function getPriceProgress(state: GameState, price: VillagePrice): number {
 }
 
 function formatBonus(id: VillageBuildingId, level: number, liked: number): string {
-  const pct = getVillageBonusPct(id, level, liked);
-  return 'growth' in VILLAGE_BUILDINGS[id].bonus ? `×${formatDecimal(1 + pct / 100)}` : `+${formatDecimal(pct, 1)} %`;
+  return formatVillageBonus(id, getVillageBonusPct(id, level, liked));
 }
 
 /** Neighbours this building wants, with a heart for each one it has. */
@@ -68,6 +68,41 @@ function Likes({ state, lot, id }: { state: GameState; lot: number; id: VillageB
         />
       ))}
       {liked > 0 && <span className="text-[#ffb3c1]">{'♥'.repeat(liked)}</span>}
+    </div>
+  );
+}
+
+interface FoundationProps {
+  state: GameState;
+  lot: number;
+  id: VillageBuildingId;
+  onFound: (lot: number, id: VillageBuildingId) => boolean;
+}
+
+/** A building that can be founded on this lot. */
+function Foundation({ state, lot, id, onFound }: FoundationProps) {
+  const cfg = VILLAGE_BUILDINGS[id];
+  const price = getFoundingPrice(state, id);
+  const copies = cfg.maxCopies > 1 ? ` ${countVillageCopies(state, id) + 1}/${cfg.maxCopies}` : '';
+  return (
+    <div className="space-y-1">
+      <UpgradeRow
+        name={`${cfg.name}${copies}`}
+        iconUrl={getVillageBuildingIconUrl(id)}
+        level={0}
+        maxLevel={VILLAGE_MAX_LEVEL}
+        effect={cfg.effect}
+        curStat={formatBonus(id, 1, countLikedNeighbours(state, lot, id))}
+        nextStat={null}
+        costs={toCosts(price)}
+        buyCount={1}
+        affordable={!state.village.site && canPayVillage(state, price)}
+        costProgress={getPriceProgress(state, price)}
+        maxed={false}
+        popSeq={0}
+        onBuy={() => onFound(lot, id)}
+      />
+      <Likes state={state} lot={lot} id={id} />
     </div>
   );
 }
@@ -136,41 +171,28 @@ export function LotPanel({ state, lot, onClear, onFound, onEnlarge, onMove }: Lo
     );
   }
 
-  const next = VILLAGE_BUILDING_ORDER.find((id) => !isVillageBuildingKnown(state, id));
   return (
-    <div className="space-y-2">
-      {VILLAGE_BUILDING_ORDER.filter((id) => canFound(state, id)).map((id) => {
-        const cfg = VILLAGE_BUILDINGS[id];
-        const price = getFoundingPrice(state, id);
-        const copies = cfg.maxCopies > 1 ? ` ${countVillageCopies(state, id) + 1}/${cfg.maxCopies}` : '';
+    <div className="space-y-3">
+      {(['village', 'farm'] as const).map((family) => {
+        const ids = VILLAGE_FAMILIES[family];
+        const nextStage = Math.min(
+          ...ids.filter((id) => !isVillageBuildingKnown(state, id)).map((id) => VILLAGE_BUILDINGS[id].fromStage),
+        );
         return (
-          <div key={id} className="space-y-1">
-            <UpgradeRow
-              name={`${cfg.name}${copies}`}
-              iconUrl={getVillageBuildingIconUrl(id)}
-              level={0}
-              maxLevel={VILLAGE_MAX_LEVEL}
-              effect={cfg.effect}
-              curStat={formatBonus(id, 1, countLikedNeighbours(state, lot, id))}
-              nextStat={null}
-              costs={toCosts(price)}
-              buyCount={1}
-              affordable={!site && canPayVillage(state, price)}
-              costProgress={getPriceProgress(state, price)}
-              maxed={false}
-              popSeq={0}
-              onBuy={() => onFound(lot, id)}
-            />
-            <Likes state={state} lot={lot} id={id} />
+          <div key={family} className="space-y-1.5">
+            <FamilyTitle state={state} id={family} />
+            {ids.filter((id) => canFound(state, id)).map((id) => (
+              <Foundation key={id} state={state} lot={lot} id={id} onFound={onFound} />
+            ))}
+            {Number.isFinite(nextStage) && (
+              <div className="ui-row-locked px-2.5 py-1.5 flex items-center gap-1.5 text-[11px] font-black">
+                <Lock className="w-3.5 h-3.5" />
+                <span>Nouveau bâtiment : Étape {nextStage}</span>
+              </div>
+            )}
           </div>
         );
       })}
-      {next && (
-        <div className="ui-row-locked px-2.5 py-1.5 flex items-center gap-1.5 text-[11px] font-black">
-          <Lock className="w-3.5 h-3.5" />
-          <span>Nouveau bâtiment : Étape {VILLAGE_BUILDINGS[next].fromStage}</span>
-        </div>
-      )}
     </div>
   );
 }

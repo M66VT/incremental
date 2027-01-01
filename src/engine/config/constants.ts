@@ -1,5 +1,5 @@
 /** Tuning constants shared by the whole simulation. */
-export const SAVE_VERSION = 303;
+export const SAVE_VERSION = 304;
 // Butterfly chance per harvested crop: 0.3% at first, about 5% at the very end, mostly from Prestige.
 export const BUTTERFLY_BASE_CHANCE = 0.003;
 export const BUTTERFLY_BENCH_STEP = 0.00045; // Per Bench level
@@ -8,7 +8,7 @@ export const BUTTERFLY_PRESTIGE_STEP = 0.002;
 export const SCYTHE_DAMAGE_BY_LEVEL: readonly number[] = [
   1, 1.5, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 23,
 ];
-export const SCYTHE_DAMAGE_GROWTH = 1.25; // Multiplied by each level bought with the next crops
+export const SCYTHE_DAMAGE_GROWTH = 1.3; // Multiplied by each level bought with the next crops
 /** Thumb reach in tiles, from the highest Scythe level to the lowest. */
 export const SCYTHE_REACH_STEPS: readonly { minLevel: number; reach: number }[] = [
   { minLevel: 15, reach: 0.64 },
@@ -106,7 +106,7 @@ export const AMBER_RIPEN_SECONDS = 86_400; // For the Amber of waves already pai
 
 /** Waves this far below the record fall in a single clearing of the field. */
 export const RUSH_MARGIN = 2;
-export const MEMORY_LEVELS = 3; // Bench levels kept through a Prestige, per level of the upgrade
+export const MEMORY_LEVELS = 3; // Bench levels kept through a Prestige, per level of the upgrade, row after row
 
 export const GOLDEN_BASE_CHANCE = 0.01;
 export const GOLDEN_LEVEL_CHANCE = 0.003;

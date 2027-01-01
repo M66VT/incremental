@@ -10,6 +10,7 @@ import {
   PRESTIGE_AMBER_STEP_PCT,
   PRESTIGE_UPGRADES,
   SHOP_UPGRADES,
+  VILLAGE_BUILDINGS,
 } from '../../engine/config';
 import { formatDecimal, formatDuration, formatNumber, formatPercent } from '../../engine/format';
 import {
@@ -28,6 +29,7 @@ import {
   getRememberedLevels,
   getRevealedMillGoods,
   getSaleGoldBonusPct,
+  getVillageEffectPct,
   getSaleMultiplierAtLevels,
   getShopGoldBonusPct,
   getWheatPerFlourAtLevel,
@@ -35,8 +37,13 @@ import {
   isPrestigeUpgradeUnlocked,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
-import { bonus, getVisibleCrops, lines, times } from './helpers';
+import { bonus, getVillageRoom, getVisibleCrops, lines, times } from './helpers';
 import type { StatEntry } from './types';
+
+/** Amber bonus with these levels, once the Village has done all it can. */
+function getBestAmberPct(state: GameState, full: GameState): number {
+  return (1 + getAmberBonusPct(full) / 100) * getVillageRoom(state, 'shrine') * 100 - 100;
+}
 
 export function getDewStats(state: GameState): StatEntry[] {
   const charges = getMaxPearlCharges(state);
@@ -76,6 +83,7 @@ export function getPrestigeStats(state: GameState): StatEntry[] {
   const glow = getGlowMultipliers(state.totalAmber);
   const next = getGlowMultipliers(state.totalAmber + pending.total);
   const banquetOpen = isMillUpgradeUnlocked(state, 'mill_amber');
+  const shrine = getVillageEffectPct(state, 'shrine');
   const pureOpen = isPrestigeUpgradeUnlocked(state, 'prestige_amber');
   return [
     {
@@ -107,24 +115,25 @@ export function getPrestigeStats(state: GameState): StatEntry[] {
         },
       ),
     },
-    ...(banquetOpen || pureOpen
+    ...(banquetOpen || pureOpen || shrine > 0
       ? [
           {
             label: 'Bonus d’Ambre',
             value: `+${formatDecimal(getAmberBonusPct(state))} %`,
-            help: 'Ambre en plus à chaque Prestige. Les deux bonus se multiplient.',
+            help: 'Ambre en plus à chaque Prestige. Ces bonus se multiplient.',
             sources: lines(
               banquetOpen && {
                 label: `${MILL_UPGRADES.mill_amber.name} (Moulin)`,
                 value: bonus(getMillAmberBonusPct(state.millUpgrades.mill_amber)),
               },
+              shrine > 0 && { label: `${VILLAGE_BUILDINGS.shrine.name} (Village)`, value: bonus(shrine) },
               pureOpen && {
                 label: `${PRESTIGE_UPGRADES.prestige_amber.name} (Prestige)`,
                 value: bonus(state.prestigeUpgrades.prestige_amber * PRESTIGE_AMBER_STEP_PCT),
               },
             ),
             max: `+${formatDecimal(
-              getAmberBonusPct({
+              getBestAmberPct(state, {
                 ...state,
                 millUpgrades: {
                   ...state.millUpgrades,
@@ -144,7 +153,7 @@ export function getPrestigeStats(state: GameState): StatEntry[] {
           {
             label: PRESTIGE_UPGRADES.prestige_memory.name,
             value: `${getRememberedLevels(state)} niv.`,
-            help: 'Niveaux de chaque amélioration de l’Établi gardés après un Prestige.',
+            help: 'Niveaux de chaque amélioration de l’Établi gardés après un Prestige, toutes ses cultures réunies.',
             max: `${PRESTIGE_UPGRADES.prestige_memory.maxLevel * MEMORY_LEVELS} niv.`,
           },
         ]

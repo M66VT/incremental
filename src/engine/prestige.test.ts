@@ -13,7 +13,6 @@ import {
   PRESTIGE_TIERS,
   PRESTIGE_UPGRADES,
   PRESTIGE_UPGRADE_ORDER,
-  UPGRADES,
   UPGRADE_ORDER,
   getPrestigeTierUpgrades,
 } from './config';
@@ -43,7 +42,7 @@ import {
   getAmberRipeness,
   simulateOfflineProgress,
 } from './simulation';
-import { cropCounts, openPlots, stateAfter } from './testStates';
+import { cropCounts, openPlots, sharpenScythe, stateAfter } from './testStates';
 import type { FieldEvent } from './types';
 
 describe('Amber', () => {
@@ -226,10 +225,10 @@ describe('Prestige reset', () => {
     state.prestigeUpgrades.prestige_memory = 2;
     const kept = 2 * MEMORY_LEVELS;
     expect(getRememberedLevels(state)).toBe(kept);
-    state.upgrades.scythe_damage = kept + 20;
-    state.upgrades.water_power = kept - 1;
+    Object.assign(state.upgrades, { scythe_damage: 4, scythe_apple: 9, water_power: kept - 1, giant_chance: kept + 1 });
     expect(performPrestige(state)).toBeGreaterThan(0);
-    expect(state.upgrades).toMatchObject({ scythe_damage: kept, water_power: kept - 1, giant_chance: 0 });
+    // The rows of one upgrade share what is remembered, the first one first
+    expect(state.upgrades).toMatchObject({ scythe_damage: 4, scythe_apple: kept - 4, water_power: kept - 1, giant_chance: kept });
   });
 });
 
@@ -250,7 +249,7 @@ describe('Prestige tiers', () => {
 
   it('strengthens what each upgrade announces', () => {
     const state = stateAfter('frost_bear');
-    state.upgrades.scythe_damage = UPGRADES.scythe_damage.maxLevel;
+    sharpenScythe(state);
     const measure = {
       prestige_damage: () => getScytheDamage(state),
       prestige_yield: () => getExpectedHarvestYield(state, 'wheat'),

@@ -1,5 +1,5 @@
 /** The Village: its land, its buildings, and the Road its convoy travels to feed the works. */
-import type { VillageBuildingId, VillageMaterialId } from '../types';
+import type { VillageBuildingId, VillageFamily, VillageMaterialId } from '../types';
 
 export const VILLAGE_COLS = 5;
 export const VILLAGE_ROWS = 4;
@@ -63,6 +63,7 @@ export const VILLAGE_HAMMER_SECONDS = 2;
 export interface VillageBuildingConfig {
   id: VillageBuildingId;
   name: string;
+  family: VillageFamily;
   /** What its bonus improves. */
   effect: string;
   maxCopies: number;
@@ -75,11 +76,12 @@ export interface VillageBuildingConfig {
   costs: readonly VillagePrice[];
 }
 
-/** Most of them make the Village itself grow. Only the Forge and the Hall help the fields. */
+/** Half of the kinds make the Village itself grow, the other half the fields: neither ever does both. */
 export const VILLAGE_BUILDINGS: Record<VillageBuildingId, VillageBuildingConfig> = {
   house: {
     id: 'house',
     name: 'Maison',
+    family: 'village',
     effect: 'force du convoi',
     maxCopies: 6,
     fromStage: 1,
@@ -90,9 +92,10 @@ export const VILLAGE_BUILDINGS: Record<VillageBuildingId, VillageBuildingConfig>
   stable: {
     id: 'stable',
     name: 'Relais',
+    family: 'village',
     effect: 'Vivres du convoi',
     maxCopies: 1,
-    fromStage: 1,
+    fromStage: 2,
     bonus: { step: 15 },
     likes: ['store'],
     costs: buildCosts(60, 400_000),
@@ -100,6 +103,7 @@ export const VILLAGE_BUILDINGS: Record<VillageBuildingId, VillageBuildingConfig>
   workshop: {
     id: 'workshop',
     name: 'Atelier',
+    family: 'village',
     effect: 'vitesse des chantiers',
     maxCopies: 1,
     fromStage: 4,
@@ -110,42 +114,79 @@ export const VILLAGE_BUILDINGS: Record<VillageBuildingId, VillageBuildingConfig>
   store: {
     id: 'store',
     name: 'Dépôt',
+    family: 'village',
     effect: 'matériaux rapportés',
     maxCopies: 2,
-    fromStage: 7,
+    fromStage: 6,
     bonus: { step: 10 },
     likes: ['stable', 'workshop'],
     costs: buildCosts(800, 350_000),
   },
-  forge: {
-    id: 'forge',
-    name: 'Forge',
-    effect: 'dégâts de Faux',
-    maxCopies: 1,
-    fromStage: 10,
-    bonus: { growth: 1.15 },
-    likes: ['workshop', 'tower'],
-    costs: buildCosts(3_000, 600_000),
-  },
   tower: {
     id: 'tower',
     name: 'Tour de guet',
+    family: 'village',
     effect: 'force des éclats',
     maxCopies: 1,
-    fromStage: 14,
+    fromStage: 10,
     bonus: { step: 20 },
     likes: ['forge', 'stable'],
     costs: buildCosts(6_000, 600_000),
   },
+  forge: {
+    id: 'forge',
+    name: 'Forge',
+    family: 'farm',
+    effect: 'dégâts de Faux',
+    maxCopies: 1,
+    fromStage: 1,
+    bonus: { growth: 1.5 }, // -> x57
+    likes: ['workshop', 'tower'],
+    costs: buildCosts(50, 450_000),
+  },
+  well: {
+    id: 'well',
+    name: 'Puits',
+    family: 'farm',
+    effect: 'effet de l’arrosage',
+    maxCopies: 1,
+    fromStage: 3,
+    bonus: { step: 30 }, // -> x4
+    likes: ['house', 'apiary'],
+    costs: buildCosts(150, 450_000),
+  },
   hall: {
     id: 'hall',
     name: 'Halle',
+    family: 'farm',
     effect: 'quantité récoltée',
     maxCopies: 1,
-    fromStage: 16,
-    bonus: { step: 3 }, // Adds to the other harvest bonuses
-    likes: ['house'],
-    costs: buildCosts(12_000, 800_000),
+    fromStage: 8,
+    bonus: { step: 20 }, // -> +200%, added to the other harvest bonuses
+    likes: ['house', 'store'],
+    costs: buildCosts(1_200, 500_000),
+  },
+  apiary: {
+    id: 'apiary',
+    name: 'Miellerie',
+    family: 'farm',
+    effect: 'force des Abeilles',
+    maxCopies: 1,
+    fromStage: 12,
+    bonus: { step: 30 }, // -> x4
+    likes: ['well', 'hall'],
+    costs: buildCosts(5_000, 550_000),
+  },
+  shrine: {
+    id: 'shrine',
+    name: 'Chapelle',
+    family: 'farm',
+    effect: 'Ambre des Prestiges',
+    maxCopies: 1,
+    fromStage: 15,
+    bonus: { step: 20 }, // -> x3
+    likes: ['tower', 'hall'],
+    costs: buildCosts(12_000, 600_000),
   },
 };
 export const VILLAGE_BUILDING_ORDER: readonly VillageBuildingId[] = [
@@ -153,10 +194,17 @@ export const VILLAGE_BUILDING_ORDER: readonly VillageBuildingId[] = [
   'stable',
   'workshop',
   'store',
-  'forge',
   'tower',
+  'forge',
+  'well',
   'hall',
+  'apiary',
+  'shrine',
 ];
+export const VILLAGE_FAMILIES: Record<VillageFamily, readonly VillageBuildingId[]> = {
+  village: VILLAGE_BUILDING_ORDER.filter((id) => VILLAGE_BUILDINGS[id].family === 'village'),
+  farm: VILLAGE_BUILDING_ORDER.filter((id) => VILLAGE_BUILDINGS[id].family === 'farm'),
+};
 
 /** Share of its own bonus that a building gains for each neighbour it likes. */
 export const VILLAGE_NEIGHBOUR_PCT = 10;
