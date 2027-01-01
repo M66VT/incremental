@@ -114,15 +114,16 @@ function rollButterflyLoot(
   return { rewardItem, pearls, golden };
 }
 
-/** Rolled on every harvest. Only one group passes by at a time, besides those waiting. */
+/** Rolled on every harvest. Only one group passes by at a time, besides those waiting. `pearlLure` adds to the chance of Pearls. */
 export function maybeSpawnButterfly(
   state: GameState,
   events: FieldEvent[] = [],
   rng: () => number = Math.random,
+  pearlLure = 0,
 ): boolean {
   if (!isSatchelUnlocked(state) || state.butterflies.some((b) => !b.waiting)) return false;
   const withPearls = rng() >= getButterflyChance(state);
-  if (withPearls && rng() >= getPearlButterflyChance(state)) return false;
+  if (withPearls && rng() >= getPearlButterflyChance(state) + pearlLure) return false;
 
   const count = !withPearls && areSwarmsUnlocked(state) && rng() < BUTTERFLY_SWARM_CHANCE ? BUTTERFLY_SWARM_SIZE : 1;
   const fromLeft = rng() < 0.5;

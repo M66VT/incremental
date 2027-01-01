@@ -51,6 +51,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - L’**Or**, les produits et les postes du **Moulin** ne sont plus perdus au Prestige.
 - **Combo lié au champ** : ton Combo ne dépasse plus le nombre de tes cases. Modeste au début, il grandit avec la Grange et retrouve toute sa force à 25 cases.
 - **Paliers 3 et 4 du Prestige** : huit nouvelles améliorations. Combo plus long, plus haut et qui ne retombe plus d’un coup, Frénésie plus ardente, Papillons à Perles plus fréquents ; puis des Abeilles zélées, un arrosage plus profond et un Établi qui se souvient mieux.
+- **La Ruche dure jusqu’au Lotus** : six améliorations d’Abeilles s’ouvrent une à une, des vagues 45 à 70. Grosse goutte, Double glanage, Dard critique, Rosée fertile, Attire-Papillons et Essaim royal. Les améliorations finies se rangent en bas de l’écran.
 - **Frénésie** : le Combo, ouvert dès le Boss 3, remplit une jauge ; pleine, tout s’accélère pendant quelques secondes.
 - **Cultures dorées** (récolte ×10) et **parcelles dorées** que tu places toi-même dans le nouveau **Plan du champ**.
 - **Papillons** : le premier est garanti ; plus tard ils portent des Perles, arrivent en essaim, puis deviennent Dorés.

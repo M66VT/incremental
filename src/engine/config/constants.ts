@@ -137,6 +137,12 @@ export const GOLDEN_BUTTERFLY_LOOT = 5;
 export const GLEANER_BASE_SHARE = 0.1; // Of the best harvest of each older crop, on every reap
 export const GLEANER_SHARE_STEP = 0.045;
 export const QUEEN_POWER_STEP_PCT = 15; // Strength of every bee, per level
+export const WATERER_DROP_STEP = 0.06; // Chance to water a second plot
+export const GLEANER_DOUBLE_STEP = 0.05; // Chance to glean twice
+export const BEE_CRIT_STEP = 0.03; // Critical hits of the Reaper Bee, on top of the player's
+export const WATERER_DEW_STEP = 0.01; // Chance of a giant on the plots watered by the bee
+export const GLEANER_LURE_STEP = 0.0001; // Chance of a Butterfly with Pearls on the harvests of a bee
+export const QUEEN_SWARM_STEP_PCT = 4; // Pace of every bee
 
 export const STAR_BONUS_PCT = 3; // Damage and harvest, per boss star
 export const CROWN_MULTIPLIER = 2; // Damage and harvest, once the last boss is beaten

@@ -77,7 +77,13 @@ export type BeeUpgradeId =
   | 'waterer_power'
   | 'waterer_speed'
   | 'gleaner_share'
-  | 'queen_power';
+  | 'queen_power'
+  | 'waterer_drop'
+  | 'gleaner_double'
+  | 'bee_crit'
+  | 'waterer_dew'
+  | 'gleaner_lure'
+  | 'queen_swarm';
 
 export interface BeeState {
   unlocked: boolean;
@@ -199,6 +205,7 @@ export interface PlotState {
   maxHp: number;
   giant: boolean; // True when bloomed as a towering Giant crop (3x HP, 5x yield, 4x XP)
   golden: boolean; // Rolled when ripe, like giants: a rare crop worth ten times more
+  beeWatered: boolean; // Watered by the Waterer Bee since it was planted
   playerHits: number; // Scythe hits taken from the player since it was planted
   stubbleTimer: number; // brief freshly-cut stubble phase before auto-replant
 }

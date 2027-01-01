@@ -17,16 +17,23 @@ import {
   getBeeActionInterval,
   getBeeActionIntervalAtLevel,
   getBeeBulkQuote,
+  getBeeCritChanceAtLevel,
   getBeeDamage,
   getBeeDamagePctAtLevel,
   getBeeDps,
   getBeePowerMultiplier,
+  getCritChance,
   getDampSoilBonusPct,
   getExpectedHarvestYield,
   getGleanedCrops,
+  getGiantChance,
+  getGleanerLureChanceAtLevel,
   getGleanerShareAtLevel,
   getMarketSellValue,
+  getNextBeeUpgradeWave,
+  getPearlButterflyChance,
   getScytheDamage,
+  getSwarmSpeedPct,
   getWatererPowerPctAtLevel,
   getWatererSurge,
   getWaterSurge,
@@ -34,7 +41,9 @@ import {
   goToWave,
   hasAnyHiveAction,
   isBeeActive,
+  isBeeUpgradeOpen,
   isHiveUnlocked,
+  maybeSpawnButterfly,
   pickBeeTarget,
   recordBossVictory,
   simulateOfflineProgress,
@@ -43,7 +52,7 @@ import {
   toggleBeeDeployed,
 } from './simulation';
 import { pickWatererTarget } from './simulation/tick';
-import { beatBosses, openPlots, ripen, sharpenScythe, stateAfter } from './testStates';
+import { beatBosses, openBarnPlots, openPlots, ripen, sharpenScythe, stateAfter } from './testStates';
 import type { CropId, FieldEvent, GameState } from './types';
 
 const noLuck = () => 0.99;
@@ -191,6 +200,88 @@ describe('Waterer Bee', () => {
     const { maxLevel } = MILL_UPGRADES.mill_damp_soil;
     state.millUpgrades.mill_damp_soil = maxLevel;
     expect(base / getWetnessDecayPerSecond(state)).toBeCloseTo(1 + getDampSoilBonusPct(maxLevel) / 100, 6);
+  });
+});
+
+describe('Later upgrades of the bees', () => {
+  const LATER = BEE_UPGRADE_ORDER.filter((id) => BEE_UPGRADES[id].minWave !== undefined);
+  const veteran = (level = 0) => {
+    const state = stateAfter('amber_dragon');
+    for (const id of LATER) state.beeUpgrades[id] = level;
+    return state;
+  };
+
+  it('open one after the other with the highest wave ever reached', () => {
+    const state = stateAfter('hornet_queen');
+    state.gold = 1e30;
+    for (const id of LATER) {
+      const wave = BEE_UPGRADES[id].minWave!;
+      state.bestWave = wave - 1;
+      expect(isBeeUpgradeOpen(state, id), id).toBe(false);
+      expect(buyBeeUpgradeBulk(state, id, '1')).toBe(0);
+      expect(getNextBeeUpgradeWave(state)).toBe(wave);
+      state.bestWave = wave;
+      expect(buyBeeUpgradeBulk(state, id, '1'), id).toBe(1);
+    }
+    expect(getNextBeeUpgradeWave(state)).toBeNull();
+  });
+
+  it('give the Reaper critical hits of her own', () => {
+    const state = veteran();
+    expect(getCritChance(state, 'bee')).toBe(getCritChance(state));
+    const dps = getBeeDps(state);
+    state.beeUpgrades.bee_crit = 10;
+    expect(getCritChance(state, 'bee')).toBeCloseTo(getCritChance(state) + getBeeCritChanceAtLevel(10), 6);
+    expect(getBeeDps(state)).toBeGreaterThan(dps);
+  });
+
+  it('let the Waterer reach a second plot and help giants where she has been', () => {
+    const water = (drop: number) => {
+      const state = openBarnPlots(rest(veteran(), 'reaper'), 3);
+      state.beeUpgrades.waterer_drop = drop;
+      for (const plot of state.plots) if (plot.unlocked) Object.assign(plot, { stage: 'growing', growth: 0, maxGrowth: 1e9 });
+      stepSimulation(state, getBeeActionInterval(state, 'waterer')!, [], () => 0.05);
+      return state;
+    };
+    expect(water(0).plots.filter((p) => p.beeWatered)).toHaveLength(1);
+    const state = water(1);
+    expect(state.plots.filter((p) => p.beeWatered)).toHaveLength(2);
+    state.beeUpgrades.waterer_dew = 10;
+    expect(getGiantChance(state, true)).toBeGreaterThan(getGiantChance(state));
+  });
+
+  it('let the Gleaner bring twice as much, and Pearls with the harvests of the bees', () => {
+    const gleaned = (level: number) => {
+      const state = veteran();
+      state.beeUpgrades.gleaner_double = level;
+      const [index] = openPlots(state);
+      ripen(state, index);
+      state.plots[index].crop = 'apple';
+      strikePlot(state, index, 1, 0, [], () => 0.01);
+      return state.crops.wheat;
+    };
+    expect(gleaned(1)).toBeCloseTo(2 * gleaned(0), 6);
+
+    const draws = (source: 'player' | 'bee') => {
+      const state = veteran();
+      state.butterflies = [];
+      state.beeUpgrades.gleaner_lure = 10;
+      const roll = getPearlButterflyChance(state) + getGleanerLureChanceAtLevel(10) / 2;
+      const rolls = [0.99, roll];
+      const lure = source === 'bee' ? getGleanerLureChanceAtLevel(10) : 0;
+      return maybeSpawnButterfly(state, [], () => rolls.shift() ?? 0.99, lure);
+    };
+    expect(draws('bee')).toBe(true);
+    expect(draws('player')).toBe(false);
+  });
+
+  it('hurry every bee while the Queen works', () => {
+    const pace = (state: ReturnType<typeof stateAfter>) =>
+      (['reaper', 'waterer'] as const).map((id) => getBeeActionInterval(state, id)!);
+    const slow = pace(veteran());
+    const fast = pace(veteran(10));
+    slow.forEach((seconds, i) => expect(seconds / fast[i]).toBeCloseTo(1 + getSwarmSpeedPct(10) / 100, 1));
+    expect(pace(rest(veteran(10), 'queen'))).toEqual(slow);
   });
 });
 

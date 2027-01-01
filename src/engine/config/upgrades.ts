@@ -454,6 +454,9 @@ export interface BeeUpgradeConfig {
   id: BeeUpgradeId;
   bee: BeeId;
   name: string;
+  /** What the numbers of the row stand for. Left out when the name already says it. */
+  effect?: string;
+  minWave?: number; // Hidden until the player has reached this wave, in any cycle
   maxLevel: number;
   currency: 'apple' | 'gold';
   costs: number[];
@@ -517,6 +520,67 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     currency: 'gold',
     costs: climb(20, 1e7, 1.2e9),
   },
+  // From here on, one every five waves: each bee learns something of its own
+  waterer_drop: {
+    id: 'waterer_drop',
+    bee: 'waterer',
+    name: 'Grosse goutte',
+    effect: 'd’arroser une deuxième case',
+    minWave: 45,
+    maxLevel: 10, // +6% / lvl -> 60% chance to water a second plot
+    currency: 'gold',
+    costs: climb(10, 5e6, 3e8),
+  },
+  gleaner_double: {
+    id: 'gleaner_double',
+    bee: 'gleaner',
+    name: 'Double glanage',
+    effect: 'de glaner deux fois',
+    minWave: 50,
+    maxLevel: 10, // +5% / lvl -> 50%
+    currency: 'gold',
+    costs: climb(10, 1e7, 4.5e8),
+  },
+  bee_crit: {
+    id: 'bee_crit',
+    bee: 'reaper',
+    name: 'Dard critique',
+    effect: 'critiques de la Faucheuse',
+    minWave: 55,
+    maxLevel: 10, // +3% / lvl -> +30% critical chance
+    currency: 'gold',
+    costs: climb(10, 2e7, 6e8),
+  },
+  waterer_dew: {
+    id: 'waterer_dew',
+    bee: 'waterer',
+    name: 'Rosée fertile',
+    effect: 'Géantes là où elle arrose',
+    minWave: 60,
+    maxLevel: 10, // +1% / lvl -> +10%
+    currency: 'gold',
+    costs: climb(10, 4e7, 8e8),
+  },
+  gleaner_lure: {
+    id: 'gleaner_lure',
+    bee: 'gleaner',
+    name: 'Attire-Papillons',
+    effect: 'Papillons à Perles, récoltes des Abeilles',
+    minWave: 65,
+    maxLevel: 10, // +0.01% / lvl -> +0.1%
+    currency: 'gold',
+    costs: climb(10, 7e7, 1e9),
+  },
+  queen_swarm: {
+    id: 'queen_swarm',
+    bee: 'queen',
+    name: 'Essaim royal',
+    effect: 'cadence de toutes les Abeilles',
+    minWave: 70,
+    maxLevel: 10, // +4% / lvl -> 40% faster
+    currency: 'gold',
+    costs: climb(10, 1e8, 1.4e9),
+  },
 };
 
 export const BEE_UPGRADE_ORDER: readonly BeeUpgradeId[] = [
@@ -527,4 +591,10 @@ export const BEE_UPGRADE_ORDER: readonly BeeUpgradeId[] = [
   'waterer_speed',
   'gleaner_share',
   'queen_power',
+  'waterer_drop',
+  'gleaner_double',
+  'bee_crit',
+  'waterer_dew',
+  'gleaner_lure',
+  'queen_swarm',
 ];

@@ -79,6 +79,14 @@ import {
   drawShopGoldIcon,
 } from './icons/lateUpgrades';
 import {
+  drawBigDropIcon,
+  drawButterflyLureIcon,
+  drawCriticalStingIcon,
+  drawDoubleGleaningIcon,
+  drawFertileDewIcon,
+  drawRoyalSwarmIcon,
+} from './icons/lateBees';
+import {
   drawComboCapIcon,
   drawComboTimeIcon,
   drawDeepSpringIcon,
@@ -240,6 +248,12 @@ const BEE_UPGRADE_DRAWERS: Record<BeeUpgradeId, () => string> = {
   waterer_speed: drawWatererSpeedIcon,
   gleaner_share: drawGleanerShareIcon,
   queen_power: drawQueenPowerIcon,
+  waterer_drop: drawBigDropIcon,
+  gleaner_double: drawDoubleGleaningIcon,
+  bee_crit: drawCriticalStingIcon,
+  waterer_dew: drawFertileDewIcon,
+  gleaner_lure: drawButterflyLureIcon,
+  queen_swarm: drawRoyalSwarmIcon,
 };
 
 const BEE_DRAWERS: Record<BeeId, () => string> = {

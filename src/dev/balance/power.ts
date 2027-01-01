@@ -31,6 +31,8 @@ import {
   getFrenzyTarget,
   getGiantChance,
   getGiantYieldMultiplierAtLevel,
+  getGleanerDoubleChanceAtLevel,
+  getGleanerLureChanceAtLevel,
   getGleanerShareAtLevel,
   getGoldenChance,
   getGoldenPlotCapacity,
@@ -49,6 +51,7 @@ import {
   getUnlockedPlotCount,
   getWaterSplashRatio,
   getWaterSurge,
+  getWatererDropChanceAtLevel,
   getWatererSurge,
   getWetnessDecayPerSecond,
   getWheatPerFlourAtLevel,
@@ -123,7 +126,7 @@ const TYPICAL_COMBO_SHARE = 0.7;
 
 /** Average yield of a reap next to a plain crop: giants, golden crops and golden plots together. */
 function getLuckFactor(s: GameState): number {
-  const giant = 1 + getGiantChance(s) * (getGiantYieldMultiplierAtLevel(s.millUpgrades.mill_giant) - 1);
+  const giant = 1 + getGiantChance(s, isBeeActive(s, 'waterer')) * (getGiantYieldMultiplierAtLevel(s.millUpgrades.mill_giant) - 1);
   const golden = (tile?: number) => 1 + getGoldenChance(s, tile) * (getGoldenYieldMultiplierAtLevel(s.millUpgrades.mill_golden) - 1);
   const gilded = Math.min(1, getGoldenPlotCapacity(s) / getUnlockedPlotCount(s));
   // `copyAtBest` gilds the central plot
@@ -145,14 +148,16 @@ const METRICS: Record<MetricId, (state: GameState) => number> = {
     isHarvestComboUnlocked(s) ? (getFrenzySeconds(s) * (FRENZY_YIELD_MULTIPLIER - 1) * getFrenzyDamageAtLevel(s.prestigeUpgrades.prestige_ardor)) / getFrenzyTarget(s) : 0,
   combo: (s) => getComboWindowSeconds(s) * (1 + getSecondWindShareAtLevel(s.prestigeUpgrades.prestige_second_wind)),
   reaper: (s) => getBeeDps(s) * (1 + getBeeSweepChanceAtLevel(s.millUpgrades.mill_bee)) * (1 + getBeeZealChance(s)),
-  waterer: (s) => (getWatererSurge(s) * (1 + getBeeZealChance(s))) / (getBeeActionInterval(s, 'waterer') ?? Infinity),
+  waterer: (s) => (getWatererSurge(s) * (1 + getBeeZealChance(s)) * (1 + getWatererDropChanceAtLevel(s.beeUpgrades.waterer_drop))) / (getBeeActionInterval(s, 'waterer') ?? Infinity),
   gleaner: (s) =>
-    isBeeActive(s, 'gleaner') ? getGleanerShareAtLevel(s.beeUpgrades.gleaner_share) : 0,
+    isBeeActive(s, 'gleaner')
+      ? getGleanerShareAtLevel(s.beeUpgrades.gleaner_share) * (1 + getGleanerDoubleChanceAtLevel(s.beeUpgrades.gleaner_double))
+      : 0,
   xp: getXpMultiplier,
   amber: (s) => (1 + getAmberBonusPct(s) / 100) / getAmberRipenSeconds(s),
   memory: (s) => 1 + getRememberedLevels(s),
   butterfly: getButterflyChance,
-  pearlButterfly: getPearlButterflyChance,
+  pearlButterfly: (s) => getPearlButterflyChance(s) + getGleanerLureChanceAtLevel(s.beeUpgrades.gleaner_lure),
   shelter: getButterflyStockCapacity,
   items: (s) => getItemDurationSeconds(s, ACTIVE_ITEM_ORDER[0]),
   damp: (s) => 1 / getWetnessDecayPerSecond(s),

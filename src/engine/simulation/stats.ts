@@ -61,9 +61,11 @@ import type { BenchFamilyId } from '../config';
 import type { ActionSource, CropId, GameState } from '../types';
 import {
   getBeeActionInterval,
+  getBeeCritChanceAtLevel,
   getBeeDamagePctAtLevel,
   getBeePowerMultiplier,
   getGleanerShareAtLevel,
+  getWatererDewChanceAtLevel,
   getWatererPowerPctAtLevel,
   isBeeActive,
 } from './bees';
@@ -286,7 +288,8 @@ export function getPrestigeGiantChanceAtLevel(level: number): number {
   return Math.min(0.2, Math.max(0, Math.floor(level)) * 0.02);
 }
 
-export function getGiantChance(state: GameState): number {
+/** `beeWatered`: whether the Waterer Bee has been on this plot. */
+export function getGiantChance(state: GameState, beeWatered = false): number {
   const itemBonus = isItemActive(state, 'giant_dew')
     ? (ACTIVE_ITEMS.giant_dew.giantChanceBonus ?? 0)
     : 0;
@@ -295,6 +298,7 @@ export function getGiantChance(state: GameState): number {
       1,
       getGiantChanceAtLevel(state.upgrades.giant_chance) +
         getPrestigeGiantChanceAtLevel(state.prestigeUpgrades.prestige_giant) +
+        (beeWatered ? getWatererDewChanceAtLevel(state.beeUpgrades.waterer_dew) : 0) +
         itemBonus,
     ).toFixed(4),
   );
@@ -439,7 +443,7 @@ export function getBeeDamage(state: GameState): number {
 export function getBeeDps(state: GameState): number {
   const interval = getBeeActionInterval(state);
   if (interval === null) return 0;
-  return Number(((getBeeDamage(state) * getExpectedCritFactor(state)) / interval).toFixed(1));
+  return Number(((getBeeDamage(state) * getExpectedCritFactor(state, 'bee')) / interval).toFixed(1));
 }
 
 export function getPrestigeXpBonusPct(level: number): number {
@@ -485,8 +489,10 @@ export function getCritChanceAtLevel(level: number): number {
   return Number(Math.min(1, Math.max(0, Math.floor(level)) * 0.025).toFixed(4));
 }
 
-export function getCritChance(state: GameState): number {
-  return getCritChanceAtLevel(state.millUpgrades.mill_crit);
+/** The Reaper Bee shares the critical hits of the player, and adds her own. */
+export function getCritChance(state: GameState, source: ActionSource = 'player'): number {
+  const own = source === 'bee' ? getBeeCritChanceAtLevel(state.beeUpgrades.bee_crit) : 0;
+  return Number(Math.min(1, getCritChanceAtLevel(state.millUpgrades.mill_crit) + own).toFixed(4));
 }
 
 export function getCritMultiplierAtLevel(level: number): number {
@@ -527,9 +533,9 @@ export function getBeeSweepChanceAtLevel(level: number): number {
 }
 
 /** Average damage multiplier once critical hits are counted. */
-export function getExpectedCritFactor(state: GameState): number {
+export function getExpectedCritFactor(state: GameState, source: ActionSource = 'player'): number {
   const mult = getCritMultiplier(state) * (1 + getThunderChanceAtLevel(state.millUpgrades.mill_thunder));
-  return 1 + getCritChance(state) * (mult - 1);
+  return 1 + getCritChance(state, source) * (mult - 1);
 }
 
 /**
@@ -565,7 +571,7 @@ export function rollScytheStrike(
     source === 'bee'
       ? getBeeDamage(state)
       : getScytheDamage(state) * (1 + getRelentlessBonus(state, priorHits));
-  const critChance = getCritChance(state);
+  const critChance = getCritChance(state, source);
   const crit = critChance > 0 && rng() < critChance;
   const thunderChance = crit ? getThunderChanceAtLevel(state.millUpgrades.mill_thunder) : 0;
   const thunder = thunderChance > 0 && rng() < thunderChance ? 2 : 1;

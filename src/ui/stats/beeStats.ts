@@ -14,6 +14,7 @@ import {
   areBeeUpgradesUnlocked,
   getBeeActionInterval,
   getBeeActionIntervalAtLevel,
+  getBeeCritChanceAtLevel,
   getBeeDamage,
   getBeeDamagePctAtLevel,
   getBeeDps,
@@ -22,19 +23,25 @@ import {
   getBeeSweepChanceAtLevel,
   getBeeZealChance,
   getGleanedCrops,
+  getGleanerDoubleChanceAtLevel,
+  getGleanerLureChanceAtLevel,
   getGleanerShareAtLevel,
   getQueenPowerPctAtLevel,
+  getSwarmSpeedPct,
   getVillageEffectPct,
   getVillageLevel,
+  getWatererDewChanceAtLevel,
+  getWatererDropChanceAtLevel,
   getWatererPowerPctAtLevel,
   getWatererSurge,
   isBeeActive,
+  isBeeUpgradeOpen,
   isItemActive,
   isMillUpgradeUnlocked,
   isPrestigeUpgradeUnlocked,
   getMillWaxBonusPct,
 } from '../../engine/simulation';
-import type { GameState } from '../../engine/types';
+import type { BeeUpgradeId, GameState } from '../../engine/types';
 import { bonus, getVillageRoom, lines, times } from './helpers';
 import type { StatEntry } from './types';
 
@@ -82,6 +89,7 @@ export function getBeeStats(state: GameState): StatEntry[] {
       value: formatDecimal(getBeeDps(state)),
       help: 'Dégâts par seconde sur le champ, critiques compris.',
     },
+    ...chanceStat(state, 'bee_crit', getBeeCritChanceAtLevel, 'Critiques de la Faucheuse, en plus des tiens.'),
     ...(isMillUpgradeUnlocked(state, 'mill_bee')
       ? [
           {
@@ -107,6 +115,16 @@ export function getBeeStats(state: GameState): StatEntry[] {
                 prestigeUpgrades: { ...state.prestigeUpgrades, prestige_zeal: PRESTIGE_UPGRADES.prestige_zeal.maxLevel },
               }),
             ),
+          },
+        ]
+      : []),
+    ...(isBeeUpgradeOpen(state, 'queen_swarm')
+      ? [
+          {
+            label: BEE_UPGRADES.queen_swarm.name,
+            value: `+${getSwarmSpeedPct(state.beeUpgrades.queen_swarm)} %`,
+            help: 'Cadence de toutes les Abeilles, tant que la Reine est au travail.',
+            max: `+${getSwarmSpeedPct(BEE_UPGRADES.queen_swarm.maxLevel)} %`,
           },
         ]
       : []),
@@ -154,6 +172,13 @@ export function getBeeStats(state: GameState): StatEntry[] {
   ];
 }
 
+/** A chance given by one Hive upgrade, once it is open. */
+function chanceStat(state: GameState, id: BeeUpgradeId, atLevel: (level: number) => number, help: string): StatEntry[] {
+  if (!isBeeUpgradeOpen(state, id)) return [];
+  const { name, maxLevel } = BEE_UPGRADES[id];
+  return [{ label: name, value: formatPercent(atLevel(state.beeUpgrades[id])), help, max: formatPercent(atLevel(maxLevel)) }];
+}
+
 function getWatererStats(state: GameState): StatEntry[] {
   const { waterer_power: powerLevel, waterer_speed: speedLevel } = state.beeUpgrades;
   const interval = getBeeActionInterval(state, 'waterer');
@@ -183,6 +208,8 @@ function getWatererStats(state: GameState): StatEntry[] {
         ? `${formatDecimal(getBeeActionIntervalAtLevel(BEE_UPGRADES.waterer_speed.maxLevel, 'waterer'))} s`
         : undefined,
     },
+    ...chanceStat(state, 'waterer_drop', getWatererDropChanceAtLevel, 'Chance qu’elle arrose aussi une deuxième case.'),
+    ...chanceStat(state, 'waterer_dew', getWatererDewChanceAtLevel, 'Chance de Géante en plus, sur les cases qu’elle a arrosées.'),
   ];
 }
 
@@ -202,5 +229,7 @@ function getGleanerStats(state: GameState): StatEntry[] {
         ? formatPercent(getGleanerShareAtLevel(BEE_UPGRADES.gleaner_share.maxLevel))
         : undefined,
     },
+    ...chanceStat(state, 'gleaner_double', getGleanerDoubleChanceAtLevel, 'Chance qu’elle rapporte sa part deux fois.'),
+    ...chanceStat(state, 'gleaner_lure', getGleanerLureChanceAtLevel, 'Chance de Papillon à Perles en plus, sur les récoltes des Abeilles.'),
   ];
 }

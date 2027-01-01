@@ -98,7 +98,7 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'reaper',
     name: 'Abeille Faucheuse',
     opensWith: getBossMilestone('amber_marmot'),
-    upgrades: ['bee_vigor', 'bee_damage', 'bee_speed', 'mill_bee'],
+    upgrades: ['bee_vigor', 'bee_damage', 'bee_speed', 'mill_bee', 'bee_crit'],
   },
   {
     id: 'mill',
@@ -143,7 +143,7 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'waterer',
     name: 'Abeille Arroseuse',
     opensWith: getBossMilestone('golden_crow'),
-    upgrades: ['waterer_power', 'waterer_speed'],
+    upgrades: ['waterer_power', 'waterer_speed', 'waterer_drop', 'waterer_dew'],
   },
   {
     id: 'market',
@@ -167,7 +167,7 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'gleaner',
     name: 'Abeille Glaneuse',
     opensWith: getBossMilestone('hourglass_owl'),
-    upgrades: ['gleaner_share'],
+    upgrades: ['gleaner_share', 'gleaner_double', 'gleaner_lure'],
   },
   {
     id: 'golden',
@@ -179,7 +179,7 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'queen',
     name: 'Reine des Abeilles',
     opensWith: getBossMilestone('hornet_queen'),
-    upgrades: ['queen_power'],
+    upgrades: ['queen_power', 'queen_swarm'],
   },
   {
     id: 'prestige4',

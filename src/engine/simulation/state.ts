@@ -56,6 +56,7 @@ export function createPlotForWave(
     growth,
     maxGrowth,
     wetness: 0,
+    beeWatered: false,
     hp: maxHp,
     maxHp,
     giant: false,

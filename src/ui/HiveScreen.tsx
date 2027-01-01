@@ -8,18 +8,25 @@ import {
 } from '../canvas/menuIcons';
 import { BEE_ORDER, BEE_UPGRADE_ORDER, BEE_UPGRADES, BEES, BOSSES } from '../engine/config';
 import { getSpriteDataUrl } from '../canvas/sprites';
-import { formatDecimal } from '../engine/format';
+import { formatDecimal, formatPercent } from '../engine/format';
 import {
   HIVE_UPGRADES_BOSS,
   SCREEN_UNLOCK_BOSS,
   areBeeUpgradesUnlocked,
   getBeeActionIntervalAtLevel,
   getBeeBulkQuote,
+  getBeeCritChanceAtLevel,
   getBeeDamagePctAtLevel,
   getBeeUpgradeFunds,
   getBeeVigorBonusPct,
+  getGleanerDoubleChanceAtLevel,
+  getGleanerLureChanceAtLevel,
   getGleanerShareAtLevel,
+  getNextBeeUpgradeWave,
   getQueenPowerPctAtLevel,
+  getSwarmSpeedPct,
+  getWatererDewChanceAtLevel,
+  getWatererDropChanceAtLevel,
   getWatererPowerPctAtLevel,
   isBeeUpgradeOpen,
   isHiveUnlocked,
@@ -28,6 +35,7 @@ import {
 import type { BeeId, BeeUpgradeId, BossId, BuyMode, GameState } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
 import { getPopSeq, type Popped } from './hooks/usePopped';
+import { FinishedUpgrades } from './shared/FinishedUpgrades';
 import { LockedScreen } from './shared/LockedScreen';
 import { PlaceScene } from './shared/PlaceScene';
 import { RunStatusLabel, RunToggleButton } from './shared/RunControl';
@@ -77,6 +85,18 @@ function formatBeeStat(id: BeeUpgradeId, level: number): string {
       return `${formatDecimal(getGleanerShareAtLevel(level) * 100)}%`;
     case 'queen_power':
       return `+${getQueenPowerPctAtLevel(level)}%`;
+    case 'waterer_drop':
+      return formatPercent(getWatererDropChanceAtLevel(level));
+    case 'gleaner_double':
+      return formatPercent(getGleanerDoubleChanceAtLevel(level));
+    case 'bee_crit':
+      return `+${formatPercent(getBeeCritChanceAtLevel(level))}`;
+    case 'waterer_dew':
+      return `+${formatPercent(getWatererDewChanceAtLevel(level))}`;
+    case 'gleaner_lure':
+      return `+${formatPercent(getGleanerLureChanceAtLevel(level))}`;
+    case 'queen_swarm':
+      return `+${getSwarmSpeedPct(level)}%`;
   }
 }
 
@@ -140,6 +160,9 @@ export function HiveScreen({
   }
 
   const upgradesOpen = areBeeUpgradesUnlocked(state);
+  const upgrades = BEE_UPGRADE_ORDER.filter((id) => isBeeUpgradeOpen(state, id));
+  const isFinished = (id: BeeUpgradeId) => state.beeUpgrades[id] >= BEE_UPGRADES[id].maxLevel;
+  const nextWave = isMarketUnlocked(state) ? getNextBeeUpgradeWave(state) : null;
   // Only the next bee to come is announced
   const nextBee = BEE_ORDER.find((id) => !state.bees[id].unlocked);
   const shownBees = BEE_ORDER.filter((id) => state.bees[id].unlocked || id === nextBee);
@@ -263,11 +286,19 @@ export function HiveScreen({
       )}
       {tab === 'upgrades' && upgradesOpen && (
         <>
-          <div className="ui-toolbar flex items-center justify-end">
+          <div className="ui-toolbar flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-extrabold tabular-nums opacity-80">
+              {nextWave !== null && (
+                <>
+                  <Lock className="w-3 h-3" aria-label="Prochaine amélioration" />
+                  Vague {nextWave}
+                </>
+              )}
+            </span>
             <BuyModeToggle mode={buyMode} onChange={onChangeBuyMode} />
           </div>
           <div className="space-y-2">
-            {BEE_UPGRADE_ORDER.filter((id) => isBeeUpgradeOpen(state, id)).map((id) => {
+            {upgrades.filter((id) => !isFinished(id)).map((id) => {
               const cfg = BEE_UPGRADES[id];
               const level = state.beeUpgrades[id];
               const quote = getBeeBulkQuote(state, id, buyMode);
@@ -278,6 +309,7 @@ export function HiveScreen({
                   iconUrl={getBeeUpgradeIconUrl(id)}
                   level={level}
                   maxLevel={cfg.maxLevel}
+                  effect={cfg.effect}
                   curStat={formatBeeStat(id, level)}
                   nextStat={quote.maxed ? null : formatBeeStat(id, level + quote.count)}
                   costs={[
@@ -296,6 +328,14 @@ export function HiveScreen({
               );
             })}
           </div>
+          <FinishedUpgrades
+            items={upgrades.filter(isFinished).map((id) => ({
+              id,
+              name: BEE_UPGRADES[id].name,
+              iconUrl: getBeeUpgradeIconUrl(id),
+              stat: formatBeeStat(id, BEE_UPGRADES[id].maxLevel),
+            }))}
+          />
           {!isMarketUnlocked(state) && (
             <LockedPlaque
               label={`Marché · ${BOSSES[SCREEN_UNLOCK_BOSS.market].shortName}`}

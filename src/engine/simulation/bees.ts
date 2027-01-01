@@ -3,18 +3,24 @@ import {
   ACTIVE_ITEMS,
   BEE_BASE_DAMAGE_PCT,
   BEE_BASE_INTERVAL_SECONDS,
+  BEE_CRIT_STEP,
   BEE_DAMAGE_STEP_PCT,
   BEE_INTERVAL_STEP_SECONDS,
   BEE_UPGRADE_ORDER,
   BEE_UPGRADES,
   BEE_VIGOR_STEP_PCT,
   GLEANER_BASE_SHARE,
+  GLEANER_DOUBLE_STEP,
+  GLEANER_LURE_STEP,
   GLEANER_SHARE_STEP,
   PRESTIGE_BEE_STEP_PCT,
   PRESTIGE_ZEAL_STEP,
   QUEEN_POWER_STEP_PCT,
+  QUEEN_SWARM_STEP_PCT,
   WATERER_BASE_INTERVAL_SECONDS,
   WATERER_BASE_POWER_PCT,
+  WATERER_DEW_STEP,
+  WATERER_DROP_STEP,
   WATERER_INTERVAL_STEP_SECONDS,
   WATERER_POWER_STEP_PCT,
 } from '../config';
@@ -47,13 +53,14 @@ export type WorkingBeeId = Extract<BeeId, 'reaper' | 'waterer'>;
 export function getBeeActionInterval(state: GameState, beeId: WorkingBeeId = 'reaper'): number | null {
   const bee = state.bees[beeId];
   if (!isHiveUnlocked(state) || !bee.unlocked || !bee.deployed) return null;
-  const { bee_speed, waterer_speed } = state.beeUpgrades;
-  const base = getBeeActionIntervalAtLevel(beeId === 'reaper' ? bee_speed : waterer_speed, beeId);
+  const { bee_speed, waterer_speed, queen_swarm } = state.beeUpgrades;
+  const swarm = isBeeActive(state, 'queen') ? 1 + getSwarmSpeedPct(queen_swarm) / 100 : 1;
+  const base = getBeeActionIntervalAtLevel(beeId === 'reaper' ? bee_speed : waterer_speed, beeId) / swarm;
   if (isItemActive(state, 'royal_nectar')) {
     const mult = ACTIVE_ITEMS.royal_nectar.beeSpeedMultiplier ?? 1;
     return Number(Math.max(0.25, base / mult).toFixed(2));
   }
-  return base;
+  return Number(base.toFixed(3));
 }
 
 export function isBeeActive(state: GameState, beeId: BeeId = 'reaper'): boolean {
@@ -72,6 +79,40 @@ export function getBeePowerMultiplier(state: GameState): number {
   const vigor = 1 + getBeeVigorBonusPct(state.beeUpgrades.bee_vigor) / 100;
   const village = 1 + getVillageEffectPct(state, 'apiary') / 100;
   return queen * vigor * village * (1 + (state.prestigeUpgrades.prestige_bee * PRESTIGE_BEE_STEP_PCT) / 100);
+}
+
+/** How much faster the Queen makes every bee. */
+export function getSwarmSpeedPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * QUEEN_SWARM_STEP_PCT;
+}
+
+function chanceAtLevel(level: number, step: number): number {
+  return Number((Math.max(0, Math.floor(level)) * step).toFixed(5));
+}
+
+/** Chance that the Waterer waters a second plot. */
+export function getWatererDropChanceAtLevel(level: number): number {
+  return chanceAtLevel(level, WATERER_DROP_STEP);
+}
+
+/** Added to the chance of a giant on the plots that the Waterer has watered. */
+export function getWatererDewChanceAtLevel(level: number): number {
+  return chanceAtLevel(level, WATERER_DEW_STEP);
+}
+
+/** Chance that the Gleaner brings her share twice. */
+export function getGleanerDoubleChanceAtLevel(level: number): number {
+  return chanceAtLevel(level, GLEANER_DOUBLE_STEP);
+}
+
+/** Critical chance of the Reaper, on top of the player's. */
+export function getBeeCritChanceAtLevel(level: number): number {
+  return chanceAtLevel(level, BEE_CRIT_STEP);
+}
+
+/** Added to the chance of a Butterfly with Pearls when a bee harvests. */
+export function getGleanerLureChanceAtLevel(level: number): number {
+  return chanceAtLevel(level, GLEANER_LURE_STEP);
 }
 
 /** Chance that the Reaper or the Waterer acts twice at once. */
@@ -95,8 +136,18 @@ export function areBeeUpgradesUnlocked(state: GameState): boolean {
 
 /** Gold only comes from the Market. */
 export function isBeeUpgradeOpen(state: GameState, id: BeeUpgradeId): boolean {
-  const { bee, currency } = BEE_UPGRADES[id];
+  const { bee, currency, minWave = 1 } = BEE_UPGRADES[id];
+  if (state.bestWave < minWave) return false;
   return areBeeUpgradesUnlocked(state) && state.bees[bee].unlocked && (currency !== 'gold' || isMarketUnlocked(state));
+}
+
+/** Wave that brings the next upgrade of a bee already there, or `null` once they are all known. */
+export function getNextBeeUpgradeWave(state: GameState): number | null {
+  const waves = BEE_UPGRADE_ORDER.flatMap((id) => {
+    const { bee, minWave = 1 } = BEE_UPGRADES[id];
+    return state.bees[bee].unlocked && minWave > state.bestWave ? [minWave] : [];
+  });
+  return waves.length > 0 ? Math.min(...waves) : null;
 }
 
 /** What the player owns of the currency of this upgrade. */

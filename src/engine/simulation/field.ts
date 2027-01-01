@@ -9,6 +9,7 @@ import {
   UPGRADES,
 } from '../config';
 import type { ActionSource, FieldEvent, GameState, PlotState } from '../types';
+import { getGleanerDoubleChanceAtLevel, getGleanerLureChanceAtLevel, isBeeActive } from './bees';
 import { isBenchUpgradeRevealed } from './bench';
 import {
   getComboAfterLoss,
@@ -65,7 +66,7 @@ export function advanceGrowth(
     plot.stage = 'mature';
     plot.growth = plot.maxGrowth;
 
-    const giantChance = getGiantChance(state);
+    const giantChance = getGiantChance(state, plot.beeWatered);
     const isGiant = giantChance > 0 && rng() < giantChance;
     plot.giant = isGiant;
     if (isGiant) {
@@ -121,6 +122,7 @@ export function waterPlot(
   if (!plot || !plot.unlocked || plot.stage !== 'growing') return false;
 
   plot.wetness = 1;
+  if (source === 'bee') plot.beeWatered = true;
   events.push({
     kind: 'water',
     tileIndex,
@@ -239,6 +241,11 @@ export function strikePlot(
   return true;
 }
 
+/** Butterflies with Pearls that the Gleaner draws to the harvests of the bees. */
+function getGleanerLure(state: GameState): number {
+  return isBeeActive(state, 'gleaner') ? getGleanerLureChanceAtLevel(state.beeUpgrades.gleaner_lure) : 0;
+}
+
 function strikeOnePlot(
   state: GameState,
   tileIndex: number,
@@ -328,9 +335,12 @@ function strikeOnePlot(
     state.lifetime.harvests += 1;
     if (wasGiant) state.lifetime.giants += 1;
     if (wasGolden) state.lifetime.goldens += 1;
-    for (const gleaned of getGleanedCrops(state, plot.crop)) {
-      state.crops[gleaned.crop] += gleaned.amount;
-      state.totalCrops[gleaned.crop] += gleaned.amount;
+    const gleanedCrops = getGleanedCrops(state, plot.crop);
+    const twice = gleanedCrops.length > 0 ? getGleanerDoubleChanceAtLevel(state.beeUpgrades.gleaner_double) : 0;
+    const times = twice > 0 && rng() < twice ? 2 : 1;
+    for (const gleaned of gleanedCrops) {
+      state.crops[gleaned.crop] += gleaned.amount * times;
+      state.totalCrops[gleaned.crop] += gleaned.amount * times;
     }
 
     const xpGained = getHarvestXp(state, plot.crop, wasGiant, wasGolden);
@@ -355,7 +365,7 @@ function strikeOnePlot(
       combo: source === 'player' ? state.harvestCombo : 1,
       source,
     });
-    maybeSpawnButterfly(state, events, rng);
+    maybeSpawnButterfly(state, events, rng, source === 'bee' ? getGleanerLure(state) : 0);
 
     if (state.currentWave === state.maxWaveUnlocked) advanceWave(state, events, rng);
   }

@@ -138,6 +138,7 @@ Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. **Dix
 - **Arroseuse** (Boss 5) : arrose la case la plus sèche.
 - **Glaneuse** (Boss 12) : chaque récolte rapporte aussi une part de toutes les cultures précédentes.
 - **Reine** (Boss 16) : rend toutes les Abeilles plus fortes.
+- **De la vague 45 à la 70**, une amélioration de plus toutes les cinq vagues : Grosse goutte, Double glanage, Dard critique, Rosée fertile, Attire-Papillons, Essaim royal.
 
 ### Moulin
 Dix postes : Farine, Pain, Compote, Tarte, Chausson, puis Confiture (Baie), Soupe (Citrouille), Sirop (Raisin), **Poêlée** (Champi et Pain) et **Thé** (Lotus et Confiture). Les produits et les postes survivent au Prestige. Une fournée dure de 10 min (Farine, Compote) à 4 h (Sirop, Poêlée, Thé) et peut être grosse : la **Grande Cuve** y ajoute une part à chaque niveau (jusqu’à 21), sans jamais prendre plus d’un quart d’une récolte. Le Moulin avance en fil continu sous les cycles.
@@ -336,6 +337,7 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-134 | **Les listes s’allongent peu à peu** (2027-01-01) : au Moulin, une ou deux améliorations apparaissent à la fois, de la vague 14 à la 83, selon la plus haute vague jamais atteinte ; un poste apparaît quand celui qui le nourrit est ouvert. À l’Établi, seule la prochaine ligne fermée est montrée | Demande du concepteur : pas de liste trop longue dès le début | `minWave` dans `config/mill.ts`. L’écran annonce la prochaine vague. Simulé : rythme inchangé |
 | D-135 | **Le Combo ne dépasse jamais le nombre de cases** (2027-01-01) : +4 % par case, +8 % avec le Palier 1. Plus de plafond en % à part | Demande du concepteur : affaiblir le Combo au début, et lui laisser de quoi grandir avec la Grange | À 25 cases, rien ne change (+100 %, puis +200 %). Simulé, joueur moyen : vague 20 au jour 6 au lieu de 3, vague 100 au jour 158 au lieu de 149 |
 | D-136 | **Les Paliers 3 et 4 du Prestige sont remplis** (2027-01-01) : huit améliorations de plus. Le Palier 3 sert le jeu à la main, le Palier 4 ce qui travaille pour le joueur | Demande du concepteur : ils n’en avaient que deux chacun, et le Combo affaibli au début devait avoir de quoi grandir | Simulé, joueur moyen : le Palier 3 se remplit entre les vagues 51 et 87, le Palier 4 entre les vagues 70 et 100. L’arrosage et les Papillons à Perles durent ainsi jusqu’au bout |
+| D-137 | **Six nouvelles améliorations pour les Abeilles, une toutes les cinq vagues** (2027-01-01), de la 45 à la 70, en Or : Grosse goutte (deuxième case arrosée, 60 %), Double glanage (50 %), Dard critique (+30 %), Rosée fertile (+10 % de Géantes là où elle arrose), Attire-Papillons (Papillons à Perles sur les récoltes des Abeilles), Essaim royal (cadence +40 %) | Demande du concepteur : la Ruche doit tenir jusqu’aux vagues 70 à 80, juste avant l’XP des Abeilles | Simulé, joueur moyen : dernier niveau entre les vagues 72 et 90. L’Or trouve ainsi de quoi se dépenser. L’**XP des Abeilles**, vers la vague 80, reste à définir |
 
 ### À coder
 

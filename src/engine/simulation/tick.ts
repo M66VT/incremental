@@ -1,7 +1,7 @@
 /** Real-time simulation step. */
 import { REPLANT_GROWTH_FRACTION } from '../config';
 import type { FieldEvent, GameState, PlotState } from '../types';
-import { getBeeActionInterval, getBeeZealChance } from './bees';
+import { getBeeActionInterval, getBeeZealChance, getWatererDropChanceAtLevel } from './bees';
 import { getComboAfterLoss, getComboWindowSeconds } from './combo';
 import { advanceGrowth, strikePlot, waterPlot } from './field';
 import { advanceActiveItems, stepButterflies } from './items';
@@ -105,6 +105,15 @@ export function pickWatererTarget(state: GameState): number | null {
   return best ? best.index : null;
 }
 
+/** One gesture of the Waterer. A big drop also falls on the next plot in need. */
+function waterAsBee(state: GameState, target: number, events: FieldEvent[], rng: () => number): void {
+  waterPlot(state, target, events, rng, 'bee');
+  const chance = getWatererDropChanceAtLevel(state.beeUpgrades.waterer_drop);
+  if (chance <= 0 || rng() >= chance) return;
+  const next = pickWatererTarget(state);
+  if (next !== null) waterPlot(state, next, events, rng, 'bee');
+}
+
 function stepWatererBee(
   state: GameState,
   dt: number,
@@ -127,10 +136,10 @@ function stepWatererBee(
     }
     state.watererTimer -= interval;
     events.push({ kind: 'bee_act', tileIndex: target, mode: 'water' });
-    waterPlot(state, target, events, rng, 'bee');
+    waterAsBee(state, target, events, rng);
     if (actsTwice(state, rng)) {
       const again = pickWatererTarget(state);
-      if (again !== null) waterPlot(state, again, events, rng, 'bee');
+      if (again !== null) waterAsBee(state, again, events, rng);
     }
   }
   state.watererTargetTile = pickWatererTarget(state);
