@@ -126,8 +126,8 @@ export const GOLDEN_PLOT_YIELD_MULTIPLIER = 3;
 export const GOLDEN_PLOT_CHANCE_MULTIPLIER = 3;
 
 export const BUTTERFLY_PEARL_CHANCE = 0.001; // Per harvested crop, on top of the plain Butterflies
-export const BUTTERFLY_PEARL_BOSS_STEP = 0.0001; // More with each Boss beaten after the Fox
-export const BUTTERFLY_PEARL_PRESTIGE_STEP = 0.0001; // More per level of Prestige
+export const BUTTERFLY_PEARL_MILL_STEP = 0.0001; // More per level of the Mill
+export const BUTTERFLY_PEARL_PRESTIGE_STEP = 0.00015; // More per level of Prestige
 export const BUTTERFLY_PEARL_MAX = 3;
 export const BUTTERFLY_SWARM_CHANCE = 0.12;
 export const BUTTERFLY_SWARM_SIZE = 4;
@@ -141,7 +141,7 @@ export const WATERER_DROP_STEP = 0.06; // Chance to water a second plot
 export const GLEANER_DOUBLE_STEP = 0.05; // Chance to glean twice
 export const BEE_CRIT_STEP = 0.03; // Critical hits of the Reaper Bee, on top of the player's
 export const WATERER_DEW_STEP = 0.01; // Chance of a giant on the plots watered by the bee
-export const GLEANER_LURE_STEP = 0.0001; // Chance of a Butterfly with Pearls on the harvests of a bee
+export const GLEANER_LURE_STEP = 0.00015; // Chance of a Butterfly with Pearls on the harvests of a bee
 export const QUEEN_SWARM_STEP_PCT = 4; // Pace of every bee
 
 export const STAR_BONUS_PCT = 3; // Damage and harvest, per boss star

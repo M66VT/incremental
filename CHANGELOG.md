@@ -20,7 +20,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Vigueur des Abeilles** : cette amélioration en Pommes s’achète maintenant à la Ruche, dès le Boss 8, et reste après un Prestige. Les niveaux pris à l’Établi sont remboursés.
 - **Premier vrai mur entre les vagues 11 et 20** : compte plusieurs jours. La résistance des cultures y monte régulièrement, sans à-coup.
 - **Le Village** : bats l’Araignée de Soie et bâtis le tien. Défriche la forêt, choisis quoi construire et où, tape sur le chantier pour aider, rapproche les bâtiments qui s’aiment. Un convoi parcourt la Route et rapporte Bois, Argile et Fer, même en ton absence. Le Village ne coûte rien à tes champs et reste après un Prestige.
-- **Deux sortes de bâtiments** au Village : cinq ne servent que lui, cinq renforcent ta ferme pour de bon. Forge (dégâts ×1,5 par niveau), Puits (arrosage), Halle (récolte), Miellerie (Abeilles) et Chapelle (Ambre). Dès la première bûche, à toi de choisir par où commencer.
+- **Deux sortes de bâtiments** au Village : cinq ne servent que lui, six renforcent ta ferme pour de bon. Forge (dégâts ×1,5 par niveau), Puits (arrosage), Halle (récolte), Jardin à Papillons (Perles), Miellerie (Abeilles) et Chapelle (Ambre). Dès la première bûche, à toi de choisir par où commencer.
 - **Le Village compte vraiment** : la ferme seule est moins forte qu’avant au début, et les vagues après la 36 résistent plus. Ce sont tes bâtiments qui font la différence.
 - **Un million, et pas plus** : jusqu’à la vague 100, tes récoltes restent autour du million au lieu de partir en milliards. Les bonus de récolte s’additionnent, et tous les prix ont été refaits. Une partie en cours garde ses améliorations ; ses stocks trop grands sont ramenés à un million.
 - **Début mieux rythmé** : le Rat-Roi arrive plus tôt, et il y a toujours quelque chose à acheter entre les vagues 15 et 18.
@@ -52,6 +52,8 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Combo lié au champ** : ton Combo ne dépasse plus le nombre de tes cases. Modeste au début, il grandit avec la Grange et retrouve toute sa force à 25 cases.
 - **Paliers 3 et 4 du Prestige** : huit nouvelles améliorations. Combo plus long, plus haut et qui ne retombe plus d’un coup, Frénésie plus ardente, Papillons à Perles plus fréquents ; puis des Abeilles zélées, un arrosage plus profond et un Établi qui se souvient mieux.
 - **La Ruche dure jusqu’au Lotus** : six améliorations d’Abeilles s’ouvrent une à une, des vagues 45 à 70. Grosse goutte, Double glanage, Dard critique, Rosée fertile, Attire-Papillons et Essaim royal. Les améliorations finies se rangent en bas de l’écran.
+- **Les Perles ouvrent des portes** : elles débloquent, une fois pour toutes, des améliorations du Moulin et de la Ruche, puis les plans en briques et en pierre du Village. Ce que tu avais déjà reste ouvert.
+- **Plus de Perles par les Papillons** : Nectar sucré au Moulin, Ailes de nacre au Prestige, Attire-Papillons à la Ruche, et un nouveau bâtiment, le **Jardin à Papillons**. La chance ne monte plus toute seule à chaque Boss.
 - **Frénésie** : le Combo, ouvert dès le Boss 3, remplit une jauge ; pleine, tout s’accélère pendant quelques secondes.
 - **Cultures dorées** (récolte ×10) et **parcelles dorées** que tu places toi-même dans le nouveau **Plan du champ**.
 - **Papillons** : le premier est garanti ; plus tard ils portent des Perles, arrivent en essaim, puis deviennent Dorés.

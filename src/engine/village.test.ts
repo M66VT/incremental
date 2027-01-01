@@ -33,6 +33,7 @@ import {
   getLootMultiplier,
   getLotPrice,
   getObstacleMaterial,
+  getPearlLoadMultiplier,
   getScytheDamage,
   getVillageBonusPct,
   getVillageEffectPct,
@@ -178,12 +179,12 @@ describe('Neighbours', () => {
 
   it('follow a building that moves, free of charge, with its works', () => {
     const state = rich();
-    put(state, FIRST, 'house', 3);
+    put(state, FIRST, 'house', 2);
     enlargeBuilding(state, FIRST);
     const paid = { ...state.village.materials };
     expect(moveBuilding(state, FIRST, SECOND)).toBe(true);
     expect(state.village.lots[FIRST].building).toBeNull();
-    expect(state.village.lots[SECOND]).toMatchObject({ building: 'house', level: 3, open: true });
+    expect(state.village.lots[SECOND]).toMatchObject({ building: 'house', level: 2, open: true });
     expect(state.village.site?.lot).toBe(SECOND);
     expect(state.village.materials).toEqual(paid);
     expect(moveBuilding(state, SECOND, 0)).toBe(false); // Wild land
@@ -195,6 +196,7 @@ describe('The two families', () => {
     forge: getScytheDamage(state),
     well: getWaterSurge(state),
     hall: 100 + getHarvestBonusPct(state),
+    garden: getPearlLoadMultiplier(state),
     apiary: getBeePowerMultiplier(state),
     shrine: 100 + getAmberBonusPct(state),
   });
@@ -207,7 +209,7 @@ describe('The two families', () => {
   });
   const ids = [...VILLAGE_FAMILIES.village, ...VILLAGE_FAMILIES.farm];
 
-  it('share every building out, in equal numbers', () => {
+  it('share every building out', () => {
     expect([...ids].sort()).toEqual([...VILLAGE_BUILDING_ORDER].sort());
     expect(Object.keys(farm(village())).sort()).toEqual([...VILLAGE_FAMILIES.farm].sort());
     expect(Object.keys(own(village())).sort()).toEqual([...VILLAGE_FAMILIES.village].sort());

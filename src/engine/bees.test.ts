@@ -214,6 +214,7 @@ describe('Later upgrades of the bees', () => {
   it('open one after the other with the highest wave ever reached', () => {
     const state = stateAfter('hornet_queen');
     state.gold = 1e30;
+    state.pearlOpened = [...LATER];
     for (const id of LATER) {
       const wave = BEE_UPGRADES[id].minWave!;
       state.bestWave = wave - 1;

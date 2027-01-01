@@ -2,13 +2,14 @@
  * Simulated player: runs the real engine with a plain, repeatable way of playing.
  * It is a yardstick to compare two balances, not a forecast to the minute.
  */
-import { BOSS_ORDER, getBossFightSeconds } from '../../engine/config';
+import { BOSS_ORDER, VILLAGE_BUILDING_ORDER, getBossFightSeconds } from '../../engine/config';
 import {
   activateItem,
   createInitialState,
   getActiveBossId,
   getPendingAmber,
   getScytheDamage,
+  getVillageLevel,
   goToWave,
   isBossDefeated,
   isPrestigeUnlocked,
@@ -250,6 +251,7 @@ function play(options: BotOptions, name: string, watcher: Watcher): Progression 
     const highest = state.maxWaveUnlocked;
     goTo(pickAwayWave(state, sessions, absence));
     const before = getEarned(state);
+    const built = new Map(VILLAGE_BUILDING_ORDER.map((id) => [id, getVillageLevel(state, id)]));
     spendAbsence(state, absence, rng);
     const after = getEarned(state);
     ledger.away = mapAmounts(ledger.away, (n, id) => n + after[id] - before[id]);
@@ -257,6 +259,11 @@ function play(options: BotOptions, name: string, watcher: Watcher): Progression 
     for (let wave = highest + 1; wave <= state.maxWaveUnlocked; wave++) {
       lastWaveAt = t;
       add(waveStep(wave));
+    }
+    for (const [id, before] of built) {
+      const level = getVillageLevel(state, id);
+      const step = level > before ? purchaseStep('village_build', id, level) : null;
+      if (step) add(step);
     }
     chooseWave();
     if (sessions % STAR_SESSIONS === 0) collectStars();

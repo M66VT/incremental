@@ -227,6 +227,10 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     { id: 'mill_basket', name: 'Paniers tressés', effect: 'quantité récoltée', maxLevel: 10, minWave: 32 }, // +5% / lvl -> +50%
     { soup: [0, 100, 3000], compote: [0, 300, 8000], syrup: [4, 60, 1500] },
   ),
+  mill_nectar: priced(
+    { id: 'mill_nectar', name: 'Nectar sucré', effect: 'Papillons à Perles par culture', maxLevel: 20, minWave: 33 }, // +0.01% / lvl -> +0.2%
+    { soup: [0, 15, 2500], jam: [0, 30, 6000], stew: [12, 60, 900] },
+  ),
   mill_bee: priced(
     { id: 'mill_bee', name: 'Long dard', effect: 'chance que l’Abeille touche une voisine', maxLevel: 10, minWave: 34 }, // 25% chance that the Bee also hits a neighbor
     { soup: [0, 30, 2000], turnover: [0, 60, 3000], stew: [7, 200, 700] },
@@ -290,6 +294,7 @@ export const MILL_UPGRADE_ORDER: readonly MillUpgradeId[] = [
   'mill_offline',
   // With Pumpkins
   'mill_basket',
+  'mill_nectar',
   'mill_bee',
   'mill_butterfly',
   'mill_double',

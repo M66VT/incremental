@@ -7,6 +7,7 @@ import {
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
 import {
+  BEE_UPGRADE_ORDER,
   CROP_ORDER,
   CROPS,
   MILL_GOOD_ORDER,
@@ -17,7 +18,9 @@ import {
   getWaveCrops,
 } from '../engine/config';
 import {
+  getPearlLockPrice,
   getUpgradeCost,
+  isBeeUpgradeOpen,
   isBenchUpgradeUnlocked,
   isCropRevealed,
   isMarketUnlocked,
@@ -119,13 +122,15 @@ function getScreenResources(screen: MenuScreenId, state: GameState): readonly Wa
     case 'shop':
       return ['pearls'];
     case 'hive':
-      return ['apple', 'gold'];
+      return BEE_UPGRADE_ORDER.some((id) => isBeeUpgradeOpen(state, id) && getPearlLockPrice(state, id) !== null)
+        ? ['apple', 'gold', 'pearls']
+        : ['apple', 'gold'];
     case 'market': // Its cards already show every crop
       return ['gold'];
     case 'mill':
       return ['pearls', ...MILL_GOOD_ORDER]; // Crops are shown on the stations
     case 'village':
-      return VILLAGE_MATERIAL_ORDER;
+      return ['pearls', ...VILLAGE_MATERIAL_ORDER];
     case 'barn': // Its card already shows what the player owns
     case 'plan':
     case 'stats':

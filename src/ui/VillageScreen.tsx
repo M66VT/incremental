@@ -97,6 +97,7 @@ export function VillageScreen({ state, actions, onGoToBoss }: VillageScreenProps
           onClear={actions.clearLot}
           onFound={actions.foundBuilding}
           onEnlarge={actions.enlargeBuilding}
+          onOpenPlan={actions.openWithPearls}
           onMove={setMoving}
         />
       )}

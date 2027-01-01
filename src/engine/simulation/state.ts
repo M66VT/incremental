@@ -151,6 +151,7 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     millGoods: emptyCounts(MILL_GOOD_ORDER),
     totalMillGoods: emptyCounts(MILL_GOOD_ORDER),
     millStations: Object.fromEntries(MILL_GOOD_ORDER.map((id) => [id, false])) as Record<MillGoodId, boolean>,
+    pearlOpened: [],
     millActive: Object.fromEntries(MILL_GOOD_ORDER.map((id) => [id, false])) as Record<MillGoodId, boolean>,
     millProgress: emptyCounts(MILL_GOOD_ORDER),
     defeatedBosses: [],

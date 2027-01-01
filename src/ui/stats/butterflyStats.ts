@@ -2,9 +2,11 @@
 import {
   ACTIVE_ITEM_ORDER,
   ACTIVE_ITEMS,
+  BEE_UPGRADES,
   BUTTERFLY_BASE_CHANCE,
   BUTTERFLY_BASE_STOCK,
   BUTTERFLY_DURATION_SECONDS,
+  BUTTERFLY_PEARL_CHANCE,
   BUTTERFLY_SWARM_CHANCE,
   BUTTERFLY_SWARM_SIZE,
   GOLDEN_BUTTERFLY_CHANCE,
@@ -13,6 +15,7 @@ import {
   MILL_UPGRADES,
   PRESTIGE_UPGRADES,
   UPGRADES,
+  VILLAGE_BUILDINGS,
 } from '../../engine/config';
 import { formatDecimal, formatDuration, formatNumber, formatPercent } from '../../engine/format';
 import {
@@ -23,13 +26,19 @@ import {
   getButterflyChance,
   getButterflyMaxPearls,
   getButterflyStockCapacity,
+  getGleanerLureChanceAtLevel,
   getNacreChanceAtLevel,
+  getNectarChanceAtLevel,
+  getPearlLoadMultiplier,
   getPearlButterflyChance,
   getItemDurationSeconds,
   getPrestigeButterflyChanceAtLevel,
+  getVillageLevel,
   getWaitingButterflyCount,
+  isBeeUpgradeOpen,
   isHiveUnlocked,
   isMillUnlocked,
+  isMillUpgradeUnlocked,
   isPrestigeUpgradeUnlocked,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
@@ -111,8 +120,17 @@ export function getButterflyStats(state: GameState): StatEntry[] {
           {
             label: 'Papillon porteur de Perles',
             value: formatPercent(getPearlButterflyChance(state)),
-            help: 'Chance, pour chaque culture fauchée, qu’il en sorte un Papillon avec des Perles de Rosée. Chaque nouveau Boss vaincu l’augmente.',
+            help: 'Chance, pour chaque culture fauchée, qu’il en sorte un Papillon avec des Perles de Rosée.',
             sources: [
+              { label: 'Base', value: formatPercent(BUTTERFLY_PEARL_CHANCE) },
+              ...(isMillUpgradeUnlocked(state, 'mill_nectar')
+                ? [
+                    {
+                      label: MILL_UPGRADES.mill_nectar.name,
+                      value: `+${formatPercent(getNectarChanceAtLevel(state.millUpgrades.mill_nectar))}`,
+                    },
+                  ]
+                : []),
               ...(isPrestigeUpgradeUnlocked(state, 'prestige_nacre')
                 ? [
                     {
@@ -120,6 +138,17 @@ export function getButterflyStats(state: GameState): StatEntry[] {
                       value: `+${formatPercent(getNacreChanceAtLevel(state.prestigeUpgrades.prestige_nacre))}`,
                     },
                   ]
+                : []),
+              ...(isBeeUpgradeOpen(state, 'gleaner_lure')
+                ? [
+                    {
+                      label: `${BEE_UPGRADES.gleaner_lure.name} (Abeilles)`,
+                      value: `+${formatPercent(getGleanerLureChanceAtLevel(state.beeUpgrades.gleaner_lure))}`,
+                    },
+                  ]
+                : []),
+              ...(getVillageLevel(state, 'garden') > 0
+                ? [{ label: VILLAGE_BUILDINGS.garden.name, value: `${times(getPearlLoadMultiplier(state))} Perles` }]
                 : []),
               {
                 label: 'Perles portées',

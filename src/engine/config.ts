@@ -7,5 +7,6 @@ export * from './config/companions';
 export * from './config/market';
 export * from './config/mill';
 export * from './config/village';
+export * from './config/pearlLocks';
 export * from './config/bosses';
 export * from './config/bossLessons';

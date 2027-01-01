@@ -6,10 +6,9 @@ import {
   BUTTERFLY_BASE_STOCK,
   BUTTERFLY_BENCH_STEP,
   BUTTERFLY_DURATION_SECONDS,
-  BOSSES,
-  BUTTERFLY_PEARL_BOSS_STEP,
   BUTTERFLY_PEARL_CHANCE,
   BUTTERFLY_PEARL_MAX,
+  BUTTERFLY_PEARL_MILL_STEP,
   BUTTERFLY_PEARL_PRESTIGE_STEP,
   BUTTERFLY_PRESTIGE_STEP,
   BUTTERFLY_SWARM_CHANCE,
@@ -26,6 +25,7 @@ import {
   areSwarmsUnlocked,
   isSatchelUnlocked,
 } from './unlocks';
+import { getVillageEffectPct } from './village';
 
 // Area where waiting Butterflies fly, in fractions of the field view
 const WAITING_MIN_X = 0.15;
@@ -89,16 +89,35 @@ export function getNacreChanceAtLevel(level: number): number {
   return Number((Math.max(0, Math.floor(level)) * BUTTERFLY_PEARL_PRESTIGE_STEP).toFixed(5));
 }
 
-/** Chance that a harvested crop releases a Butterfly loaded with Pearls. Grows with each Boss. */
-export function getPearlButterflyChance(state: GameState): number {
-  if (!isSatchelUnlocked(state)) return 0;
-  const later = state.defeatedBosses.length - BOSSES.copper_fox.order;
-  const nacre = getNacreChanceAtLevel(state.prestigeUpgrades.prestige_nacre);
-  return Number((BUTTERFLY_PEARL_CHANCE + Math.max(0, later) * BUTTERFLY_PEARL_BOSS_STEP + nacre).toFixed(5));
+/** The same from the Mill. */
+export function getNectarChanceAtLevel(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * BUTTERFLY_PEARL_MILL_STEP).toFixed(5));
 }
 
+/** Chance that a harvested crop releases a Butterfly loaded with Pearls. */
+export function getPearlButterflyChance(state: GameState): number {
+  if (!isSatchelUnlocked(state)) return 0;
+  const nectar = getNectarChanceAtLevel(state.millUpgrades.mill_nectar);
+  const nacre = getNacreChanceAtLevel(state.prestigeUpgrades.prestige_nacre);
+  return Number((BUTTERFLY_PEARL_CHANCE + nectar + nacre).toFixed(5));
+}
+
+/** How many more Pearls each Butterfly carries thanks to the Village. */
+export function getPearlLoadMultiplier(state: GameState): number {
+  return 1 + getVillageEffectPct(state, 'garden') / 100;
+}
+
+/** Heaviest load of a Butterfly, before the golden ones. */
 export function getButterflyMaxPearls(state: GameState): number {
-  return areBigPearlLoadsUnlocked(state) ? BUTTERFLY_PEARL_MAX : 1;
+  return Math.ceil((areBigPearlLoadsUnlocked(state) ? BUTTERFLY_PEARL_MAX : 1) * getPearlLoadMultiplier(state));
+}
+
+/** A fraction of a Pearl gives a chance of one more. */
+function rollPearls(state: GameState, rng: () => number): number {
+  const most = areBigPearlLoadsUnlocked(state) ? BUTTERFLY_PEARL_MAX : 1;
+  const load = (1 + Math.floor(rng() * most)) * getPearlLoadMultiplier(state);
+  const whole = Math.floor(load + 1e-9);
+  return load - whole > 1e-9 && rng() < load - whole ? whole + 1 : whole;
 }
 
 /** What a Butterfly carries, decided when it appears. */
@@ -109,7 +128,7 @@ function rollButterflyLoot(
 ): Pick<ButterflyState, 'rewardItem' | 'pearls' | 'golden'> {
   const rewardItem =
     ACTIVE_ITEM_ORDER[Math.floor(rng() * ACTIVE_ITEM_ORDER.length)] ?? ACTIVE_ITEM_ORDER[0];
-  const pearls = withPearls ? 1 + Math.floor(rng() * getButterflyMaxPearls(state)) : 0;
+  const pearls = withPearls ? rollPearls(state, rng) : 0;
   const golden = areGoldenButterfliesUnlocked(state) && rng() < GOLDEN_BUTTERFLY_CHANCE;
   return { rewardItem, pearls, golden };
 }

@@ -12,6 +12,7 @@ import {
   MILL_ITEM_DURATION_STEP_PCT,
   MILL_OFFLINE_STEP_SECONDS,
   MILL_UPGRADES,
+  PEARL_LOCK_ORDER,
   MILL_UPGRADE_ORDER,
   OFFLINE_MAX_SECONDS,
 } from './config';
@@ -62,6 +63,7 @@ function millState(): GameState {
   const state = stateAfter('amber_dragon');
   for (const crop of CROP_ORDER) state.totalCrops[crop] = 1;
   for (const id of MILL_GOOD_ORDER) state.millStations[id] = true;
+  state.pearlOpened = [...PEARL_LOCK_ORDER];
   return state;
 }
 

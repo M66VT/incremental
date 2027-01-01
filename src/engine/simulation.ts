@@ -16,6 +16,7 @@ export {
 export * from './simulation/bees';
 export * from './simulation/market';
 export * from './simulation/village';
+export * from './simulation/pearlLocks';
 export * from './simulation/prestige';
 export * from './simulation/combo';
 export * from './simulation/stats';

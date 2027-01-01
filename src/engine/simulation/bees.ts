@@ -26,7 +26,14 @@ import {
 } from '../config';
 import type { BeeId, BeeUpgradeId, BuyMode, FieldEvent, GameState } from '../types';
 import { isItemActive } from './items';
-import { HIVE_UPGRADES_BOSS, isBossDefeated, isHiveUnlocked, isMarketUnlocked } from './unlocks';
+import {
+  HIVE_UPGRADES_BOSS,
+  canPayPearlLock,
+  getPearlLockPrice,
+  isBossDefeated,
+  isHiveUnlocked,
+  isMarketUnlocked,
+} from './unlocks';
 import { getVillageEffectPct } from './village';
 
 export function getBeeDamagePctAtLevel(level: number): number {
@@ -134,7 +141,7 @@ export function areBeeUpgradesUnlocked(state: GameState): boolean {
   return isHiveUnlocked(state) && isBossDefeated(state, HIVE_UPGRADES_BOSS);
 }
 
-/** Gold only comes from the Market. */
+/** Whether the Hive shows this upgrade. Gold only comes from the Market. Pearls may still have to open it. */
 export function isBeeUpgradeOpen(state: GameState, id: BeeUpgradeId): boolean {
   const { bee, currency, minWave = 1 } = BEE_UPGRADES[id];
   if (state.bestWave < minWave) return false;
@@ -179,7 +186,7 @@ export function getBeeBulkQuote(state: GameState, id: BeeUpgradeId, mode: BuyMod
   return {
     count,
     totalCost,
-    canAfford: isBeeUpgradeOpen(state, id) && funds >= totalCost,
+    canAfford: isBeeUpgradeOpen(state, id) && getPearlLockPrice(state, id) === null && funds >= totalCost,
     maxed: false,
   };
 }
@@ -201,7 +208,9 @@ export function buyBeeUpgradeBulk(
 }
 
 export function hasAnyHiveAction(state: GameState): boolean {
-  return BEE_UPGRADE_ORDER.some((id) => getBeeBulkQuote(state, id, '1').canAfford);
+  return BEE_UPGRADE_ORDER.some(
+    (id) => getBeeBulkQuote(state, id, '1').canAfford || (isBeeUpgradeOpen(state, id) && canPayPearlLock(state, id)),
+  );
 }
 
 export function toggleBeeDeployed(state: GameState, beeId: BeeId): boolean {

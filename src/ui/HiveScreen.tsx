@@ -23,6 +23,7 @@ import {
   getGleanerLureChanceAtLevel,
   getGleanerShareAtLevel,
   getNextBeeUpgradeWave,
+  getPearlLockPrice,
   getQueenPowerPctAtLevel,
   getSwarmSpeedPct,
   getWatererDewChanceAtLevel,
@@ -32,12 +33,13 @@ import {
   isHiveUnlocked,
   isMarketUnlocked,
 } from '../engine/simulation';
-import type { BeeId, BeeUpgradeId, BossId, BuyMode, GameState } from '../engine/types';
+import type { BeeId, BeeUpgradeId, BossId, BuyMode, GameState, PearlLockId } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
 import { getPopSeq, type Popped } from './hooks/usePopped';
 import { FinishedUpgrades } from './shared/FinishedUpgrades';
 import { LockedScreen } from './shared/LockedScreen';
 import { PlaceScene } from './shared/PlaceScene';
+import { PearlLockRow } from './shared/PearlLockRow';
 import { RunStatusLabel, RunToggleButton } from './shared/RunControl';
 import { UpgradeRow } from './shared/UpgradeRow';
 import {
@@ -59,6 +61,7 @@ interface HiveScreenProps {
   onChangeBuyMode: (mode: BuyMode) => void;
   onToggleBee: (id: BeeId) => void;
   onBuyBeeUpgrade: (id: BeeUpgradeId, mode: BuyMode) => boolean;
+  onOpenWithPearls: (id: PearlLockId) => boolean;
   onGoToBoss: (bossId: BossId) => void;
 }
 
@@ -72,19 +75,19 @@ type HiveTabId = (typeof HIVE_TABS)[number]['id'];
 function formatBeeStat(id: BeeUpgradeId, level: number): string {
   switch (id) {
     case 'bee_vigor':
-      return `+${getBeeVigorBonusPct(level)}%`;
+      return `+${getBeeVigorBonusPct(level)} %`;
     case 'bee_damage':
-      return `${getBeeDamagePctAtLevel(level)}%`;
+      return `${getBeeDamagePctAtLevel(level)} %`;
     case 'bee_speed':
       return `${formatDecimal(getBeeActionIntervalAtLevel(level, 'reaper'))} s`;
     case 'waterer_power':
-      return `${getWatererPowerPctAtLevel(level)}%`;
+      return `${getWatererPowerPctAtLevel(level)} %`;
     case 'waterer_speed':
       return `${formatDecimal(getBeeActionIntervalAtLevel(level, 'waterer'))} s`;
     case 'gleaner_share':
-      return `${formatDecimal(getGleanerShareAtLevel(level) * 100)}%`;
+      return `${formatDecimal(getGleanerShareAtLevel(level) * 100)} %`;
     case 'queen_power':
-      return `+${getQueenPowerPctAtLevel(level)}%`;
+      return `+${getQueenPowerPctAtLevel(level)} %`;
     case 'waterer_drop':
       return formatPercent(getWatererDropChanceAtLevel(level));
     case 'gleaner_double':
@@ -96,7 +99,7 @@ function formatBeeStat(id: BeeUpgradeId, level: number): string {
     case 'gleaner_lure':
       return `+${formatPercent(getGleanerLureChanceAtLevel(level))}`;
     case 'queen_swarm':
-      return `+${getSwarmSpeedPct(level)}%`;
+      return `+${getSwarmSpeedPct(level)} %`;
   }
 }
 
@@ -143,6 +146,7 @@ export function HiveScreen({
   onChangeBuyMode,
   onToggleBee,
   onBuyBeeUpgrade,
+  onOpenWithPearls,
   onGoToBoss,
 }: HiveScreenProps) {
   const [tab, setTab] = useState<HiveTabId>('upgrades');
@@ -301,6 +305,19 @@ export function HiveScreen({
             {upgrades.filter((id) => !isFinished(id)).map((id) => {
               const cfg = BEE_UPGRADES[id];
               const level = state.beeUpgrades[id];
+              if (getPearlLockPrice(state, id) !== null) {
+                return (
+                  <PearlLockRow
+                    key={id}
+                    state={state}
+                    id={id}
+                    name={cfg.name}
+                    effect={cfg.effect}
+                    iconUrl={getBeeUpgradeIconUrl(id)}
+                    onOpen={onOpenWithPearls}
+                  />
+                );
+              }
               const quote = getBeeBulkQuote(state, id, buyMode);
               return (
                 <UpgradeRow

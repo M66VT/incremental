@@ -12,7 +12,7 @@ import {
 } from '../config';
 import type { MillInput } from '../config';
 import type { BuyMode, FieldEvent, GameState, MillGoodId, MillUpgradeId } from '../types';
-import { isMillUnlocked } from './unlocks';
+import { canPayPearlLock, getPearlLockPrice, isMillUnlocked } from './unlocks';
 
 export function getMillSpeedMultiplierAtLevel(level: number): number {
   // +20% per level
@@ -204,6 +204,7 @@ function canPay(state: GameState, price: MillPrice[]): boolean {
   return price.every(({ good, amount }) => state.millGoods[good] >= amount);
 }
 
+/** Whether the Mill shows this upgrade. Pearls may still have to open it. */
 export function isMillUpgradeUnlocked(state: GameState, id: MillUpgradeId): boolean {
   if (!isMillUnlocked(state)) return false;
   const cfg = MILL_UPGRADES[id];
@@ -222,6 +223,7 @@ export function getNextMillUpgradeWave(state: GameState): number | null {
 export function canBuyMillUpgrade(state: GameState, id: MillUpgradeId): boolean {
   const level = state.millUpgrades[id];
   if (!isMillUpgradeUnlocked(state, id) || level >= MILL_UPGRADES[id].maxLevel) return false;
+  if (getPearlLockPrice(state, id) !== null) return false;
   return canPay(state, getMillPrice(id, level, 1));
 }
 
@@ -263,7 +265,7 @@ export function getMillBulkQuote(
   return {
     count,
     price,
-    canAfford: isMillUpgradeUnlocked(state, id) && canPay(state, price),
+    canAfford: isMillUpgradeUnlocked(state, id) && getPearlLockPrice(state, id) === null && canPay(state, price),
     maxed: false,
   };
 }
@@ -288,6 +290,8 @@ export function hasAnyMillAction(state: GameState): boolean {
   if (!isMillUnlocked(state)) return false;
   return (
     MILL_GOOD_ORDER.some((id) => canOpenMillStation(state, id)) ||
-    MILL_UPGRADE_ORDER.some((id) => canBuyMillUpgrade(state, id))
+    MILL_UPGRADE_ORDER.some(
+      (id) => canBuyMillUpgrade(state, id) || (isMillUpgradeUnlocked(state, id) && canPayPearlLock(state, id)),
+    )
   );
 }

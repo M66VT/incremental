@@ -76,7 +76,7 @@ export interface VillageBuildingConfig {
   costs: readonly VillagePrice[];
 }
 
-/** Half of the kinds make the Village itself grow, the other half the fields: neither ever does both. */
+/** Some kinds make the Village itself grow, the others the fields: none ever does both. */
 export const VILLAGE_BUILDINGS: Record<VillageBuildingId, VillageBuildingConfig> = {
   house: {
     id: 'house',
@@ -166,6 +166,17 @@ export const VILLAGE_BUILDINGS: Record<VillageBuildingId, VillageBuildingConfig>
     likes: ['house', 'store'],
     costs: buildCosts(1_200, 500_000),
   },
+  garden: {
+    id: 'garden',
+    name: 'Jardin à Papillons',
+    family: 'farm',
+    effect: 'Perles par Papillon',
+    maxCopies: 1,
+    fromStage: 11,
+    bonus: { step: 10 }, // -> x2
+    likes: ['well', 'apiary'],
+    costs: buildCosts(3_000, 500_000),
+  },
   apiary: {
     id: 'apiary',
     name: 'Miellerie',
@@ -198,6 +209,7 @@ export const VILLAGE_BUILDING_ORDER: readonly VillageBuildingId[] = [
   'forge',
   'well',
   'hall',
+  'garden',
   'apiary',
   'shrine',
 ];

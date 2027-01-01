@@ -3,6 +3,7 @@ import {
   BOSS_ORDER,
   BOSSES,
   FIELD_TIERS,
+  PEARL_LOCKS,
   PLOT_COUNT,
   PRESTIGE_UPGRADES,
   RUSH_MARGIN,
@@ -11,7 +12,7 @@ import {
   getWaveConfig,
 } from '../config';
 import type { PrestigeTier } from '../config';
-import type { BossId, CropId, GameState, MenuIconId, PrestigeUpgradeId } from '../types';
+import type { BossId, CropId, GameState, MenuIconId, PearlLockId, PrestigeUpgradeId } from '../types';
 
 /** Boss that opens each gated menu screen. Screens left out are not gated by a Boss. */
 export const SCREEN_UNLOCK_BOSS = {
@@ -59,6 +60,18 @@ export function isRushWave(state: GameState, wave: number): boolean {
 export function getWaveQuota(state: GameState, wave: number): number {
   const { quota } = getWaveConfig(wave);
   return isRushWave(state, wave) ? Math.min(quota, getUnlockedPlotCount(state)) : quota;
+}
+
+/** Pearls that still have to be paid before this can be bought, or `null` when nothing holds it back. */
+export function getPearlLockPrice(state: GameState, id: PearlLockId): number | null {
+  const price = PEARL_LOCKS[id];
+  return price === undefined || state.pearlOpened.includes(id) ? null : price;
+}
+
+/** Whether the player owns enough Pearls to open this now. */
+export function canPayPearlLock(state: GameState, id: PearlLockId): boolean {
+  const price = getPearlLockPrice(state, id);
+  return price !== null && state.pearls >= price;
 }
 
 /** Crops stay hidden until a wave that grows them has been reached once. */

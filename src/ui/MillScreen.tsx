@@ -2,7 +2,6 @@ import { Fragment, useState } from 'react';
 import {
   getMenuIconUrl,
   getMillGoodIconUrl,
-  getPearlIconUrl,
   getMillUpgradeIconUrl,
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
@@ -12,7 +11,7 @@ import {
   MILL_UPGRADE_ORDER,
   MILL_UPGRADES,
 } from '../engine/config';
-import { formatDecimal, formatDuration, formatNumber } from '../engine/format';
+import { formatDecimal, formatDuration, formatNumber, formatPercent } from '../engine/format';
 import {
   SCREEN_UNLOCK_BOSS,
   canOpenMillStation,
@@ -41,7 +40,9 @@ import {
   getMillVatSizeAtLevel,
   getMillWaxBonusPct,
   getOfflineMaxSecondsAtLevel,
+  getNectarChanceAtLevel,
   getNextMillUpgradeWave,
+  getPearlLockPrice,
   getRevealedMillGoods,
   getThunderChanceAtLevel,
   getWheatPerFlourAtLevel,
@@ -49,13 +50,14 @@ import {
   isMillUnlocked,
   isMillUpgradeUnlocked,
 } from '../engine/simulation';
-import type { BossId, BuyMode, GameState, MillGoodId, MillUpgradeId } from '../engine/types';
+import type { BossId, BuyMode, GameState, MillGoodId, MillUpgradeId, PearlLockId } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
 import { getPopSeq, type Popped } from './hooks/usePopped';
 import { MillCraftStage } from './MillCraftStage';
 import { FinishedUpgrades } from './shared/FinishedUpgrades';
 import { InfoToggle } from './shared/InfoToggle';
 import { LockedScreen } from './shared/LockedScreen';
+import { PearlLockRow, PearlOpenButton } from './shared/PearlLockRow';
 import { RunStatusLabel, RunToggleButton } from './shared/RunControl';
 import { UpgradeRow } from './shared/UpgradeRow';
 import { ArrowRight, Lock } from './shared/icons';
@@ -70,6 +72,7 @@ interface MillScreenProps {
   onToggleRecipe: (id: MillGoodId) => void;
   onOpenStation: (id: MillGoodId) => boolean;
   onBuyMillUpgrade: (id: MillUpgradeId, mode: BuyMode) => boolean;
+  onOpenWithPearls: (id: PearlLockId) => boolean;
   onGoToBoss: (bossId: BossId) => void;
 }
 
@@ -90,6 +93,8 @@ function formatMillStat(id: MillUpgradeId, level: number): string {
       return `×${formatDecimal(getCritMultiplierAtLevel(level))}`;
     case 'mill_butterfly':
       return `+${level}`;
+    case 'mill_nectar':
+      return `+${formatPercent(getNectarChanceAtLevel(level))}`;
     case 'mill_speed':
       return `×${formatDecimal(getMillSpeedMultiplierAtLevel(level))}`;
     case 'mill_saving':
@@ -140,6 +145,7 @@ export function MillScreen({
   onToggleRecipe,
   onOpenStation,
   onBuyMillUpgrade,
+  onOpenWithPearls,
   onGoToBoss,
 }: MillScreenProps) {
   const [showInfo, setShowInfo] = useState(false);
@@ -210,19 +216,13 @@ export function MillScreen({
                     {cfg.stationName}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  disabled={!canOpenMillStation(state, id)}
-                  onClick={() => onOpenStation(id)}
-                  aria-label={`Ouvrir : ${cfg.stationName}, ${cfg.pearls} Perles`}
-                  className={`ui-btn w-full h-9 text-[11px] flex items-center justify-center gap-1 tabular-nums ${
-                    canOpenMillStation(state, id) ? 'ui-btn-pearl' : 'ui-btn-muted'
-                  }`}
-                >
-                  <span>Ouvrir</span>
-                  <img src={getPearlIconUrl()} alt="" aria-hidden="true" className="w-4 h-4 pixelated" />
-                  <span>{formatNumber(cfg.pearls)}</span>
-                </button>
+                <PearlOpenButton
+                  target={cfg.stationName}
+                  price={cfg.pearls}
+                  affordable={canOpenMillStation(state, id)}
+                  className="w-full h-9"
+                  onOpen={() => onOpenStation(id)}
+                />
               </div>
             );
           }
@@ -331,6 +331,19 @@ export function MillScreen({
         {upgrades.filter((id) => !isFinished(id)).map((id) => {
           const cfg = MILL_UPGRADES[id];
           const lvl = state.millUpgrades[id];
+          if (getPearlLockPrice(state, id) !== null) {
+            return (
+              <PearlLockRow
+                key={id}
+                state={state}
+                id={id}
+                name={cfg.name}
+                effect={cfg.effect}
+                iconUrl={getMillUpgradeIconUrl(id)}
+                onOpen={onOpenWithPearls}
+              />
+            );
+          }
           const quote = getMillBulkQuote(state, id, buyMode);
 
           return (

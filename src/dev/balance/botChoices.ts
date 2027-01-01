@@ -47,15 +47,18 @@ import {
   getGoldenPlotCapacity,
   getItemStock,
   getLandPrice,
+  getLotPlan,
   getLotPrice,
   getMarketBulkQuote,
   getMillSpeedMultiplier,
   getMillVatSizeAtLevel,
   getOfflineMaxSeconds,
+  getPearlLockPrice,
   getPendingAmber,
   getPrestigeUpgradeCost,
   getRevealedMillGoods,
   getShopUpgradeCost,
+  getShownPearlLocks,
   getUpgradeCost,
   getFoundingPrice,
   getVillageNeighbours,
@@ -72,6 +75,7 @@ import {
   isShopUpgradeUnlocked,
   isVillageUnlocked,
   openMillStation,
+  openWithPearls,
   sellAllCrops,
   sellCrop,
   toggleGoldenPlot,
@@ -190,11 +194,17 @@ export function shopWithPearls(state: GameState, events: FieldEvent[], allows: A
     for (const id of closed) openMillStation(state, id, events);
     if (closed.some((id) => !state.millStations[id])) return;
   }
-  const price = (id: (typeof SHOP_UPGRADE_ORDER)[number]) => getShopUpgradeCost(state, id) ?? Infinity;
-  const [cheapest] = SHOP_UPGRADE_ORDER.filter((id) => allows(id) && isShopUpgradeUnlocked(state, id)).sort(
-    (a, b) => price(a) - price(b),
-  );
-  if (cheapest) buyShopUpgrade(state, cheapest, events);
+  // Then the cheapest of what Pearls open and of the levels of the Shop, saving up for it
+  const offers = [
+    ...getShownPearlLocks(state)
+      .filter((id) => allows(id.replace(/_(brick|stone)$/, '')))
+      .map((id) => ({ price: getPearlLockPrice(state, id) ?? Infinity, buy: () => openWithPearls(state, id, events) })),
+    ...SHOP_UPGRADE_ORDER.filter((id) => allows(id) && isShopUpgradeUnlocked(state, id)).map((id) => ({
+      price: getShopUpgradeCost(state, id) ?? Infinity,
+      buy: () => buyShopUpgrade(state, id, events),
+    })),
+  ].sort((a, b) => a.price - b.price);
+  offers[0]?.buy();
 }
 
 /** Every station runs. The ones fed by other goods leave half of them for the upgrades. */
@@ -251,7 +261,7 @@ export function buildVillage(state: GameState, events: FieldEvent[], allows: All
     }
   };
   lots.forEach(({ building }, lot) => {
-    if (building && allows(building)) consider(getLotPrice(state, lot), () => enlargeBuilding(state, lot));
+    if (building && allows(building) && !getLotPlan(state, lot)) consider(getLotPrice(state, lot), () => enlargeBuilding(state, lot));
   });
   const missing = VILLAGE_BUILDING_ORDER.filter((id) => allows(id) && canFound(state, id));
   const roomy = lots.some(({ open, building }) => open && !building);

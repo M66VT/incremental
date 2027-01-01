@@ -83,6 +83,7 @@ export function MenuScreens({
         onChangeBuyMode={onChangeBuyMode}
         onToggleBee={actions.toggleBee}
         onBuyBeeUpgrade={actions.buyBeeUpgrade}
+        onOpenWithPearls={actions.openWithPearls}
         onGoToBoss={onGoToBoss}
       />
     );
@@ -111,6 +112,7 @@ export function MenuScreens({
         onToggleRecipe={actions.toggleMillRecipe}
         onOpenStation={actions.openMillStation}
         onBuyMillUpgrade={actions.buyMillUpgrade}
+        onOpenWithPearls={actions.openWithPearls}
         onGoToBoss={onGoToBoss}
       />
     );

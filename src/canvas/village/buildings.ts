@@ -1,11 +1,10 @@
 /** Village buildings: each one has three looks, from a wooden hut to a stone house under blue slates. */
-import { VILLAGE_MAX_LEVEL } from '../../engine/config';
+import { VILLAGE_MAX_LEVEL, VILLAGE_PLAN_LEVELS } from '../../engine/config';
 import type { VillageBuildingId } from '../../engine/types';
 import { PixelPainter } from '../pixelPainter';
 
 export const BUILDING_W = 46;
 export const BUILDING_H = 50;
-const LOOKS = 3;
 const MID = BUILDING_W / 2;
 const GROUND = BUILDING_H - 2;
 
@@ -261,6 +260,34 @@ function drawShrine(p: PixelPainter, look: number, c: Palette): void {
   if (look > 0) for (const at of [2, w - 6]) p.rect(x + at, GROUND - 10, 3, 6, '#ffb84d');
 }
 
+function drawGarden(p: PixelPainter, look: number, c: Palette): void {
+  const w = 30 + look * 3;
+  const h = 16 + look * 2;
+  const x = MID - w / 2;
+  // Glasshouse open on its flower beds
+  p.rect(x, GROUND - h, w, h, c.beam);
+  for (let dx = 1; dx < w - 3; dx += 7) {
+    p.rect(x + dx + 1, GROUND - h + 2, 5, h - 7, '#b9e6ea');
+    p.rect(x + dx + 1, GROUND - h + 2, 2, 4, '#f2feff');
+  }
+  p.rect(x, GROUND - 5, w, 5, c.wall);
+  p.rect(x, GROUND - 2, w, 2, c.shade);
+  for (let row = 0; row < 8 + look; row++) {
+    const inset = Math.round(row * 1.7);
+    p.rect(x + inset, GROUND - h - row, w - inset * 2, 1, row % 3 === 2 ? c.roofShade : '#9fd8e0');
+  }
+  for (const [i, color] of ['#ff9fc0', '#ffd35a', '#c9a2f2', '#ff8a6b', '#fff3fb'].entries()) {
+    const at = x + 3 + i * Math.floor((w - 6) / 4.5);
+    p.rect(at, GROUND - 7, 1, 3, '#4f9a33');
+    p.ellipse(at, GROUND - 8, 1.6, 1.4, color);
+  }
+  for (const [dx, dy, color] of [[6, 14, '#b5e4f5'], [w - 9, 19, '#e2c8ff']] as const) {
+    p.rect(x + dx - 2, GROUND - h - dy + 8, 2, 3, color);
+    p.rect(x + dx + 1, GROUND - h - dy + 8, 2, 3, color);
+    p.rect(x + dx, GROUND - h - dy + 8, 1, 3, '#4a3a70');
+  }
+}
+
 const DRAWERS: Record<VillageBuildingId, (p: PixelPainter, look: number, c: Palette) => void> = {
   house: drawHouse,
   stable: drawStable,
@@ -270,13 +297,14 @@ const DRAWERS: Record<VillageBuildingId, (p: PixelPainter, look: number, c: Pale
   tower: drawTower,
   hall: drawHall,
   well: drawWell,
+  garden: drawGarden,
   apiary: drawApiary,
   shrine: drawShrine,
 };
 
-/** Wood until level 3, bricks until level 7, then stone. */
+/** Wood at first, then bricks and stone, each from its own plans. */
 export function getBuildingLook(level: number): number {
-  return Math.min(LOOKS - 1, Math.floor((Math.max(1, level) * LOOKS) / (VILLAGE_MAX_LEVEL + 1)));
+  return level >= VILLAGE_PLAN_LEVELS.stone ? 2 : level >= VILLAGE_PLAN_LEVELS.brick ? 1 : 0;
 }
 
 const cache = new Map<string, HTMLCanvasElement>();

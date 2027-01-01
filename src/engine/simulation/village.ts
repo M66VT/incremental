@@ -26,10 +26,11 @@ import {
   VILLAGE_MATERIALS,
   VILLAGE_MAX_LEVEL,
   VILLAGE_NEIGHBOUR_PCT,
+  VILLAGE_PLAN_LEVELS,
 } from '../config';
 import type { VillagePrice } from '../config';
-import type { FieldEvent, GameState, VillageBuildingId, VillageFamily, VillageMaterialId, VillageState } from '../types';
-import { isVillageUnlocked } from './unlocks';
+import type { FieldEvent, GameState, PearlLockId, VillageBuildingId, VillageFamily, VillageMaterialId, VillageState } from '../types';
+import { canPayPearlLock, getPearlLockPrice, isVillageUnlocked } from './unlocks';
 
 export function noMaterials(): Record<VillageMaterialId, number> {
   return { wood: 0, clay: 0, iron: 0 };
@@ -179,6 +180,21 @@ export function getLotPrice(state: GameState, lot: number): VillagePrice | null 
   return building ? getLevelPrice(state, building, level + 1, lot) : null;
 }
 
+/** Plans that the next level of this lot's building still waits for, or `null`. */
+export function getLotPlan(state: GameState, lot: number): PearlLockId | null {
+  const { building, level } = state.village.lots[lot];
+  if (!building || level >= VILLAGE_MAX_LEVEL) return null;
+  const plan = (['stone', 'brick'] as const).find((kind) => level + 1 >= VILLAGE_PLAN_LEVELS[kind]);
+  if (!plan) return null;
+  const id: PearlLockId = `${building}_${plan}`;
+  return getPearlLockPrice(state, id) === null ? null : id;
+}
+
+/** Plans that some building waits for. */
+export function getWantedPlans(state: GameState): PearlLockId[] {
+  return [...new Set(state.village.lots.flatMap((_, lot) => getLotPlan(state, lot) ?? []))];
+}
+
 function openSite(state: GameState, lot: number, price: VillagePrice): void {
   pay(state, price);
   const total = VILLAGE_BUILD_SECONDS[state.village.lots[lot].level];
@@ -206,7 +222,7 @@ export function foundBuilding(state: GameState, lot: number, id: VillageBuilding
 export function enlargeBuilding(state: GameState, lot: number): boolean {
   if (!isVillageUnlocked(state) || state.village.site || !state.village.lots[lot]) return false;
   const price = getLotPrice(state, lot);
-  if (!price || !canPayVillage(state, price)) return false;
+  if (!price || getLotPlan(state, lot) || !canPayVillage(state, price)) return false;
   openSite(state, lot, price);
   return true;
 }
@@ -370,7 +386,7 @@ export function stepVillage(state: GameState, dt: number, events: FieldEvent[] =
 /** Whether something waits for the player: a load to bring in, or works they can start. */
 export function hasAnyVillageAction(state: GameState): boolean {
   if (!isVillageUnlocked(state)) return false;
-  if (hasDelivery(state)) return true;
+  if (hasDelivery(state) || getWantedPlans(state).some((id) => canPayPearlLock(state, id))) return true;
   if (state.village.site) return false;
   const { lots } = state.village;
   const canFoundOne =
@@ -380,7 +396,7 @@ export function hasAnyVillageAction(state: GameState): boolean {
     canFoundOne ||
     lots.some((_, lot) => {
       const price = getLotPrice(state, lot);
-      return price !== null && canPayVillage(state, price);
+      return price !== null && !getLotPlan(state, lot) && canPayVillage(state, price);
     })
   );
 }

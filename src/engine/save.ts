@@ -20,7 +20,8 @@ import {
   PEARL_INTERVAL_SECONDS,
   PLOT_COUNT,
   BUTTERFLY_DURATION_SECONDS,
-  BUTTERFLY_PEARL_MAX,
+  PEARL_LOCK_ORDER,
+  VILLAGE_PLAN_LEVELS,
   MAX_BOSS_STARS,
   PRESTIGE_UPGRADE_ORDER,
   PRESTIGE_UPGRADES,
@@ -32,6 +33,7 @@ import {
 } from './config';
 import {
   createInitialState,
+  getButterflyMaxPearls,
   getButterflyStockCapacity,
   getFrenzyTarget,
   getGoldenPlotCapacity,
@@ -55,7 +57,9 @@ import type {
   CropId,
   GameState,
   LifetimeCounters,
+  PearlLockId,
   PlotStage,
+  VillageState,
 } from './types';
 
 export const SAVE_STORAGE_KEY = 'epi_ambre_v2_save';
@@ -73,6 +77,15 @@ function countOlderPlots(defeatedBosses: readonly BossId[], rawPrestige: Record<
     (sum, id) => sum + Math.max(0, Math.min(4, Math.floor(finiteOr(rawPrestige?.[id], 0)))),
     won,
   );
+}
+
+/** What already had levels before Pearls opened it stays open. */
+function readPearlOpened(raw: unknown, levels: Record<string, number>, village: VillageState): PearlLockId[] {
+  const built = (id: PearlLockId) =>
+    (['brick', 'stone'] as const).some((plan) =>
+      village.lots.some(({ building, level }) => `${building}_${plan}` === id && level >= VILLAGE_PLAN_LEVELS[plan]),
+    );
+  return PEARL_LOCK_ORDER.filter((id) => (Array.isArray(raw) && raw.includes(id)) || levels[id] > 0 || built(id));
 }
 
 function readCrop(raw: unknown): CropId {
@@ -301,6 +314,7 @@ export function deserializeState(raw: string): GameState | null {
           })
         : fresh.plots;
 
+    const village = deserializeVillage(parsed.village);
     const restored: GameState = {
       ...fresh,
       currentWave,
@@ -354,7 +368,8 @@ export function deserializeState(raw: string): GameState | null {
       millUpgrades,
       barnUpgrades,
       marketUpgrades,
-      village: deserializeVillage(parsed.village),
+      village,
+      pearlOpened: readPearlOpened(parsed.pearlOpened, { ...beeUpgrades, ...millUpgrades }, village),
       plots,
       lifetime,
       settings: {
@@ -389,7 +404,7 @@ export function deserializeState(raw: string): GameState | null {
           vy: Math.max(-0.02, Math.min(0.02, finiteOr(b.vy, 0.01))),
           timeLeft: BUTTERFLY_DURATION_SECONDS,
           rewardItem: b.rewardItem,
-          pearls: Math.max(0, Math.min(BUTTERFLY_PEARL_MAX, Math.floor(finiteOr(b.pearls, 0)))),
+          pearls: Math.max(0, Math.min(getButterflyMaxPearls(restored), Math.floor(finiteOr(b.pearls, 0)))),
           golden: Boolean(b.golden),
           waiting: true,
         }));

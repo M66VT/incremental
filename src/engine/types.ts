@@ -126,7 +126,8 @@ export type MillUpgradeId =
   | 'mill_thunder'
   | 'mill_feast'
   | 'mill_infusion'
-  | 'mill_golden';
+  | 'mill_golden'
+  | 'mill_nectar';
 
 export type BossId =
   | 'amber_marmot'
@@ -263,7 +264,10 @@ export interface LifetimeCounters {
 }
 
 export type VillageMaterialId = 'wood' | 'clay' | 'iron';
-export type VillageBuildingId = 'house' | 'stable' | 'workshop' | 'store' | 'tower' | 'forge' | 'well' | 'hall' | 'apiary' | 'shrine';
+export type VillageBuildingId = 'house' | 'stable' | 'workshop' | 'store' | 'tower' | 'forge' | 'well' | 'hall' | 'garden' | 'apiary' | 'shrine';
+export type VillagePlan = 'brick' | 'stone';
+/** What Pearls open for good: a Hive or Mill upgrade, or the plans of a building. */
+export type PearlLockId = BeeUpgradeId | MillUpgradeId | `${VillageBuildingId}_${VillagePlan}`;
 /** What a building makes grow: the Village itself, or the fields. */
 export type VillageFamily = 'village' | 'farm';
 
@@ -337,6 +341,7 @@ export interface GameState {
   millGoods: Record<MillGoodId, number>; // crafted at the Mill, kept on Prestige
   totalMillGoods: Record<MillGoodId, number>; // lifetime crafted goods
   millStations: Record<MillGoodId, boolean>; // opened for good with Pearls
+  pearlOpened: PearlLockId[]; // Upgrades and plans opened for good with Pearls
   millActive: Record<MillGoodId, boolean>; // whether each Mill station is running
   millProgress: Record<MillGoodId, number>; // seconds elapsed toward the next crafted good
   defeatedBosses: BossId[];
@@ -410,6 +415,7 @@ export type FieldEvent =
   | { kind: 'shop_upgrade'; id: ShopUpgradeId; level: number }
   | { kind: 'mill_upgrade'; id: MillUpgradeId; level: number }
   | { kind: 'mill_station'; id: MillGoodId }
+  | { kind: 'pearl_open'; id: PearlLockId }
   | { kind: 'market_upgrade'; id: MarketUpgradeId; level: number }
   | { kind: 'barn_upgrade'; id: BarnUpgradeId; level: number }
   | { kind: 'mill_craft'; good: MillGoodId; amount: number }

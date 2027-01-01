@@ -13,6 +13,7 @@ import {
   MILL_UPGRADES,
   PRESTIGE_UPGRADES,
   UPGRADES,
+  VILLAGE_FIRST_LOTS,
 } from './config';
 import { deserializeState, serializeState } from './save';
 import {
@@ -21,7 +22,9 @@ import {
   getBenchButterflyChanceAtLevel,
   getButterflyChance,
   getButterflyMaxPearls,
+  getNectarChanceAtLevel,
   getPearlButterflyChance,
+  getPearlLoadMultiplier,
   getButterflyStockCapacity,
   getPrestigeButterflyChanceAtLevel,
   getWaitingButterflyCount,
@@ -104,7 +107,9 @@ describe('Butterflies', () => {
     };
     expect(pearls('copper_fox')).toBe(1);
     expect(getPearlButterflyChance(meadow('copper_fox'))).toBe(BUTTERFLY_PEARL_CHANCE);
-    expect(getPearlButterflyChance(meadow('silk_spider'))).toBeGreaterThan(BUTTERFLY_PEARL_CHANCE);
+    const nectar = meadow('silk_spider');
+    nectar.millUpgrades.mill_nectar = 1;
+    expect(getPearlButterflyChance(nectar)).toBeCloseTo(BUTTERFLY_PEARL_CHANCE + getNectarChanceAtLevel(1), 6);
     expect(getButterflyMaxPearls(meadow('silk_spider'))).toBe(BUTTERFLY_PEARL_MAX);
 
     const swarm = meadow('mist_wolf');
@@ -115,6 +120,20 @@ describe('Butterflies', () => {
     const golden = meadow('storm_heron');
     maybeSpawnButterfly(golden, [], () => 0);
     expect(golden.butterflies.every((b) => b.golden)).toBe(true);
+  });
+
+  it('carry more Pearls with the garden of the Village, a fraction being a chance of one more', () => {
+    const state = meadow('silk_spider');
+    Object.assign(state.village.lots[VILLAGE_FIRST_LOTS[0]], { open: true, building: 'garden', level: 5 });
+    expect(getPearlLoadMultiplier(state)).toBe(1.5);
+    const load = (...rolls: number[]) => {
+      state.butterflies = [];
+      maybeSpawnButterfly(state, [], () => rolls.shift() ?? 0.99);
+      return state.butterflies[0].pearls;
+    };
+    expect(load(0.99, 0, 0, 0, 0, 0.49)).toBe(2);
+    expect(load(0.99, 0, 0, 0, 0, 0.51)).toBe(1);
+    expect(getButterflyMaxPearls(state)).toBe(Math.ceil(BUTTERFLY_PEARL_MAX * 1.5));
   });
 
   it('give five times as much when golden, Pearls included', () => {

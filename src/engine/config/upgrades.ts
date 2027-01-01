@@ -326,7 +326,7 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     id: 'prestige_nacre',
     tier: 3,
     name: 'Ailes de nacre',
-    maxLevel: 10, // +0.01% / lvl -> +0.1% chance of a Butterfly with Pearls
+    maxLevel: 10, // +0.015% / lvl -> +0.15% chance of a Butterfly with Pearls
     costs: rising(10, 5e6, 3.8),
   },
   prestige_bee: {
@@ -567,7 +567,7 @@ export const BEE_UPGRADES: Record<BeeUpgradeId, BeeUpgradeConfig> = {
     name: 'Attire-Papillons',
     effect: 'Papillons à Perles, récoltes des Abeilles',
     minWave: 65,
-    maxLevel: 10, // +0.01% / lvl -> +0.1%
+    maxLevel: 10, // +0.015% / lvl -> +0.15%
     currency: 'gold',
     costs: climb(10, 7e7, 1e9),
   },

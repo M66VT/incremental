@@ -132,3 +132,21 @@ export function drawMillGoldenIcon(): string {
   p.outline('#4a2a06');
   return p.toDataUrl();
 }
+
+export function drawMillNectarIcon(): string {
+  const p = new PixelPainter(24);
+  // Jar of nectar with a pearly Butterfly on its rim
+  p.rect(4, 11, 12, 11, '#c76a1c');
+  p.rect(5, 12, 10, 9, '#ffb638');
+  p.rect(5, 12, 10, 2, '#ffe28a');
+  p.rect(6, 15, 1, 5, '#fff3c0');
+  p.rect(3, 9, 14, 3, '#e6d3b0');
+  p.rect(3, 9, 14, 1, '#fff8e6');
+  p.ellipse(15, 5, 2.6, 2.8, '#c9b8ee');
+  p.ellipse(20, 5, 2.4, 2.8, '#b5e4f5');
+  p.rect(17, 3, 1, 8, '#5b4a86');
+  p.ellipse(19, 17, 2.8, 2.8, '#8fdcef');
+  p.ellipse(18.6, 16.6, 1.8, 1.8, '#f2fdff');
+  p.outline('#3a1c08');
+  return p.toDataUrl();
+}

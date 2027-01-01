@@ -67,7 +67,7 @@ Chaque Boss peut être affronté dès que le précédent est vaincu. Il se tient
 | Produits du Moulin | Moulin | Améliorations du Moulin | **Conservés** |
 | Or | Marché | Améliorations du Marché, Abeilles, cases de la Grange | **Conservé** |
 | Ambre | Prestige | Améliorations permanentes ; tout l’Ambre **gagné** nourrit l’Aura, même dépensé | Conservé |
-| Perles de Rosée | Fiole, puis rares Papillons dès le Boss 4 | Postes du Moulin, Boutique | Conservées |
+| Perles de Rosée | Fiole, puis rares Papillons dès le Boss 4 | Postes du Moulin, Boutique, puis ouvertures au Moulin, à la Ruche et au Village | Conservées |
 
 Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi (moins ce que retient la **Mémoire des outils**). Tout le reste demeure, postes du Moulin en marche compris.
 
@@ -119,10 +119,12 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 ### Boutique de Rosée (permanente, en Perles)
 Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. **Dix niveaux au plus** : un coup de pouce à côté, pas une source de force continue. Tout s’obtient en jouant.
 
+**Ce que les Perles ouvrent** (une fois pour toutes, les niveaux se paient ensuite comme d’habitude) : les sept améliorations du Moulin à partir du Banquet, les six de la Ruche à partir de la vague 45, et les plans en briques puis en pierre de chaque bâtiment du Village (niveaux 4 et 7). De 40 Perles au début à 8 000 pour la Récolte dorée.
+
 ### Papillons et Besace
 - Chaque culture fauchée, par le joueur ou l’Abeille, peut libérer un Papillon : 0,3 % au départ, autour de 5 % à la fin, surtout grâce au Prestige.
 - Étapes : objets et Perles (Boss 4), jusqu’à 3 Perles (Boss 11), essaims de quatre (Boss 15), Papillons Dorés au butin ×5 (Boss 19).
-- **Papillon à Perles** : un tirage à part, 0,1 % par culture fauchée au départ, +0,01 % à chaque Boss vaincu ensuite. Il porte 1 Perle, puis 1 à 3.
+- **Papillon à Perles** : un tirage à part, 0,1 % par culture fauchée au départ. Chaque lieu y ajoute sa part : Nectar sucré au Moulin (V.33, +0,2 %), Ailes de nacre au Prestige (Palier 3, +0,15 %), Attire-Papillons à la Ruche (V.65, +0,15 %, récoltes des Abeilles). Il porte 1 Perle, puis 1 à 3, et jusqu’à deux fois plus avec le Jardin à Papillons du Village.
 - Hors ligne, ils attendent sur le champ : 1 au départ, 5 avec le Moulin.
 
 | Objet | Durée | Effet |
@@ -138,21 +140,21 @@ Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. **Dix
 - **Arroseuse** (Boss 5) : arrose la case la plus sèche.
 - **Glaneuse** (Boss 12) : chaque récolte rapporte aussi une part de toutes les cultures précédentes.
 - **Reine** (Boss 16) : rend toutes les Abeilles plus fortes.
-- **De la vague 45 à la 70**, une amélioration de plus toutes les cinq vagues : Grosse goutte, Double glanage, Dard critique, Rosée fertile, Attire-Papillons, Essaim royal.
+- **De la vague 45 à la 70**, une amélioration de plus toutes les cinq vagues : Grosse goutte, Double glanage, Dard critique, Rosée fertile, Attire-Papillons, Essaim royal. Chacune s’ouvre d’abord avec des Perles.
 
 ### Moulin
 Dix postes : Farine, Pain, Compote, Tarte, Chausson, puis Confiture (Baie), Soupe (Citrouille), Sirop (Raisin), **Poêlée** (Champi et Pain) et **Thé** (Lotus et Confiture). Les produits et les postes survivent au Prestige. Une fournée dure de 10 min (Farine, Compote) à 4 h (Sirop, Poêlée, Thé) et peut être grosse : la **Grande Cuve** y ajoute une part à chaque niveau (jusqu’à 21), sans jamais prendre plus d’un quart d’une récolte. Le Moulin avance en fil continu sous les cycles.
 
 **Chaque poste s’ouvre une fois pour toutes avec des Perles**, de 50 (Farine, Compote) à 700 (Thé). Le Boss 6 offre les 50 premières.
 
-**Chaque culture ouvre ses améliorations** (D-132), 23 en tout, une ou deux à la fois (D-134). Chacune coûte **trois produits au plus**, dont d’anciens ; les derniers arrivent sur les derniers niveaux.
+**Chaque culture ouvre ses améliorations** (D-132), 24 en tout, une ou deux à la fois (D-134). Chacune coûte **trois produits au plus**, dont d’anciens ; les derniers arrivent sur les derniers niveaux.
 
 | Culture | Améliorations |
 |---|---|
 | Blé | Coup Critique, Puissance Critique, Grande Cuve, Meule économe |
 | Pomme | Pierre à aiguiser, Vitesse de Meule, Terre humide, Terreau riche |
 | Baie | Taille large, Géantes généreuses, Conserves, Provisions |
-| Citrouille | Paniers tressés, Long dard, Abri à Papillons, Double fournée |
+| Citrouille | Paniers tressés, Nectar sucré, Long dard, Abri à Papillons, Double fournée |
 | Raisin | Banquet, Panier-repas (Vivres du convoi), Cire dorée (dégâts de la Faucheuse) |
 | Champi | Coup de Foudre (un critique compte double), Festin (Frénésie plus longue) |
 | Lotus | Infusion d’Ambre (Ambre mûr plus vite), Récolte dorée (cultures dorées) |
@@ -181,6 +183,7 @@ Ouvert par le Boss 11. Le joueur le **bâtit** lui-même ; rien n’est pris aux
 | Forge | Dégâts de Faux, ×1,5 par niveau | ×57 | Atelier, Tour de guet |
 | Puits | Effet de l’arrosage | +300 % | Maison, Miellerie |
 | Halle | Quantité récoltée, ajoutée aux autres bonus | +200 % | Maison, Dépôt |
+| Jardin à Papillons | Perles par Papillon | +100 % | Puits, Miellerie |
 | Miellerie | Force des Abeilles | +300 % | Puits, Halle |
 | Chapelle | Ambre des Prestiges | +200 % | Tour de guet, Halle |
 
@@ -338,6 +341,7 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-135 | **Le Combo ne dépasse jamais le nombre de cases** (2027-01-01) : +4 % par case, +8 % avec le Palier 1. Plus de plafond en % à part | Demande du concepteur : affaiblir le Combo au début, et lui laisser de quoi grandir avec la Grange | À 25 cases, rien ne change (+100 %, puis +200 %). Simulé, joueur moyen : vague 20 au jour 6 au lieu de 3, vague 100 au jour 158 au lieu de 149 |
 | D-136 | **Les Paliers 3 et 4 du Prestige sont remplis** (2027-01-01) : huit améliorations de plus. Le Palier 3 sert le jeu à la main, le Palier 4 ce qui travaille pour le joueur | Demande du concepteur : ils n’en avaient que deux chacun, et le Combo affaibli au début devait avoir de quoi grandir | Simulé, joueur moyen : le Palier 3 se remplit entre les vagues 51 et 87, le Palier 4 entre les vagues 70 et 100. L’arrosage et les Papillons à Perles durent ainsi jusqu’au bout |
 | D-137 | **Six nouvelles améliorations pour les Abeilles, une toutes les cinq vagues** (2027-01-01), de la 45 à la 70, en Or : Grosse goutte (deuxième case arrosée, 60 %), Double glanage (50 %), Dard critique (+30 %), Rosée fertile (+10 % de Géantes là où elle arrose), Attire-Papillons (Papillons à Perles sur les récoltes des Abeilles), Essaim royal (cadence +40 %) | Demande du concepteur : la Ruche doit tenir jusqu’aux vagues 70 à 80, juste avant l’XP des Abeilles | Simulé, joueur moyen : dernier niveau entre les vagues 72 et 90. L’Or trouve ainsi de quoi se dépenser. L’**XP des Abeilles**, vers la vague 80, reste à définir |
+| D-138 | **Les Perles ouvrent les mécaniques annexes** (2027-01-01) : 7 améliorations du Moulin, 6 de la Ruche, les plans en briques et en pierre du Village. La chance de Papillon à Perles ne monte plus toute seule à chaque Boss : elle se gagne au Moulin, au Prestige, à la Ruche et au Village (Jardin à Papillons) | Demande du concepteur : les Perles s’entassaient sans usage | Remplace la hausse par Boss de D-124. Ce qui était déjà acheté reste ouvert. Simulé : le joueur moyen garde environ 4 000 Perles à la vague 100, l’occasionnel 1 000 à 2 000 ; l’**investi en garde encore environ 39 000**, à absorber plus tard. Vagues 14 à 20 un peu adoucies, pour compenser le Combo plafonné (D-135) |
 
 ### À coder
 

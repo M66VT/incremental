@@ -92,7 +92,7 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'butterflies',
     name: 'Papillons',
     opensWith: getBossMilestone('copper_fox'),
-    upgrades: ['butterfly_chance', 'prestige_butterfly', 'mill_butterfly', 'mill_items', 'prestige_nacre'],
+    upgrades: ['butterfly_chance', 'prestige_butterfly', 'mill_butterfly', 'mill_items', 'mill_nectar', 'prestige_nacre'],
   },
   {
     id: 'reaper',

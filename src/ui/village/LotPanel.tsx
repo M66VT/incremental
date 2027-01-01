@@ -14,13 +14,15 @@ import {
   countVillageCopies,
   getFoundingPrice,
   getLandPrice,
+  getLotPlan,
   getLotPrice,
   getVillageBonusPct,
   isLotReachable,
   isVillageBuildingKnown,
 } from '../../engine/simulation';
-import type { GameState, VillageBuildingId } from '../../engine/types';
+import type { GameState, PearlLockId, VillageBuildingId } from '../../engine/types';
 import { Lock } from '../shared/icons';
+import { PearlLockRow } from '../shared/PearlLockRow';
 import { UpgradeRow } from '../shared/UpgradeRow';
 import { FamilyTitle, formatVillageBonus } from './VillageFamilies';
 
@@ -30,6 +32,7 @@ interface LotPanelProps {
   onClear: (lot: number) => boolean;
   onFound: (lot: number, id: VillageBuildingId) => boolean;
   onEnlarge: (lot: number) => boolean;
+  onOpenPlan: (id: PearlLockId) => boolean;
   onMove: (lot: number) => void;
 }
 
@@ -108,7 +111,7 @@ function Foundation({ state, lot, id, onFound }: FoundationProps) {
 }
 
 /** What the player can do with the lot they picked. */
-export function LotPanel({ state, lot, onClear, onFound, onEnlarge, onMove }: LotPanelProps) {
+export function LotPanel({ state, lot, onClear, onFound, onEnlarge, onOpenPlan, onMove }: LotPanelProps) {
   const { open, building, level } = state.village.lots[lot];
   const { site } = state.village;
 
@@ -141,9 +144,20 @@ export function LotPanel({ state, lot, onClear, onFound, onEnlarge, onMove }: Lo
     const cfg = VILLAGE_BUILDINGS[building];
     const liked = countLikedNeighbours(state, lot, building);
     const price = getLotPrice(state, lot);
+    const plan = site?.lot === lot ? null : getLotPlan(state, lot);
     return (
       <div className="space-y-1.5">
-        {site?.lot !== lot && (
+        {plan && (
+          <PearlLockRow
+            state={state}
+            id={plan}
+            name={`${cfg.name} ${level}/${VILLAGE_MAX_LEVEL}`}
+            effect={plan.endsWith('_stone') ? 'Plans en pierre' : 'Plans en briques'}
+            iconUrl={getVillageBuildingIconUrl(building, level + 1)}
+            onOpen={onOpenPlan}
+          />
+        )}
+        {site?.lot !== lot && !plan && (
           <UpgradeRow
             name={cfg.name}
             iconUrl={getVillageBuildingIconUrl(building, level)}

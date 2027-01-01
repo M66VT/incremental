@@ -22,6 +22,7 @@ import {
   moveBuilding,
   performPrestige,
   openMillStation,
+  openWithPearls,
   sellAllCrops,
   sellCrop,
   toggleAutoAdvanceWave,
@@ -36,6 +37,7 @@ import type {
   ActiveItemId,
   BarnUpgradeId,
   MarketUpgradeId,
+  PearlLockId,
   BeeId,
   BeeUpgradeId,
   BuyMode,
@@ -133,6 +135,9 @@ export function useGameActions(
 
     openMillStation: (id: MillGoodId) =>
       purchase((s, ev) => Number(openMillStation(s, id, ev)), () => undefined, 'milestone', 'expand'),
+
+    openWithPearls: (id: PearlLockId) =>
+      purchase((s, ev) => Number(openWithPearls(s, id, ev)), () => undefined, 'milestone', 'expand'),
 
     buyMarketUpgrade: (id: MarketUpgradeId, mode: BuyMode) =>
       purchase((s, ev) => buyMarketUpgradeBulk(s, id, mode, ev), () => popMarket(id)),
