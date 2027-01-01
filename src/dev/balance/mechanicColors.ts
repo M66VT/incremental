@@ -11,6 +11,7 @@ export const MECHANIC_COLORS: Record<PowerSourceId, string> = {
   prestige1: '#ff8a5c',
   waterer: '#5db7f0',
   market: '#7fd069',
+  village: '#d2795a',
   prestige2: '#b593f5',
   gleaner: '#46b8a6',
   golden: '#fff0a6',

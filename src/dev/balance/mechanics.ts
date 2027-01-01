@@ -7,6 +7,7 @@ import {
   PRESTIGE_UPGRADES,
   SHOP_UPGRADES,
   UPGRADES,
+  VILLAGE_BUILDINGS,
 } from '../../engine/config';
 import type {
   BarnUpgradeId,
@@ -16,10 +17,11 @@ import type {
   PrestigeUpgradeId,
   ShopUpgradeId,
   UpgradeId,
+  VillageBuildingId,
 } from '../../engine/types';
 import { getBossMilestone } from './steps';
 
-export type AnyUpgradeId = UpgradeId | PrestigeUpgradeId | ShopUpgradeId | BeeUpgradeId | MillUpgradeId | BarnUpgradeId | MarketUpgradeId;
+export type AnyUpgradeId = UpgradeId | PrestigeUpgradeId | ShopUpgradeId | BeeUpgradeId | MillUpgradeId | BarnUpgradeId | MarketUpgradeId | VillageBuildingId;
 
 export type MechanicId =
   | 'bench'
@@ -32,6 +34,7 @@ export type MechanicId =
   | 'prestige1'
   | 'waterer'
   | 'market'
+  | 'village'
   | 'prestige2'
   | 'gleaner'
   | 'golden'
@@ -133,6 +136,12 @@ export const MECHANICS: readonly Mechanic[] = [
     upgrades: ['market_basket', 'market_blade', 'market_sale'],
   },
   {
+    id: 'village',
+    name: 'Village',
+    opensWith: getBossMilestone('silk_spider'),
+    upgrades: ['house', 'stable', 'workshop', 'store', 'forge', 'tower', 'hall'],
+  },
+  {
     id: 'prestige2',
     name: 'Prestige, Palier 2',
     opensWith: getBossMilestone('ember_salamander'),
@@ -164,11 +173,18 @@ export const MECHANICS: readonly Mechanic[] = [
   },
 ];
 
-const MAX_LEVELS = new Map<string, number>(
-  [UPGRADES, PRESTIGE_UPGRADES, SHOP_UPGRADES, BEE_UPGRADES, MILL_UPGRADES, BARN_UPGRADES, MARKET_UPGRADES].flatMap((table) =>
+/** Levels of a building count all its copies together. */
+const VILLAGE_LEVELS = Object.values(VILLAGE_BUILDINGS).map(({ id, maxCopies, costs }): [string, number] => [
+  id,
+  maxCopies * costs.length,
+]);
+
+const MAX_LEVELS = new Map<string, number>([
+  ...VILLAGE_LEVELS,
+  ...[UPGRADES, PRESTIGE_UPGRADES, SHOP_UPGRADES, BEE_UPGRADES, MILL_UPGRADES, BARN_UPGRADES, MARKET_UPGRADES].flatMap((table) =>
     Object.values(table).map(({ id, maxLevel }): [string, number] => [id, maxLevel]),
   ),
-);
+]);
 
 /** 0 for an upgrade that no longer exists, as an old log may name one. */
 export function getMaxLevel(id: string): number {

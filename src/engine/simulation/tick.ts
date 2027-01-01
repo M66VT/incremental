@@ -8,6 +8,7 @@ import { stepMillCrafting } from './mill';
 import { advancePearlTimer } from './pearls';
 import { rollWaveCrop, createPlotForWave } from './state';
 import { getGrowthSpeedMultiplier, getWetGrowthMultiplier, getWetnessDecayPerSecond } from './stats';
+import { stepVillage } from './village';
 
 /**
  * Picks the smartest unlocked mature plot for the Reaper Bee (scythe-only; never waters):
@@ -208,6 +209,7 @@ export function stepSimulation(
   stepComboTimers(state, dt);
   stepPlotsAndBee(state, dt, events, rng);
   stepButterflies(state, dt);
+  stepVillage(state, dt, events);
 
   return events;
 }

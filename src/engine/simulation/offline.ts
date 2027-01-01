@@ -5,6 +5,7 @@ import {
   MILL_OFFLINE_STEP_SECONDS,
   OFFLINE_MAX_SECONDS,
   OFFLINE_REPORT_MIN_SECONDS,
+  VILLAGE_MATERIAL_ORDER,
 } from '../config';
 import type { CropId, FieldEvent, GameState, MillGoodId, OfflineSummary } from '../types';
 import { isBeeActive } from './bees';
@@ -18,6 +19,7 @@ import { advancePearlTimer, getMaxPearlCharges } from './pearls';
 import { getXpForNextLevel } from './stats';
 import { stepComboTimers, stepPlotsAndBee } from './tick';
 import { isOfflineModeUnlocked } from './unlocks';
+import { noMaterials, stepVillage } from './village';
 
 function computeXpDelta(
   startLevel: number,
@@ -69,6 +71,8 @@ export function simulateOfflineProgress(
   const startCrops = { ...state.crops };
   const startHarvested = { ...state.totalCrops };
   const startGoods = { ...state.millGoods };
+  const startDelivery = { ...state.village.delivery };
+  const hadWorks = state.village.site !== null;
   const startReaped = state.totalReaped;
   const startLevel = state.runLevel;
   const startXp = state.runXp;
@@ -89,6 +93,7 @@ export function simulateOfflineProgress(
   for (let t = 0; t < simulatedSeconds; t++) {
     scratch.length = 0;
     stepPlotsAndBee(state, 1, scratch, rng);
+    stepVillage(state, 1, scratch);
     // Items run out second by second, so each one works until its end
     advanceActiveItems(state, 1);
     if (showsReport) keepPassingButterfly(state);
@@ -110,6 +115,10 @@ export function simulateOfflineProgress(
     const milled = had - state.crops[id];
     // Large fractional amounts leave rounding noise, which must not pass for milled crops
     cropsMilled[id] = milled > had * 1e-9 ? milled : 0;
+  }
+  const materialsGained = noMaterials();
+  for (const id of VILLAGE_MATERIAL_ORDER) {
+    materialsGained[id] = state.village.delivery[id] - startDelivery[id];
   }
   const millGoodsCrafted = {} as Record<MillGoodId, number>;
   for (const id of MILL_GOOD_ORDER) {
@@ -136,6 +145,8 @@ export function simulateOfflineProgress(
     millGoodsCrafted,
     plotsBloomed,
     butterfliesWaiting,
+    materialsGained,
+    worksDone: hadWorks && !state.village.site,
     beeActive,
   };
 }

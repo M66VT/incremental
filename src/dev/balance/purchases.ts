@@ -14,11 +14,15 @@ import {
   SHOP_UPGRADES,
   UPGRADE_ORDER,
   UPGRADES,
+  VILLAGE_BUILDING_ORDER,
+  VILLAGE_BUILDINGS,
   getWaveConfig,
 } from '../../engine/config';
 import {
+  canFound,
   getExpectedCritFactor,
   getScytheDamage,
+  getVillageLevel,
   isBarnUnlocked,
   isBeeUpgradeOpen,
   isBenchUpgradeRevealed,
@@ -26,6 +30,7 @@ import {
   isMillUpgradeUnlocked,
   isPrestigeUpgradeUnlocked,
   isShopUpgradeUnlocked,
+  isVillageUnlocked,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { copyAtBest, getLevelGain, getPowerFactors } from './power';
@@ -99,6 +104,17 @@ export function listOpenPurchases(
     }
     add('Moulin', MILL_UPGRADES[id], level, price);
   }
+  if (isVillageUnlocked(state)) {
+    for (const id of VILLAGE_BUILDING_ORDER.filter(allows)) {
+      const { costs } = VILLAGE_BUILDINGS[id];
+      // The copy furthest behind comes first; a missing one counts as level 0
+      const levels = state.village.lots.filter(({ building }) => building === id).map(({ level }) => level);
+      const level = canFound(state, id) ? 0 : Math.min(...levels);
+      const price = costs[level];
+      if (levels.length === 0 && !canFound(state, id)) continue;
+      if (price) add('Village', VILLAGE_BUILDINGS[id], getVillageLevel(state, id), price);
+    }
+  }
   if (isBarnUnlocked(state)) {
     for (const id of BARN_UPGRADE_ORDER.filter(allows)) {
       const level = state.barnUpgrades[id];
@@ -115,6 +131,7 @@ export function getEarned(state: GameState): Amounts {
   return {
     ...state.totalCrops,
     ...state.totalMillGoods,
+    ...state.village.totalMaterials,
     gold: state.totalGold,
     amber: state.totalAmber,
     pearls: state.totalPearls,
@@ -123,7 +140,7 @@ export function getEarned(state: GameState): Amounts {
 
 export function getStock(state: GameState): Amounts {
   const { crops, millGoods, gold, amber, pearls } = state;
-  return { ...crops, ...millGoods, gold, amber, pearls };
+  return { ...crops, ...millGoods, ...state.village.materials, gold, amber, pearls };
 }
 
 export function mapAmounts(amounts: Amounts, map: (amount: number, id: ResourceId) => number): Amounts {

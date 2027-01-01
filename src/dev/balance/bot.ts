@@ -20,6 +20,7 @@ import {
 import type { BossId, FieldEvent, GameState } from '../../engine/types';
 import { spendAbsence } from './botAbsence';
 import {
+  buildVillage,
   cashIn,
   getStarsInReach,
   gildPlots,
@@ -285,6 +286,7 @@ function play(options: BotOptions, name: string, watcher: Watcher): Progression 
       shopAtBench(state, events, allows);
       shopWithPearls(state, events, allows);
       gildPlots(state);
+      buildVillage(state, events, allows);
       fightBoss();
       watchAmber();
       prestige();

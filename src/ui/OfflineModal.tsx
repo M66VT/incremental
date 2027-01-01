@@ -4,9 +4,19 @@ import {
   getMenuIconUrl,
   getMillGoodIconUrl,
   getPearlIconUrl,
+  getVillageMaterialIconUrl,
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
-import { BASE_PEARL_CHARGES, CROP_ORDER, CROPS, MILL_GOOD_ORDER, MILL_GOODS, SHOP_UPGRADES } from '../engine/config';
+import {
+  BASE_PEARL_CHARGES,
+  CROP_ORDER,
+  CROPS,
+  MILL_GOOD_ORDER,
+  MILL_GOODS,
+  SHOP_UPGRADES,
+  VILLAGE_MATERIAL_ORDER,
+  VILLAGE_MATERIALS,
+} from '../engine/config';
 import { formatDuration, formatNumber } from '../engine/format';
 import type { OfflineSummary } from '../engine/types';
 import { Clock, Moon, Sparkles, Sprout, TrendingUp } from './shared/icons';
@@ -33,6 +43,8 @@ export function OfflineModal({
   const hasCropsOrXp =
     CROP_ORDER.some((id) => summary.cropsGained[id] > 0 || summary.cropsMilled[id] > 0) ||
     MILL_GOOD_ORDER.some((id) => summary.millGoodsCrafted[id] > 0) ||
+    VILLAGE_MATERIAL_ORDER.some((id) => summary.materialsGained[id] > 0) ||
+    summary.worksDone ||
     summary.xpGained > 0 ||
     summary.wavesUnlocked > 0 ||
     summary.butterfliesWaiting > 0;
@@ -173,6 +185,37 @@ export function OfflineModal({
                   </div>
                 </div>
               ))}
+
+              {VILLAGE_MATERIAL_ORDER.filter((id) => summary.materialsGained[id] > 0).map((id) => (
+                <div key={id} className="ui-well p-2 flex items-center gap-2">
+                  <img
+                    src={getVillageMaterialIconUrl(id)}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-6 h-6 pixelated shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-[9.5px] font-bold text-[var(--ui-text-sub)]">
+                      {VILLAGE_MATERIALS[id].name} à décharger
+                    </div>
+                    <div className="text-xs font-black text-[#7a3c06] tabular-nums truncate">
+                      +{formatNumber(summary.materialsGained[id])}
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              {summary.worksDone && (
+                <div className="ui-well p-2 flex items-center gap-2">
+                  <img
+                    src={getMenuIconUrl('village')}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-6 h-6 pixelated shrink-0"
+                  />
+                  <div className="text-xs font-black text-[var(--ui-text-gain)]">Chantier terminé</div>
+                </div>
+              )}
 
               {summary.xpGained > 0 && (
                 <div className="ui-well p-2 flex items-center gap-2">

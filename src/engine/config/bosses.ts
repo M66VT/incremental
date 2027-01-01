@@ -133,8 +133,8 @@ export const BOSSES: Record<BossId, BossConfig> = {
     name: 'L’Araignée de Soie',
     shortName: 'Araignée',
     subtitle: 'Geôlière des Papillons',
-    unlocksLabel: 'Les Papillons portent plus de Perles',
-    victorySummary: 'Les Papillons sont libres : ceux qui portent des Perles en ont maintenant jusqu’à trois !',
+    unlocksLabel: 'Débloque le Village',
+    victorySummary: 'Des familles cherchent une terre : bâtis leur Village ! Et les Papillons portent jusqu’à trois Perles.',
     fleeMessage: 'L’Araignée s’est hissée hors de vue !',
   },
   hourglass_owl: {

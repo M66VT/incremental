@@ -1,6 +1,6 @@
 /** Shared shapes of the balance tools: a real run and a simulated one read the same way. */
-import { CROP_ORDER, MILL_GOOD_ORDER } from '../../engine/config';
-import type { CropId, MillGoodId } from '../../engine/types';
+import { CROP_ORDER, MILL_GOOD_ORDER, VILLAGE_MATERIAL_ORDER } from '../../engine/config';
+import type { CropId, MillGoodId, VillageMaterialId } from '../../engine/types';
 import type { MechanicId } from './mechanics';
 import type { LevelGain, PowerFactors } from './power';
 import type { TweakFactors } from './tweaks';
@@ -28,8 +28,15 @@ export interface ProgressionSample {
   bossPct: number | null; // Share of the next boss's required damage reached with the thumb held down
 }
 
-export type ResourceId = CropId | MillGoodId | 'gold' | 'amber' | 'pearls';
-export const RESOURCE_IDS: readonly ResourceId[] = [...CROP_ORDER, 'gold', 'amber', 'pearls', ...MILL_GOOD_ORDER];
+export type ResourceId = CropId | MillGoodId | VillageMaterialId | 'gold' | 'amber' | 'pearls';
+export const RESOURCE_IDS: readonly ResourceId[] = [
+  ...CROP_ORDER,
+  'gold',
+  'amber',
+  'pearls',
+  ...MILL_GOOD_ORDER,
+  ...VILLAGE_MATERIAL_ORDER,
+];
 
 /** A level never reached so far, and what it costs. */
 export interface OpenPurchase {

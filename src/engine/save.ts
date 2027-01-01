@@ -46,6 +46,7 @@ import {
   convertOlderBench,
   refundOlderShop,
 } from './olderSaves';
+import { deserializeVillage } from './villageSave';
 import type {
   ActiveItemId,
   BossId,
@@ -348,6 +349,7 @@ export function deserializeState(raw: string): GameState | null {
       millUpgrades,
       barnUpgrades,
       marketUpgrades,
+      village: deserializeVillage(parsed.village),
       plots,
       lifetime,
       settings: {

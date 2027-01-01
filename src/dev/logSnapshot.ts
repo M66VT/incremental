@@ -1,6 +1,6 @@
 /** The part of the game state that each entry of the run log carries. */
-import { ACTIVE_ITEM_ORDER, BEE_ORDER, CROP_ORDER, MILL_GOOD_ORDER } from '../engine/config';
-import { getScytheDamage, getUnlockedPlotCount, getWaterSurge } from '../engine/simulation';
+import { ACTIVE_ITEM_ORDER, BEE_ORDER, CROP_ORDER, MILL_GOOD_ORDER, VILLAGE_BUILDING_ORDER } from '../engine/config';
+import { getScytheDamage, getUnlockedPlotCount, getVillageLevel, getWaterSurge } from '../engine/simulation';
 import type { BeeId, BossId, CropId, GameState, LifetimeCounters, MillGoodId } from '../engine/types';
 import { getBossReadinessPct } from './balance/bossReadiness';
 
@@ -60,6 +60,10 @@ export function buildProgress(state: GameState): RunLogProgress {
   const { upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades, marketUpgrades } = state;
   for (const table of [upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades, marketUpgrades]) {
     for (const [id, level] of Object.entries(table)) if (level > 0) levels[id] = level;
+  }
+  for (const id of VILLAGE_BUILDING_ORDER) {
+    const level = getVillageLevel(state, id);
+    if (level > 0) levels[id] = level;
   }
   return {
     levels,

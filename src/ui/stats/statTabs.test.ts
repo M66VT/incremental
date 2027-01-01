@@ -22,7 +22,7 @@ describe('stat tabs', () => {
   it('hides the systems the player does not own yet', () => {
     const ids = getStatTabs(createInitialState()).map((t) => t.id);
     expect(ids).toEqual(['scythe', 'water', 'harvest', 'giant', 'wave', 'boss', 'record']);
-    expect(getStatTabs(lateGame())).toHaveLength(14);
+    expect(getStatTabs(lateGame())).toHaveLength(15);
   });
 
   it.each([

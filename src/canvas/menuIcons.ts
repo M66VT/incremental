@@ -11,6 +11,8 @@ import type {
   PrestigeUpgradeId,
   ShopUpgradeId,
   UpgradeId,
+  VillageBuildingId,
+  VillageMaterialId,
 } from '../engine/types';
 import {
   drawCompoteIcon,
@@ -126,7 +128,9 @@ import {
   drawRelentlessIcon,
   drawWideCutIcon,
 } from './icons/upgrades';
+import { drawClayIcon, drawIronIcon, drawVillageIcon, drawWoodIcon } from './icons/village';
 import { bakeBee } from './sprites/bees';
+import { getBuildingBox, getBuildingLook, getBuildingSprite } from './village/buildings';
 
 const HUB_DRAWERS: Record<MenuIconId, () => string> = {
   bench: drawBenchIcon,
@@ -136,6 +140,7 @@ const HUB_DRAWERS: Record<MenuIconId, () => string> = {
   market: drawMarketIcon,
   mill: drawMillHubIcon,
   barn: drawBarnIcon,
+  village: drawVillageIcon,
   plan: drawPlanIcon,
   stats: drawStatsIcon,
   settings: drawSettingsIcon,
@@ -267,6 +272,12 @@ const ACTIVE_ITEM_DRAWERS: Record<ActiveItemId, () => string> = {
   royal_nectar: drawRoyalNectarIcon,
 };
 
+const VILLAGE_MATERIAL_DRAWERS: Record<VillageMaterialId, () => string> = {
+  wood: drawWoodIcon,
+  clay: drawClayIcon,
+  iron: drawIronIcon,
+};
+
 const iconCache = new Map<string, string>();
 
 /** Draws each icon once. Returns an empty URL when there is no DOM (tests). */
@@ -317,6 +328,25 @@ export function getMillGoodIconUrl(id: MillGoodId): string {
 
 export function getMillUpgradeIconUrl(id: MillUpgradeId): string {
   return cachedIcon(`mill:${id}`, MILL_UPGRADE_DRAWERS[id]);
+}
+
+export function getVillageMaterialIconUrl(id: VillageMaterialId): string {
+  return cachedIcon(`material:${id}`, VILLAGE_MATERIAL_DRAWERS[id]);
+}
+
+/** The building as it stands on its lot, cut to its own size in a square. */
+export function getVillageBuildingIconUrl(id: VillageBuildingId, level = 1): string {
+  return cachedIcon(`building:${id}:${getBuildingLook(level)}`, () => {
+    const sprite = getBuildingSprite(id, level);
+    const box = getBuildingBox(sprite);
+    const side = Math.max(box.w, box.h);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = side;
+    canvas
+      .getContext('2d')
+      ?.drawImage(sprite, box.x, box.y, box.w, box.h, Math.floor((side - box.w) / 2), side - box.h, box.w, box.h);
+    return canvas.toDataURL('image/png');
+  });
 }
 
 export function getBeeIconUrl(id: BeeId): string {

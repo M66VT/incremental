@@ -29,6 +29,7 @@ export type StatTabId =
   | 'prestige'
   | 'mill'
   | 'market'
+  | 'village'
   | 'boss'
   | 'record';
 

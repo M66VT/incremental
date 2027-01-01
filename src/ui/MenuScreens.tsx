@@ -9,6 +9,7 @@ import { PrestigeScreen } from './PrestigeScreen';
 import { SettingsScreen } from './SettingsScreen';
 import { ShopScreen } from './ShopScreen';
 import { StatsScreen } from './StatsScreen';
+import { VillageScreen } from './VillageScreen';
 import type { GameActions } from './hooks/useGameActions';
 
 interface MenuScreensProps {
@@ -123,6 +124,9 @@ export function MenuScreens({
         onGoToBoss={onGoToBoss}
       />
     );
+  }
+  if (screen === 'village') {
+    return <VillageScreen state={state} actions={actions} onGoToBoss={onGoToBoss} />;
   }
   if (screen === 'plan') {
     return (

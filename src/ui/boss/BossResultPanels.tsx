@@ -27,7 +27,7 @@ const VICTORY_REWARDS: Record<BossId, VictoryReward> = {
   pond_toad: { screen: 'hive', label: 'Améliorer la Ruche', tone: 'ui-btn-amber' },
   merchant_badger: { screen: 'market', label: 'Ouvrir le Marché', tone: 'ui-btn-amber' },
   ember_salamander: { screen: 'prestige', label: 'Voir le Palier 2', tone: 'ui-btn-amber' },
-  silk_spider: { ...TO_FIELD, label: 'Guetter les Papillons' },
+  silk_spider: { screen: 'village', label: 'Bâtir le Village', tone: 'ui-btn-amber' },
   hourglass_owl: { screen: 'hive', label: 'Voir la Glaneuse', tone: 'ui-btn-amber' },
   gilded_stag: { ...TO_FIELD, label: 'Chercher l’or' },
   stone_tortoise: { screen: 'prestige', label: 'Voir le Palier 3', tone: 'ui-btn-amber' },
@@ -45,6 +45,7 @@ const DAMAGE_SCREENS = [
   { screen: 'bench', label: 'Établi' },
   { screen: 'shop', label: 'Boutique' },
   { screen: 'mill', label: 'Moulin' },
+  { screen: 'village', label: 'Village' },
   { screen: 'prestige', label: 'Prestige' },
 ] as const satisfies readonly { screen: MenuIconId; label: string }[];
 

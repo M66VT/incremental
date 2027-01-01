@@ -21,6 +21,7 @@ export const SCREEN_UNLOCK_BOSS = {
   hive: 'amber_marmot',
   mill: 'granary_rat_king',
   market: 'merchant_badger',
+  village: 'silk_spider',
   plan: 'cursed_scarecrow',
 } as const satisfies Partial<Record<MenuIconId, BossId>>;
 
@@ -130,6 +131,10 @@ export function isSatchelUnlocked(state: GameState): boolean {
 
 export function isMarketUnlocked(state: GameState): boolean {
   return isBossDefeated(state, SCREEN_UNLOCK_BOSS.market);
+}
+
+export function isVillageUnlocked(state: GameState): boolean {
+  return isBossDefeated(state, SCREEN_UNLOCK_BOSS.village);
 }
 
 export function isMillUnlocked(state: GameState): boolean {

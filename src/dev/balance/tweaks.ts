@@ -16,6 +16,8 @@ import {
   SCYTHE_DAMAGE_BY_LEVEL,
   SHOP_UPGRADES,
   UPGRADES,
+  VILLAGE_BUILDINGS,
+  VILLAGE_MATERIAL_ORDER,
   WAVES,
 } from '../../engine/config';
 import { MECHANICS } from './mechanics';
@@ -64,6 +66,13 @@ for (const { id, name, costs } of Object.values(BARN_UPGRADES)) {
     ...CROP_ORDER.flatMap((crop) => (cost.crops[crop] ? [slot(cost.crops, crop)] : [])),
     ...(cost.gold ? [slot(cost, 'gold')] : []),
   ]);
+  PRICES.set(id, { name, slots });
+}
+
+for (const { id, name, costs } of Object.values(VILLAGE_BUILDINGS)) {
+  const slots = costs.flatMap((cost) =>
+    VILLAGE_MATERIAL_ORDER.flatMap((kind) => (cost[kind] ? [slot(cost, kind)] : [])),
+  );
   PRICES.set(id, { name, slots });
 }
 

@@ -6,6 +6,7 @@ import {
   isPrestigeUnlocked,
   isSatchelUnlocked,
   isShopUnlocked,
+  isVillageUnlocked,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { getBeeStats } from './beeStats';
@@ -15,6 +16,7 @@ import { getScytheStats, getWaterStats } from './fieldStats';
 import { getHarvestStats } from './harvestStats';
 import { getBossStats, getRecordStats } from './recordStats';
 import { getDewStats, getMarketStats, getMillStats, getPrestigeStats } from './systemStats';
+import { getVillageStats } from './villageStats';
 import type { StatEntry, StatTab, StatTabId } from './types';
 
 const always = () => true;
@@ -42,6 +44,7 @@ const TABS: readonly {
   { id: 'prestige', label: 'Prestige', visible: isPrestigeUnlocked, stats: getPrestigeStats },
   { id: 'mill', label: 'Moulin', visible: isMillUnlocked, stats: getMillStats },
   { id: 'market', label: 'Marché', visible: isMarketUnlocked, stats: getMarketStats },
+  { id: 'village', label: 'Village', visible: isVillageUnlocked, stats: getVillageStats },
   { id: 'boss', label: 'Boss', visible: always, stats: getBossStats },
   { id: 'record', label: 'Bilan', visible: always, stats: getRecordStats },
 ];

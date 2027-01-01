@@ -10,6 +10,7 @@ import {
   PRESTIGE_UPGRADES,
   RELENTLESS_HIT_BONUS,
   UPGRADES,
+  VILLAGE_BUILDINGS,
 } from '../../engine/config';
 import { formatDecimal, formatPercent } from '../../engine/format';
 import {
@@ -55,6 +56,8 @@ import {
   isPrestigeTierUnlocked,
   isPrestigeUnlocked,
   isShopUnlocked,
+  getVillageEffectPct,
+  getVillageLevel,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { bonus, getVisibleCrops, itemLine, lines, observed, times } from './helpers';
@@ -91,6 +94,10 @@ export function getScytheStats(state: GameState): StatEntry[] {
         isPrestigeUnlocked(state) && {
           label: 'Aura d’Ambre',
           value: times(getGlowMultipliers(state.totalAmber).damage),
+        },
+        getVillageLevel(state, 'forge') > 0 && {
+          label: VILLAGE_BUILDINGS.forge.name,
+          value: bonus(getVillageEffectPct(state, 'forge')),
         },
         getTrophyMultiplier(state) > 1 && {
           label: 'Trophées de Boss',

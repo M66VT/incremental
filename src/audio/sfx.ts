@@ -287,6 +287,13 @@ class TactileSfx {
     this.playTone(420, 300, 0.05, 0.045, 'triangle');
   }
 
+  /** A hammer on wood, for the building site of the Village. */
+  public hammer(enabled: boolean): void {
+    if (!enabled) return;
+    this.playTone(740, 310, 0.05, 0.07, 'triangle');
+    this.playTone(1850, 1300, 0.025, 0.03, 'sine');
+  }
+
   /** Dull double knock: the player cannot afford this yet. */
   public denied(enabled: boolean): void {
     if (!enabled) return;

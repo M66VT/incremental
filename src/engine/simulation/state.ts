@@ -20,6 +20,7 @@ import {
 } from '../config';
 import type { CropId, FieldEvent, GameState, MillGoodId, PlotState } from '../types';
 import { getUnlockedSet, getUnlockedPlotCount } from './unlocks';
+import { createVillage } from './village';
 
 export function rollWaveCrop(wave: number, rng: () => number): CropId {
   const crops = getWaveCrops(wave);
@@ -161,6 +162,7 @@ export function createInitialState(rng: () => number = Math.random): GameState {
     millUpgrades: emptyCounts(MILL_UPGRADE_ORDER),
     barnUpgrades: emptyCounts(BARN_UPGRADE_ORDER),
     marketUpgrades: emptyCounts(MARKET_UPGRADE_ORDER),
+    village: createVillage(),
     plots: [],
     lifetime: {
       harvests: 0,

@@ -81,6 +81,7 @@ import {
   getUnlockedPlotCount,
   hasAmberCrown,
 } from './unlocks';
+import { getVillageEffectPct } from './village';
 
 export function getScytheDamageAtLevel(level: number): number {
   const wheat = Math.max(0, Math.min(WHEAT_LEVELS, Math.floor(level)));
@@ -154,7 +155,8 @@ export function getScytheDamage(state: GameState): number {
   const itemMult = isItemActive(state, 'wide_scythe')
     ? (ACTIVE_ITEMS.wide_scythe.damageMultiplier ?? 1)
     : 1;
-  const permanent = getGlowMultipliers(state.totalAmber).damage * getTrophyMultiplier(state);
+  const villageMult = 1 + getVillageEffectPct(state, 'forge') / 100;
+  const permanent = getGlowMultipliers(state.totalAmber).damage * getTrophyMultiplier(state) * villageMult;
   const raw = bench * relayMult * prestigeMult * shopMult * permanent * itemMult;
   return raw < 10 ? Number(raw.toFixed(1)) : Math.round(raw);
 }
@@ -324,7 +326,8 @@ export function getHarvestBonusPct(state: GameState): number {
     getMarketBasketBonusPct(state.marketUpgrades.market_basket) +
     getPrestigeYieldBonusPct(state.prestigeUpgrades.prestige_yield) +
     (getGlowMultipliers(state.totalAmber).harvest - 1) * 100 +
-    getStarBonusPct(state)
+    getStarBonusPct(state) +
+    getVillageEffectPct(state, 'hall')
   );
 }
 

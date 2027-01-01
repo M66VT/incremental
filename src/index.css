@@ -139,6 +139,12 @@
   --place-accent: #d9951f;
 }
 
+[data-place='village'] {
+  --place-bg: #4f7a3a;
+  --place-header: #2f4d26;
+  --place-accent: #cc5a3d;
+}
+
 [data-place='plan'] {
   --place-bg: #5c6b2a;
   --place-header: #3b4618;

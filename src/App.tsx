@@ -31,6 +31,7 @@ import {
   hasAnyPrestigeAction,
   hasAnyShopAction,
   hasAnyUpgradeAffordable,
+  hasAnyVillageAction,
   recordBossStars,
   recordBossVictory,
   simulateOfflineProgress,
@@ -307,6 +308,7 @@ export function App() {
     market: hasAnyMarketAction(state),
     barn: hasAnyBarnAction(state),
     plan: planBadge,
+    village: hasAnyVillageAction(state),
   };
   // The Bench has its own dock button and dot
   const menuBadgeCount = Object.entries(badges).filter(([id, on]) => on && id !== 'bench').length;

@@ -1,7 +1,8 @@
 /**
  * Absences of the simulated player. The engine steps every second of an absence; over six months
  * that is most of the work. Here it plays the start for real, then the same pace goes on as long as
- * nothing can change it. Only the Mill, whose stocks run out, is still stepped to the end.
+ * nothing can change it. Only the Mill, whose stocks run out, and the Village are
+ * still stepped to the end.
  */
 import { CROP_ORDER } from '../../engine/config';
 import {
@@ -12,6 +13,7 @@ import {
   isOfflineModeUnlocked,
   simulateOfflineProgress,
   stepMillCrafting,
+  stepVillage,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 
@@ -68,6 +70,7 @@ function carryOn(state: GameState, seconds: number, { seconds: played, xp, befor
       state.totalCrops[id] += perSecond[i] * dt;
     });
     stepMillCrafting(state, dt, [], rng);
+    stepVillage(state, dt);
   }
   state.totalReaped += Math.round((state.totalReaped - before.totalReaped) * ratio);
   for (const id of PACED_COUNTERS) {

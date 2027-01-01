@@ -12,6 +12,7 @@ import {
   PRESTIGE_UPGRADES,
   MARKET_UPGRADES,
   MILL_UPGRADES,
+  VILLAGE_BUILDINGS,
 } from '../../engine/config';
 import { formatDecimal, formatNumber, formatPercent } from '../../engine/format';
 import {
@@ -42,6 +43,8 @@ import {
   isMillUpgradeUnlocked,
   isPrestigeUnlocked,
   isPrestigeUpgradeUnlocked,
+  getVillageEffectPct,
+  getVillageLevel,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { bonus, getVisibleCrops, itemLine, lines, times } from './helpers';
@@ -64,6 +67,10 @@ export function getHarvestStats(state: GameState): StatEntry[] {
         isMarketUnlocked(state) && {
           label: MARKET_UPGRADES.market_basket.name,
           value: extra(getMarketBasketBonusPct(state.marketUpgrades.market_basket)),
+        },
+        getVillageLevel(state, 'hall') > 0 && {
+          label: VILLAGE_BUILDINGS.hall.name,
+          value: extra(getVillageEffectPct(state, 'hall')),
         },
         isPrestigeUnlocked(state) && {
           label: 'Prestige',

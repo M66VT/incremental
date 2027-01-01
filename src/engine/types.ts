@@ -149,6 +149,7 @@ export type MenuScreenId =
   | 'market'
   | 'mill'
   | 'barn'
+  | 'village'
   | 'plan'
   | 'stats'
   | 'settings';
@@ -205,6 +206,8 @@ export interface OfflineSummary {
   millGoodsCrafted: Record<MillGoodId, number>;
   plotsBloomed: number;
   butterfliesWaiting: number;
+  materialsGained: Record<VillageMaterialId, number>;
+  worksDone: boolean; // The Village building site was finished
   beeActive: boolean;
 }
 
@@ -223,6 +226,36 @@ export interface LifetimeCounters {
   itemsUsed: number;
   activeSeconds: number;
   offlineSeconds: number;
+}
+
+export type VillageMaterialId = 'wood' | 'clay' | 'iron';
+export type VillageBuildingId = 'house' | 'stable' | 'workshop' | 'store' | 'forge' | 'tower' | 'hall';
+
+export interface VillageLot {
+  open: boolean; // Cleared by the player
+  building: VillageBuildingId | null;
+  level: number; // 0 while it is being founded
+}
+
+export interface VillageRoad {
+  stage: number;
+  obstacle: number;
+  hp: number; // Left on the current obstacle
+  supplies: number;
+  load: Record<VillageMaterialId, number>;
+  bestStage: number;
+  strikeTimer: number;
+  glint: number; // Seconds before the next glint, then below 0 while it can be tapped
+}
+
+/** Kept on Prestige. */
+export interface VillageState {
+  lots: VillageLot[];
+  site: { lot: number; left: number; total: number } | null; // Works going on, in seconds
+  materials: Record<VillageMaterialId, number>;
+  totalMaterials: Record<VillageMaterialId, number>;
+  delivery: Record<VillageMaterialId, number>; // Brought back, waiting to be unloaded
+  road: VillageRoad;
 }
 
 export interface GameState {
@@ -280,6 +313,7 @@ export interface GameState {
   millUpgrades: Record<MillUpgradeId, number>; // permanent across Prestige!
   barnUpgrades: Record<BarnUpgradeId, number>; // permanent across Prestige
   marketUpgrades: Record<MarketUpgradeId, number>; // permanent across Prestige
+  village: VillageState;
   plots: PlotState[];
   lifetime: LifetimeCounters;
   settings: GameSettings;
@@ -348,5 +382,7 @@ export type FieldEvent =
   | { kind: 'item_activate'; id: ActiveItemId; duration: number; totalRemaining: number }
   | { kind: 'sell'; crop: CropId; sold: number; goldEarned: number }
   | { kind: 'prestige'; amberEarned: number; prestigeCount: number }
+  | { kind: 'village_land'; lot: number }
+  | { kind: 'village_build'; id: VillageBuildingId; level: number; lot: number } // Levels of all its copies
   | { kind: 'boss_defeat'; bossId: BossId }
   | { kind: 'boss_stars'; bossId: BossId; stars: number };

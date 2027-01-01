@@ -13,6 +13,8 @@ import {
   PRESTIGE_UPGRADE_ORDER,
   SHOP_UPGRADE_ORDER,
   UPGRADES,
+  VILLAGE_BUILDING_ORDER,
+  VILLAGE_BUILDINGS,
   UPGRADE_ORDER,
 } from '../../engine/config';
 import {
@@ -26,9 +28,15 @@ import {
   buyShopUpgrade,
   canActivateItem,
   canBuyMillUpgrade,
+  canFound,
+  canPayVillage,
   canPrestige,
   catchButterfly,
   claimPearls,
+  clearLot,
+  countLikedNeighbours,
+  enlargeBuilding,
+  foundBuilding,
   getActiveBossId,
   getBarnPrice,
   getBeeBulkQuote,
@@ -38,6 +46,8 @@ import {
   getGlowMultipliers,
   getGoldenPlotCapacity,
   getItemStock,
+  getLandPrice,
+  getLotPrice,
   getMarketBulkQuote,
   getMillSpeedMultiplier,
   getMillVatSizeAtLevel,
@@ -47,23 +57,30 @@ import {
   getRevealedMillGoods,
   getShopUpgradeCost,
   getUpgradeCost,
+  getFoundingPrice,
+  getVillageNeighbours,
   isBarnUnlocked,
   isBenchUpgradeUnlocked,
   isBossDefeated,
   isBossUnlocked,
   isItemActive,
+  isLotReachable,
   isMarketUnlocked,
   isMillUnlocked,
   isPrestigeUpgradeUnlocked,
   isShopUnlocked,
   isShopUpgradeUnlocked,
+  isVillageUnlocked,
   openMillStation,
   sellAllCrops,
   sellCrop,
   toggleGoldenPlot,
+  tapGlint,
+  unloadDelivery,
 } from '../../engine/simulation';
 import { FAST_WIN_SHARE } from '../../engine/config/bossFightRules';
-import type { BossId, CropId, FieldEvent, GameState, PrestigeUpgradeId, UpgradeId } from '../../engine/types';
+import type { VillagePrice } from '../../engine/config';
+import type { BossId, CropId, FieldEvent, GameState, PrestigeUpgradeId, UpgradeId, VillageBuildingId } from '../../engine/types';
 import type { BotOptions } from './types';
 
 type Rng = () => number;
@@ -202,6 +219,50 @@ export function gildPlots(state: GameState): void {
     if (state.goldenPlots.length >= capacity) return;
     if (!state.goldenPlots.includes(index)) toggleGoldenPlot(state, index);
   }
+}
+
+/** The free lot where this building and its neighbours get along best, or -1. */
+function pickLot(state: GameState, id: VillageBuildingId): number {
+  let best = -1;
+  let highest = -1;
+  state.village.lots.forEach(({ open, building }, lot) => {
+    if (!open || building) return;
+    const liking = getVillageNeighbours(lot).filter((near) => {
+      const other = state.village.lots[near].building;
+      return other && VILLAGE_BUILDINGS[other].likes.includes(id);
+    }).length;
+    const score = countLikedNeighbours(state, lot, id) + liking;
+    if (score > highest) [best, highest] = [lot, score];
+  });
+  return best;
+}
+
+/** Taps a glint of the Road on the way, keeps the builders busy with the cheapest works, and clears land when a building lacks room. */
+export function buildVillage(state: GameState, events: FieldEvent[], allows: Allows): void {
+  if (!isVillageUnlocked(state)) return;
+  unloadDelivery(state);
+  tapGlint(state);
+  if (state.village.site) return;
+  const { lots } = state.village;
+  const works: { wood: number; start: () => void }[] = [];
+  const consider = (price: VillagePrice | null, start: () => void) => {
+    if (price && canPayVillage(state, price)) {
+      works.push({ wood: price.wood ?? 0, start });
+    }
+  };
+  lots.forEach(({ building }, lot) => {
+    if (building && allows(building)) consider(getLotPrice(state, lot), () => enlargeBuilding(state, lot));
+  });
+  const missing = VILLAGE_BUILDING_ORDER.filter((id) => allows(id) && canFound(state, id));
+  const roomy = lots.some(({ open, building }) => open && !building);
+  for (const id of roomy ? missing : []) {
+    consider(getFoundingPrice(state, id), () => foundBuilding(state, pickLot(state, id), id));
+  }
+  if (missing.length > 0 && !roomy) {
+    const wild = lots.findIndex((_, lot) => isLotReachable(state, lot));
+    consider(getLandPrice(state), () => clearLot(state, wild, events));
+  }
+  works.sort((a, b) => a.wood - b.wood)[0]?.start();
 }
 
 /** Crops are lost at the Prestige, Gold is not. */

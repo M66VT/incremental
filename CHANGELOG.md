@@ -19,6 +19,8 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Abeilles bien plus tôt** : la Faucheuse rejoint le champ dès le Boss 1 et l’Arroseuse au Boss 5. La Faucheuse donne un coup par seconde, à la moitié de tes dégâts, et ses récoltes profitent de ton Combo.
 - **Vigueur des Abeilles** : cette amélioration en Pommes s’achète maintenant à la Ruche, dès le Boss 8, et reste après un Prestige. Les niveaux pris à l’Établi sont remboursés.
 - **Premier vrai mur entre les vagues 11 et 20** : compte plusieurs jours. La résistance des cultures y monte régulièrement, sans à-coup.
+- **Le Village** : bats l’Araignée de Soie et bâtis le tien. Défriche la forêt, choisis quoi construire et où, tape sur le chantier pour aider, rapproche les bâtiments qui s’aiment. Un convoi parcourt la Route et rapporte Bois, Argile et Fer, même en ton absence. Le Village ne coûte rien à tes champs et reste après un Prestige.
+- **Vagues 36 à 100** : un peu plus résistantes, pour tenir compte de la Forge du Village.
 - **Un million, et pas plus** : jusqu’à la vague 100, tes récoltes restent autour du million au lieu de partir en milliards. Les bonus de récolte s’additionnent, et tous les prix ont été refaits. Une partie en cours garde ses améliorations ; ses stocks trop grands sont ramenés à un million.
 - **Début mieux rythmé** : le Rat-Roi arrive plus tôt, et il y a toujours quelque chose à acheter entre les vagues 15 et 18.
 - **Avance plus régulière après la vague 26** : les cultures résistent davantage et les Boss moins. Fini les longues attentes devant un Boss suivies de dix vagues d’un coup.

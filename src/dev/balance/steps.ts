@@ -9,6 +9,7 @@ import {
   PRESTIGE_UPGRADES,
   SHOP_UPGRADES,
   UPGRADES,
+  VILLAGE_BUILDINGS,
 } from '../../engine/config';
 import type { BossId } from '../../engine/types';
 import type { ProgressionStep } from './types';
@@ -22,6 +23,7 @@ const PURCHASES: Record<string, { place: string; upgrades: Record<string, { name
   mill_upgrade: { place: 'Moulin', upgrades: MILL_UPGRADES },
   barn_upgrade: { place: 'Grange', upgrades: BARN_UPGRADES },
   market_upgrade: { place: 'Marché', upgrades: MARKET_UPGRADES },
+  village_build: { place: 'Village', upgrades: VILLAGE_BUILDINGS },
   bee_upgrade: { place: 'Ruche', upgrades: BEE_UPGRADES },
 };
 

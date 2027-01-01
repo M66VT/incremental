@@ -337,6 +337,9 @@ export function logFieldEvents(
       case 'market_upgrade':
         emit('market_upgrade', state, { id: ev.id, level: ev.level }, timeScale);
         break;
+      case 'village_build':
+        emit('village_build', state, { id: ev.id, level: ev.level }, timeScale);
+        break;
       case 'mill_upgrade':
         emit('mill_upgrade', state, { id: ev.id, level: ev.level }, timeScale);
         break;

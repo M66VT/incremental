@@ -3,9 +3,19 @@ import {
   getGoldIconUrl,
   getMillGoodIconUrl,
   getPearlIconUrl,
+  getVillageMaterialIconUrl,
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
-import { CROP_ORDER, CROPS, MILL_GOOD_ORDER, MILL_GOODS, UPGRADE_ORDER, getWaveCrops } from '../engine/config';
+import {
+  CROP_ORDER,
+  CROPS,
+  MILL_GOOD_ORDER,
+  MILL_GOODS,
+  UPGRADE_ORDER,
+  VILLAGE_MATERIAL_ORDER,
+  VILLAGE_MATERIALS,
+  getWaveCrops,
+} from '../engine/config';
 import {
   getUpgradeCost,
   isBenchUpgradeUnlocked,
@@ -14,10 +24,11 @@ import {
   isMillGoodRevealed,
   isPrestigeUnlocked,
   isShopUnlocked,
+  isVillageUnlocked,
 } from '../engine/simulation';
-import type { CropId, GameState, MenuScreenId, MillGoodId } from '../engine/types';
+import type { CropId, GameState, MenuScreenId, MillGoodId, VillageMaterialId } from '../engine/types';
 
-export type WalletId = CropId | MillGoodId | 'gold' | 'amber' | 'pearls';
+export type WalletId = CropId | MillGoodId | VillageMaterialId | 'gold' | 'amber' | 'pearls';
 
 interface WalletEntry {
   label: string;
@@ -50,9 +61,22 @@ const goodEntries = Object.fromEntries(
   ]),
 ) as Record<MillGoodId, WalletEntry>;
 
+const materialEntries = Object.fromEntries(
+  VILLAGE_MATERIAL_ORDER.map((id): [VillageMaterialId, WalletEntry] => [
+    id,
+    {
+      label: VILLAGE_MATERIALS[id].name,
+      icon: () => getVillageMaterialIconUrl(id),
+      amount: (s) => s.village.materials[id],
+      visible: (s) => isVillageUnlocked(s) && s.village.road.bestStage >= VILLAGE_MATERIALS[id].fromStage,
+    },
+  ]),
+) as Record<VillageMaterialId, WalletEntry>;
+
 export const WALLET: Record<WalletId, WalletEntry> = {
   ...cropEntries,
   ...goodEntries,
+  ...materialEntries,
   gold: {
     label: 'Or',
     icon: getGoldIconUrl,
@@ -100,6 +124,8 @@ function getScreenResources(screen: MenuScreenId, state: GameState): readonly Wa
       return ['gold'];
     case 'mill':
       return ['pearls', ...MILL_GOOD_ORDER]; // Crops are shown on the stations
+    case 'village':
+      return VILLAGE_MATERIAL_ORDER;
     case 'barn': // Its card already shows what the player owns
     case 'plan':
     case 'stats':

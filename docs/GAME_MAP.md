@@ -24,20 +24,20 @@ Jour où le Boss de chaque vague est vaincu (ligne 100 : jour où la vague est a
 | 22 | 11 | 4,6 | 2,4 | Améliorations des Abeilles |
 | 26 | 13 | 6,5 | 3,3 | Marché et Or, trois améliorations permanentes |
 | 30 | 18 | 8 | 4,3 | Palier 2 |
-| 35 | 26 | 15 | 9 | Papillons : jusqu’à 3 Perles |
-| 40 | 45 | 70 | 39 | 25 |
-| 45 | 90 | 222 | 132 | 102 |
-| 50 | 86 | 51 | 32 | Palier 3 |
-| 55 | 106 | 63 | 42 | Essaims de Papillons |
-| 60 | 122 | 72 | 50 | Reine des Abeilles |
-| 66 | 141 | 83 | 60 | Palier 4 |
-| 72 | 165 | 96 | 72 | Plan du champ, parcelles dorées |
-| 80 | 183 | 112 | 84 | Papillons Dorés |
-| 90 | plus de 250 | 152 | plus de 135 | Palier 5 |
-| 100 | 250 | 159 | 142 |  |
-| **Dragon vaincu** | vers 300 | **166** | 150 | Couronne d’Ambre |
+| 35 | 26 | 15 | 9 | **Village** ; Papillons : jusqu’à 3 Perles |
+| 40 | 43 | 26 | 16 | Débloque l’Abeille Glaneuse |
+| 45 | 75 | 39 | 27 | Débloque les cultures dorées |
+| 50 | 88 | 50 | 35 | Palier 3 |
+| 55 | 108 | 65 | 44 | Essaims de Papillons |
+| 60 | 119 | 71 | 51 | Reine des Abeilles |
+| 66 | 140 | 80 | 61 | Palier 4 |
+| 72 | 155 | 95 | 74 | Plan du champ, parcelles dorées |
+| 80 | 174 | 111 | 87 | Papillons Dorés |
+| 90 | 208 | 131 | 105 | Palier 5 |
+| 100 | 235 | 161 | 153 |  |
+| **Dragon vaincu** | plus de 280 | **172** | 162 | Couronne d’Ambre |
 
-Ces chiffres viennent de robots, pas de vraies personnes : une ou deux parties simulées par profil, mesurées le 2026-12-31 avec l’économie au million (D-126, D-127). Le joueur moyen atteint la vague 100 et bat le Dragon dans la fenêtre visée (jours 145 à 190), sans attendre plus de 8 jours entre deux vagues. L’occasionnel ne vise pas pendant les Boss : il attend jusqu’à 3 semaines devant les plus durs à partir du Boss 12. Les vraies parties serviront à recaler `HP_CURVE` (`src/engine/config/field.ts`), le réglage qui fixe la vitesse d’avance.
+Ces chiffres viennent de robots, pas de vraies personnes : une ou deux parties simulées par profil, mesurées le 2027-01-01 avec le Village (D-128). Le joueur moyen atteint la vague 100 et bat le Dragon dans la fenêtre visée (jours 145 à 190), L’occasionnel ne vise pas pendant les Boss : il attend jusqu’à 3 semaines devant les plus durs à partir du Boss 12. Les vraies parties serviront à recaler `HP_CURVE` (`src/engine/config/field.ts`), le réglage qui fixe la vitesse d’avance.
 
 ## Règles d’entrée d’une nouvelle mécanique
 
@@ -52,5 +52,5 @@ Elle doit répondre oui aux quatre questions, sinon elle n’entre pas.
 ## Pistes pour la suite
 
 - **Objets** : en fin de partie, le stock dépasse largement ce qu’on peut utiliser. Leur trouver un second usage.
-- **Défis, Cartes, Familiers, Mine, Village** : idées de l’ancienne carte, non retenues dans la refonte pour garder un jeu lisible.
+- **Défis, Cartes, Familiers, Mine** : idées de l’ancienne carte, non retenues dans la refonte pour garder un jeu lisible.
 - **Saisons et choix des cultures** (Q-24) : le Plan du champ en est la première brique.

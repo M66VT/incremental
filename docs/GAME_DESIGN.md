@@ -36,7 +36,7 @@ Chaque Boss peut être affronté dès que le précédent est vaincu. Il se tient
 | 8. Crapaud de Rosée | 22 | Améliorations des Abeilles, en Pommes |
 | 9. Blaireau Colporteur | 26 | Marché et Or |
 | 10. Salamandre des Braises | 30 | Palier 2 |
-| 11. Araignée de Soie | 35 | Papillons : jusqu’à 3 Perles |
+| 11. Araignée de Soie | 35 | **Village** ; Papillons : jusqu’à 3 Perles |
 | 12. Chouette du Temps | 40 | Abeille Glaneuse |
 | 13. Cerf Doré | 45 | Cultures dorées |
 | 14. Tortue de Pierre | 50 | Palier 3 |
@@ -142,6 +142,25 @@ Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. **Dix
 Huit postes : Farine, Pain, Compote, Tarte, Chausson, puis Confiture (Baie), Soupe (Citrouille) et Sirop (Raisin). Les produits et les postes survivent au Prestige. Une fournée dure de 10 min (Farine, Compote) à 4 h (Sirop) et peut être grosse : la **Grande Cuve** y ajoute une part à chaque niveau (jusqu’à 21), sans jamais prendre plus d’un quart d’une récolte. Le Moulin avance en fil continu sous les cycles.
 
 **Chaque poste s’ouvre une fois pour toutes avec des Perles**, de 50 (Farine, Compote) à 500 (Sirop). Le Boss 6 offre les 50 premières. Le Moulin vend aussi **Pierre à aiguiser** (Faux), **Paniers tressés** (récolte), **Terre humide** et **Taille large** ; ses séries continuent avec les produits des cultures suivantes.
+
+### Village (permanent, avec ses propres matériaux)
+Ouvert par le Boss 11. Le joueur le **bâtit** lui-même ; rien n’est pris aux champs (D-128, D-129).
+
+- **Terrain** : 20 terrains, 4 dégagés au départ. Il défriche les autres un par un, en partant de ceux qui sont ouverts.
+- **Bâtiments** : il choisit quoi bâtir et où, puis agrandit jusqu’au niveau 10. L’allure change deux fois : bois, briques, pierre. Un seul chantier à la fois ; toucher le chantier l’accélère.
+- **Voisins** : chaque bâtiment gagne 10 % de son propre bonus par voisin qu’il aime, collé à lui. Déplacer est gratuit.
+- **Route** : un convoi brise des obstacles et rapporte Bois, Argile (Étape 5) et Fer (Étape 11). Sans Vivres, il rentre et repart de l’Étape 1 ; son chargement attend qu’on le décharge. Un **éclat** brille de temps en temps : le toucher frappe fort sans coûter de Vivres.
+- La meilleure Étape atteinte ouvre les bâtiments suivants.
+
+| Bâtiment | Ce qu’il fait grandir | Aime à côté |
+|---|---|---|
+| Maison (6) | Force du convoi | Halle, Atelier |
+| Relais | Vivres | Dépôt |
+| Atelier | Vitesse des chantiers | Dépôt, Forge |
+| Dépôt (2) | Matériaux rapportés | Relais, Atelier |
+| Tour de guet | Force des éclats | Forge, Relais |
+| **Forge** | **Champ** : dégâts de Faux, ×1,15 par niveau | Atelier, Tour de guet |
+| **Halle** | **Champ** : récolte, +3 % par niveau, ajoutés aux autres bonus | Maison |
 
 ### Hors ligne
 Toute absence compte, jusqu’à 4 h (8 h avec les Provisions), avec les mêmes règles qu’en direct. Combo et Frénésie demandent le joueur.
@@ -287,6 +306,8 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-125 | **Les vagues avancent presque chaque jour après la 26** : cultures 5 fois plus résistantes (jusqu’à 75 fois à la vague 100), Boss d’autant plus faibles par rapport à leur vague. Boss 6 un tiers moins résistant | Le joueur attendait des jours devant un Boss, puis passait dix vagues d’un coup ; c’est aussi ce qui rendait brutale l’arrivée de l’Or et de l’Ambre | Simulé, joueur moyen : une vague tous les 1 à 4 jours en général, 10 jours d’attente au pire, Dragon au jour 165 |
 | D-126 | **Environ un million de chaque culture au plus, jusqu’à la vague 100.** Les bonus de récolte **s’additionnent** au lieu de se multiplier, la récolte par vague monte d’un pas fixe, la Grande Cuve ajoute au lieu de doubler, et la part de la Glaneuse ne dépend plus de la force des Abeilles. Tous les prix de l’Établi, du Moulin, de la Grange, du Marché et de la Ruche sont refaits à cette échelle | Demande du concepteur (2026-12-31) : le million doit garder un sens pendant les six mois | Termine D-114, applique D-118, remplace D-86 pour les récoltes, l’Or et les produits. Dégâts, PV et Ambre gardent leurs grands nombres. Anciennes sauvegardes : stocks ramenés à 1 million (2000 par produit), améliorations gardées |
 | D-127 | **Le début est resserré** : Boss 6 un tiers moins résistant, derniers niveaux en Pommes et cases 7 à 9 moins chers, vagues 15 à 18 plus douces | Demande du concepteur : les parties denses du début doivent être équilibrées. Simulé : jusqu’à 27 min sans rien acheter entre les vagues 15 et 18 | Le mur des vagues 11 à 20 reste (D-112) ; il se franchit avec plus d’achats |
+| D-128 | **Le Village se bâtit** (2026-12-31) : le joueur défriche, choisit quoi construire et où, et voit les chantiers monter. Ouverture au **Boss 11**. Le convoi ne sert qu’à le nourrir. Ce qui est bâti **ne s’efface jamais**, ni au Prestige ni, plus tard, aux changements d’âge | Demande du concepteur : « que le village soit quelque chose que l’on construit » | Règle Q-30. Les vagues 36 à 100 sont durcies d’autant que la Forge aide (jusqu’à ×4) : vague 100 au jour 161, Dragon au jour 172. Suites prévues : habitants et ateliers, Commandes, Savoirs, monuments, âges |
+| D-129 | **Chaque système évolue pour son propre compte** (2027-01-01) : ses améliorations le renforcent d’abord lui-même, payées avec ses ressources. La durée du jeu se mesure au **100 % de chaque système** ; les vagues sont des étapes qui ouvrent du contenu | Philosophie du concepteur. Simulé avant le Village : 59 % des améliorations achetées au jour 30 et 95 % au Dragon, les derniers mois n’étaient que des murs de PV | Au Village, cinq bâtiments sur sept ne servent que le Village, et il ne coûte pas d’Or. Simulé, joueur moyen : 31 % en 6 jours, 55 % en un mois, 98 % après 7 mois. Les autres systèmes restent à étaler (Q-31) |
 
 ### À coder
 
@@ -311,7 +332,7 @@ Décidées le 2026-12-28.
 |---|---|---|---|
 | D-26 | Vers la V.50 | **Perles avancées au Boss 9 par D-84.** Papillons à **10 à 15 %** par culture ; ils donnent des **Perles de Rosée**, des objets et des buffs | Butin à calibrer le moment venu : c’est aussi la monnaie vendue (D-18, D-29) |
 | D-27 | V.80 et plus | **Papillons Dorés** (butin ×5) et **essaims** | Lisibilité de l’écran, butin cumulé |
-| D-56 | V.70 à 80 | Un **Village** à part, avec une réputation. Des Contrats la feraient monter | Contenu à concevoir. Pistes : réputation permanente, récompenses qu’aucune monnaie n’achète |
+| D-56 | V.70 à 80 | **Ouverture avancée au Boss 11 par D-128.** Un **Village** à part, avec une réputation. Des Contrats la feraient monter | Contenu à concevoir. Pistes : réputation permanente, récompenses qu’aucune monnaie n’achète |
 | D-28 | V.61 à 80 | **Précisée par D-85.** **Parcelles dorées**, comme bonus général de récolte | Effet et source non définis |
 
 ## 6. Idées refusées
@@ -347,7 +368,7 @@ Décidées le 2026-12-28.
 | Q-27 | ~~Rendre l’Abeille utile pendant qu’on joue~~ **Tranché** : son rôle est l’automatisation et l’absence | Un faible gain en jeu actif est accepté ; pas de pollen |
 | Q-28 | Une **collection** façon cartes d’Obelisk Miner, sous quelle forme ? Trois pistes : **l’Herbier** (recommandé), une page par culture et six spécimens par page, chacun lié à une **façon de faucher** (à la main, par l’Abeille, Géante, en Combo, en Frénésie, sous une Rosée d’Abondance) ; **les Graines anciennes**, trouvées en fauchant puis plantées sur une case ; **l’Almanach**, des vignettes de Boss et de saisons gagnées par exploits. Ouverture proposée au **Boss 8**, début des Baies | Simulé, cinq jours séparent le Boss 8 du Marché sans grande nouveauté. Les bonus devront être bornés (D-118) et les doublons utiles tout le jeu. **À valider avant de coder** |
 | Q-29 | De **petits gardiens** toutes les 2 ou 3 vagues entre deux Boss ? | Gardés pour la fin, après la mesure du nouveau rythme |
-| Q-30 | Le **Village** (D-56), demandé comme prochaine mécanique : au moins aussi profond que l’archéologie ou la pêche d’Obelisk Miner, et utile pour avancer dans les vagues. Proposition : ouverture au **Boss 11** ; une **Route** parcourue par un convoi, des habitants à placer dans des ateliers, des Commandes sans minuterie, des Savoirs, des monuments et trois âges | À trancher avant de coder : rallonger le jeu, durcir les vagues d’autant, ou un mélange (recommandé) ; Boss d’ouverture ; garder ou non les trois âges |
+| Q-31 | Comment **étaler les anciens systèmes** pour que chacun ait sa propre durée (D-129) ? Simulé, joueur moyen : Boutique finie au jour 21, Moulin à 95 % au jour 78, tout sauf le Prestige et le Village au jour 153. Repère proposé : 25 % du jeu à 1 mois, 55 % à 3 mois, 80 % au Dragon, 100 % vers 8 à 9 mois, avec un pourcentage affiché par lieu | Sans cela, la fin du jeu n’a plus rien à vendre. Durée exacte du 100 % à confirmer |
 
 `ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.
 

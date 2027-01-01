@@ -14,7 +14,12 @@ import {
   buyShopUpgradeBulk,
   buyUpgradeBulk,
   claimPearls,
+  clearLot,
+  enlargeBuilding,
+  foundBuilding,
   goToWave,
+  hammerSite,
+  moveBuilding,
   performPrestige,
   openMillStation,
   sellAllCrops,
@@ -22,7 +27,9 @@ import {
   toggleAutoAdvanceWave,
   toggleBeeDeployed,
   toggleGoldenPlot,
+  tapGlint,
   toggleMillRecipe,
+  unloadDelivery,
 } from '../../engine/simulation';
 import { UPGRADE_ORDER } from '../../engine/config';
 import type {
@@ -40,6 +47,7 @@ import type {
   PrestigeUpgradeId,
   ShopUpgradeId,
   UpgradeId,
+  VillageBuildingId,
 } from '../../engine/types';
 import { getSpending, readWallet, type Spending } from '../wallet';
 import { usePopped } from './usePopped';
@@ -131,6 +139,42 @@ export function useGameActions(
 
     buyBeeUpgrade: (id: BeeUpgradeId, mode: BuyMode) =>
       purchase((s, ev) => buyBeeUpgradeBulk(s, id, mode, ev), () => popBee(id)),
+
+    clearLot: (lot: number) =>
+      purchase((s, ev) => Number(clearLot(s, lot, ev)), () => undefined, 'milestone', 'expand'),
+
+    foundBuilding: (lot: number, id: VillageBuildingId) =>
+      purchase((s) => Number(foundBuilding(s, lot, id)), () => undefined),
+
+    enlargeBuilding: (lot: number) =>
+      purchase((s) => Number(enlargeBuilding(s, lot)), () => undefined),
+
+    moveBuilding(from: number, to: number): boolean {
+      if (!moveBuilding(stateRef.current, from, to)) return false;
+      commit('special', 'upgrade');
+      return true;
+    },
+
+    /** Saved by the next automatic save: a player hammers several times a second. */
+    hammerSite(): boolean {
+      const state = stateRef.current;
+      if (!hammerSite(state, pendingEventsRef.current)) return false;
+      markPlayerActive();
+      sfx.hammer(state.settings.soundEnabled);
+      haptics.tap(state.settings.hapticsEnabled);
+      syncUi();
+      return true;
+    },
+
+    tapGlint(): boolean {
+      if (!tapGlint(stateRef.current)) return false;
+      commit('special', 'upgrade');
+      return true;
+    },
+
+    unloadDelivery() {
+      if (unloadDelivery(stateRef.current)) commit('milestone', 'pearlClaim');
+    },
 
     prestige(): boolean {
       if (performPrestige(stateRef.current, pendingEventsRef.current) <= 0) return false;

@@ -5,6 +5,8 @@ import {
   GOLDEN_PLOT_YIELD_MULTIPLIER,
   GOLDEN_YIELD_MULTIPLIER,
   PLOT_EXPANSION_ORDER,
+  VILLAGE_BUILDING_ORDER,
+  VILLAGE_MAX_LEVEL,
 } from '../../engine/config';
 import {
   getAmberBonusPct,
@@ -15,6 +17,11 @@ import {
   getButterflyChance,
   getButterflyStockCapacity,
   getComboWindowSeconds,
+  getConvoyForce,
+  getConvoySupplies,
+  getGlintStrikes,
+  getLootMultiplier,
+  getWorksSpeed,
   getComboYieldMultiplier,
   getCropSellPrice,
   getEstimatedBossDps,
@@ -44,7 +51,7 @@ import {
   isBeeActive,
   isHarvestComboUnlocked,
 } from '../../engine/simulation';
-import type { GameState } from '../../engine/types';
+import type { GameState, VillageBuildingId } from '../../engine/types';
 import { MECHANICS, type MechanicId } from './mechanics';
 
 export type PowerId = 'damage' | 'harvest' | 'water';
@@ -69,6 +76,10 @@ export type MetricId =
   | 'gold'
   | 'pearls'
   | 'absence'
+  | 'convoy'
+  | 'glint'
+  | 'loot'
+  | 'works'
   | 'mill';
 
 export const METRIC_NAMES: Record<MetricId, string> = {
@@ -92,6 +103,10 @@ export const METRIC_NAMES: Record<MetricId, string> = {
   gold: 'Or',
   pearls: 'Réserve de Perles',
   absence: 'Absence comptée',
+  convoy: 'Convoi',
+  glint: 'Éclats de la Route',
+  loot: 'Matériaux rapportés',
+  works: 'Chantiers',
   mill: 'Moulin',
 };
 
@@ -134,6 +149,10 @@ const METRICS: Record<MetricId, (state: GameState) => number> = {
   gold: (s) => getCropSellPrice(s, 'apple'),
   pearls: getMaxPearlCharges,
   absence: getOfflineMaxSeconds,
+  convoy: (s) => getConvoyForce(s) * getConvoySupplies(s),
+  glint: getGlintStrikes,
+  loot: getLootMultiplier,
+  works: getWorksSpeed,
   mill: (s) =>
     (getMillSpeedMultiplier(s) * getMillVatSizeAtLevel(s.millUpgrades.mill_vat) * (1 + getMillDoubleChanceAtLevel(s.millUpgrades.mill_double))) /
     getWheatPerFlourAtLevel(s.millUpgrades.mill_saving),
@@ -150,7 +169,21 @@ const TABLES = [
   'marketUpgrades',
 ] as const;
 
+/** Spreads these levels over the copies of a building, founding on free lots those that are missing. */
+function setVillageLevel(state: GameState, id: VillageBuildingId, total: number): void {
+  let left = total;
+  const { lots } = state.village;
+  for (const lot of [...lots.filter(({ building }) => building === id), ...lots.filter(({ building }) => !building)]) {
+    if (left <= 0 && lot.building !== id) return;
+    lot.level = Math.min(VILLAGE_MAX_LEVEL, left);
+    lot.building = lot.level > 0 ? id : null;
+    left -= lot.level;
+  }
+}
+
 function setLevel(state: GameState, id: string, level: number): void {
+  const building = VILLAGE_BUILDING_ORDER.find((kind) => kind === id);
+  if (building) setVillageLevel(state, building, level);
   for (const table of TABLES) {
     const levels: Record<string, number> = state[table];
     if (id in levels) levels[id] = level;
@@ -176,6 +209,7 @@ export function copyAtBest(state: GameState, best: ReadonlyMap<string, number>):
     millUpgrades: { ...state.millUpgrades },
     barnUpgrades: { ...state.barnUpgrades },
     marketUpgrades: { ...state.marketUpgrades },
+    village: { ...state.village, lots: state.village.lots.map((lot) => ({ ...lot })) },
   };
   setLevels(copy, best);
   return copy;
