@@ -45,6 +45,7 @@ import {
   isPrestigeUpgradeUnlocked,
   getVillageEffectPct,
   getVillageLevel,
+  getMillFeastSeconds,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { bonus, getVisibleCrops, itemLine, lines, times } from './helpers';
@@ -155,6 +156,8 @@ export function getHarvestStats(state: GameState): StatEntry[] {
 
 function getFrenzyStats(state: GameState): StatEntry[] {
   const longer = isPrestigeUpgradeUnlocked(state, 'prestige_frenzy');
+  const feastOpen = isMillUpgradeUnlocked(state, 'mill_feast');
+  const feast = getMillFeastSeconds(state.millUpgrades.mill_feast);
   const seconds = getFrenzySeconds(state);
   return [
     {
@@ -164,19 +167,24 @@ function getFrenzyStats(state: GameState): StatEntry[] {
       boosted: isFrenzyActive(state),
       sources: lines(
         { label: 'Base', value: `${formatDecimal(FRENZY_BASE_SECONDS)} s` },
-        longer && { label: 'Prestige', value: `+${formatDecimal(seconds - FRENZY_BASE_SECONDS)} s` },
+        longer && { label: 'Prestige', value: `+${formatDecimal(seconds - feast - FRENZY_BASE_SECONDS)} s` },
+        feastOpen && { label: MILL_UPGRADES.mill_feast.name, value: `+${formatDecimal(feast)} s` },
         { label: 'Dégâts', value: times(FRENZY_DAMAGE_MULTIPLIER) },
         { label: 'Pousse', value: times(FRENZY_GROWTH_MULTIPLIER) },
         { label: 'Récolte', value: times(FRENZY_YIELD_MULTIPLIER) },
         { label: 'Vagues déjà battues', value: `${formatPercent(FRENZY_BEATEN_WAVE_SHARE)} du bonus` },
       ),
-      max: longer
+      max: longer || feastOpen
         ? `${formatDecimal(
             getFrenzySeconds({
               ...state,
               prestigeUpgrades: {
                 ...state.prestigeUpgrades,
-                prestige_frenzy: PRESTIGE_UPGRADES.prestige_frenzy.maxLevel,
+                prestige_frenzy: longer ? PRESTIGE_UPGRADES.prestige_frenzy.maxLevel : 0,
+              },
+              millUpgrades: {
+                ...state.millUpgrades,
+                mill_feast: feastOpen ? MILL_UPGRADES.mill_feast.maxLevel : 0,
               },
             }),
           )} s`

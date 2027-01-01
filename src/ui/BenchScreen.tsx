@@ -28,6 +28,7 @@ import {
 import type { BuyMode, GameState, UpgradeId } from '../engine/types';
 import { BuyModeToggle } from './BuyModeToggle';
 import type { Popped } from './hooks/usePopped';
+import { FinishedUpgrades } from './shared/FinishedUpgrades';
 import { PlaceScene } from './shared/PlaceScene';
 import { UpgradeRow, type GaugePart } from './shared/UpgradeRow';
 import { ChevronsUp, Lock } from './shared/icons';
@@ -92,25 +93,6 @@ function getCropGauge(state: GameState, id: UpgradeId): GaugePart[] {
     return [{ color, share: levels / costs.length }];
   });
   return parts;
-}
-
-/** Finished upgrades leave the list: only their icon and what they give stay, out of the way. */
-function FinishedUpgrades({ ids }: { ids: readonly UpgradeId[] }) {
-  if (ids.length === 0) return null;
-  return (
-    <div className="grid grid-cols-5 gap-1.5" aria-label="Améliorations terminées">
-      {ids.map((id) => (
-        <div
-          key={id}
-          title={UPGRADES[id].name}
-          className="ui-well flex flex-col items-center gap-0.5 py-1 text-[9.5px] font-black tabular-nums"
-        >
-          <img src={getUpgradeIconUrl(id)} alt={UPGRADES[id].name} className="w-6 h-6 pixelated" />
-          {formatBenchStat(id, UPGRADES[id].maxLevel)}
-        </div>
-      ))}
-    </div>
-  );
 }
 
 export function BenchScreen({
@@ -198,7 +180,14 @@ export function BenchScreen({
           );
         })}
       </div>
-      <FinishedUpgrades ids={visibleIds.filter(isFinished)} />
+      <FinishedUpgrades
+        items={visibleIds.filter(isFinished).map((id) => ({
+          id,
+          name: UPGRADES[id].name,
+          iconUrl: getUpgradeIconUrl(id),
+          stat: formatBenchStat(id, UPGRADES[id].maxLevel),
+        }))}
+      />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   VILLAGE_BUILDINGS,
   VILLAGE_LOT_COUNT,
   VILLAGE_MAX_LEVEL,
+  MILL_UPGRADES,
 } from '../../engine/config';
 import { formatDecimal, formatDuration, formatNumber } from '../../engine/format';
 import {
@@ -16,6 +17,8 @@ import {
   getVillageEffectPct,
   getVillageLevel,
   getWorksSpeed,
+  getMillLunchBonusPct,
+  isMillUpgradeUnlocked,
 } from '../../engine/simulation';
 import type { GameState, VillageBuildingId } from '../../engine/types';
 import { bonus, times } from './helpers';
@@ -47,7 +50,13 @@ export function getVillageStats(state: GameState): StatEntry[] {
       label: 'Vivres',
       value: formatDuration(getConvoySupplies(state)),
       help: 'Durée d’un voyage. Ensuite, le convoi rentre et repart de l’Étape 1.',
-      sources: [{ label: 'Base', value: formatDuration(CONVOY_SUPPLIES) }, from('stable')],
+      sources: [
+        { label: 'Base', value: formatDuration(CONVOY_SUPPLIES) },
+        from('stable'),
+        ...(isMillUpgradeUnlocked(state, 'mill_lunch')
+          ? [{ label: MILL_UPGRADES.mill_lunch.name, value: bonus(getMillLunchBonusPct(state.millUpgrades.mill_lunch)) }]
+          : []),
+      ],
     },
     {
       label: 'Matériaux rapportés',

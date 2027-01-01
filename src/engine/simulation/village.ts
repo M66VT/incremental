@@ -4,6 +4,7 @@ import {
   GLINT_SECONDS,
   GLINT_STRIKES,
   GLINT_WAIT_SECONDS,
+  MILL_LUNCH_STEP_PCT,
   ROAD_BASE_HP,
   ROAD_BIG_HP,
   ROAD_BIG_LOOT,
@@ -251,8 +252,14 @@ export function getConvoyForce(state: GameState): number {
   return 1 + getVillageEffectPct(state, 'house') / 100;
 }
 
+/** Supplies that the Mill packs for the convoy. */
+export function getMillLunchBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * MILL_LUNCH_STEP_PCT;
+}
+
 export function getConvoySupplies(state: GameState): number {
-  return Math.round(CONVOY_SUPPLIES * (1 + getVillageEffectPct(state, 'stable') / 100));
+  const lunch = 1 + getMillLunchBonusPct(state.millUpgrades.mill_lunch) / 100;
+  return Math.round(CONVOY_SUPPLIES * (1 + getVillageEffectPct(state, 'stable') / 100) * lunch);
 }
 
 export function isBigObstacle(obstacle: number): boolean {

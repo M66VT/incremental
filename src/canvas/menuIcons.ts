@@ -32,6 +32,16 @@ import {
   drawTurnoverIcon,
 } from './icons/mill';
 import {
+  drawMillFeastIcon,
+  drawMillGoldenIcon,
+  drawMillInfusionIcon,
+  drawMillLunchIcon,
+  drawMillThunderIcon,
+  drawMillWaxIcon,
+  drawStewIcon,
+  drawTeaIcon,
+} from './icons/lateMill';
+import {
   drawBossIcon,
   drawBrambleHedgehogIcon,
   drawPondToadIcon,
@@ -254,6 +264,8 @@ const MILL_GOOD_DRAWERS: Record<MillGoodId, () => string> = {
   jam: drawJamIcon,
   soup: drawSoupIcon,
   syrup: drawSyrupIcon,
+  stew: drawStewIcon,
+  tea: drawTeaIcon,
 };
 
 const MILL_UPGRADE_DRAWERS: Record<MillUpgradeId, () => string> = {
@@ -274,6 +286,12 @@ const MILL_UPGRADE_DRAWERS: Record<MillUpgradeId, () => string> = {
   mill_items: drawMillItemsIcon,
   mill_double: drawMillDoubleIcon,
   mill_amber: drawMillAmberIcon,
+  mill_lunch: drawMillLunchIcon,
+  mill_wax: drawMillWaxIcon,
+  mill_thunder: drawMillThunderIcon,
+  mill_feast: drawMillFeastIcon,
+  mill_infusion: drawMillInfusionIcon,
+  mill_golden: drawMillGoldenIcon,
 };
 
 const ACTIVE_ITEM_DRAWERS: Record<ActiveItemId, () => string> = {

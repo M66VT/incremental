@@ -111,6 +111,12 @@ export const MECHANICS: readonly Mechanic[] = [
       'mill_vat',
       'mill_double',
       'mill_amber',
+      'mill_lunch',
+      'mill_wax',
+      'mill_thunder',
+      'mill_feast',
+      'mill_infusion',
+      'mill_golden',
     ],
   },
   {

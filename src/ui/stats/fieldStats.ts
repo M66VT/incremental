@@ -59,6 +59,7 @@ import {
   isShopUnlocked,
   getVillageEffectPct,
   getVillageLevel,
+  getThunderChanceAtLevel,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { bonus, getVisibleCrops, itemLine, lines, observed, times } from './helpers';
@@ -166,6 +167,16 @@ export function getScytheStats(state: GameState): StatEntry[] {
         ),
         max: times(getCritMultiplierAtLevel(MILL_UPGRADES.mill_crit_dmg.maxLevel)),
       },
+      ...(isMillUpgradeUnlocked(state, 'mill_thunder')
+        ? [
+            {
+              label: MILL_UPGRADES.mill_thunder.name,
+              value: formatPercent(getThunderChanceAtLevel(millUpgrades.mill_thunder)),
+              help: 'Chance qu’un coup critique compte double.',
+              max: formatPercent(getThunderChanceAtLevel(MILL_UPGRADES.mill_thunder.maxLevel)),
+            },
+          ]
+        : []),
       {
         label: 'Dégâts moyens par coup',
         value: formatDecimal(damage * getExpectedCritFactor(state)),

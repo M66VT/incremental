@@ -84,7 +84,7 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 ### Vagues
 - 100 vagues calculées : dix premières à la main, puis PV multipliés d’une vague à l’autre (`HP_CURVE`), le levier principal du rythme.
 - Récolte de base : 1 par culture, puis un peu plus à chaque vague, toujours du même pas (+0,5 pour le Blé, +0,1 pour les autres). Chaque culture repart de 1.
-- **Les bonus de récolte s’additionnent** (Établi, Moulin, Marché, Prestige, Aura, étoiles) : un joueur garde au plus **autour d’un million** de chaque culture jusqu’à la vague 100. Les dégâts et les PV, eux, se multiplient toujours.
+- **Les bonus de récolte s’additionnent** (Établi, Moulin, Marché, Prestige, Aura, étoiles) : un joueur reste longtemps **autour du million** de chaque culture, et toujours loin du milliard (D-133). Les dégâts et les PV, eux, se multiplient toujours.
 - **Sprint** : jusqu’à 2 vagues sous le record, un seul champ fauché suffit et la vague suivante arrive déjà mûre.
 
 ### Établi (par cycle)
@@ -140,9 +140,21 @@ Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. **Dix
 - **Reine** (Boss 16) : rend toutes les Abeilles plus fortes.
 
 ### Moulin
-Huit postes : Farine, Pain, Compote, Tarte, Chausson, puis Confiture (Baie), Soupe (Citrouille) et Sirop (Raisin). Les produits et les postes survivent au Prestige. Une fournée dure de 10 min (Farine, Compote) à 4 h (Sirop) et peut être grosse : la **Grande Cuve** y ajoute une part à chaque niveau (jusqu’à 21), sans jamais prendre plus d’un quart d’une récolte. Le Moulin avance en fil continu sous les cycles.
+Dix postes : Farine, Pain, Compote, Tarte, Chausson, puis Confiture (Baie), Soupe (Citrouille), Sirop (Raisin), **Poêlée** (Champi et Pain) et **Thé** (Lotus et Confiture). Les produits et les postes survivent au Prestige. Une fournée dure de 10 min (Farine, Compote) à 4 h (Sirop, Poêlée, Thé) et peut être grosse : la **Grande Cuve** y ajoute une part à chaque niveau (jusqu’à 21), sans jamais prendre plus d’un quart d’une récolte. Le Moulin avance en fil continu sous les cycles.
 
-**Chaque poste s’ouvre une fois pour toutes avec des Perles**, de 50 (Farine, Compote) à 500 (Sirop). Le Boss 6 offre les 50 premières. Le Moulin vend aussi **Pierre à aiguiser** (Faux), **Paniers tressés** (récolte), **Terre humide** et **Taille large** ; ses séries continuent avec les produits des cultures suivantes.
+**Chaque poste s’ouvre une fois pour toutes avec des Perles**, de 50 (Farine, Compote) à 700 (Thé). Le Boss 6 offre les 50 premières.
+
+**Chaque culture ouvre ses améliorations** (D-132), 23 en tout. Chacune coûte **trois produits au plus**, dont d’anciens ; les derniers arrivent sur les derniers niveaux.
+
+| Culture | Améliorations |
+|---|---|
+| Blé | Coup Critique, Puissance Critique, Grande Cuve, Meule économe |
+| Pomme | Pierre à aiguiser, Vitesse de Meule, Terre humide, Terreau riche |
+| Baie | Taille large, Géantes généreuses, Conserves, Provisions |
+| Citrouille | Paniers tressés, Long dard, Abri à Papillons, Double fournée |
+| Raisin | Banquet, Panier-repas (Vivres du convoi), Cire dorée (dégâts de la Faucheuse) |
+| Champi | Coup de Foudre (un critique compte double), Festin (Frénésie plus longue) |
+| Lotus | Infusion d’Ambre (Ambre mûr plus vite), Récolte dorée (cultures dorées) |
 
 ### Village (permanent, avec ses propres matériaux)
 Ouvert par le Boss 11. Le joueur le **bâtit** lui-même ; rien n’est pris aux champs (D-128, D-129).
@@ -319,6 +331,8 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-129 | **Chaque système évolue pour son propre compte** (2027-01-01) : ses améliorations le renforcent d’abord lui-même, payées avec ses ressources. La durée du jeu se mesure au **100 % de chaque système** ; les vagues sont des étapes qui ouvrent du contenu | Philosophie du concepteur. Simulé avant le Village : 59 % des améliorations achetées au jour 30 et 95 % au Dragon, les derniers mois n’étaient que des murs de PV | Le Village ne coûte pas d’Or ; ses bâtiments sont partagés en deux familles depuis D-131. Simulé, joueur moyen : 31 % en 6 jours, 55 % en un mois, 98 % après 7 mois. Les autres systèmes restent à étaler (Q-31) |
 | D-130 | **L’Établi vend une ligne par culture** (2027-01-01) : 15 niveaux en Blé, puis 10 au plus par culture, ouverts par le niveau de cycle (Faux en Pommes au niveau 40) | Demande du concepteur : plus de 60 améliorations de Faux dans la même case | Chaque niveau de Faux après le Blé vaut ×1,3 au lieu de ×1,25, mais il y en a moins : la Faux en Pommes est deux fois moins forte qu’avant. La Mémoire des outils compte les lignes d’une même amélioration ensemble. Précise D-122 |
 | D-131 | **Le Village a deux familles à parts égales** (2027-01-01) : cinq bâtiments pour lui seul, cinq pour la ferme, avec de **gros** bonus. Le début du jeu est affaibli pour leur laisser la place | Demande du concepteur, sur le modèle de la pêche et de l’archéologie d’Obelisk Miner : toute une partie du système doit améliorer le jeu de base | Précise D-129. Forge ×1,5 par niveau au lieu de ×1,15 ; Puits, Miellerie et Chapelle sont nouveaux. Simulé, joueur moyen : vague 20 au jour 5 à 6 (3 avant), vague 100 au jour 150, Dragon au jour 157. **Sans le Village, il est encore à la vague 60 au jour 190.** Réserve : après la vague 90, les stocks de Pommes et de Raisins montent à 10 ou 20 millions (D-126) ; l’Ours de Givre (Boss 20) est allégé, car l’occasionnel y restait 76 jours |
+| D-132 | **Le Moulin s’ouvre culture après culture, jusqu’à la vague 100** (2027-01-01) : 23 améliorations et 10 postes, au lieu de 17 et 8. Nouveaux : Poêlée, Thé et six améliorations pour les trois dernières cultures | Demande du concepteur : il n’avait plus rien de neuf après la Pomme. Dans le Workshop d’Obelisk Miner, 37 améliorations s’ouvrent une à une, payées en trois lingots | À l’essai. Simulé, joueur moyen : 49 % à la vague 50, 82 % à la vague 80, 93 % à la vague 100 ; avant, tout était fini à la vague 72. Une amélioration déjà achetée reste visible. PV des vagues 55 à 80 allégés pour garder le rythme. Dans le sens de Q-31 |
+| D-133 | **Rester longtemps sur le million, sans atteindre le milliard** avant la toute fin (2027-01-01). Dépasser le million en fin de partie n’est pas un défaut ; la Boutique finie tôt non plus | Précision du concepteur | Assouplit D-126. Simulé jusqu’au Dragon : 12 millions de Pommes, 88 millions de Champis et 85 millions de Raisins au plus |
 
 ### À coder
 
@@ -379,7 +393,7 @@ Décidées le 2026-12-28.
 | Q-27 | ~~Rendre l’Abeille utile pendant qu’on joue~~ **Tranché** : son rôle est l’automatisation et l’absence | Un faible gain en jeu actif est accepté ; pas de pollen |
 | Q-28 | Une **collection** façon cartes d’Obelisk Miner, sous quelle forme ? Trois pistes : **l’Herbier** (recommandé), une page par culture et six spécimens par page, chacun lié à une **façon de faucher** (à la main, par l’Abeille, Géante, en Combo, en Frénésie, sous une Rosée d’Abondance) ; **les Graines anciennes**, trouvées en fauchant puis plantées sur une case ; **l’Almanach**, des vignettes de Boss et de saisons gagnées par exploits. Ouverture proposée au **Boss 8**, début des Baies | Simulé, cinq jours séparent le Boss 8 du Marché sans grande nouveauté. Les bonus devront être bornés (D-118) et les doublons utiles tout le jeu. **À valider avant de coder** |
 | Q-29 | De **petits gardiens** toutes les 2 ou 3 vagues entre deux Boss ? | Gardés pour la fin, après la mesure du nouveau rythme |
-| Q-31 | Comment **étaler les anciens systèmes** pour que chacun ait sa propre durée (D-129) ? Simulé, joueur moyen : Boutique finie au jour 21, Moulin à 95 % au jour 78, tout sauf le Prestige et le Village au jour 153. Repère proposé : 25 % du jeu à 1 mois, 55 % à 3 mois, 80 % au Dragon, 100 % vers 8 à 9 mois, avec un pourcentage affiché par lieu | Sans cela, la fin du jeu n’a plus rien à vendre. Durée exacte du 100 % à confirmer |
+| Q-31 | Comment **étaler les anciens systèmes** pour que chacun ait sa propre durée (D-129) ? Simulé, joueur moyen : Boutique finie au jour 21 (accepté, D-133), Moulin étalé depuis (D-132), tout le reste sauf le Prestige et le Village au jour 153. Repère proposé : 25 % du jeu à 1 mois, 55 % à 3 mois, 80 % au Dragon, 100 % vers 8 à 9 mois, avec un pourcentage affiché par lieu | Sans cela, la fin du jeu n’a plus rien à vendre. Durée exacte du 100 % à confirmer |
 
 `ROADMAP.md` date de la V1 : réserve d’idées, pas un plan.
 

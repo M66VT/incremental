@@ -7,7 +7,9 @@ export type MillGoodId =
   | 'turnover'
   | 'jam'
   | 'soup'
-  | 'syrup';
+  | 'syrup'
+  | 'stew'
+  | 'tea';
 export type PlotStage = 'growing' | 'mature' | 'stubble';
 
 export type UpgradeId =
@@ -104,7 +106,13 @@ export type MillUpgradeId =
   | 'mill_vat'
   | 'mill_items'
   | 'mill_double'
-  | 'mill_amber';
+  | 'mill_amber'
+  | 'mill_lunch'
+  | 'mill_wax'
+  | 'mill_thunder'
+  | 'mill_feast'
+  | 'mill_infusion'
+  | 'mill_golden';
 
 export type BossId =
   | 'amber_marmot'

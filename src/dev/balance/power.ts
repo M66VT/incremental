@@ -3,13 +3,13 @@ import {
   ACTIVE_ITEM_ORDER,
   FRENZY_YIELD_MULTIPLIER,
   GOLDEN_PLOT_YIELD_MULTIPLIER,
-  GOLDEN_YIELD_MULTIPLIER,
   PLOT_EXPANSION_ORDER,
   VILLAGE_BUILDING_ORDER,
   VILLAGE_MAX_LEVEL,
 } from '../../engine/config';
 import {
   getAmberBonusPct,
+  getAmberRipenSeconds,
   getBaseHarvestYield,
   getBeeActionInterval,
   getBeeDps,
@@ -32,6 +32,7 @@ import {
   getGleanerShareAtLevel,
   getGoldenChance,
   getGoldenPlotCapacity,
+  getGoldenYieldMultiplierAtLevel,
   getItemDurationSeconds,
   getMaxPearlCharges,
   getMillDoubleChanceAtLevel,
@@ -115,7 +116,7 @@ const TYPICAL_COMBO = 15;
 /** Average yield of a reap next to a plain crop: giants, golden crops and golden plots together. */
 function getLuckFactor(s: GameState): number {
   const giant = 1 + getGiantChance(s) * (getGiantYieldMultiplierAtLevel(s.millUpgrades.mill_giant) - 1);
-  const golden = (tile?: number) => 1 + getGoldenChance(s, tile) * (GOLDEN_YIELD_MULTIPLIER - 1);
+  const golden = (tile?: number) => 1 + getGoldenChance(s, tile) * (getGoldenYieldMultiplierAtLevel(s.millUpgrades.mill_golden) - 1);
   const gilded = Math.min(1, getGoldenPlotCapacity(s) / getUnlockedPlotCount(s));
   // `copyAtBest` gilds the central plot
   const onPlot = golden(PLOT_EXPANSION_ORDER[0]) * GOLDEN_PLOT_YIELD_MULTIPLIER;
@@ -140,7 +141,7 @@ const METRICS: Record<MetricId, (state: GameState) => number> = {
   gleaner: (s) =>
     isBeeActive(s, 'gleaner') ? getGleanerShareAtLevel(s.beeUpgrades.gleaner_share) : 0,
   xp: getXpMultiplier,
-  amber: (s) => 1 + getAmberBonusPct(s) / 100,
+  amber: (s) => (1 + getAmberBonusPct(s) / 100) / getAmberRipenSeconds(s),
   memory: (s) => 1 + getRememberedLevels(s),
   butterfly: getButterflyChance,
   shelter: getButterflyStockCapacity,

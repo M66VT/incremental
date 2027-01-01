@@ -31,9 +31,10 @@ import {
   isItemActive,
   isMillUpgradeUnlocked,
   isPrestigeUpgradeUnlocked,
+  getMillWaxBonusPct,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
-import { getVillageRoom, lines, times } from './helpers';
+import { bonus, getVillageRoom, lines, times } from './helpers';
 import type { StatEntry } from './types';
 
 export function getBeeStats(state: GameState): StatEntry[] {
@@ -41,6 +42,7 @@ export function getBeeStats(state: GameState): StatEntry[] {
   const interval = getBeeActionInterval(state);
   const upgradable = areBeeUpgradesUnlocked(state);
   const prestigeOpen = isPrestigeUpgradeUnlocked(state, 'prestige_bee');
+  const waxOpen = isMillUpgradeUnlocked(state, 'mill_wax');
   const queenHere = state.bees.queen.unlocked;
   return [
     {
@@ -48,9 +50,18 @@ export function getBeeStats(state: GameState): StatEntry[] {
       value: formatDecimal(getBeeDamage(state)),
       help: 'Une part de tes Dégâts de Faux.',
       boosted: isItemActive(state, 'wide_scythe'),
-      sources: [{ label: 'Part de la Faux', value: `${getBeeDamagePctAtLevel(damageLevel)} %` }],
+      sources: lines(
+        { label: 'Part de la Faux', value: `${getBeeDamagePctAtLevel(damageLevel)} %` },
+        waxOpen && {
+          label: MILL_UPGRADES.mill_wax.name,
+          value: bonus(getMillWaxBonusPct(state.millUpgrades.mill_wax)),
+        },
+      ),
       max: upgradable
-        ? `${getBeeDamagePctAtLevel(BEE_UPGRADES.bee_damage.maxLevel)} % de la Faux`
+        ? `${Math.round(
+            getBeeDamagePctAtLevel(BEE_UPGRADES.bee_damage.maxLevel) *
+              (waxOpen ? 1 + getMillWaxBonusPct(MILL_UPGRADES.mill_wax.maxLevel) / 100 : 1),
+          )} % de la Faux`
         : undefined,
     },
     {

@@ -35,6 +35,8 @@ import {
   getWheatPerFlourAtLevel,
   isMillUpgradeUnlocked,
   isPrestigeUpgradeUnlocked,
+  getAmberRipenSeconds,
+  getMillInfusionBonusPct,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { bonus, getVillageRoom, getVisibleCrops, lines, times } from './helpers';
@@ -82,6 +84,7 @@ export function getPrestigeStats(state: GameState): StatEntry[] {
   const pending = getPendingAmberBreakdown(state);
   const glow = getGlowMultipliers(state.totalAmber);
   const next = getGlowMultipliers(state.totalAmber + pending.total);
+  const infusionOpen = isMillUpgradeUnlocked(state, 'mill_infusion');
   const banquetOpen = isMillUpgradeUnlocked(state, 'mill_amber');
   const shrine = getVillageEffectPct(state, 'shrine');
   const pureOpen = isPrestigeUpgradeUnlocked(state, 'prestige_amber');
@@ -112,6 +115,17 @@ export function getPrestigeStats(state: GameState): StatEntry[] {
         pending.nextWaveGain !== null && {
           label: `Avec la Vague ${state.maxWaveUnlocked + 1}`,
           value: `+${formatNumber(pending.total + pending.nextWaveGain)}`,
+        },
+      ),
+    },
+    {
+      label: 'Mûrissement de l’Ambre',
+      value: formatDuration(getAmberRipenSeconds(state)),
+      help: 'Temps pour que les vagues déjà récompensées redonnent tout leur Ambre, même absent.',
+      sources: lines(
+        infusionOpen && {
+          label: `${MILL_UPGRADES.mill_infusion.name} (Moulin)`,
+          value: bonus(getMillInfusionBonusPct(state.millUpgrades.mill_infusion)),
         },
       ),
     },

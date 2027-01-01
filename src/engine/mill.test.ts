@@ -43,6 +43,10 @@ import {
   stepMillCrafting,
   strikePlot,
   toggleMillRecipe,
+  getAmberRipeness,
+  getBeeDamage,
+  getConvoySupplies,
+  getFrenzySeconds,
 } from './simulation';
 import { ripenAll, sharpenScythe, stateAfter } from './testStates';
 import type { FieldEvent, GameState, MillGoodId } from './types';
@@ -125,16 +129,70 @@ describe('Mill crafting', () => {
 describe('Mill upgrades', () => {
   it('need every good of a mixed price and take them all', () => {
     const state = millState();
-    const { costs } = MILL_UPGRADES.mill_amber;
-    const [tart, turnover] = [costs.tart!, costs.turnover!];
-    state.millGoods.tart = 1e6;
-    expect(buyMillUpgrade(state, 'mill_amber')).toBe(false);
-    expect(state.millGoods.tart).toBe(1e6);
+    const { costs } = MILL_UPGRADES.mill_wide_cut;
+    const [jam, turnover] = [costs.jam!, costs.turnover!];
+    state.millGoods.jam = 1e6;
+    expect(buyMillUpgrade(state, 'mill_wide_cut')).toBe(false);
+    expect(state.millGoods.jam).toBe(1e6);
     state.millGoods.turnover = turnover[0] + turnover[1];
-    expect(getMillBulkQuote(state, 'mill_amber', 'max').count).toBe(2);
+    expect(getMillBulkQuote(state, 'mill_wide_cut', 'max').count).toBe(2);
     expect(hasAnyMillAction(state)).toBe(true);
-    expect(buyMillUpgradeBulk(state, 'mill_amber', 'max')).toBe(2);
-    expect(state.millGoods).toMatchObject({ turnover: 0, tart: 1e6 - tart[0] - tart[1] });
+    expect(buyMillUpgradeBulk(state, 'mill_wide_cut', 'max')).toBe(2);
+    expect(state.millGoods).toMatchObject({ turnover: 0, jam: 1e6 - jam[0] - jam[1] });
+  });
+
+  it('keep opening with each crop, and never ask for more than three goods', () => {
+    const state = millState();
+    for (const crop of CROP_ORDER) state.totalCrops[crop] = 0;
+    state.millUpgrades.mill_crit = 1;
+    const open = () => MILL_UPGRADE_ORDER.filter((id) => isMillUpgradeUnlocked(state, id)).length;
+    let known = open();
+    for (const crop of CROP_ORDER.slice(1)) {
+      state.totalCrops[crop] = 1;
+      expect(open()).toBeGreaterThan(known);
+      known = open();
+    }
+    expect(known).toBe(MILL_UPGRADE_ORDER.length);
+    for (const { costs, maxLevel } of Object.values(MILL_UPGRADES)) {
+      expect(Object.keys(costs).length).toBeLessThanOrEqual(3);
+      for (const amounts of Object.values(costs)) expect(amounts).toHaveLength(maxLevel);
+    }
+  });
+
+  it('never hide levels bought before their crop was asked for', () => {
+    const state = millState();
+    state.totalCrops.grape = 0;
+    expect(isMillUpgradeUnlocked(state, 'mill_amber')).toBe(false);
+    state.millUpgrades.mill_amber = 3;
+    expect(isMillUpgradeUnlocked(state, 'mill_amber')).toBe(true);
+  });
+
+  it('of the last crops help the convoy, the Bee, criticals, Frenzies, Amber and golden crops', () => {
+    const state = millState();
+    sharpenScythe(state);
+    state.harvestedDepth = 50;
+    state.ripenSeconds = 3600;
+    const read = () => ({
+      mill_lunch: getConvoySupplies(state),
+      mill_wax: getBeeDamage(state),
+      mill_thunder: rollScytheStrike(state, () => 0).damage,
+      mill_feast: getFrenzySeconds(state),
+      mill_infusion: getAmberRipeness(state),
+      mill_golden: getExpectedHarvestYield(state, 'lotus', 1, { golden: true }),
+    });
+    state.millUpgrades.mill_crit = 1;
+    for (const id of ['mill_lunch', 'mill_wax', 'mill_thunder', 'mill_feast', 'mill_infusion', 'mill_golden'] as const) {
+      const before = read();
+      state.millUpgrades[id] = MILL_UPGRADES[id].maxLevel;
+      const after = read();
+      for (const key of Object.keys(before) as (keyof typeof before)[]) {
+        if (key === id) expect(after[key]).toBeGreaterThan(before[key]);
+        else expect(after[key]).toBe(before[key]);
+      }
+    }
+    // A critical hit only counts double when luck strikes twice
+    const plain = rollScytheStrike({ ...state, millUpgrades: { ...state.millUpgrades, mill_thunder: 0 } }, () => 0);
+    expect(rollScytheStrike(state, () => 0).damage / plain.damage).toBeCloseTo(2, 2);
   });
 
   it.each(MILL_UPGRADE_ORDER)('can take %s to its last level', (id) => {

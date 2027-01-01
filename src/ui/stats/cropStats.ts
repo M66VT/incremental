@@ -10,7 +10,6 @@ import {
   GOLDEN_PLOT_CHANCE_MULTIPLIER,
   GOLDEN_PLOT_YIELD_MULTIPLIER,
   GOLDEN_XP_MULTIPLIER,
-  GOLDEN_YIELD_MULTIPLIER,
   MILL_UPGRADES,
   PLOT_COUNT,
   PRESTIGE_UPGRADES,
@@ -38,6 +37,7 @@ import {
   isRushWave,
   isPrestigeUnlocked,
   isPrestigeUpgradeUnlocked,
+  getGoldenYieldMultiplierAtLevel,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { getVisibleCrops, itemLine, lines, observed, times } from './helpers';
@@ -151,8 +151,11 @@ export function getGoldenStats(state: GameState): StatEntry[] {
     },
     {
       label: 'Récolte d’une dorée',
-      value: times(GOLDEN_YIELD_MULTIPLIER),
+      value: times(getGoldenYieldMultiplierAtLevel(state.millUpgrades.mill_golden)),
       help: 'Par rapport à une culture normale.',
+      max: isMillUpgradeUnlocked(state, 'mill_golden')
+        ? times(getGoldenYieldMultiplierAtLevel(MILL_UPGRADES.mill_golden.maxLevel))
+        : undefined,
       sources: getWaveCrops(state.currentWave).map((crop) => ({
         label: `${CROPS[crop].shortName}, Vague ${state.currentWave}`,
         value: formatDecimal(getExpectedHarvestYield(state, crop, 1, { golden: true })),

@@ -14,7 +14,7 @@ import {
   UPGRADE_ORDER,
 } from '../config';
 import type { BuyMode, FieldEvent, GameState, PrestigeUpgradeId, UpgradeId } from '../types';
-import { getMillAmberBonusPct } from './mill';
+import { getMillAmberBonusPct, getMillInfusionBonusPct } from './mill';
 import { emptyCounts, populateWavePlots } from './state';
 import { getGlowMultipliers } from './stats';
 import { getWaveQuota, isPrestigeUnlocked, isPrestigeUpgradeUnlocked } from './unlocks';
@@ -47,9 +47,14 @@ function getCycleDepth(state: GameState): number {
   return state.maxWaveUnlocked + (quota > 0 ? Math.min(1, state.waveProgress / quota) : 0);
 }
 
-/** Share of the Amber that the waves already paid give again: all of it after a day. */
+/** Time for the Amber of waves already paid to come back in full: a day, less with the Mill. */
+export function getAmberRipenSeconds(state: GameState): number {
+  return AMBER_RIPEN_SECONDS / (1 + getMillInfusionBonusPct(state.millUpgrades.mill_infusion) / 100);
+}
+
+/** Share of the Amber that the waves already paid give again. */
 export function getAmberRipeness(state: GameState): number {
-  return state.harvestedDepth > 0 ? Math.min(1, state.ripenSeconds / AMBER_RIPEN_SECONDS) : 1;
+  return state.harvestedDepth > 0 ? Math.min(1, state.ripenSeconds / getAmberRipenSeconds(state)) : 1;
 }
 
 /**

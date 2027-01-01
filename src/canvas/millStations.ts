@@ -1,5 +1,6 @@
 /** Animated Mill stations, each drawn around its own center. */
 import type { MillGoodId } from '../engine/types';
+import { drawLightningPan, drawStarTeapot } from './millLastStations';
 import { drawHauntedPot, drawJamBasin, drawMoonStill } from './millLateStations';
 
 export const MILL_STAGE_HEIGHT = 82;
@@ -276,6 +277,12 @@ function drawStation(
       break;
     case 'syrup':
       drawMoonStill(ctx, x, running, progress, frame.clock);
+      break;
+    case 'stew':
+      drawLightningPan(ctx, x, running, progress, frame.clock);
+      break;
+    case 'tea':
+      drawStarTeapot(ctx, x, running, progress, frame.clock);
       break;
     case 'bread':
     case 'tart':

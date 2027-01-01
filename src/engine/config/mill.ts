@@ -92,6 +92,31 @@ export const MILL_GOODS: Record<MillGoodId, MillGoodConfig> = {
     craftSeconds: 14_400,
     pearls: 500,
   },
+  // The last two use up goods as well: old crops still count at the end of the journey
+  stew: {
+    id: 'stew',
+    name: 'Poêlée de Foudre',
+    shortName: 'Poêlée',
+    stationName: 'Poêle à Éclairs',
+    inputs: [
+      { kind: 'crop', id: 'mushroom', amount: 1000 },
+      { kind: 'mill_good', id: 'bread', amount: 2 },
+    ],
+    craftSeconds: 14_400,
+    pearls: 600,
+  },
+  tea: {
+    id: 'tea',
+    name: 'Thé d’Étoile',
+    shortName: 'Thé',
+    stationName: 'Théière Étoilée',
+    inputs: [
+      { kind: 'crop', id: 'lotus', amount: 1000 },
+      { kind: 'mill_good', id: 'jam', amount: 1 },
+    ],
+    craftSeconds: 14_400,
+    pearls: 700,
+  },
 };
 
 /** Harvests are shared with the Bench and the Barn: a batch takes no more than this part of them. */
@@ -106,6 +131,8 @@ export const MILL_GOOD_ORDER: readonly MillGoodId[] = [
   'jam',
   'soup',
   'syrup',
+  'stew',
+  'tea',
 ];
 
 export interface MillUpgradeConfig {
@@ -119,216 +146,160 @@ export interface MillUpgradeConfig {
   requiresCrit?: boolean; // Hidden until the first level of Critical Hits
 }
 
-/** From the first price to the last one, by an even ratio. */
-function climb(count: number, first: number, last: number): number[] {
-  return Array.from({ length: count }, (_, i) => Math.round(first * Math.pow(last / first, i / (count - 1))));
+/** Amounts of one good: none before level `start`, then an even climb up to the last level. */
+function climb(levels: number, [start, first, last]: readonly [number, number, number]): number[] {
+  const steps = Math.max(1, levels - start - 1);
+  return Array.from({ length: levels }, (_, level) =>
+    level < start ? 0 : Math.round(first * Math.pow(last / first, (level - start) / steps)),
+  );
 }
 
-/** Prices that only start after some levels. */
-function from(level: number, amounts: readonly number[]): number[] {
-  return [...new Array<number>(level).fill(0), ...amounts];
+type Climbs = Partial<Record<MillGoodId, readonly [start: number, first: number, last: number]>>;
+
+function priced(config: Omit<MillUpgradeConfig, 'costs'>, climbs: Climbs): MillUpgradeConfig {
+  const costs: MillUpgradeConfig['costs'] = {};
+  for (const good of MILL_GOOD_ORDER) {
+    const path = climbs[good];
+    if (path) costs[good] = climb(config.maxLevel, path);
+  }
+  return { ...config, costs };
 }
 
 /**
- * Permanent Mill upgrades. Crafting takes time and nothing else speeds it up much, so these prices
- * are days of work: the Mill is the slow thread that runs under every cycle.
+ * Permanent Mill upgrades. Each crop opens its own, paid with its good and two older ones at most, so
+ * the Mill always has something new to sell until the last crop, and no good ever becomes useless.
  */
 export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
-  mill_blade: {
-    id: 'mill_blade',
-    name: 'Pierre à aiguiser',
-    effect: 'dégâts de Faux',
-    maxLevel: 20, // x1.2 / lvl -> x38: ten levels from Apple to Berry, ten more with the Mushroom
-    costs: {
-      tart: [...climb(10, 4, 400), ...climb(10, 3000, 8000)],
-      syrup: from(10, climb(10, 500, 1500)),
-    },
-  },
-  mill_basket: {
-    id: 'mill_basket',
-    name: 'Paniers tressés',
-    effect: 'quantité récoltée',
-    maxLevel: 10, // +5% / lvl -> +50%
-    costs: {
-      soup: climb(10, 300, 2500),
-      syrup: climb(10, 20, 800),
-    },
-  },
-  mill_damp_soil: {
-    id: 'mill_damp_soil',
-    name: 'Terre humide',
-    effect: 'durée de l’humidité',
-    maxLevel: 10, // +10% / lvl -> soil stays damp twice as long (5.5s -> 11s)
-    costs: {
-      compote: climb(10, 8, 2000),
-      jam: from(6, climb(4, 60, 600)),
-    },
-  },
-  mill_wide_cut: {
-    id: 'mill_wide_cut',
-    name: 'Taille large',
-    effect: 'de toucher une voisine',
-    maxLevel: 10, // +1% / lvl -> 10% chance to also hit a neighbor
-    costs: {
-      turnover: climb(10, 5, 1200),
-      jam: from(4, climb(6, 30, 800)),
-    },
-  },
-  mill_crit: {
-    id: 'mill_crit',
-    name: 'Coup Critique',
-    effect: 'chance de critique',
-    maxLevel: 14, // 0% -> 35%
-    costs: {
-      flour: climb(14, 6, 5000),
-      compote: from(5, climb(9, 60, 3000)),
-      jam: from(8, climb(6, 100, 3000)),
-      soup: from(10, climb(4, 300, 1800)),
-    },
-  },
-  mill_crit_dmg: {
-    id: 'mill_crit_dmg',
-    name: 'Puissance Critique',
-    effect: 'dégâts critiques',
-    maxLevel: 34, // x2.0 -> x7.1
-    costs: {
-      bread: climb(34, 3, 1500),
-      jam: from(10, climb(24, 15, 1500)),
-      syrup: from(20, climb(14, 10, 900)),
-    },
-    requiresCrit: true,
-  },
-  mill_speed: {
-    id: 'mill_speed',
-    name: 'Vitesse de Meule',
-    effect: 'vitesse du Moulin',
-    maxLevel: 10, // x1 -> x3
-    costs: {
-      flour: climb(10, 10, 3000),
-      turnover: from(5, climb(5, 40, 800)),
-      soup: from(8, [20, 60]),
-    },
-  },
-  mill_butterfly: {
-    id: 'mill_butterfly',
-    name: 'Abri à Papillons',
-    effect: 'Papillons gardés hors ligne',
-    maxLevel: 4, // 1 -> 5 kept
-    costs: {
-      bread: [20, 150, 700, 2500],
-      turnover: from(2, [300, 0]),
-      soup: from(3, [40]),
-    },
-  },
-  mill_saving: {
-    id: 'mill_saving',
-    name: 'Meule économe',
-    effect: 'par Farine',
-    maxLevel: 8, // 200 -> 120 Wheat per Flour
-    costs: {
-      flour: climb(8, 15, 2500),
-    },
-  },
-  mill_growth: {
-    id: 'mill_growth',
-    name: 'Terreau riche',
-    effect: 'vitesse de pousse',
-    maxLevel: 15, // +5% growth speed / lvl -> +75%
-    costs: {
-      compote: climb(15, 6, 2000),
-      soup: from(10, climb(5, 20, 150)),
-    },
-  },
-  mill_bee: {
-    id: 'mill_bee',
-    name: 'Long dard',
-    effect: 'chance que l’Abeille touche une voisine',
-    maxLevel: 10, // 25% chance that the Bee also hits a neighbor
-    costs: {
-      compote: climb(10, 10, 2000),
-      jam: from(6, climb(4, 80, 700)),
-    },
-  },
-  mill_giant: {
-    id: 'mill_giant',
-    name: 'Géantes généreuses',
-    effect: 'récolte des Géantes',
-    maxLevel: 20, // Giant yield x5 -> x10
-    costs: {
-      tart: climb(20, 3, 2500),
-      soup: from(10, climb(10, 20, 1200)),
-    },
-  },
-  mill_vat: {
-    id: 'mill_vat',
-    name: 'Grande Cuve',
-    effect: 'par fournée, ingrédients compris',
-    maxLevel: 20, // One more per batch each time: 1 -> 21
-    costs: {
-      flour: climb(20, 6, 4000),
-      compote: from(2, climb(18, 15, 3000)),
-    },
-  },
-  mill_offline: {
-    id: 'mill_offline',
-    name: 'Provisions',
-    effect: 'hors ligne au maximum',
-    maxLevel: 8, // 4h -> 8h
-    costs: {
-      bread: climb(8, 20, 1500),
-      compote: climb(8, 20, 1500),
-    },
-  },
-  mill_items: {
-    id: 'mill_items',
-    name: 'Conserves',
-    effect: 'durée des objets',
-    maxLevel: 20, // +50% item duration
-    costs: {
-      bread: climb(20, 6, 1200),
-      jam: from(8, climb(12, 20, 1200)),
-      syrup: from(14, climb(6, 30, 300)),
-    },
-  },
-  mill_double: {
-    id: 'mill_double',
-    name: 'Double fournée',
-    effect: 'de doubler la fournée',
-    maxLevel: 10, // 20% chance to craft two
-    costs: {
-      flour: climb(10, 30, 3000),
-      turnover: from(5, climb(5, 60, 800)),
-    },
-  },
-  mill_amber: {
-    id: 'mill_amber',
-    name: 'Banquet',
-    effect: 'Ambre au Prestige',
-    maxLevel: 20, // +40% Amber
-    costs: {
-      tart: climb(20, 4, 3000),
-      turnover: climb(20, 5, 2500),
-      syrup: from(10, climb(10, 20, 900)),
-    },
-  },
+  // Opened by the Mill itself, with Wheat
+  mill_crit: priced(
+    { id: 'mill_crit', name: 'Coup Critique', effect: 'chance de critique', maxLevel: 14 }, // 0% -> 35%
+    { flour: [0, 6, 12000], compote: [5, 60, 6000], soup: [10, 300, 3000] },
+  ),
+  mill_crit_dmg: priced(
+    { id: 'mill_crit_dmg', name: 'Puissance Critique', effect: 'dégâts critiques', maxLevel: 34, requiresCrit: true }, // x2.0 -> x7.1
+    { bread: [0, 3, 6000], jam: [10, 15, 4000], stew: [22, 60, 900] },
+  ),
+  mill_vat: priced(
+    { id: 'mill_vat', name: 'Grande Cuve', effect: 'par fournée, ingrédients compris', maxLevel: 20 }, // One more per batch each time: 1 -> 21
+    { flour: [0, 6, 12000], compote: [2, 15, 8000], syrup: [14, 100, 1500] },
+  ),
+  mill_saving: priced(
+    { id: 'mill_saving', name: 'Meule économe', effect: 'par Farine', maxLevel: 8 }, // 200 -> 120 Wheat per Flour
+    { flour: [0, 15, 8000], jam: [5, 200, 1500] },
+  ),
+  // With Apples
+  mill_blade: priced(
+    { id: 'mill_blade', name: 'Pierre à aiguiser', effect: 'dégâts de Faux', maxLevel: 20 }, // x1.2 / lvl -> x38
+    { tart: [0, 4, 9000], syrup: [10, 300, 2000], stew: [15, 200, 1200] },
+  ),
+  mill_speed: priced(
+    { id: 'mill_speed', name: 'Vitesse de Meule', effect: 'vitesse du Moulin', maxLevel: 10 }, // x1 -> x3
+    { flour: [0, 10, 9000], turnover: [5, 40, 2500], soup: [7, 100, 900] },
+  ),
+  mill_damp_soil: priced(
+    { id: 'mill_damp_soil', name: 'Terre humide', effect: 'durée de l’humidité', maxLevel: 10 }, // Soil stays damp twice as long (5.5s -> 11s)
+    { compote: [0, 8, 8000], jam: [5, 60, 2500], syrup: [8, 300, 800] },
+  ),
+  mill_growth: priced(
+    { id: 'mill_growth', name: 'Terreau riche', effect: 'vitesse de pousse', maxLevel: 15 }, // +5% / lvl -> +75%
+    { compote: [0, 6, 9000], soup: [9, 60, 1500], stew: [13, 200, 500] },
+  ),
+  // With Berries
+  mill_wide_cut: priced(
+    { id: 'mill_wide_cut', name: 'Taille large', effect: 'de toucher une voisine', maxLevel: 10 }, // +1% / lvl -> 10% chance to also hit a neighbor
+    { jam: [0, 10, 3000], turnover: [0, 5, 3000], syrup: [6, 150, 1200] },
+  ),
+  mill_giant: priced(
+    { id: 'mill_giant', name: 'Géantes généreuses', effect: 'récolte des Géantes', maxLevel: 20 }, // Giant yield x5 -> x10
+    { jam: [0, 4, 3000], tart: [0, 3, 7000], stew: [13, 60, 1000] },
+  ),
+  mill_items: priced(
+    { id: 'mill_items', name: 'Conserves', effect: 'durée des objets', maxLevel: 20 }, // +50% item duration
+    { jam: [0, 5, 3000], bread: [0, 6, 6000], tea: [14, 40, 700] },
+  ),
+  mill_offline: priced(
+    { id: 'mill_offline', name: 'Provisions', effect: 'hors ligne au maximum', maxLevel: 8 }, // 4h -> 8h
+    { jam: [0, 15, 1500], bread: [0, 20, 5000], soup: [5, 200, 900] },
+  ),
+  // With Pumpkins
+  mill_basket: priced(
+    { id: 'mill_basket', name: 'Paniers tressés', effect: 'quantité récoltée', maxLevel: 10 }, // +5% / lvl -> +50%
+    { soup: [0, 100, 3000], compote: [0, 300, 8000], syrup: [4, 60, 1500] },
+  ),
+  mill_bee: priced(
+    { id: 'mill_bee', name: 'Long dard', effect: 'chance que l’Abeille touche une voisine', maxLevel: 10 }, // 25% chance that the Bee also hits a neighbor
+    { soup: [0, 30, 2000], turnover: [0, 60, 3000], stew: [7, 200, 700] },
+  ),
+  mill_butterfly: priced(
+    { id: 'mill_butterfly', name: 'Abri à Papillons', effect: 'Papillons gardés hors ligne', maxLevel: 4 }, // 1 -> 5 kept
+    { soup: [0, 30, 800], bread: [0, 100, 4000] },
+  ),
+  mill_double: priced(
+    { id: 'mill_double', name: 'Double fournée', effect: 'de doubler la fournée', maxLevel: 10 }, // 20% chance to craft two
+    { soup: [0, 30, 2000], flour: [0, 500, 10000], syrup: [6, 150, 900] },
+  ),
+  // With Grapes
+  mill_amber: priced(
+    { id: 'mill_amber', name: 'Banquet', effect: 'Ambre au Prestige', maxLevel: 20 }, // +40% Amber
+    { syrup: [0, 10, 1500], tart: [0, 30, 12000], tea: [14, 50, 800] },
+  ),
+  mill_lunch: priced(
+    { id: 'mill_lunch', name: 'Panier-repas', effect: 'Vivres du convoi', maxLevel: 15 }, // +60% supplies
+    { syrup: [0, 15, 1500], bread: [0, 150, 14000], stew: [9, 50, 800] },
+  ),
+  mill_wax: priced(
+    { id: 'mill_wax', name: 'Cire dorée', effect: 'dégâts de la Faucheuse', maxLevel: 15 }, // +150% damage
+    { syrup: [0, 15, 1500], jam: [0, 60, 10000], tea: [10, 50, 700] },
+  ),
+  // With Mushrooms
+  mill_thunder: priced(
+    { id: 'mill_thunder', name: 'Coup de Foudre', effect: 'qu’un critique compte double', maxLevel: 10 }, // 30% of critical hits
+    { stew: [0, 40, 1500], syrup: [0, 100, 2000], bread: [0, 1000, 20000] },
+  ),
+  mill_feast: priced(
+    { id: 'mill_feast', name: 'Festin', effect: 'durée de la Frénésie', maxLevel: 10 }, // +4 s
+    { stew: [0, 40, 1500], soup: [0, 150, 3000], tart: [0, 800, 15000] },
+  ),
+  // With Lotus
+  mill_infusion: priced(
+    { id: 'mill_infusion', name: 'Infusion d’Ambre', effect: 'vitesse de mûrissement de l’Ambre', maxLevel: 10 }, // Twice as fast
+    { tea: [0, 40, 1500], stew: [0, 80, 1500], turnover: [0, 1000, 12000] },
+  ),
+  mill_golden: priced(
+    { id: 'mill_golden', name: 'Récolte dorée', effect: 'récolte des cultures dorées', maxLevel: 10 }, // x10 -> x15
+    { tea: [0, 40, 1500], syrup: [0, 150, 2000], flour: [0, 3000, 30000] },
+  ),
 };
 
 export const MILL_UPGRADE_ORDER: readonly MillUpgradeId[] = [
-  'mill_blade',
-  'mill_basket',
+  // Opened by the Mill itself, with Wheat
   'mill_crit',
   'mill_crit_dmg',
-  'mill_wide_cut',
-  'mill_damp_soil',
-  'mill_speed',
   'mill_vat',
   'mill_saving',
-  'mill_butterfly',
+  // With Apples
+  'mill_blade',
+  'mill_speed',
+  'mill_damp_soil',
   'mill_growth',
-  'mill_bee',
+  // With Berries
+  'mill_wide_cut',
   'mill_giant',
-  'mill_offline',
   'mill_items',
+  'mill_offline',
+  // With Pumpkins
+  'mill_basket',
+  'mill_bee',
+  'mill_butterfly',
   'mill_double',
+  // With Grapes
   'mill_amber',
+  'mill_lunch',
+  'mill_wax',
+  // With Mushrooms
+  'mill_thunder',
+  'mill_feast',
+  // With Lotus
+  'mill_infusion',
+  'mill_golden',
 ];

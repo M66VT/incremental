@@ -5,6 +5,7 @@ import {
   MILL_DOUBLE_STEP,
   MILL_GOOD_ORDER,
   MILL_GOODS,
+  MILL_INFUSION_STEP_PCT,
   MILL_SAVING_STEP,
   MILL_UPGRADE_ORDER,
   MILL_UPGRADES,
@@ -29,6 +30,11 @@ export function getMillDoubleChanceAtLevel(level: number): number {
 
 export function getMillAmberBonusPct(level: number): number {
   return Math.max(0, Math.floor(level)) * MILL_AMBER_STEP_PCT;
+}
+
+/** How much faster the Amber of waves already paid comes back. */
+export function getMillInfusionBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * MILL_INFUSION_STEP_PCT;
 }
 
 export function getMillRecipeDurationSeconds(state: GameState, id: MillGoodId): number {
@@ -201,7 +207,7 @@ export function isMillUpgradeUnlocked(state: GameState, id: MillUpgradeId): bool
   if (!isMillUnlocked(state)) return false;
   const cfg = MILL_UPGRADES[id];
   if (cfg.requiresCrit && state.millUpgrades.mill_crit < 1) return false;
-  // Only the first level counts, so that an upgrade never disappears once it is known
+  if (state.millUpgrades[id] > 0) return true; // Never hides what is already bought
   return getMillPrice(id, 0, 1).every(({ good }) => isMillGoodRevealed(state, good));
 }
 

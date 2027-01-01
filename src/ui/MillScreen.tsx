@@ -24,19 +24,25 @@ import {
   getWideCutChanceAtLevel,
   getCritMultiplierAtLevel,
   getGiantYieldMultiplierAtLevel,
+  getGoldenYieldMultiplierAtLevel,
   getMillAmberBonusPct,
   getMillBatchSize,
   getMillBulkQuote,
   getMillDoubleChanceAtLevel,
+  getMillFeastSeconds,
   getMillGrowthBonusPct,
+  getMillInfusionBonusPct,
   getMillItemDurationBonusPct,
+  getMillLunchBonusPct,
   getMillRecipeDurationSeconds,
   getMillRecipeInputs,
   getMillSpeedMultiplier,
   getMillSpeedMultiplierAtLevel,
   getMillVatSizeAtLevel,
+  getMillWaxBonusPct,
   getOfflineMaxSecondsAtLevel,
   getRevealedMillGoods,
+  getThunderChanceAtLevel,
   getWheatPerFlourAtLevel,
   hasMillRecipeInput,
   isMillUnlocked,
@@ -46,6 +52,7 @@ import type { BossId, BuyMode, GameState, MillGoodId, MillUpgradeId } from '../e
 import { BuyModeToggle } from './BuyModeToggle';
 import { getPopSeq, type Popped } from './hooks/usePopped';
 import { MillCraftStage } from './MillCraftStage';
+import { FinishedUpgrades } from './shared/FinishedUpgrades';
 import { InfoToggle } from './shared/InfoToggle';
 import { LockedScreen } from './shared/LockedScreen';
 import { RunStatusLabel, RunToggleButton } from './shared/RunControl';
@@ -102,6 +109,18 @@ function formatMillStat(id: MillUpgradeId, level: number): string {
       return pct(getMillDoubleChanceAtLevel(level) * 100);
     case 'mill_amber':
       return `+${pct(getMillAmberBonusPct(level))}`;
+    case 'mill_lunch':
+      return `+${pct(getMillLunchBonusPct(level))}`;
+    case 'mill_wax':
+      return `+${pct(getMillWaxBonusPct(level))}`;
+    case 'mill_thunder':
+      return pct(getThunderChanceAtLevel(level) * 100);
+    case 'mill_feast':
+      return `+${formatDecimal(getMillFeastSeconds(level))} s`;
+    case 'mill_infusion':
+      return `+${pct(getMillInfusionBonusPct(level))}`;
+    case 'mill_golden':
+      return `×${formatDecimal(getGoldenYieldMultiplierAtLevel(level))}`;
   }
 }
 
@@ -136,6 +155,8 @@ export function MillScreen({
     );
   }
 
+  const upgrades = MILL_UPGRADE_ORDER.filter((id) => isMillUpgradeUnlocked(state, id));
+  const isFinished = (id: MillUpgradeId) => state.millUpgrades[id] >= MILL_UPGRADES[id].maxLevel;
   const speedMult = getMillSpeedMultiplier(state);
   const goods = getRevealedMillGoods(state);
   const stations = goods.map((id) => {
@@ -299,7 +320,7 @@ export function MillScreen({
 
       {/* Permanent Mill Upgrades List */}
       <div className="space-y-2">
-        {MILL_UPGRADE_ORDER.filter((id) => isMillUpgradeUnlocked(state, id)).map((id) => {
+        {upgrades.filter((id) => !isFinished(id)).map((id) => {
           const cfg = MILL_UPGRADES[id];
           const lvl = state.millUpgrades[id];
           const quote = getMillBulkQuote(state, id, buyMode);
@@ -330,6 +351,14 @@ export function MillScreen({
           );
         })}
       </div>
+      <FinishedUpgrades
+        items={upgrades.filter(isFinished).map((id) => ({
+          id,
+          name: MILL_UPGRADES[id].name,
+          iconUrl: getMillUpgradeIconUrl(id),
+          stat: formatMillStat(id, MILL_UPGRADES[id].maxLevel),
+        }))}
+      />
     </div>
   );
 }

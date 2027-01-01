@@ -50,8 +50,12 @@ import {
   MARKET_BLADE_GROWTH,
   MILL_BEE_SWEEP_STEP,
   MILL_BLADE_GROWTH,
+  MILL_FEAST_SECONDS,
   MILL_GIANT_YIELD_STEP,
+  MILL_GOLDEN_STEP,
   MILL_GROWTH_STEP_PCT,
+  MILL_THUNDER_STEP,
+  MILL_WAX_STEP_PCT,
   PRESTIGE_SWEEP_STEP_PCT,
   RELENTLESS_HIT_BONUS,
   SCYTHE_DAMAGE_BY_LEVEL,
@@ -223,8 +227,16 @@ export function getFrenzyTarget(state: GameState): number {
   return FRENZY_BASE_CHARGE + FRENZY_CHARGE_PER_PLOT * getUnlockedPlotCount(state);
 }
 
+export function getMillFeastSeconds(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * MILL_FEAST_SECONDS).toFixed(2));
+}
+
 export function getFrenzySeconds(state: GameState): number {
-  return FRENZY_BASE_SECONDS + state.prestigeUpgrades.prestige_frenzy * FRENZY_LEVEL_SECONDS;
+  return (
+    FRENZY_BASE_SECONDS +
+    state.prestigeUpgrades.prestige_frenzy * FRENZY_LEVEL_SECONDS +
+    getMillFeastSeconds(state.millUpgrades.mill_feast)
+  );
 }
 
 /** Weaker on the waves below the highest one: a Frenzy pays most where the player moves forward. */
@@ -378,6 +390,10 @@ export function getGiantYieldMultiplierAtLevel(level: number): number {
   return GIANT_YIELD_MULTIPLIER + Math.max(0, Math.floor(level)) * MILL_GIANT_YIELD_STEP;
 }
 
+export function getGoldenYieldMultiplierAtLevel(level: number): number {
+  return GOLDEN_YIELD_MULTIPLIER + Math.max(0, Math.floor(level)) * MILL_GOLDEN_STEP;
+}
+
 export interface HarvestLuck {
   giant?: boolean;
   golden?: boolean;
@@ -404,7 +420,7 @@ export function getExpectedHarvestYield(
     getHarvestMultiplier(state) *
     getComboYieldMultiplier(combo, state.prestigeUpgrades.prestige_combo) *
     (giant ? getGiantYieldMultiplierAtLevel(state.millUpgrades.mill_giant) : 1) *
-    (golden ? GOLDEN_YIELD_MULTIPLIER : 1) *
+    (golden ? getGoldenYieldMultiplierAtLevel(state.millUpgrades.mill_golden) : 1) *
     (goldenPlot ? GOLDEN_PLOT_YIELD_MULTIPLIER : 1)
   );
 }
@@ -446,8 +462,13 @@ export function getGleanedCrops(state: GameState, crop: CropId): { crop: CropId;
   });
 }
 
+export function getMillWaxBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * MILL_WAX_STEP_PCT;
+}
+
 export function getBeeDamage(state: GameState): number {
-  const mult = getBeeDamagePctAtLevel(state.beeUpgrades.bee_damage) / 100;
+  const wax = 1 + getMillWaxBonusPct(state.millUpgrades.mill_wax) / 100;
+  const mult = (getBeeDamagePctAtLevel(state.beeUpgrades.bee_damage) / 100) * wax;
   const raw = getScytheDamage(state) * mult * getBeePowerMultiplier(state);
   return raw < 10 ? Number(raw.toFixed(1)) : Math.round(raw);
 }
@@ -543,6 +564,11 @@ export function getCritMultiplier(state: GameState): number {
   return getCritMultiplierAtLevel(state.millUpgrades.mill_crit_dmg);
 }
 
+/** Chance that a critical hit counts double. */
+export function getThunderChanceAtLevel(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * MILL_THUNDER_STEP).toFixed(4));
+}
+
 /** Highest damage bonus that hits on the same target can build up. */
 export function getRelentlessMaxBonusAtLevel(level: number): number {
   return Number((Math.max(0, Math.floor(level)) * RELENTLESS_HIT_BONUS).toFixed(4));
@@ -568,7 +594,8 @@ export function getBeeSweepChanceAtLevel(level: number): number {
 
 /** Average damage multiplier once critical hits are counted. */
 export function getExpectedCritFactor(state: GameState): number {
-  return 1 + getCritChance(state) * (getCritMultiplier(state) - 1);
+  const mult = getCritMultiplier(state) * (1 + getThunderChanceAtLevel(state.millUpgrades.mill_thunder));
+  return 1 + getCritChance(state) * (mult - 1);
 }
 
 /**
@@ -606,7 +633,9 @@ export function rollScytheStrike(
       : getScytheDamage(state) * (1 + getRelentlessBonus(state, priorHits));
   const critChance = getCritChance(state);
   const crit = critChance > 0 && rng() < critChance;
-  const rawDmg = crit ? baseDmg * getCritMultiplier(state) : baseDmg;
+  const thunderChance = crit ? getThunderChanceAtLevel(state.millUpgrades.mill_thunder) : 0;
+  const thunder = thunderChance > 0 && rng() < thunderChance ? 2 : 1;
+  const rawDmg = crit ? baseDmg * getCritMultiplier(state) * thunder : baseDmg;
   const damage = rawDmg < 10 ? Number(rawDmg.toFixed(1)) : Math.round(rawDmg);
   return { damage, crit };
 }
