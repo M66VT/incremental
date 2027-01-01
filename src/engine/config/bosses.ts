@@ -310,7 +310,7 @@ export const BOSS_TOUGHNESS: Record<BossId, number> = {
   cursed_scarecrow: 0.8,
   storm_heron: 0.5,
   frost_bear: 0.045,
-  amber_dragon: 0.03,
+  amber_dragon: 0.016,
 };
 
 export function getBossFightSeconds(bossId: BossId): number {
