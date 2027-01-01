@@ -5,7 +5,6 @@ import {
   CROWN_MULTIPLIER,
   FRENZY_BASE_SECONDS,
   FRENZY_BEATEN_WAVE_SHARE,
-  FRENZY_DAMAGE_MULTIPLIER,
   FRENZY_GROWTH_MULTIPLIER,
   FRENZY_YIELD_MULTIPLIER,
   HARVEST_COMBO_WINDOW_SECONDS,
@@ -24,6 +23,7 @@ import {
   getComboWindowSeconds,
   getComboYieldMultiplier,
   getExpectedHarvestYield,
+  getFrenzyDamageAtLevel,
   getFrenzySeconds,
   getFrenzyTarget,
   getGlowMultipliers,
@@ -32,7 +32,9 @@ import {
   getMarketBasketBonusPct,
   getMillBasketBonusPct,
   getPrestigeXpBonusPct,
+  getSecondWindShareAtLevel,
   getStarBonusPct,
+  getTenaciousSeconds,
   hasAmberCrown,
   getPrestigeYieldBonusPct,
   getXpMultiplier,
@@ -124,7 +126,7 @@ export function getHarvestStats(state: GameState): StatEntry[] {
         value: `+${formatDecimal(getComboStepBonusPctAtLevel(prestigeUpgrades.prestige_combo))} %`,
         help: 'Récolte en plus pour chaque case différente fauchée à la suite.',
         sources: [
-          { label: 'Combo au plus (une case chacun)', value: `×${getMaxCombo(state)}` },
+          { label: isPrestigeUpgradeUnlocked(state, 'prestige_combo_cap') ? 'Combo au plus (cases et Grand Combo)' : 'Combo au plus (une case chacun)', value: `×${getMaxCombo(state)}` },
           {
             label: 'Bonus total au plus',
             value: `+${formatPercent(getComboYieldMultiplier(getMaxCombo(state), prestigeUpgrades.prestige_combo) - 1)}`,
@@ -142,6 +144,10 @@ export function getHarvestStats(state: GameState): StatEntry[] {
         boosted: isItemActive(state, 'royal_nectar'),
         sources: lines(
           { label: 'Base', value: `${formatDecimal(HARVEST_COMBO_WINDOW_SECONDS)} s` },
+          isPrestigeUpgradeUnlocked(state, 'prestige_combo_time') && {
+            label: PRESTIGE_UPGRADES.prestige_combo_time.name,
+            value: `+${formatDecimal(getTenaciousSeconds(prestigeUpgrades.prestige_combo_time))} s`,
+          },
           isBenchUpgradeRevealed(state, 'combo_window') && {
             label: 'Établi',
             value: bonus(getComboWindowBonusPct(upgrades.combo_window)),
@@ -151,6 +157,10 @@ export function getHarvestStats(state: GameState): StatEntry[] {
             'royal_nectar',
             times(ACTIVE_ITEMS.royal_nectar.comboWindowMultiplier ?? 1),
           ),
+          isPrestigeUpgradeUnlocked(state, 'prestige_second_wind') && {
+            label: 'Gardé quand il retombe',
+            value: formatPercent(getSecondWindShareAtLevel(prestigeUpgrades.prestige_second_wind)),
+          },
         ),
       },
       ...getFrenzyStats(state),
@@ -174,7 +184,7 @@ function getFrenzyStats(state: GameState): StatEntry[] {
         { label: 'Base', value: `${formatDecimal(FRENZY_BASE_SECONDS)} s` },
         longer && { label: 'Prestige', value: `+${formatDecimal(seconds - feast - FRENZY_BASE_SECONDS)} s` },
         feastOpen && { label: MILL_UPGRADES.mill_feast.name, value: `+${formatDecimal(feast)} s` },
-        { label: 'Dégâts', value: times(FRENZY_DAMAGE_MULTIPLIER) },
+        { label: 'Dégâts', value: times(getFrenzyDamageAtLevel(state.prestigeUpgrades.prestige_ardor)) },
         { label: 'Pousse', value: times(FRENZY_GROWTH_MULTIPLIER) },
         { label: 'Récolte', value: times(FRENZY_YIELD_MULTIPLIER) },
         { label: 'Vagues déjà battues', value: `${formatPercent(FRENZY_BEATEN_WAVE_SHARE)} du bonus` },

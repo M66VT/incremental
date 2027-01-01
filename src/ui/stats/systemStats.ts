@@ -1,7 +1,6 @@
 /** Stats of the places around the field: Dew, Prestige, Market and Mill. */
 import {
   CROPS,
-  MEMORY_LEVELS,
   MILL_GOODS,
   MARKET_UPGRADES,
   MILL_UPGRADES,
@@ -168,7 +167,16 @@ export function getPrestigeStats(state: GameState): StatEntry[] {
             label: PRESTIGE_UPGRADES.prestige_memory.name,
             value: `${getRememberedLevels(state)} niv.`,
             help: 'Niveaux de chaque amélioration de l’Établi gardés après un Prestige, toutes ses cultures réunies.',
-            max: `${PRESTIGE_UPGRADES.prestige_memory.maxLevel * MEMORY_LEVELS} niv.`,
+            max: `${getRememberedLevels({
+              ...state,
+              prestigeUpgrades: {
+                ...state.prestigeUpgrades,
+                prestige_memory: PRESTIGE_UPGRADES.prestige_memory.maxLevel,
+                prestige_long_memory: isPrestigeUpgradeUnlocked(state, 'prestige_long_memory')
+                  ? PRESTIGE_UPGRADES.prestige_long_memory.maxLevel
+                  : 0,
+              },
+            })} niv.`,
           },
         ]
       : []),

@@ -20,6 +20,7 @@ import {
   getBeePowerMultiplier,
   getBeeVigorBonusPct,
   getBeeSweepChanceAtLevel,
+  getBeeZealChance,
   getGleanedCrops,
   getGleanerShareAtLevel,
   getQueenPowerPctAtLevel,
@@ -94,6 +95,21 @@ export function getBeeStats(state: GameState): StatEntry[] {
       : []),
     ...(state.bees.waterer.unlocked ? getWatererStats(state) : []),
     ...(state.bees.gleaner.unlocked ? getGleanerStats(state) : []),
+    ...(isPrestigeUpgradeUnlocked(state, 'prestige_zeal')
+      ? [
+          {
+            label: PRESTIGE_UPGRADES.prestige_zeal.name,
+            value: formatPercent(getBeeZealChance(state)),
+            help: 'Chance que la Faucheuse ou l’Arroseuse agisse deux fois de suite. Non comptée dans le DPS.',
+            max: formatPercent(
+              getBeeZealChance({
+                ...state,
+                prestigeUpgrades: { ...state.prestigeUpgrades, prestige_zeal: PRESTIGE_UPGRADES.prestige_zeal.maxLevel },
+              }),
+            ),
+          },
+        ]
+      : []),
     ...(queenHere || prestigeOpen || upgradable
       ? [
           {

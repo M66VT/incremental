@@ -9,10 +9,15 @@ import {
   canBuyPrestigeUpgrade,
   getAmberBonusPct,
   getBeePowerMultiplier,
+  getBeeZealChance,
   getComboStepBonusPctAtLevel,
+  getComboWindowSeconds,
+  getFrenzyDamageAtLevel,
   getFrenzySeconds,
   getGoldenChance,
   getGoldenPlotCapacity,
+  getMaxCombo,
+  getPearlButterflyChance,
   getPrestigeBulkQuote,
   getPrestigeButterflyChanceAtLevel,
   getPrestigeDamageBonusPct,
@@ -23,6 +28,8 @@ import {
   getPrestigeXpBonusPct,
   getPrestigeYieldBonusPct,
   getRememberedLevels,
+  getSecondWindShareAtLevel,
+  getSpringBonusPct,
   isPrestigeTierUnlocked,
   isPrestigeUnlocked,
   isPrestigeUpgradeUnlocked,
@@ -66,6 +73,7 @@ function formatPrestigeStat(state: GameState, id: PrestigeUpgradeId, level: numb
     case 'prestige_combo':
       return `+${getComboStepBonusPctAtLevel(level)}%/combo`;
     case 'prestige_memory':
+    case 'prestige_long_memory':
       return `${getRememberedLevels(farm)} niv. gardés`;
     case 'prestige_sweep':
       return `+${getPrestigeSweepBonusPct(level)}%`;
@@ -77,6 +85,20 @@ function formatPrestigeStat(state: GameState, id: PrestigeUpgradeId, level: numb
       return pct(getGoldenChance(farm));
     case 'prestige_frenzy':
       return `${formatDecimal(getFrenzySeconds(farm))} s`;
+    case 'prestige_ardor':
+      return `${times(getFrenzyDamageAtLevel(level))} dégâts`;
+    case 'prestige_combo_time':
+      return `${formatDecimal(getComboWindowSeconds(farm))} s`;
+    case 'prestige_combo_cap':
+      return `×${getMaxCombo(farm)} au plus`;
+    case 'prestige_second_wind':
+      return `${pct(getSecondWindShareAtLevel(level))} gardés`;
+    case 'prestige_nacre':
+      return pct(getPearlButterflyChance(farm));
+    case 'prestige_zeal':
+      return pct(getBeeZealChance(farm));
+    case 'prestige_spring':
+      return bonus(getSpringBonusPct(level));
     case 'prestige_bee':
       return times(getBeePowerMultiplier(farm));
     case 'prestige_amber':

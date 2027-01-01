@@ -10,6 +10,15 @@ import {
 } from '../config';
 import type { ActionSource, FieldEvent, GameState, PlotState } from '../types';
 import { isBenchUpgradeRevealed } from './bench';
+import {
+  getComboAfterLoss,
+  getComboWindowSeconds,
+  getFieldDamageMultiplier,
+  getFrenzySeconds,
+  getFrenzyTarget,
+  getMaxCombo,
+  isFrenzyActive,
+} from './combo';
 import { maybeSpawnButterfly } from './items';
 import { populateWavePlots } from './state';
 import {
@@ -19,18 +28,12 @@ import {
   getGiantChance,
   getBeeSweepChanceAtLevel,
   getBloomSplashFraction,
-  getComboWindowSeconds,
   getExpectedHarvestYield,
-  getFieldDamageMultiplier,
-  getFrenzySeconds,
-  getFrenzyTarget,
   getGleanedCrops,
   getGoldenChance,
   getXpForNextLevel,
   getHarvestXp,
-  getMaxCombo,
   getWideCutChanceAtLevel,
-  isFrenzyActive,
   rollScytheStrike,
 } from './stats';
 import { getBlockingBoss, getWaveQuota, isHarvestComboUnlocked, isRushWave } from './unlocks';
@@ -288,7 +291,7 @@ function strikeOnePlot(
         ) {
           state.harvestCombo = Math.min(getMaxCombo(state), state.harvestCombo + 1);
         } else {
-          state.harvestCombo = 1;
+          state.harvestCombo = Math.max(1, getComboAfterLoss(state));
         }
         state.lastReapedTile = tileIndex;
         state.harvestComboTimer = getComboWindowSeconds(state);

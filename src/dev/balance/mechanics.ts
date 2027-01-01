@@ -78,13 +78,21 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'combo',
     name: 'Combo et Frénésie',
     opensWith: getBossMilestone('orchard_boar'),
-    upgrades: ['prestige_combo', 'combo_window', 'prestige_frenzy'],
+    upgrades: [
+      'prestige_combo',
+      'combo_window',
+      'prestige_frenzy',
+      'prestige_ardor',
+      'prestige_combo_time',
+      'prestige_combo_cap',
+      'prestige_second_wind',
+    ],
   },
   {
     id: 'butterflies',
     name: 'Papillons',
     opensWith: getBossMilestone('copper_fox'),
-    upgrades: ['butterfly_chance', 'prestige_butterfly', 'mill_butterfly', 'mill_items'],
+    upgrades: ['butterfly_chance', 'prestige_butterfly', 'mill_butterfly', 'mill_items', 'prestige_nacre'],
   },
   {
     id: 'reaper',
@@ -177,7 +185,7 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'prestige4',
     name: 'Prestige, Palier 4',
     opensWith: getBossMilestone('iron_mole'),
-    upgrades: ['prestige_bee', 'prestige_amber'],
+    upgrades: ['prestige_bee', 'prestige_zeal', 'prestige_spring', 'prestige_long_memory', 'prestige_amber'],
   },
 ];
 

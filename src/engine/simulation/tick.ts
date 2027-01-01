@@ -1,7 +1,8 @@
 /** Real-time simulation step. */
 import { REPLANT_GROWTH_FRACTION } from '../config';
 import type { FieldEvent, GameState, PlotState } from '../types';
-import { getBeeActionInterval } from './bees';
+import { getBeeActionInterval, getBeeZealChance } from './bees';
+import { getComboAfterLoss, getComboWindowSeconds } from './combo';
 import { advanceGrowth, strikePlot, waterPlot } from './field';
 import { advanceActiveItems, stepButterflies } from './items';
 import { stepMillCrafting } from './mill';
@@ -40,6 +41,12 @@ export function pickBeeTarget(state: GameState): number | null {
   return bestMature ? bestMature.index : null;
 }
 
+/** Zeal of the bees: a second action at once, for free. */
+function actsTwice(state: GameState, rng: () => number): boolean {
+  const chance = getBeeZealChance(state);
+  return chance > 0 && rng() < chance;
+}
+
 function stepBeeCompanion(
   state: GameState,
   dt: number,
@@ -73,6 +80,10 @@ function stepBeeCompanion(
     state.beeTimer -= interval;
     events.push({ kind: 'bee_act', tileIndex: target, mode: 'scythe' });
     strikePlot(state, target, 1, -0.35, events, rng, 'bee');
+    if (actsTwice(state, rng)) {
+      const again = pickBeeTarget(state);
+      if (again !== null) strikePlot(state, again, 1, -0.35, events, rng, 'bee');
+    }
     state.beeTargetTile = pickBeeTarget(state);
   }
 }
@@ -117,6 +128,10 @@ function stepWatererBee(
     state.watererTimer -= interval;
     events.push({ kind: 'bee_act', tileIndex: target, mode: 'water' });
     waterPlot(state, target, events, rng, 'bee');
+    if (actsTwice(state, rng)) {
+      const again = pickWatererTarget(state);
+      if (again !== null) waterPlot(state, again, events, rng, 'bee');
+    }
   }
   state.watererTargetTile = pickWatererTarget(state);
 }
@@ -183,8 +198,10 @@ export function stepComboTimers(state: GameState, dt: number): void {
   if (state.harvestComboTimer > 0) {
     state.harvestComboTimer = Math.max(0, state.harvestComboTimer - dt);
     if (state.harvestComboTimer <= 0) {
-      state.harvestCombo = 0;
-      state.lastReapedTile = null;
+      // A part of the chain may hold on, for another while
+      state.harvestCombo = getComboAfterLoss(state);
+      if (state.harvestCombo > 0) state.harvestComboTimer = getComboWindowSeconds(state);
+      else state.lastReapedTile = null;
     }
   }
   if (state.bloomComboTimer > 0) {

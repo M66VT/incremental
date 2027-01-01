@@ -1,7 +1,6 @@
-/** Read-only formulas: scythe, water, giant, yield, XP, combo and crit. */
+/** Read-only formulas: scythe, water, giant, yield, XP and crit. */
 import {
   CROP_YIELD_WAVE_STEP,
-  FRENZY_BEATEN_WAVE_SHARE,
   WHEAT_YIELD_WAVE_STEP,
   ACTIVE_ITEMS,
   BENCH_FAMILIES,
@@ -15,12 +14,7 @@ import {
   BOSS_ORDER,
   CROP_ORDER,
   CROWN_MULTIPLIER,
-  FRENZY_BASE_CHARGE,
-  FRENZY_BASE_SECONDS,
-  FRENZY_CHARGE_PER_PLOT,
-  FRENZY_DAMAGE_MULTIPLIER,
   FRENZY_GROWTH_MULTIPLIER,
-  FRENZY_LEVEL_SECONDS,
   FRENZY_YIELD_MULTIPLIER,
   GLOW_AMBER_UNIT,
   GLOW_DAMAGE_EXPONENT,
@@ -31,24 +25,20 @@ import {
   GOLDEN_PLOT_YIELD_MULTIPLIER,
   GOLDEN_XP_MULTIPLIER,
   GOLDEN_YIELD_MULTIPLIER,
-  HARVEST_COMBO_BASE_STEP_PCT,
-  HARVEST_COMBO_LEVEL_STEP_PCT,
   PRESTIGE_DAMAGE_GROWTH,
+  PRESTIGE_SPRING_STEP_PCT,
   SCYTHE_DAMAGE_GROWTH,
   STAR_BONUS_PCT,
   BASE_WATER_SURGE_SECONDS,
   BOSS_HOLD_STRIKE_MS,
-  COMBO_WINDOW_STEP_PCT,
   CROPS,
   DAMP_SOIL_STEP_PCT,
   GIANT_BENCH_STEP,
   GIANT_XP_MULTIPLIER,
   GIANT_YIELD_MULTIPLIER,
-  HARVEST_COMBO_WINDOW_SECONDS,
   MARKET_BLADE_GROWTH,
   MILL_BEE_SWEEP_STEP,
   MILL_BLADE_GROWTH,
-  MILL_FEAST_SECONDS,
   MILL_GIANT_YIELD_STEP,
   MILL_GOLDEN_STEP,
   MILL_GROWTH_STEP_PCT,
@@ -77,11 +67,11 @@ import {
   getWatererPowerPctAtLevel,
   isBeeActive,
 } from './bees';
+import { getComboYieldMultiplier, getFrenzyMultiplier } from './combo';
 import { isItemActive } from './items';
 import {
   areGoldenCropsUnlocked,
   areGoldenPlotsUnlocked,
-  getUnlockedPlotCount,
   hasAmberCrown,
 } from './unlocks';
 import { getVillageEffectPct } from './village';
@@ -207,6 +197,11 @@ export function getPrestigeWaterBonusPct(level: number): number {
   return Math.max(0, Math.floor(level)) * 15;
 }
 
+/** Deep Spring: multiplies all the other watering bonuses. */
+export function getSpringBonusPct(level: number): number {
+  return Math.max(0, Math.floor(level)) * PRESTIGE_SPRING_STEP_PCT;
+}
+
 export function getShopWaterBonusPct(level: number): number {
   // Strong permanent multiplier: +25% / lvl up to +250% (x3.5)
   return Math.max(0, Math.floor(level)) * 25;
@@ -214,38 +209,6 @@ export function getShopWaterBonusPct(level: number): number {
 
 export function getMillGrowthBonusPct(level: number): number {
   return Math.max(0, Math.floor(level)) * MILL_GROWTH_STEP_PCT;
-}
-
-export function isFrenzyActive(state: GameState): boolean {
-  return state.frenzyTimer > 0;
-}
-
-/** Charge that starts a Frenzy. A bigger field fills it faster, so it asks for more. */
-export function getFrenzyTarget(state: GameState): number {
-  return FRENZY_BASE_CHARGE + FRENZY_CHARGE_PER_PLOT * getUnlockedPlotCount(state);
-}
-
-export function getMillFeastSeconds(level: number): number {
-  return Number((Math.max(0, Math.floor(level)) * MILL_FEAST_SECONDS).toFixed(2));
-}
-
-export function getFrenzySeconds(state: GameState): number {
-  return (
-    FRENZY_BASE_SECONDS +
-    state.prestigeUpgrades.prestige_frenzy * FRENZY_LEVEL_SECONDS +
-    getMillFeastSeconds(state.millUpgrades.mill_feast)
-  );
-}
-
-/** Weaker on the waves below the highest one: a Frenzy pays most where the player moves forward. */
-export function getFrenzyMultiplier(state: GameState, full: number): number {
-  if (!isFrenzyActive(state)) return 1;
-  return state.currentWave < state.maxWaveUnlocked ? 1 + (full - 1) * FRENZY_BEATEN_WAVE_SHARE : full;
-}
-
-/** Damage on the field only: a Frenzy never follows the player into a Boss fight. */
-export function getFieldDamageMultiplier(state: GameState): number {
-  return getFrenzyMultiplier(state, FRENZY_DAMAGE_MULTIPLIER);
 }
 
 /** Speeds up natural growth and watering alike. */
@@ -271,6 +234,7 @@ export function getWaterSurge(state: GameState): number {
     prestigeMult *
     shopMult *
     (1 + getVillageEffectPct(state, 'well') / 100) *
+    (1 + getSpringBonusPct(state.prestigeUpgrades.prestige_spring) / 100) *
     getGrowthSpeedMultiplier(state) *
     nectarFallbackMult
   );
@@ -509,34 +473,6 @@ export function getHarvestXp(state: GameState, crop: CropId, giant = false, gold
     giantMult *
     getXpMultiplier(state);
   return Math.max(1, Math.round(raw));
-}
-
-export function getComboStepBonusPctAtLevel(level: number): number {
-  return Number((HARVEST_COMBO_BASE_STEP_PCT + Math.max(0, Math.floor(level)) * HARVEST_COMBO_LEVEL_STEP_PCT).toFixed(2));
-}
-
-/** Highest combo within reach: one step per plot of the field. */
-export function getMaxCombo(state: GameState): number {
-  return getUnlockedPlotCount(state);
-}
-
-/** A lone reap is no combo yet. Then every reap of the chain counts, the first one included. */
-export function getComboYieldMultiplier(combo: number, comboLevel = 0): number {
-  if (combo <= 1) return 1;
-  return Number((1 + (combo * getComboStepBonusPctAtLevel(comboLevel)) / 100).toFixed(4));
-}
-
-export function getComboWindowBonusPct(level: number): number {
-  return Math.max(0, Math.floor(level)) * COMBO_WINDOW_STEP_PCT;
-}
-
-/** Seconds left to reap another plot before the combo resets. */
-export function getComboWindowSeconds(state: GameState): number {
-  const mult = isItemActive(state, 'royal_nectar')
-    ? (ACTIVE_ITEMS.royal_nectar.comboWindowMultiplier ?? 1)
-    : 1;
-  const benchMult = 1 + getComboWindowBonusPct(state.upgrades.combo_window) / 100;
-  return HARVEST_COMBO_WINDOW_SECONDS * benchMult * mult;
 }
 
 export function isCurrentWaveTough(state: GameState): boolean {

@@ -11,6 +11,7 @@ import {
   GLEANER_BASE_SHARE,
   GLEANER_SHARE_STEP,
   PRESTIGE_BEE_STEP_PCT,
+  PRESTIGE_ZEAL_STEP,
   QUEEN_POWER_STEP_PCT,
   WATERER_BASE_INTERVAL_SECONDS,
   WATERER_BASE_POWER_PCT,
@@ -71,6 +72,11 @@ export function getBeePowerMultiplier(state: GameState): number {
   const vigor = 1 + getBeeVigorBonusPct(state.beeUpgrades.bee_vigor) / 100;
   const village = 1 + getVillageEffectPct(state, 'apiary') / 100;
   return queen * vigor * village * (1 + (state.prestigeUpgrades.prestige_bee * PRESTIGE_BEE_STEP_PCT) / 100);
+}
+
+/** Chance that the Reaper or the Waterer acts twice at once. */
+export function getBeeZealChance(state: GameState): number {
+  return Number((state.prestigeUpgrades.prestige_zeal * PRESTIGE_ZEAL_STEP).toFixed(4));
 }
 
 /** The Queen helps as soon as she arrives, then more with each level. */

@@ -10,6 +10,7 @@ import {
   BUTTERFLY_PEARL_BOSS_STEP,
   BUTTERFLY_PEARL_CHANCE,
   BUTTERFLY_PEARL_MAX,
+  BUTTERFLY_PEARL_PRESTIGE_STEP,
   BUTTERFLY_PRESTIGE_STEP,
   BUTTERFLY_SWARM_CHANCE,
   BUTTERFLY_SWARM_SIZE,
@@ -83,11 +84,17 @@ export function spreadWaitingButterflies(state: GameState): void {
   });
 }
 
+/** Chance of a Butterfly with Pearls added by Prestige. */
+export function getNacreChanceAtLevel(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * BUTTERFLY_PEARL_PRESTIGE_STEP).toFixed(5));
+}
+
 /** Chance that a harvested crop releases a Butterfly loaded with Pearls. Grows with each Boss. */
 export function getPearlButterflyChance(state: GameState): number {
   if (!isSatchelUnlocked(state)) return 0;
   const later = state.defeatedBosses.length - BOSSES.copper_fox.order;
-  return Number((BUTTERFLY_PEARL_CHANCE + Math.max(0, later) * BUTTERFLY_PEARL_BOSS_STEP).toFixed(5));
+  const nacre = getNacreChanceAtLevel(state.prestigeUpgrades.prestige_nacre);
+  return Number((BUTTERFLY_PEARL_CHANCE + Math.max(0, later) * BUTTERFLY_PEARL_BOSS_STEP + nacre).toFixed(5));
 }
 
 export function getButterflyMaxPearls(state: GameState): number {

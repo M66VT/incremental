@@ -194,6 +194,28 @@ describe('Waterer Bee', () => {
   });
 });
 
+describe('Zeal of the bees', () => {
+  it('lets the Reaper and the Waterer act twice at once', () => {
+    const count = (zeal: number, kind: 'hit' | 'water') => {
+      const state = stateAfter('iron_mole');
+      state.prestigeUpgrades.prestige_zeal = zeal;
+      state.upgrades.water_splash = 0;
+      const growing = kind === 'water';
+      for (const plot of state.plots.filter(({ unlocked }) => unlocked)) {
+        Object.assign(plot, growing ? { stage: 'growing', growth: 0, maxGrowth: 1e9 } : { stage: 'mature', hp: 1e30, maxHp: 1e30 });
+      }
+      Object.assign(state.bees[growing ? 'reaper' : 'waterer'], { deployed: false });
+      const events: FieldEvent[] = [];
+      for (let i = 0; i < 100; i++) stepSimulation(state, 0.1, events, () => 0.01);
+      return events.filter((event) => event.kind === kind).length;
+    };
+    for (const kind of ['hit', 'water'] as const) {
+      expect(count(1, kind)).toBe(2 * count(0, kind));
+      expect(count(0, kind)).toBeGreaterThan(0);
+    }
+  });
+});
+
 describe('Gleaner Bee', () => {
   it('brings a share of the best harvest of every older crop, on each reap', () => {
     const state = stateAfter('hourglass_owl');

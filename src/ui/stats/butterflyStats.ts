@@ -23,6 +23,7 @@ import {
   getButterflyChance,
   getButterflyMaxPearls,
   getButterflyStockCapacity,
+  getNacreChanceAtLevel,
   getPearlButterflyChance,
   getItemDurationSeconds,
   getPrestigeButterflyChanceAtLevel,
@@ -112,6 +113,14 @@ export function getButterflyStats(state: GameState): StatEntry[] {
             value: formatPercent(getPearlButterflyChance(state)),
             help: 'Chance, pour chaque culture fauchée, qu’il en sorte un Papillon avec des Perles de Rosée. Chaque nouveau Boss vaincu l’augmente.',
             sources: [
+              ...(isPrestigeUpgradeUnlocked(state, 'prestige_nacre')
+                ? [
+                    {
+                      label: PRESTIGE_UPGRADES.prestige_nacre.name,
+                      value: `+${formatPercent(getNacreChanceAtLevel(state.prestigeUpgrades.prestige_nacre))}`,
+                    },
+                  ]
+                : []),
               {
                 label: 'Perles portées',
                 value: getButterflyMaxPearls(state) > 1 ? `1 à ${getButterflyMaxPearls(state)}` : '1',

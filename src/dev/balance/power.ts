@@ -14,6 +14,7 @@ import {
   getBeeActionInterval,
   getBeeDps,
   getBeeSweepChanceAtLevel,
+  getBeeZealChance,
   getButterflyChance,
   getButterflyStockCapacity,
   getComboWindowSeconds,
@@ -25,6 +26,7 @@ import {
   getComboYieldMultiplier,
   getCropSellPrice,
   getEstimatedBossDps,
+  getFrenzyDamageAtLevel,
   getFrenzySeconds,
   getFrenzyTarget,
   getGiantChance,
@@ -40,8 +42,10 @@ import {
   getMillSpeedMultiplier,
   getMillVatSizeAtLevel,
   getOfflineMaxSeconds,
+  getPearlButterflyChance,
   getRememberedLevels,
   getScytheSweepRadiusPx,
+  getSecondWindShareAtLevel,
   getUnlockedPlotCount,
   getWaterSplashRatio,
   getWaterSurge,
@@ -72,6 +76,7 @@ export type MetricId =
   | 'amber'
   | 'memory'
   | 'butterfly'
+  | 'pearlButterfly'
   | 'shelter'
   | 'items'
   | 'damp'
@@ -99,6 +104,7 @@ export const METRIC_NAMES: Record<MetricId, string> = {
   amber: 'Ambre',
   memory: 'Niveaux gardés',
   butterfly: 'Papillons',
+  pearlButterfly: 'Papillons à Perles',
   shelter: 'Abri à Papillons',
   items: 'Durée des objets',
   damp: 'Terre humide',
@@ -134,18 +140,19 @@ const METRICS: Record<MetricId, (state: GameState) => number> = {
   water: (s) => getWaterSurge(s) * (1 + getWaterSplashRatio(s)),
   plots: getUnlockedPlotCount,
   reach: (s) => getScytheSweepRadiusPx(s, 1) ** 2 * (1 + getWideCutChanceAtLevel(s.millUpgrades.mill_wide_cut)),
-  // Bonus harvest that Frenzies bring for each reap that charges them
+  // Bonus that Frenzies bring for each reap that charges them: longer harvests, at the pace of the damage
   frenzy: (s) =>
-    isHarvestComboUnlocked(s) ? (getFrenzySeconds(s) * (FRENZY_YIELD_MULTIPLIER - 1)) / getFrenzyTarget(s) : 0,
-  combo: getComboWindowSeconds,
-  reaper: (s) => getBeeDps(s) * (1 + getBeeSweepChanceAtLevel(s.millUpgrades.mill_bee)),
-  waterer: (s) => getWatererSurge(s) / (getBeeActionInterval(s, 'waterer') ?? Infinity),
+    isHarvestComboUnlocked(s) ? (getFrenzySeconds(s) * (FRENZY_YIELD_MULTIPLIER - 1) * getFrenzyDamageAtLevel(s.prestigeUpgrades.prestige_ardor)) / getFrenzyTarget(s) : 0,
+  combo: (s) => getComboWindowSeconds(s) * (1 + getSecondWindShareAtLevel(s.prestigeUpgrades.prestige_second_wind)),
+  reaper: (s) => getBeeDps(s) * (1 + getBeeSweepChanceAtLevel(s.millUpgrades.mill_bee)) * (1 + getBeeZealChance(s)),
+  waterer: (s) => (getWatererSurge(s) * (1 + getBeeZealChance(s))) / (getBeeActionInterval(s, 'waterer') ?? Infinity),
   gleaner: (s) =>
     isBeeActive(s, 'gleaner') ? getGleanerShareAtLevel(s.beeUpgrades.gleaner_share) : 0,
   xp: getXpMultiplier,
   amber: (s) => (1 + getAmberBonusPct(s) / 100) / getAmberRipenSeconds(s),
   memory: (s) => 1 + getRememberedLevels(s),
   butterfly: getButterflyChance,
+  pearlButterfly: getPearlButterflyChance,
   shelter: getButterflyStockCapacity,
   items: (s) => getItemDurationSeconds(s, ACTIVE_ITEM_ORDER[0]),
   damp: (s) => 1 / getWetnessDecayPerSecond(s),

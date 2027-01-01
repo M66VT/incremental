@@ -294,6 +294,41 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     maxLevel: 10, // +0.6s / lvl -> +6s
     costs: rising(10, 2e6, 2.6),
   },
+  prestige_combo_time: {
+    id: 'prestige_combo_time',
+    tier: 3,
+    name: 'Combo tenace',
+    maxLevel: 10, // +0.15s / lvl -> 2.4s to 3.9s
+    costs: rising(10, 2.5e6, 3),
+  },
+  prestige_combo_cap: {
+    id: 'prestige_combo_cap',
+    tier: 3,
+    name: 'Grand Combo',
+    maxLevel: 15, // one step beyond the plots / lvl
+    costs: rising(15, 3e6, 2.4),
+  },
+  prestige_second_wind: {
+    id: 'prestige_second_wind',
+    tier: 3,
+    name: 'Second souffle',
+    maxLevel: 10, // a lost combo keeps 5% / lvl -> half of it
+    costs: rising(10, 4e6, 3.2),
+  },
+  prestige_ardor: {
+    id: 'prestige_ardor',
+    tier: 3,
+    name: 'Frénésie ardente',
+    maxLevel: 10, // +0.2 / lvl -> x3 to x5 damage
+    costs: rising(10, 4e6, 3.8),
+  },
+  prestige_nacre: {
+    id: 'prestige_nacre',
+    tier: 3,
+    name: 'Ailes de nacre',
+    maxLevel: 10, // +0.01% / lvl -> +0.1% chance of a Butterfly with Pearls
+    costs: rising(10, 5e6, 3.8),
+  },
   prestige_bee: {
     id: 'prestige_bee',
     tier: 4,
@@ -307,6 +342,27 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     name: 'Ambre pur',
     maxLevel: 20, // +5% / lvl -> +100% Amber
     costs: rising(20, 8e8, 2),
+  },
+  prestige_spring: {
+    id: 'prestige_spring',
+    tier: 4,
+    name: 'Source profonde',
+    maxLevel: 20, // +10% / lvl -> watering x3
+    costs: rising(20, 6e8, 2),
+  },
+  prestige_long_memory: {
+    id: 'prestige_long_memory',
+    tier: 4,
+    name: 'Mémoire longue',
+    maxLevel: 10, // 3 more Bench levels kept / lvl
+    costs: rising(10, 1e9, 3),
+  },
+  prestige_zeal: {
+    id: 'prestige_zeal',
+    tier: 4,
+    name: 'Zèle des Abeilles',
+    maxLevel: 10, // +3% / lvl -> 30% chance to act twice
+    costs: rising(10, 2e9, 3.2),
   },
   prestige_golden_plot: {
     id: 'prestige_golden_plot',
@@ -330,7 +386,15 @@ export const PRESTIGE_UPGRADE_ORDER: readonly PrestigeUpgradeId[] = [
   'prestige_butterfly',
   'prestige_golden',
   'prestige_frenzy',
+  'prestige_ardor',
+  'prestige_combo_time',
+  'prestige_combo_cap',
+  'prestige_second_wind',
+  'prestige_nacre',
   'prestige_bee',
+  'prestige_zeal',
+  'prestige_spring',
+  'prestige_long_memory',
   'prestige_amber',
   'prestige_golden_plot',
 ];

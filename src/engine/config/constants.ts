@@ -85,6 +85,8 @@ export const BASE_WATER_SURGE_SECONDS = 0.58; // Growth gained per watering gest
 export const HARVEST_COMBO_BASE_STEP_PCT = 4; // Yield added by each step of the combo
 export const HARVEST_COMBO_LEVEL_STEP_PCT = 0.4; // More per step, per Prestige level
 export const HARVEST_COMBO_WINDOW_SECONDS = 2.4;
+export const COMBO_TIME_LEVEL_SECONDS = 0.15; // Longer combo, per level of Prestige
+export const SECOND_WIND_STEP = 0.05; // Share of a lost combo that stays, per level
 export const BLOOM_COMBO_WINDOW_SECONDS = 1.8;
 export const REPLANT_GROWTH_FRACTION = 0.04; // Fresh sprouts after a replant or a manual wave change
 export const DAMP_SOIL_STEP_PCT = 10; // Longer damp soil per level
@@ -97,6 +99,7 @@ export const FRENZY_CHARGE_PER_PLOT = 10; // A bigger field fills the gauge fast
 export const FRENZY_BASE_SECONDS = 8;
 export const FRENZY_LEVEL_SECONDS = 0.6;
 export const FRENZY_DAMAGE_MULTIPLIER = 3;
+export const FRENZY_DAMAGE_LEVEL_STEP = 0.2; // More damage, per level of Prestige
 export const FRENZY_GROWTH_MULTIPLIER = 4;
 export const FRENZY_YIELD_MULTIPLIER = 2;
 export const FRENZY_BEATEN_WAVE_SHARE = 0.5; // Part of these bonuses left on a wave below the highest one
@@ -112,6 +115,7 @@ export const AMBER_RIPEN_SECONDS = 86_400; // For the Amber of waves already pai
 /** Waves this far below the record fall in a single clearing of the field. */
 export const RUSH_MARGIN = 2;
 export const MEMORY_LEVELS = 3; // Bench levels kept through a Prestige, per level of the upgrade, row after row
+export const LONG_MEMORY_LEVELS = 3; // The same again, for the upgrade that follows
 
 export const GOLDEN_BASE_CHANCE = 0.01;
 export const GOLDEN_LEVEL_CHANCE = 0.003;
@@ -123,6 +127,7 @@ export const GOLDEN_PLOT_CHANCE_MULTIPLIER = 3;
 
 export const BUTTERFLY_PEARL_CHANCE = 0.001; // Per harvested crop, on top of the plain Butterflies
 export const BUTTERFLY_PEARL_BOSS_STEP = 0.0001; // More with each Boss beaten after the Fox
+export const BUTTERFLY_PEARL_PRESTIGE_STEP = 0.0001; // More per level of Prestige
 export const BUTTERFLY_PEARL_MAX = 3;
 export const BUTTERFLY_SWARM_CHANCE = 0.12;
 export const BUTTERFLY_SWARM_SIZE = 4;
@@ -138,4 +143,6 @@ export const CROWN_MULTIPLIER = 2; // Damage and harvest, once the last boss is 
 
 export const PRESTIGE_DAMAGE_GROWTH = 1.15;
 export const PRESTIGE_BEE_STEP_PCT = 20;
+export const PRESTIGE_SPRING_STEP_PCT = 10; // Multiplies the other watering bonuses
+export const PRESTIGE_ZEAL_STEP = 0.03; // Chance that a bee acts twice
 export const PRESTIGE_AMBER_STEP_PCT = 5;

@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   FRENZY_BEATEN_WAVE_SHARE,
   FRENZY_COMBO_CHARGE,
+  COMBO_TIME_LEVEL_SECONDS,
   COMBO_WINDOW_STEP_PCT,
+  FRENZY_DAMAGE_LEVEL_STEP,
   FRENZY_DAMAGE_MULTIPLIER,
   FRENZY_GROWTH_MULTIPLIER,
   FRENZY_LEVEL_SECONDS,
@@ -16,6 +18,7 @@ import {
   getComboStepBonusPctAtLevel,
   getComboWindowSeconds,
   getComboYieldMultiplier,
+  getFieldDamageMultiplier,
   getMaxCombo,
   getEstimatedBossDps,
   getExpectedHarvestYield,
@@ -96,6 +99,52 @@ describe('Harvest Combo', () => {
     state.upgrades.combo_window = maxLevel;
     const bonus = 1 + (maxLevel * COMBO_WINDOW_STEP_PCT) / 100;
     expect(getComboWindowSeconds(state)).toBeCloseTo(HARVEST_COMBO_WINDOW_SECONDS * bonus, 6);
+  });
+});
+
+describe('Combo and Frenzy of Prestige tier 3', () => {
+  const farm = () => {
+    const { a, b } = comboState();
+    return { state: openBarnPlots(stateAfter('stone_tortoise'), 2), a, b };
+  };
+
+  it('gives more time, and steps beyond the plots', () => {
+    const { state } = farm();
+    const [seconds, cap] = [getComboWindowSeconds(state), getMaxCombo(state)];
+    state.prestigeUpgrades.prestige_combo_time = PRESTIGE_UPGRADES.prestige_combo_time.maxLevel;
+    state.prestigeUpgrades.prestige_combo_cap = PRESTIGE_UPGRADES.prestige_combo_cap.maxLevel;
+    expect(getComboWindowSeconds(state)).toBeCloseTo(
+      seconds + PRESTIGE_UPGRADES.prestige_combo_time.maxLevel * COMBO_TIME_LEVEL_SECONDS,
+      6,
+    );
+    expect(getMaxCombo(state)).toBe(cap + PRESTIGE_UPGRADES.prestige_combo_cap.maxLevel);
+  });
+
+  it('keeps a part of a lost combo, which still ends by itself', () => {
+    const { state, a, b } = farm();
+    state.prestigeUpgrades.prestige_second_wind = PRESTIGE_UPGRADES.prestige_second_wind.maxLevel;
+    state.prestigeUpgrades.prestige_combo_cap = PRESTIGE_UPGRADES.prestige_combo_cap.maxLevel;
+    for (let i = 0; i < 12; i++) reap(state, i % 2 ? b : a);
+    expect(state.harvestCombo).toBe(12);
+    stepSimulation(state, getComboWindowSeconds(state) + 0.01, [], () => 0.99);
+    expect(state.harvestCombo).toBe(6);
+    reap(state, a); // Goes on from there
+    expect(state.harvestCombo).toBe(7);
+    reap(state, a); // The same plot costs half of it
+    expect(state.harvestCombo).toBe(3);
+    for (let i = 0; i < 5; i++) stepSimulation(state, getComboWindowSeconds(state) + 0.01, [], () => 0.99);
+    expect(state).toMatchObject({ harvestCombo: 0, harvestComboTimer: 0, lastReapedTile: null });
+  });
+
+  it('makes the Frenzy strike harder', () => {
+    const { state } = farm();
+    Object.assign(state, { frenzyTimer: 1, currentWave: state.maxWaveUnlocked });
+    expect(getFieldDamageMultiplier(state)).toBe(FRENZY_DAMAGE_MULTIPLIER);
+    state.prestigeUpgrades.prestige_ardor = PRESTIGE_UPGRADES.prestige_ardor.maxLevel;
+    expect(getFieldDamageMultiplier(state)).toBeCloseTo(
+      FRENZY_DAMAGE_MULTIPLIER + PRESTIGE_UPGRADES.prestige_ardor.maxLevel * FRENZY_DAMAGE_LEVEL_STEP,
+      6,
+    );
   });
 });
 

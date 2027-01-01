@@ -38,6 +38,7 @@ import {
   getScytheSweepRadiusPx,
   getShopDamageBonusPct,
   getShopWaterBonusPct,
+  getSpringBonusPct,
   getTrophyMultiplier,
   getBenchWaterBonusPct,
   getWaterSplashRatio,
@@ -56,6 +57,7 @@ import {
   isMillUpgradeUnlocked,
   isPrestigeTierUnlocked,
   isPrestigeUnlocked,
+  isPrestigeUpgradeUnlocked,
   isShopUnlocked,
   getVillageEffectPct,
   getVillageLevel,
@@ -220,6 +222,10 @@ export function getWaterStats(state: GameState): StatEntry[] {
         isPrestigeUnlocked(state) && {
           label: 'Prestige',
           value: bonus(getPrestigeWaterBonusPct(prestigeUpgrades.prestige_water)),
+        },
+        isPrestigeUpgradeUnlocked(state, 'prestige_spring') && {
+          label: PRESTIGE_UPGRADES.prestige_spring.name,
+          value: bonus(getSpringBonusPct(prestigeUpgrades.prestige_spring)),
         },
         isShopUnlocked(state) && {
           label: 'Boutique',

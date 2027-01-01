@@ -79,6 +79,16 @@ import {
   drawShopGoldIcon,
 } from './icons/lateUpgrades';
 import {
+  drawComboCapIcon,
+  drawComboTimeIcon,
+  drawDeepSpringIcon,
+  drawFrenzyArdorIcon,
+  drawLongMemoryIcon,
+  drawNacreIcon,
+  drawSecondWindIcon,
+  drawZealIcon,
+} from './icons/latePrestige';
+import {
   drawBeeDamageIcon,
   drawBeeSpeedIcon,
   drawWatererPowerIcon,
@@ -192,6 +202,14 @@ const PRESTIGE_UPGRADE_DRAWERS: Record<PrestigeUpgradeId, () => string> = {
   prestige_memory: drawPrestigeMemoryIcon,
   prestige_golden: drawPrestigeGoldenIcon,
   prestige_frenzy: drawPrestigeFrenzyIcon,
+  prestige_ardor: drawFrenzyArdorIcon,
+  prestige_combo_time: drawComboTimeIcon,
+  prestige_combo_cap: drawComboCapIcon,
+  prestige_second_wind: drawSecondWindIcon,
+  prestige_nacre: drawNacreIcon,
+  prestige_spring: drawDeepSpringIcon,
+  prestige_long_memory: drawLongMemoryIcon,
+  prestige_zeal: drawZealIcon,
   prestige_bee: drawPrestigeBeeIcon,
   prestige_amber: drawPrestigeAmberIcon,
   prestige_golden_plot: drawGoldenPlotIcon,

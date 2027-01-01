@@ -6,6 +6,7 @@ import {
   AMBER_WAVE_GROWTH,
   BENCH_FAMILIES,
   CROP_ORDER,
+  LONG_MEMORY_LEVELS,
   MAX_WAVE,
   MEMORY_LEVELS,
   PRESTIGE_AMBER_STEP_PCT,
@@ -189,7 +190,8 @@ export function buyPrestigeUpgradeBulk(
 
 /** Levels of every Bench upgrade that a Prestige leaves in place, all its rows together. */
 export function getRememberedLevels(state: GameState): number {
-  return state.prestigeUpgrades.prestige_memory * MEMORY_LEVELS;
+  const { prestige_memory, prestige_long_memory } = state.prestigeUpgrades;
+  return prestige_memory * MEMORY_LEVELS + prestige_long_memory * LONG_MEMORY_LEVELS;
 }
 
 function keepRememberedLevels(state: GameState): void {
