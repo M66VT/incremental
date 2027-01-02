@@ -30,7 +30,7 @@ Ces récoltes se dépensent à mesure : ce que le joueur **garde** culmine entre
 
 Un seul retour en arrière pour récolter 40 000 Blés suffit aujourd’hui à ne plus en manquer. Il doit rester utile pendant tout le jeu.
 
-- **Établi** : 15 premiers niveaux de Faux, d’Arrosage et de Récolte, puis Géantes, Éclaboussure et Papillons. Derniers niveaux : 20 min de récolte.
+- **Établi** : 15 premiers niveaux de Faux, d’Arrosage et de Récolte, puis Géantes, Élan, Coup Critique et Papillons. Derniers niveaux : 20 min de récolte.
 - **Moulin** : Farine, donc aussi Pain et Chausson. Une fournée demande 200 Blés, et jusqu’à 21 fois plus avec toute la Grande Cuve (2520 avec la Meule économe).
 - **Grange** : seul pour les cases 2 à 5, puis une part de toutes les suivantes.
 - **Source ensuite** : premières vagues retraversées après un Prestige, puis Abeille Glaneuse (Boss 12). Revenir en arrière reste un choix utile.
