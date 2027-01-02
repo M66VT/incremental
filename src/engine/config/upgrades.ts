@@ -92,7 +92,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     costs: SCYTHE_COSTS,
   },
   // The next rows multiply the first one: x1.3 / lvl. Apple to Berry: Mill. Pumpkin: Market. Mushroom: Mill
-  scythe_apple: laterRow('scythe_apple', 'Dégâts de Faux II', 'apple', 40, appleClimb(10, 40, 20_000)),
+  scythe_apple: laterRow('scythe_apple', 'Dégâts de Faux II', 'apple', 30, appleClimb(10, 150, 20_000)),
   scythe_berry: laterRow('scythe_berry', 'Dégâts de Faux III', 'berry', 50, series('berry', 10)),
   scythe_grape: laterRow('scythe_grape', 'Dégâts de Faux IV', 'grape', 85, series('grape', 10)),
   scythe_lotus: laterRow('scythe_lotus', 'Dégâts de Faux V', 'lotus', 130, series('lotus', 10)),
