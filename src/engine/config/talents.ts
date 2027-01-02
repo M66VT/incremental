@@ -89,9 +89,9 @@ export const CLOVER_PIECES = 5;
 
 /** Chance that emptying the vial also gives pieces of clover, at each level of the Shop. */
 export const TALENT_CHANCE_BY_SHOP_LEVEL: readonly number[] = [
-  0.01, 0.015, 0.02, 0.025, 0.03, 0.035, 0.04, 0.045, 0.05,
+  0.04, 0.0425, 0.045, 0.0475, 0.05, 0.0525, 0.055, 0.0575, 0.06,
 ];
-export const TALENT_CHANCE_MAX = 0.1;
+export const TALENT_CHANCE_MAX = 0.12;
 export const MILL_CLOVER_STEP_PCT = 6; // Multiplies that chance, per level of the Mill
 /** Share of the bonus of the Butterfly Garden that multiplies it too. */
 export const GARDEN_TALENT_SHARE = 0.25;

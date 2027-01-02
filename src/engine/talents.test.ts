@@ -82,10 +82,10 @@ describe('Pieces of clover', () => {
     expect(state.cloverPieces).toBe(0);
   });
 
-  it('go from one in a hundred to one in ten, with the Shop, the Mill and the Village', () => {
+  it('start at 4% and triple, with the Shop, the Mill and the Village', () => {
     const state = stateAfter('amber_dragon');
     expect(TALENT_CHANCE_BY_SHOP_LEVEL).toHaveLength(SHOP_UPGRADES.shop_talent.maxLevel + 1);
-    expect(getTalentChance(state)).toBe(0.01);
+    expect(getTalentChance(state)).toBe(0.04);
     const chances = [getTalentChance(state)];
     state.shopUpgrades.shop_talent = SHOP_UPGRADES.shop_talent.maxLevel;
     chances.push(getTalentChance(state));

@@ -464,7 +464,7 @@ export const SHOP_UPGRADES: Record<ShopUpgradeId, ShopUpgradeConfig> = {
   shop_talent: {
     id: 'shop_talent',
     name: 'Chance de trèfle',
-    maxLevel: 8, // 1% -> 5% per emptied vial, before the Mill and the Village
+    maxLevel: 8, // 4% -> 6% per emptied vial, before the Mill and the Village
     costs: [20, 60, 150, 350, 700, 1200, 2000, 3000],
   },
 };
