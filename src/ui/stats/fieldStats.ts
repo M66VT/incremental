@@ -16,6 +16,8 @@ import {
 import { formatDecimal, formatPercent } from '../../engine/format';
 import {
   getBloomSplashFraction,
+  getBenchCritChanceAtLevel,
+  getBenchCritPowerAtLevel,
   getCritChance,
   getCritChanceAtLevel,
   getCritMultiplier,
@@ -49,6 +51,7 @@ import {
   getWideCutChanceAtLevel,
   isBeeActive,
   isBenchUpgradeRevealed,
+  isBenchUpgradeUnlocked,
   getFrenzyMultiplier,
   isFrenzyActive,
   isItemActive,
@@ -145,17 +148,24 @@ export function getScytheStats(state: GameState): StatEntry[] {
       max: formatPercent(getWideCutChanceAtLevel(MILL_UPGRADES.mill_wide_cut.maxLevel)),
     });
   }
-  if (isMillUnlocked(state)) {
+  if (isMillUnlocked(state) || isBenchUpgradeUnlocked(state, 'crit_chance')) {
     stats.push(
       {
         label: 'Chance de Coup Critique',
         value: formatPercent(getCritChance(state)),
         help: 'Chance qu’un coup de Faux, ou de l’Abeille, soit critique.',
         sources: lines(
-          { label: 'Moulin', value: formatPercent(getCritChanceAtLevel(millUpgrades.mill_crit)) },
+          { label: 'Établi', value: formatPercent(getBenchCritChanceAtLevel(upgrades.crit_chance)) },
+          isMillUnlocked(state) && {
+            label: 'Moulin',
+            value: formatPercent(getCritChanceAtLevel(millUpgrades.mill_crit)),
+          },
           { label: 'Critiques sur le champ', value: observed(lifetime.crits, lifetime.strikes) },
         ),
-        max: formatPercent(getCritChanceAtLevel(MILL_UPGRADES.mill_crit.maxLevel)),
+        max: formatPercent(
+          getBenchCritChanceAtLevel(UPGRADES.crit_chance.maxLevel) +
+            getCritChanceAtLevel(MILL_UPGRADES.mill_crit.maxLevel),
+        ),
       },
       {
         label: 'Puissance Critique',
@@ -163,14 +173,18 @@ export function getScytheStats(state: GameState): StatEntry[] {
         help: 'Multiplie les dégâts d’un coup critique.',
         sources: lines(
           { label: 'Base', value: times(getCritMultiplierAtLevel(0)) },
-          {
+          { label: 'Établi', value: `+${formatDecimal(getBenchCritPowerAtLevel(upgrades.crit_power))}` },
+          isMillUnlocked(state) && {
             label: 'Moulin',
             value: `+${formatDecimal(
               getCritMultiplierAtLevel(millUpgrades.mill_crit_dmg) - getCritMultiplierAtLevel(0),
             )}`,
           },
         ),
-        max: times(getCritMultiplierAtLevel(MILL_UPGRADES.mill_crit_dmg.maxLevel)),
+        max: times(
+          getCritMultiplierAtLevel(MILL_UPGRADES.mill_crit_dmg.maxLevel) +
+            getBenchCritPowerAtLevel(UPGRADES.crit_power.maxLevel),
+        ),
       },
       ...(isMillUpgradeUnlocked(state, 'mill_thunder')
         ? [

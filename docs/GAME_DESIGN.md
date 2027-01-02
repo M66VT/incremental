@@ -90,7 +90,8 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 
 ### Établi (par cycle)
 - **Une ligne par culture** pour les Dégâts de Faux, l’Arrosage et la Quantité récoltée (D-130) : quinze niveaux en Blé, puis dix au plus pour chaque culture suivante. Chaque ligne s’ouvre à un niveau de cycle, sans attendre que la précédente soit finie.
-- Géante, Papillon, Éclaboussure, XP, Acharnement et Élan restent des lignes uniques, qui s’étalent sur plusieurs cultures.
+- Géante, Papillon, Éclaboussure, XP, Coup Critique, Puissance Critique, Acharnement et Élan restent des lignes uniques, qui s’étalent sur plusieurs cultures.
+- **Critiques** : chance de +20 % en Blé (niv. 22), puis puissance de +1,5 en Pommes et Baies (niv. 28). Le Moulin ajoute les siens, conservés au Prestige : +21 % et +3,4.
 - Une ligne finie quitte la liste : il n’en reste qu’une vignette en bas de l’écran.
 - **Le relais** : une culture ne donne pas chaque bonus au même endroit. L’Établi passe la main au Moulin ou au Marché, puis la reprend.
 
@@ -363,6 +364,7 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-146 | **Quantité récoltée II quitte l’Établi et devient le talent Récolte abondante** (2027-01-02) : 5 niveaux à +5 %, pour 2, 5, 15, 40 et 120 Trèfles, sous Lame affûtée. Les Pommes dépensées sont rendues | Validé par le concepteur : +2 % par niveau pour des Pommes que la Faux II réclame en même temps ; la simulation va aussi vite sans elle | Les lignes Citrouille, Champi et Lotus gardent leurs +2 % et deviennent II, III et IV. Précise D-130 |
 | D-147 | **Élan prend la place de l’Éclaboussure à l’Établi** (2027-01-02) : dès le niveau 15, en Blé, 15 niveaux à +10 % (Combo de 2,4 à 6 s) au lieu de 10 à +5 %. L’Éclaboussure passe au niveau 30, en Pommes | Demande du concepteur : le Combo ne tenait pas d’une pousse à l’autre. Simulé à son rythme, vers les vagues 7 à 11 : 2,8 s entre deux pousses le plus souvent, 4 s au plus neuf fois sur dix | Le rythme des vagues ne bouge presque pas. Allonger la Frénésie reste une piste |
 | D-148 | **Le Combo n’est plus limité au nombre de cases** (2027-01-02) : +2 % de récolte par combo au lieu de 4 %, jusqu’à +20 %. Le talent **Cadence** ajoute jusqu’à 2 % par combo | Demande du concepteur : D-135 avait mal compris. Au déblocage, le Combo retombe avant la repousse ; ce sont les améliorations, Élan à l’Établi en premier, qui permettent de le garder au maximum | Remplace D-135. Cadence et le Prestige dépassent les 20 % : 10 combos à 8 %, puis 25 avec Grand Combo (+200 %) |
+| D-149 | **Les coups critiques s’ouvrent à l’Établi, avant le Moulin** (2027-01-02) : chance, 10 niveaux à +2 %, en Blé dès le niveau 22 ; puissance, 10 niveaux à +0,15, en Pommes puis en Baies dès le niveau 28. Au Moulin, la chance passe de 2,5 à 1,5 % par niveau et la puissance de 0,15 à 0,1 | Demande du concepteur : devant le Rat-Roi, la Faux II était le seul achat utile, alors que plusieurs systèmes étaient ouverts. Dans Obelisk Miner, critiques et dégâts en % s’ouvrent tôt à côté de la pioche | Première étape de D-141. Simulé, joueur moyen : Rat-Roi après 2 h 41 au lieu de 2 h 54, vague 100 au jour 159, Dragon au jour 168. **Éprouvé le 2027-01-02** par le concepteur : Rat-Roi battu en 58 s sur 60, Coup Critique au niveau 9, 33 min de jeu actif après le Corbeau. Son bond de résistance (×8 par rapport au Corbeau) reste donc en place |
 
 ### À coder
 

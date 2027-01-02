@@ -9,6 +9,8 @@ import {
 import { formatDecimal } from '../engine/format';
 import {
   getAppleXpBonusPct,
+  getBenchCritChanceAtLevel,
+  getBenchCritPowerAtLevel,
   getBenchBulkQuote,
   getBenchButterflyChanceAtLevel,
   getComboWindowBonusPct,
@@ -74,6 +76,10 @@ function formatBenchStat(id: UpgradeId, level: number): string {
       return pct(getWaterSplashRatioAtLevel(level));
     case 'apple_xp':
       return `+${getAppleXpBonusPct(level)}%`;
+    case 'crit_chance':
+      return `+${pct(getBenchCritChanceAtLevel(level))}`;
+    case 'crit_power':
+      return `+${formatDecimal(getBenchCritPowerAtLevel(level))}`;
     case 'relentless':
       return `+${pct(getRelentlessMaxBonusAtLevel(level))}`;
     case 'combo_window':

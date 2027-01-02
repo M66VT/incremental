@@ -1,5 +1,10 @@
 /** Read-only formulas: scythe, water, giant, yield, XP and crit. */
 import {
+  BENCH_CRIT_CHANCE_STEP,
+  BENCH_CRIT_POWER_STEP,
+  CRIT_BASE_MULTIPLIER,
+  MILL_CRIT_CHANCE_STEP,
+  MILL_CRIT_POWER_STEP,
   CROP_YIELD_WAVE_STEP,
   WHEAT_YIELD_WAVE_STEP,
   ACTIVE_ITEMS,
@@ -491,24 +496,40 @@ export function isCurrentWaveTough(state: GameState): boolean {
   return Math.ceil(w.baseHp / getScytheDamage(state)) >= 8;
 }
 
+/** Part of the critical chance sold by the Mill. */
 export function getCritChanceAtLevel(level: number): number {
-  // +2.5% per level
-  return Number(Math.min(1, Math.max(0, Math.floor(level)) * 0.025).toFixed(4));
+  return Number(Math.min(1, Math.max(0, Math.floor(level)) * MILL_CRIT_CHANCE_STEP).toFixed(4));
+}
+
+/** Part of the critical chance sold by the Bench. */
+export function getBenchCritChanceAtLevel(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * BENCH_CRIT_CHANCE_STEP).toFixed(4));
 }
 
 /** The Reaper Bee shares the critical hits of the player, and adds her own. */
 export function getCritChance(state: GameState, source: ActionSource = 'player'): number {
   const own = source === 'bee' ? getBeeCritChanceAtLevel(state.beeUpgrades.bee_crit) : 0;
-  return Number(Math.min(1, getCritChanceAtLevel(state.millUpgrades.mill_crit) + own).toFixed(4));
+  const shared =
+    getBenchCritChanceAtLevel(state.upgrades.crit_chance) + getCritChanceAtLevel(state.millUpgrades.mill_crit);
+  return Number(Math.min(1, shared + own).toFixed(4));
 }
 
+/** Critical multiplier with the Mill alone. */
 export function getCritMultiplierAtLevel(level: number): number {
-  // x2.0, +15% per level
-  return Number((2 + Math.max(0, Math.floor(level)) * 0.15).toFixed(2));
+  return Number((CRIT_BASE_MULTIPLIER + Math.max(0, Math.floor(level)) * MILL_CRIT_POWER_STEP).toFixed(2));
+}
+
+/** What the Bench adds to the critical multiplier. */
+export function getBenchCritPowerAtLevel(level: number): number {
+  return Number((Math.max(0, Math.floor(level)) * BENCH_CRIT_POWER_STEP).toFixed(2));
 }
 
 export function getCritMultiplier(state: GameState): number {
-  return getCritMultiplierAtLevel(state.millUpgrades.mill_crit_dmg);
+  return Number(
+    (
+      getCritMultiplierAtLevel(state.millUpgrades.mill_crit_dmg) + getBenchCritPowerAtLevel(state.upgrades.crit_power)
+    ).toFixed(2),
+  );
 }
 
 /** Chance that a critical hit counts double. */

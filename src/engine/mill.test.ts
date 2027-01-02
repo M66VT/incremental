@@ -222,7 +222,7 @@ describe('Mill upgrades', () => {
     expect(buyMillUpgrade(state, id)).toBe(false);
   });
 
-  it('open critical hits, then their strength', () => {
+  it('raise critical hits, then their strength', () => {
     const state = millState();
     expect(getCritChance(state)).toBe(0);
     expect(isMillUpgradeUnlocked(state, 'mill_crit_dmg')).toBe(false);

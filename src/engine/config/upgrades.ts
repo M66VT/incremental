@@ -10,6 +10,7 @@ export interface UpgradeConfig {
   requiresSatchel?: boolean; // Hidden until Butterflies exist (Copper Fox)
   requiresCrop?: CropId; // Hidden until the first one is harvested
   requiresCombo?: boolean; // Hidden until the Boar opens the harvest Combo
+  requiresCrit?: boolean; // Hidden until hits can be critical
   maxLevel: number;
   costs: UpgradeCost[];
 }
@@ -156,6 +157,24 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     maxLevel: 20, // +5% / lvl -> +100% (multiplies the Prestige bonus)
     costs: [...appleClimb(10, 20), ...series('berry', 5, 2), ...series('pumpkin', 5, 2)],
   },
+  crit_chance: {
+    id: 'crit_chance',
+    name: 'Coup Critique',
+    effect: 'chance de critique',
+    minRunLevel: 22,
+    maxLevel: 10, // +2% / lvl -> +20%. Wheat: still worth harvesting once the first Scythe row is finished
+    costs: climb(10, 120, 3000).map((amount) => ({ crop: 'wheat', amount })),
+  },
+  crit_power: {
+    id: 'crit_power',
+    name: 'Puissance Critique',
+    effect: 'dégâts critiques',
+    minRunLevel: 28,
+    requiresCrop: 'apple',
+    requiresCrit: true,
+    maxLevel: 10, // +0.15 / lvl -> +1.5
+    costs: [...appleClimb(5, 200, 3000), ...series('berry', 5, 2)],
+  },
   relentless: {
     id: 'relentless',
     name: 'Acharnement',
@@ -192,6 +211,8 @@ export const UPGRADE_ORDER: readonly UpgradeId[] = [
   'giant_chance',
   'butterfly_chance',
   'combo_window',
+  'crit_chance',
+  'crit_power',
   'apple_xp',
   'relentless',
   'water_splash',

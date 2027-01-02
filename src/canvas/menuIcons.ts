@@ -209,6 +209,8 @@ const UPGRADE_DRAWERS: Record<UpgradeId, () => string> = {
   butterfly_chance: drawButterflyIcon,
   water_splash: drawWaterSplashIcon,
   apple_xp: drawAppleXpIcon,
+  crit_chance: drawMillCritIcon,
+  crit_power: drawMillCritDmgIcon,
   relentless: drawRelentlessIcon,
   combo_window: drawComboWindowIcon,
 };

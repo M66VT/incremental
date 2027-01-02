@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { BENCH_FAMILIES, BENCH_FAMILY_ORDER, CROP_ORDER, UPGRADES, UPGRADE_ORDER } from './config';
+import {
+  BENCH_CRIT_CHANCE_STEP,
+  BENCH_FAMILIES,
+  BENCH_FAMILY_ORDER,
+  CROP_ORDER,
+  MILL_CRIT_CHANCE_STEP,
+  MILL_CRIT_POWER_STEP,
+  UPGRADES,
+  UPGRADE_ORDER,
+} from './config';
 import {
   buyAllUpgrades,
   buyUpgrade,
@@ -10,6 +19,9 @@ import {
   getBenchWaterBonusPct,
   getBenchYieldBonusPct,
   getBenchBulkQuote,
+  getCritChance,
+  getCritMultiplier,
+  getEstimatedBossDps,
   getScytheDamage,
   getScytheSweepRadiusPx,
   getUpgradeCost,
@@ -18,6 +30,7 @@ import {
   hasAnyUpgradeAffordable,
   isBenchUpgradeRevealed,
   isBenchUpgradeUnlocked,
+  isMillUnlocked,
 } from './simulation';
 import { cropCounts, stateAfter } from './testStates';
 import type { FieldEvent, GameState, UpgradeId } from './types';
@@ -204,5 +217,33 @@ describe('Bench list', () => {
       expect(closed.length).toBeLessThanOrEqual(1);
       expect(visible.length - closed.length).toBe(UPGRADE_ORDER.filter((id) => isBenchUpgradeUnlocked(state, id)).length);
     }
+  });
+});
+
+describe('Critical hits of the Bench', () => {
+  it('open before the Mill, the chance first and then the strength', () => {
+    const state = stateAfter('golden_crow');
+    state.totalCrops.apple = 1;
+    state.runLevel = UPGRADES.crit_power.minRunLevel;
+    expect(isMillUnlocked(state)).toBe(false);
+    expect(getCritChance(state)).toBe(0);
+    expect(isBenchUpgradeUnlocked(state, 'crit_chance')).toBe(true);
+    expect(isBenchUpgradeUnlocked(state, 'crit_power')).toBe(false);
+    state.upgrades.crit_chance = 1;
+    expect(getCritChance(state)).toBeCloseTo(BENCH_CRIT_CHANCE_STEP, 6);
+    expect(isBenchUpgradeUnlocked(state, 'crit_power')).toBe(true);
+  });
+
+  it('add up with those of the Mill, and count in the damage announced against a Boss', () => {
+    const state = stateAfter('granary_rat_king');
+    const plain = getEstimatedBossDps(state);
+    state.upgrades.crit_chance = UPGRADES.crit_chance.maxLevel;
+    state.upgrades.crit_power = UPGRADES.crit_power.maxLevel;
+    const [chance, power] = [getCritChance(state), getCritMultiplier(state)];
+    expect(getEstimatedBossDps(state) / plain).toBeCloseTo(1 + chance * (power - 1), 1);
+    state.millUpgrades.mill_crit = 2;
+    state.millUpgrades.mill_crit_dmg = 3;
+    expect(getCritChance(state)).toBeCloseTo(chance + 2 * MILL_CRIT_CHANCE_STEP, 6);
+    expect(getCritMultiplier(state)).toBeCloseTo(power + 3 * MILL_CRIT_POWER_STEP, 6);
   });
 });

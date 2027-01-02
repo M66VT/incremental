@@ -36,6 +36,7 @@ Le format suit [Keep a Changelog 1.1.0](https://keepachangelog.com/fr/1.1.0/) et
 - **Élan** s’achète dès le niveau 15, en Blé, et va plus loin : le Combo dure jusqu’à 6 secondes et tient d’une pousse à l’autre. L’**Éclaboussure** s’ouvre au niveau 30, en Pommes.
 - **Quantité récoltée II** quitte l’Établi pour l’arbre de talents, sous le nom de **Récolte abondante** (jusqu’à +25 %). Tes Pommes te sont rendues.
 - **Dégâts de Faux II** s’ouvre dès le niveau 30 au lieu de 40, à partir de 150 Pommes, pour ne plus rester sans achat entre le Renard et le Corbeau.
+- **Coups critiques à l’Établi** : **Coup Critique** s’ouvre au niveau 22, en Blé (jusqu’à +20 % de chance), puis **Puissance Critique** au niveau 28, en Pommes puis en Baies. De quoi renforcer ta Faux autrement avant le Rat-Roi. Le Moulin prend la suite pour de bon ; ses propres critiques montent un peu moins vite.
 - **Puits du Village** : il garde aussi une Perle de plus dans ta fiole à chaque niveau.
 - **Papillons à Perles** dès le Renard : très rares au début, un peu plus à chaque Boss vaincu.
 - **Moulin plus lent et plus gourmand** : une Farine demande 200 Blés et 10 min. Nouvelle amélioration, la **Grande Cuve**, qui agrandit chaque fournée. Une fournée ne prend jamais plus d’un quart de tes récoltes.

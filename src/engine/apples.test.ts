@@ -26,6 +26,7 @@ function orchardState(): GameState {
 describe('Bench upgrades paid in Apples', () => {
   it('open at their level, once Apples and what they build on are known', () => {
     const state = orchardState();
+    state.upgrades.crit_chance = 1;
     expect(APPLE_IDS.length).toBeGreaterThan(0);
     for (const id of APPLE_IDS) {
       state.runLevel = UPGRADES[id].minRunLevel - 1;

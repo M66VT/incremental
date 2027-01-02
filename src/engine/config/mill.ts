@@ -173,11 +173,11 @@ function priced(config: Omit<MillUpgradeConfig, 'costs'>, climbs: Climbs): MillU
 export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
   // Opened by the Mill itself, with Wheat
   mill_crit: priced(
-    { id: 'mill_crit', name: 'Coup Critique', effect: 'chance de critique', maxLevel: 14, minWave: 1 }, // 0% -> 35%
+    { id: 'mill_crit', name: 'Coup Critique', effect: 'chance de critique', maxLevel: 14, minWave: 1 }, // +1.5% / lvl -> +21%, on top of the Bench
     { flour: [0, 6, 12000], compote: [5, 60, 6000], soup: [10, 300, 3000] },
   ),
   mill_crit_dmg: priced(
-    { id: 'mill_crit_dmg', name: 'Puissance Critique', effect: 'dégâts critiques', maxLevel: 34, minWave: 16, requiresCrit: true }, // x2.0 -> x7.1
+    { id: 'mill_crit_dmg', name: 'Puissance Critique', effect: 'dégâts critiques', maxLevel: 34, minWave: 16, requiresCrit: true }, // +0.1 / lvl -> x5.4, on top of the Bench
     { bread: [0, 3, 6000], jam: [10, 15, 4000], stew: [22, 60, 900] },
   ),
   mill_vat: priced(

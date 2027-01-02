@@ -63,7 +63,7 @@ export const MECHANICS: readonly Mechanic[] = [
     id: 'bench',
     name: 'Établi',
     opensWith: null,
-    upgrades: [...Object.values(BENCH_FAMILIES).flat(), 'giant_chance', 'water_splash', 'apple_xp', 'relentless'],
+    upgrades: [...Object.values(BENCH_FAMILIES).flat(), 'giant_chance', 'water_splash', 'apple_xp', 'crit_chance', 'crit_power', 'relentless'],
   },
   {
     id: 'shop',

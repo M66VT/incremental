@@ -30,6 +30,8 @@ export type UpgradeId =
   | 'butterfly_chance'
   | 'water_splash'
   | 'apple_xp'
+  | 'crit_chance'
+  | 'crit_power'
   | 'relentless'
   | 'combo_window';
 

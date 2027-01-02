@@ -33,6 +33,12 @@ export const SPLASH_BENCH_STEP = 0.02;
 export const PRESTIGE_SWEEP_STEP_PCT = 5;
 export const APPLE_XP_STEP_PCT = 5;
 export const RELENTLESS_HIT_BONUS = 0.01; // Damage added by each hit already landed on the same target
+/** Critical hits: the Bench opens them, the Mill takes over for good. */
+export const CRIT_BASE_MULTIPLIER = 2;
+export const BENCH_CRIT_CHANCE_STEP = 0.02;
+export const BENCH_CRIT_POWER_STEP = 0.15;
+export const MILL_CRIT_CHANCE_STEP = 0.015;
+export const MILL_CRIT_POWER_STEP = 0.1;
 export const WIDE_CUT_STEP = 0.01;
 export const COMBO_WINDOW_STEP_PCT = 10;
 export const BUTTERFLY_BASE_STOCK = 1; // Butterflies kept while away, until the player catches them
