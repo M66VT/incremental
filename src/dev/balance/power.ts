@@ -23,6 +23,7 @@ import {
   getGlintStrikes,
   getLootMultiplier,
   getWorksSpeed,
+  getComboStepPct,
   getComboYieldMultiplier,
   getCropSellPrice,
   getEstimatedBossDps,
@@ -140,7 +141,7 @@ const METRICS: Record<MetricId, (state: GameState) => number> = {
   harvest: (s) =>
     getBaseHarvestYield(s) *
     getLuckFactor(s) *
-    getComboYieldMultiplier(isHarvestComboUnlocked(s) ? getMaxCombo(s) * TYPICAL_COMBO_SHARE : 1, s.prestigeUpgrades.prestige_combo),
+    getComboYieldMultiplier(isHarvestComboUnlocked(s) ? getMaxCombo(s) * TYPICAL_COMBO_SHARE : 1, getComboStepPct(s)),
   water: (s) => getWaterSurge(s) * (1 + getWaterSplashRatio(s)),
   plots: getUnlockedPlotCount,
   reach: (s) => getScytheSweepRadiusPx(s, 1) ** 2 * (1 + getWideCutChanceAtLevel(s.millUpgrades.mill_wide_cut)),

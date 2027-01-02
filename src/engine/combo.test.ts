@@ -9,13 +9,15 @@ import {
   FRENZY_GROWTH_MULTIPLIER,
   FRENZY_LEVEL_SECONDS,
   FRENZY_YIELD_MULTIPLIER,
+  HARVEST_COMBO_BASE_STEP_PCT,
+  HARVEST_COMBO_MAX,
   HARVEST_COMBO_WINDOW_SECONDS,
   PRESTIGE_UPGRADES,
   UPGRADES,
 } from './config';
 import {
   createInitialState,
-  getComboStepBonusPctAtLevel,
+  getComboStepPct,
   getComboWindowSeconds,
   getComboYieldMultiplier,
   getFieldDamageMultiplier,
@@ -74,22 +76,23 @@ describe('Harvest Combo', () => {
   });
 
   it('adds yield at each step, more with Prestige', () => {
-    for (const level of [0, PRESTIGE_UPGRADES.prestige_combo.maxLevel]) {
-      expect(getComboYieldMultiplier(1, level)).toBe(1);
-      expect(getComboYieldMultiplier(6, level)).toBeCloseTo(1 + (6 * getComboStepBonusPctAtLevel(level)) / 100, 4);
-    }
-    const max = PRESTIGE_UPGRADES.prestige_combo.maxLevel;
-    expect(getComboStepBonusPctAtLevel(max)).toBeGreaterThan(getComboStepBonusPctAtLevel(0));
+    const { state } = comboState();
+    expect(getComboStepPct(state)).toBe(HARVEST_COMBO_BASE_STEP_PCT);
+    expect(getComboYieldMultiplier(1, 2)).toBe(1);
+    expect(getComboYieldMultiplier(6, 2)).toBeCloseTo(1.12, 4);
+    const before = getComboStepPct(state);
+    state.prestigeUpgrades.prestige_combo = PRESTIGE_UPGRADES.prestige_combo.maxLevel;
+    expect(getComboStepPct(state)).toBeGreaterThan(before);
   });
 
-  it('never goes higher than the number of plots', () => {
+  it('goes on past the number of plots, up to its ceiling', () => {
     const { state, a, b } = comboState();
-    const plots = openPlots(state).length;
-    expect(getMaxCombo(state)).toBe(plots);
-    for (let i = 0; i < plots * 3; i++) reap(state, i % 2 ? b : a);
-    expect(state.harvestCombo).toBe(plots);
-    reap(state, a); // A full combo still breaks on the same plot
-    reap(state, a);
+    for (let i = 0; i < 6; i++) reap(state, i % 2 ? b : a);
+    expect(state.harvestCombo).toBe(6);
+    expect(getMaxCombo(state)).toBe(HARVEST_COMBO_MAX);
+    for (let i = 0; i < HARVEST_COMBO_MAX; i++) reap(state, i % 2 ? b : a);
+    expect(state.harvestCombo).toBe(HARVEST_COMBO_MAX);
+    reap(state, state.lastReapedTile!); // A full combo still breaks on the same plot
     expect(state.harvestCombo).toBe(1);
   });
 
@@ -108,7 +111,7 @@ describe('Combo and Frenzy of Prestige tier 3', () => {
     return { state: openBarnPlots(stateAfter('stone_tortoise'), 2), a, b };
   };
 
-  it('gives more time, and steps beyond the plots', () => {
+  it('gives more time, and more steps', () => {
     const { state } = farm();
     const [seconds, cap] = [getComboWindowSeconds(state), getMaxCombo(state)];
     state.prestigeUpgrades.prestige_combo_time = PRESTIGE_UPGRADES.prestige_combo_time.maxLevel;

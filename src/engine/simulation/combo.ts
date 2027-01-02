@@ -12,6 +12,7 @@ import {
   FRENZY_LEVEL_SECONDS,
   HARVEST_COMBO_BASE_STEP_PCT,
   HARVEST_COMBO_LEVEL_STEP_PCT,
+  HARVEST_COMBO_MAX,
   HARVEST_COMBO_WINDOW_SECONDS,
   MILL_FEAST_SECONDS,
   SECOND_WIND_STEP,
@@ -24,15 +25,20 @@ export function getComboStepBonusPctAtLevel(level: number): number {
   return Number((HARVEST_COMBO_BASE_STEP_PCT + Math.max(0, Math.floor(level)) * HARVEST_COMBO_LEVEL_STEP_PCT).toFixed(2));
 }
 
-/** Highest combo within reach: one step per plot of the field, then those of Prestige. */
+/** Yield that each step of the combo adds, Prestige included. */
+export function getComboStepPct(state: GameState): number {
+  return getComboStepBonusPctAtLevel(state.prestigeUpgrades.prestige_combo);
+}
+
+/** Highest combo within reach. */
 export function getMaxCombo(state: GameState): number {
-  return getUnlockedPlotCount(state) + state.prestigeUpgrades.prestige_combo_cap;
+  return HARVEST_COMBO_MAX + state.prestigeUpgrades.prestige_combo_cap;
 }
 
 /** A lone reap is no combo yet. Then every reap of the chain counts, the first one included. */
-export function getComboYieldMultiplier(combo: number, comboLevel = 0): number {
+export function getComboYieldMultiplier(combo: number, stepPct: number): number {
   if (combo <= 1) return 1;
-  return Number((1 + (combo * getComboStepBonusPctAtLevel(comboLevel)) / 100).toFixed(4));
+  return Number((1 + (combo * stepPct) / 100).toFixed(4));
 }
 
 export function getComboWindowBonusPct(level: number): number {

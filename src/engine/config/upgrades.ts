@@ -140,12 +140,13 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
       ...series('pumpkin', 4, 2),
     ],
   },
-  water_splash: {
-    id: 'water_splash',
-    name: 'Éclaboussure d’eau',
-    effect: 'de l’eau aux cases voisines',
+  combo_window: {
+    id: 'combo_window',
+    name: 'Élan',
+    effect: 'durée du Combo',
     minRunLevel: 15,
-    maxLevel: 15, // +2% / lvl -> 30% (splashes orthogonal neighbor plots)
+    requiresCombo: true,
+    maxLevel: 15, // +10% / lvl -> +150% (2.4s -> 6s): a Combo outlives the 3 to 4s it takes the field to grow back
     costs: [...cropCosts('wheat', 9, 34, 1.6), ...appleClimb(3, 5000), ...series('berry', 3, 2)],
   },
   apple_xp: {
@@ -165,15 +166,14 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     maxLevel: 15, // +1% damage per hit on the same target, up to +1% / lvl -> +15%
     costs: [...appleClimb(5, 300), ...series('berry', 5, 2), ...series('grape', 5, 2)],
   },
-  combo_window: {
-    id: 'combo_window',
-    name: 'Élan',
-    effect: 'durée du Combo',
+  water_splash: {
+    id: 'water_splash',
+    name: 'Éclaboussure d’eau',
+    effect: 'de l’eau aux cases voisines',
     minRunLevel: 30,
     requiresCrop: 'apple',
-    requiresCombo: true,
-    maxLevel: 10, // +5% / lvl -> +50% (2.4s -> 3.6s)
-    costs: [...appleClimb(4, 1000), ...series('berry', 3, 2), ...series('pumpkin', 3, 2)],
+    maxLevel: 15, // +2% / lvl -> 30% (splashes orthogonal neighbor plots)
+    costs: [...appleClimb(12, 60), ...series('berry', 3, 2)],
   },
 };
 
@@ -192,10 +192,10 @@ export const UPGRADE_ORDER: readonly UpgradeId[] = [
   ...BENCH_FAMILIES.harvest_yield,
   'giant_chance',
   'butterfly_chance',
-  'water_splash',
+  'combo_window',
   'apple_xp',
   'relentless',
-  'combo_window',
+  'water_splash',
 ];
 
 export type PrestigeTier = 1 | 2 | 3 | 4 | 5;
@@ -249,7 +249,7 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     id: 'prestige_combo',
     tier: 1,
     name: 'Combo de Récolte',
-    maxLevel: 10, // +0.4% yield per step / lvl -> twice the bonus
+    maxLevel: 10, // +0.4% yield per step / lvl -> 2% to 6%
     costs: rising(10, 6, 1.7),
   },
   prestige_memory: {
@@ -305,7 +305,7 @@ export const PRESTIGE_UPGRADES: Record<PrestigeUpgradeId, PrestigeUpgradeConfig>
     id: 'prestige_combo_cap',
     tier: 3,
     name: 'Grand Combo',
-    maxLevel: 15, // one step beyond the plots / lvl
+    maxLevel: 15, // one more step / lvl -> 10 to 25
     costs: rising(15, 3e6, 2.4),
   },
   prestige_second_wind: {

@@ -69,7 +69,7 @@ import {
   getWatererPowerPctAtLevel,
   isBeeActive,
 } from './bees';
-import { getComboYieldMultiplier, getFrenzyMultiplier } from './combo';
+import { getComboStepPct, getComboYieldMultiplier, getFrenzyMultiplier } from './combo';
 import { isItemActive } from './items';
 import {
   areGoldenCropsUnlocked,
@@ -384,7 +384,7 @@ export function getExpectedHarvestYield(
   return (
     getCropWaveBaseYield(crop, wave) *
     getHarvestMultiplier(state) *
-    getComboYieldMultiplier(combo, state.prestigeUpgrades.prestige_combo) *
+    getComboYieldMultiplier(combo, getComboStepPct(state)) *
     (giant ? getGiantYieldMultiplierAtLevel(state.millUpgrades.mill_giant) : 1) *
     (golden ? getGoldenYieldMultiplierAtLevel(state.millUpgrades.mill_golden) : 1) *
     (goldenPlot ? GOLDEN_PLOT_YIELD_MULTIPLIER : 1)

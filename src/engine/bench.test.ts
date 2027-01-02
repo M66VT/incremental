@@ -44,7 +44,7 @@ describe('Bench', () => {
   it('opens its upgrades with the Run Level', () => {
     const state = createInitialState();
     state.crops.wheat = 1e6;
-    for (const id of ['scythe_damage', 'water_power', 'harvest_yield', 'giant_chance', 'water_splash'] as const) {
+    for (const id of ['scythe_damage', 'water_power', 'harvest_yield', 'giant_chance'] as const) {
       const { minRunLevel } = UPGRADES[id];
       state.runLevel = minRunLevel - 1;
       expect(isBenchUpgradeRevealed(state, id)).toBe(true);

@@ -34,7 +34,7 @@ export const PRESTIGE_SWEEP_STEP_PCT = 5;
 export const APPLE_XP_STEP_PCT = 5;
 export const RELENTLESS_HIT_BONUS = 0.01; // Damage added by each hit already landed on the same target
 export const WIDE_CUT_STEP = 0.01;
-export const COMBO_WINDOW_STEP_PCT = 5;
+export const COMBO_WINDOW_STEP_PCT = 10;
 export const BUTTERFLY_BASE_STOCK = 1; // Butterflies kept while away, until the player catches them
 export const BUTTERFLY_DURATION_SECONDS = 12;
 export const BEE_BASE_INTERVAL_SECONDS = 1;
@@ -81,8 +81,13 @@ export const GIANT_XP_MULTIPLIER = 4;
 export const BOSS_HOLD_STRIKE_MS = 165; // Delay between strikes while the thumb is held down
 export const STUBBLE_DURATION_SECONDS = 0.5;
 export const BASE_WATER_SURGE_SECONDS = 0.58; // Growth gained per watering gesture before bonuses
-// The combo never goes higher than the number of plots: +24% on 6 plots, +100% on 25, before Prestige
-export const HARVEST_COMBO_BASE_STEP_PCT = 4; // Yield added by each step of the combo
+/**
+ * At first a combo covers about one field: it ends before the crops have grown back. Longer combos,
+ * from the Bench and Prestige, carry on from one field to the next, up to
+ * this many steps: +20% before Prestige.
+ */
+export const HARVEST_COMBO_MAX = 10;
+export const HARVEST_COMBO_BASE_STEP_PCT = 2; // Yield added by each step of the combo
 export const HARVEST_COMBO_LEVEL_STEP_PCT = 0.4; // More per step, per Prestige level
 export const HARVEST_COMBO_WINDOW_SECONDS = 2.4;
 export const COMBO_TIME_LEVEL_SECONDS = 0.15; // Longer combo, per level of Prestige

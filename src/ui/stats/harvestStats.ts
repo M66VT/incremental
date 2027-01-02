@@ -19,6 +19,7 @@ import {
   getBaseHarvestYield,
   getBenchYieldBonusPct,
   getComboStepBonusPctAtLevel,
+  getComboStepPct,
   getComboWindowBonusPct,
   getComboWindowSeconds,
   getComboYieldMultiplier,
@@ -123,13 +124,13 @@ export function getHarvestStats(state: GameState): StatEntry[] {
     stats.push(
       {
         label: 'Bonus de Combo',
-        value: `+${formatDecimal(getComboStepBonusPctAtLevel(prestigeUpgrades.prestige_combo))} %`,
+        value: `+${formatDecimal(getComboStepPct(state))} %`,
         help: 'Récolte en plus pour chaque case différente fauchée à la suite.',
         sources: [
-          { label: isPrestigeUpgradeUnlocked(state, 'prestige_combo_cap') ? 'Combo au plus (cases et Grand Combo)' : 'Combo au plus (une case chacun)', value: `×${getMaxCombo(state)}` },
+          { label: 'Combo au plus', value: `×${getMaxCombo(state)}` },
           {
             label: 'Bonus total au plus',
-            value: `+${formatPercent(getComboYieldMultiplier(getMaxCombo(state), prestigeUpgrades.prestige_combo) - 1)}`,
+            value: `+${formatPercent(getComboYieldMultiplier(getMaxCombo(state), getComboStepPct(state)) - 1)}`,
           },
           { label: 'Meilleur Combo', value: `×${formatNumber(state.bestCombo)}` },
         ],
