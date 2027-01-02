@@ -1,7 +1,7 @@
 /** Announcements: waves, levels, Prestige, combo steps, Frenzy and butterflies. */
 import { CROPS, getWaveConfig, getWaveCrops } from '../../engine/config';
 import { formatNumber } from '../../engine/format';
-import { getActiveItemIconUrl, getPearlIconUrl } from '../menuIcons';
+import { getActiveItemIconUrl, getCloverPieceIconUrl, getPearlIconUrl, getTalentPointIconUrl } from '../menuIcons';
 import { getIconImage } from '../sprites/iconImage';
 import {
   MAX_PARTICLES,
@@ -324,5 +324,34 @@ export function spawnButterflyCatch(fx: EffectPools, ev: EventOf<'butterfly_catc
     color: ev.golden ? '#ffe45e' : '#fff6d8',
     glowColor: ev.golden ? 'rgba(255, 176, 20, 0.95)' : 'rgba(120, 70, 20, 0.6)',
     scale: ev.golden ? 1.55 : 1.25,
+  });
+}
+
+/** A rare find, a piece or the clover it completes: it rises in the middle of the field, wherever the Pearl came from. */
+export function spawnCloverFound(fx: EffectPools, ev: EventOf<'clover_found'>, view: SpawnView): void {
+  const x = view.width / 2;
+  const y = view.height * 0.42;
+  const whole = ev.clovers > 0;
+  if (!view.reduced) {
+    pushCapped(
+      fx.rings,
+      { x, y, maxRadius: whole ? 90 : 50, color: '#c9a8ff', lineWidth: 5, life: 0.6, maxLife: 0.6 },
+      MAX_RINGS,
+    );
+  }
+  pushFloatingText(fx, {
+    kind: 'gain',
+    icon: getIconImage(whole ? getTalentPointIconUrl() : getCloverPieceIconUrl()),
+    x,
+    y,
+    vx: 0,
+    vy: -26,
+    drag: 2,
+    text: whole ? `+${ev.clovers} Trèfle` : `+${ev.pieces}`,
+    color: '#efe2ff',
+    glowColor: 'rgba(130, 80, 230, 0.95)',
+    scale: 1.8,
+    life: 2,
+    maxLife: 2,
   });
 }

@@ -12,6 +12,7 @@ const SCREEN_LABELS: Record<MenuIconId, string> = {
   bench: 'Établi',
   prestige: 'Prestige',
   shop: 'Boutique',
+  talents: 'Talents',
   hive: 'Ruche',
   mill: 'Moulin',
   market: 'Marché',
@@ -28,7 +29,7 @@ const SCREEN_LABELS: Record<MenuIconId, string> = {
  */
 const HUB_SECTIONS: readonly { label: string; screens: readonly MenuIconId[] }[] = [
   { label: 'Ce cycle', screens: ['bench'] },
-  { label: 'Permanent', screens: ['barn', 'prestige', 'shop', 'hive', 'mill', 'market', 'plan', 'village'] },
+  { label: 'Permanent', screens: ['barn', 'prestige', 'shop', 'talents', 'hive', 'mill', 'market', 'plan', 'village'] },
   { label: 'Le carnet', screens: ['stats', 'settings'] },
 ];
 

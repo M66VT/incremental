@@ -5,20 +5,30 @@ import {
   PEARL_INTERVAL_SECONDS,
   SHOP_UPGRADE_ORDER,
   SHOP_UPGRADES,
+  WELL_PEARL_CHARGES,
 } from '../config';
 import type { BuyMode, FieldEvent, GameState, ShopUpgradeId } from '../types';
-import { isMarketUnlocked, isShopUnlocked } from './unlocks';
+import { rollCloverPieces } from './talents';
+import { areTalentsUnlocked, isMarketUnlocked, isShopUnlocked } from './unlocks';
+import { getVillageLevel } from './village';
 
 export function isShopUpgradeUnlocked(state: GameState, id: ShopUpgradeId): boolean {
-  return isShopUnlocked(state) && (id !== 'shop_gold' || isMarketUnlocked(state));
+  if (id === 'shop_gold' && !isMarketUnlocked(state)) return false;
+  if (id === 'shop_talent' && !areTalentsUnlocked(state)) return false;
+  return isShopUnlocked(state);
 }
 
 export function getMaxPearlChargesAtLevel(level: number): number {
   return BASE_PEARL_CHARGES + Math.max(0, Math.floor(level));
 }
 
-export function getMaxPearlCharges(state: GameState): number {
-  return getMaxPearlChargesAtLevel(state.shopUpgrades.shop_capacity);
+/** Pearls that the Well of the Village keeps beyond the vial of the Shop. */
+export function getWellPearlCharges(level: number): number {
+  return Math.max(0, Math.floor(level)) * WELL_PEARL_CHARGES;
+}
+
+export function getMaxPearlCharges(state: Pick<GameState, 'shopUpgrades' | 'village'>): number {
+  return getMaxPearlChargesAtLevel(state.shopUpgrades.shop_capacity) + getWellPearlCharges(getVillageLevel(state, 'well'));
 }
 
 export function advancePearlTimer(
@@ -68,7 +78,11 @@ export function getClaimablePearls(state: GameState): number {
   return Math.max(0, state.pearlCharges) * PEARL_AMOUNT_PER_CHARGE;
 }
 
-export function claimPearls(state: GameState, events: FieldEvent[] = []): number {
+export function claimPearls(
+  state: GameState,
+  events: FieldEvent[] = [],
+  rng: () => number = Math.random,
+): number {
   if (!isShopUnlocked(state)) return 0;
   const amount = getClaimablePearls(state);
   if (amount <= 0) return 0;
@@ -76,6 +90,7 @@ export function claimPearls(state: GameState, events: FieldEvent[] = []): number
   state.pearls += amount;
   state.totalPearls += amount;
   events.push({ kind: 'pearl_claim', amount });
+  rollCloverPieces(state, amount, events, rng);
   return amount;
 }
 

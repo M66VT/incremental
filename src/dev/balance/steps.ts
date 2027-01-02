@@ -8,6 +8,7 @@ import {
   MILL_UPGRADES,
   PRESTIGE_UPGRADES,
   SHOP_UPGRADES,
+  TALENTS,
   UPGRADES,
   VILLAGE_BUILDINGS,
 } from '../../engine/config';
@@ -20,6 +21,7 @@ const PURCHASES: Record<string, { place: string; upgrades: Record<string, { name
   upgrade: { place: 'Établi', upgrades: UPGRADES },
   shop_upgrade: { place: 'Boutique', upgrades: SHOP_UPGRADES },
   prestige_upgrade: { place: 'Prestige', upgrades: PRESTIGE_UPGRADES },
+  talent_upgrade: { place: 'Talents', upgrades: TALENTS },
   mill_upgrade: { place: 'Moulin', upgrades: MILL_UPGRADES },
   barn_upgrade: { place: 'Grange', upgrades: BARN_UPGRADES },
   market_upgrade: { place: 'Marché', upgrades: MARKET_UPGRADES },

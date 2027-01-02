@@ -33,6 +33,7 @@ import {
   shopAtBench,
   shopAtHive,
   shopAtMarket,
+  learnTalents,
   shopWithPearls,
   spendAmber,
   useSatchel,
@@ -291,7 +292,8 @@ function play(options: BotOptions, name: string, watcher: Watcher): Progression 
       shopAtMarket(state, events, allows);
       shopAtHive(state, events, allows);
       shopAtBench(state, events, allows);
-      shopWithPearls(state, events, allows);
+      shopWithPearls(state, events, rng, allows);
+      learnTalents(state, events, allows);
       gildPlots(state);
       buildVillage(state, events, allows);
       fightBoss();

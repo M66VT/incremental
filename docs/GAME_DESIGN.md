@@ -29,7 +29,7 @@ Chaque Boss peut être affronté dès que le précédent est vaincu. Il se tient
 | 1. Marmotte d’Ambre | 3 | Ruche (Abeille Faucheuse), hors ligne, Boutique de Rosée |
 | 2. Bélier du Portail | 4 | Grange |
 | 3. Sanglier-Braise | 5 | Combo et Frénésie |
-| 4. Renard de Cuivre | 8 | Besace et Papillons ; le premier Papillon est garanti |
+| 4. Renard de Cuivre | 8 | Besace et Papillons ; le premier Papillon est garanti. **Arbre de talents** |
 | 5. Corbeau Doré | 11 | Abeille Arroseuse |
 | 6. Rat-Roi du Grenier | 14 | Moulin |
 | 7. Hérisson des Ronces | 18 | Prestige, Palier 1 |
@@ -68,6 +68,7 @@ Chaque Boss peut être affronté dès que le précédent est vaincu. Il se tient
 | Or | Marché | Améliorations du Marché, Abeilles, cases de la Grange | **Conservé** |
 | Ambre | Prestige | Améliorations permanentes ; tout l’Ambre **gagné** nourrit l’Aura, même dépensé | Conservé |
 | Perles de Rosée | Fiole, puis rares Papillons dès le Boss 4 | Postes du Moulin, Boutique, puis ouvertures au Moulin, à la Ruche et au Village | Conservées |
+| Trèfles de talent | 5 morceaux de trèfle chacun, tirés à chaque récolte de la fiole, dès le Boss 4 | Arbre de talents | Conservés |
 
 Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi (moins ce que retient la **Mémoire des outils**). Tout le reste demeure, postes du Moulin en marche compris.
 
@@ -84,7 +85,7 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 ### Vagues
 - 100 vagues calculées : dix premières à la main, puis PV multipliés d’une vague à l’autre (`HP_CURVE`), le levier principal du rythme.
 - Récolte de base : 1 par culture, puis un peu plus à chaque vague, toujours du même pas (+0,5 pour le Blé, +0,1 pour les autres). Chaque culture repart de 1.
-- **Les bonus de récolte s’additionnent** (Établi, Moulin, Marché, Prestige, Aura, étoiles) : un joueur reste longtemps **autour du million** de chaque culture, et toujours loin du milliard (D-133). Les dégâts et les PV, eux, se multiplient toujours.
+- **Les bonus de récolte s’additionnent** (Établi, Moulin, Marché, Talents, Prestige, Aura, étoiles) : un joueur reste longtemps **autour du million** de chaque culture, et toujours loin du milliard (D-133). Les dégâts et les PV, eux, se multiplient toujours.
 - **Sprint** : jusqu’à 2 vagues sous le record, un seul champ fauché suffit et la vague suivante arrive déjà mûre.
 
 ### Établi (par cycle)
@@ -96,12 +97,12 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 | Culture | Dégâts de Faux | Quantité récoltée | Arrosage |
 |---|---|---|---|
 | Blé | I, 15 niveaux | I, 15 niveaux | I, 15 niveaux |
-| Pomme | II, niv. 40, puis Moulin | II, niv. 30 | II, niv. 35 (5 niveaux), puis Moulin (Terre humide) |
+| Pomme | II, niv. 30, puis Moulin | Talents (Récolte abondante) | II, niv. 35 (5 niveaux), puis Moulin (Terre humide) |
 | Baie | III, niv. 50 | Marché | III, niv. 48 |
-| Citrouille | Marché | III, niv. 65 | |
+| Citrouille | Marché | II, niv. 65 | |
 | Raisin | IV, niv. 85 | Moulin | IV, niv. 80 |
-| Champi | Moulin | IV, niv. 105 | |
-| Lotus | V, niv. 130 | V, niv. 125 | |
+| Champi | Moulin | III, niv. 105 | |
+| Lotus | V, niv. 130 | IV, niv. 125 | |
 
 - **Tout acheter** : du moins cher au plus cher, pour relancer un cycle d’un appui.
 
@@ -114,12 +115,23 @@ Au Prestige, on perd la vague, le niveau du cycle, les récoltes et l’Établi 
 - **Ambre gagné** : uniquement selon la vague atteinte, multiplié d’une vague à la suivante ; la vague en cours compte au prorata.
 - **L’Ambre mûrit** : une vague jamais récompensée paie tout de suite ; celles déjà payées redonnent leur Ambre peu à peu, en entier après 24 h, absences comprises.
 - **Aura d’Ambre** : multiplie les dégâts d’après tout l’Ambre gagné depuis le début, et ajoute +5 % de récolte chaque fois que ce total double. L’écran montre l’avant et l’après.
-- **Palier 1** : dégâts, récolte, arrosage, XP, Géantes, Combo. **Palier 2** : Mémoire des outils, portée, Éclaboussure, Papillons. **Palier 3** (jeu à la main) : cultures dorées, Longue Frénésie (+6 s), Frénésie ardente (dégâts ×3 à ×5), Combo tenace (2,4 à 3,9 s), Grand Combo (15 combos de plus que de cases), Second souffle (un Combo perdu garde jusqu’à la moitié), Ailes de nacre (Papillons à Perles). **Palier 4** (ce qui travaille seul) : Force et Zèle des Abeilles (jusqu’à 30 % d’agir deux fois), Source profonde (arrosage ×3), Mémoire longue (30 niveaux d’Établi de plus), Ambre pur. **Palier 5** : parcelles dorées.
+- **Palier 1** : dégâts, récolte, arrosage, XP, Géantes, Combo. **Palier 2** : Mémoire des outils, portée, Éclaboussure, Papillons. **Palier 3** (jeu à la main) : cultures dorées, Longue Frénésie (+6 s), Frénésie ardente (dégâts ×3 à ×5), Combo tenace (2,4 à 3,9 s), Grand Combo (15 combos de plus), Second souffle (un Combo perdu garde jusqu’à la moitié), Ailes de nacre (Papillons à Perles). **Palier 4** (ce qui travaille seul) : Force et Zèle des Abeilles (jusqu’à 30 % d’agir deux fois), Source profonde (arrosage ×3), Mémoire longue (30 niveaux d’Établi de plus), Ambre pur. **Palier 5** : parcelles dorées.
 
 ### Boutique de Rosée (permanente, en Perles)
-Dégâts, arrosage, prix de vente (dès le Marché) et Réserve de Rosée. **Dix niveaux au plus** : un coup de pouce à côté, pas une source de force continue. Tout s’obtient en jouant.
+Dégâts, arrosage, prix de vente (dès le Marché), Réserve de Rosée et Chance de trèfle (dès le Renard, 8 niveaux). **Dix niveaux au plus** : un coup de pouce à côté, pas une source de force continue. Tout s’obtient en jouant.
 
 **Ce que les Perles ouvrent** (une fois pour toutes, les niveaux se paient ensuite comme d’habitude) : les sept améliorations du Moulin à partir du Banquet, les six de la Ruche à partir de la vague 45, et les plans en briques puis en pierre de chaque bâtiment du Village (niveaux 4 et 7). De 40 Perles au début à 8 000 pour la Récolte dorée.
+
+### Arbre de talents (permanent, en Trèfles de talent)
+Ouvert par le Renard. Proche des shards d’Obelisk Miner : transversal et continu sur toute la partie. L’arbre s’étoffe au fil de l’eau, dans `config/talents.ts` ; son coût total n’est pas fixé.
+
+- **Trois branches**, à la façon de World of Warcraft Classic : **Moisson** (Faux, critiques, Combo), **Nature** (arrosage, pousse, Abeilles), **Fortune** (Perles, Papillons, ventes). Chacune est une grille de 4 colonnes sur 7 rangées ; une flèche s’allume quand le talent du dessus a un niveau. **Chaque rangée demande un minimum de Trèfles déjà dépensés dans sa branche** : 0, 5, 15, 30, 60, 100 et 150.
+- **Récolte abondante** : 5 niveaux à +5 % de récolte, pour 2, 5, 15, 40 et 120 Trèfles. Sous Lame affûtée, rangée 2.
+- **Cadence** : 5 niveaux à +0,4 % de récolte par combo, pour 2, 5, 15, 40 et 120 Trèfles. Sous Lame affûtée, rangée 2.
+- **Cinq morceaux de trèfle forment un Trèfle de talent**, qui vaut 1 point. L’assemblage est automatique ; les morceaux en trop attendent le suivant.
+- **Un tirage par récolte de la fiole**. Une réussite donne autant de morceaux que la fiole contenait de Perles : agrandir la réserve grossit le butin, et attendre ne fait rien perdre en moyenne. Rien avec les Papillons ni les Perles offertes. Aucun point offert, aucune compensation de la malchance, réserve sans limite.
+- **Chance** : 1 % au départ, puis +0,5 % par niveau de la Boutique, jusqu’à 5 %. La Tisane de trèfle du Moulin (V.29, ×1,6) et le Jardin à Papillons (×1,25) la multiplient, jusqu’à 10 % au plus.
+- **Lame affûtée** : 5 niveaux à +10 % des dégâts de base de la Faux, pour 1, 3, 10, 30 et 100 Trèfles.
 
 ### Papillons et Besace
 - Chaque culture fauchée, par le joueur ou l’Abeille, peut libérer un Papillon : 0,3 % au départ, autour de 5 % à la fin, surtout grâce au Prestige.
@@ -147,13 +159,13 @@ Dix postes : Farine, Pain, Compote, Tarte, Chausson, puis Confiture (Baie), Soup
 
 **Chaque poste s’ouvre une fois pour toutes avec des Perles**, de 50 (Farine, Compote) à 700 (Thé). Le Boss 6 offre les 50 premières.
 
-**Chaque culture ouvre ses améliorations** (D-132), 24 en tout, une ou deux à la fois (D-134). Chacune coûte **trois produits au plus**, dont d’anciens ; les derniers arrivent sur les derniers niveaux.
+**Chaque culture ouvre ses améliorations** (D-132), 25 en tout, une ou deux à la fois (D-134). Chacune coûte **trois produits au plus**, dont d’anciens ; les derniers arrivent sur les derniers niveaux.
 
 | Culture | Améliorations |
 |---|---|
 | Blé | Coup Critique, Puissance Critique, Grande Cuve, Meule économe |
 | Pomme | Pierre à aiguiser, Vitesse de Meule, Terre humide, Terreau riche |
-| Baie | Taille large, Géantes généreuses, Conserves, Provisions |
+| Baie | Taille large, Géantes généreuses, Conserves, Provisions, Tisane de trèfle (chance de morceau de trèfle) |
 | Citrouille | Paniers tressés, Nectar sucré, Long dard, Abri à Papillons, Double fournée |
 | Raisin | Banquet, Panier-repas (Vivres du convoi), Cire dorée (dégâts de la Faucheuse) |
 | Champi | Coup de Foudre (un critique compte double), Festin (Frénésie plus longue) |
@@ -181,9 +193,9 @@ Ouvert par le Boss 11. Le joueur le **bâtit** lui-même ; rien n’est pris aux
 | Pour la ferme | Ce qu’il fait grandir | Au niveau 10 | Aime à côté |
 |---|---|---|---|
 | Forge | Dégâts de Faux, ×1,5 par niveau | ×57 | Atelier, Tour de guet |
-| Puits | Effet de l’arrosage | +300 % | Maison, Miellerie |
+| Puits | Effet de l’arrosage, et une Perle de plus dans la fiole par niveau | +300 %, +10 Perles | Maison, Miellerie |
 | Halle | Quantité récoltée, ajoutée aux autres bonus | +200 % | Maison, Dépôt |
-| Jardin à Papillons | Perles par Papillon | +100 % | Puits, Miellerie |
+| Jardin à Papillons | Perles par Papillon, et chance de morceau de trèfle | +100 %, +25 % | Puits, Miellerie |
 | Miellerie | Force des Abeilles | +300 % | Puits, Halle |
 | Chapelle | Ambre des Prestiges | +200 % | Tour de guet, Halle |
 
@@ -343,11 +355,20 @@ Le Bélier devient le Boss 2 : dans les décisions d’avant ce tableau, les num
 | D-137 | **Six nouvelles améliorations pour les Abeilles, une toutes les cinq vagues** (2027-01-01), de la 45 à la 70, en Or : Grosse goutte (deuxième case arrosée, 60 %), Double glanage (50 %), Dard critique (+30 %), Rosée fertile (+10 % de Géantes là où elle arrose), Attire-Papillons (Papillons à Perles sur les récoltes des Abeilles), Essaim royal (cadence +40 %) | Demande du concepteur : la Ruche doit tenir jusqu’aux vagues 70 à 80, juste avant l’XP des Abeilles | Simulé, joueur moyen : dernier niveau entre les vagues 72 et 90. L’Or trouve ainsi de quoi se dépenser. L’**XP des Abeilles**, vers la vague 80, reste à définir |
 | D-138 | **Les Perles ouvrent les mécaniques annexes** (2027-01-01) : 7 améliorations du Moulin, 6 de la Ruche, les plans en briques et en pierre du Village. La chance de Papillon à Perles ne monte plus toute seule à chaque Boss : elle se gagne au Moulin, au Prestige, à la Ruche et au Village (Jardin à Papillons) | Demande du concepteur : les Perles s’entassaient sans usage | Remplace la hausse par Boss de D-124. Ce qui était déjà acheté reste ouvert. Simulé : le joueur moyen garde environ 4 000 Perles à la vague 100, l’occasionnel 1 000 à 2 000 ; l’**investi en garde encore environ 39 000**, à absorber plus tard. Vagues 14 à 20 un peu adoucies, pour compenser le Combo plafonné (D-135) |
 | D-139 | **Dragon presque deux fois moins résistant** (2027-01-01), et un quatrième joueur simulé, **Journaux** : 2 h par jour en 12 sessions, 4 coups par seconde, réglé sur les parties réelles du 28 au 31 décembre | Le Combo plafonné (D-135) faisait attendre le Dragon 20 jours à la vague 100, contre 8 avant | Simulé, du moins au plus assidu : vague 100 aux jours 259, 167 (moyen), 157 (Journaux) et 140 ; Dragon aux jours 300, 175, 167 et 149. Les vraies parties s’arrêtent à la vague 15 : la suite du profil Journaux est une projection |
+| D-140 | **Arbre de talents ouvert par le Renard** (2027-01-01), payé en **Trèfles de talent** : chaque Perle peut cacher un morceau, et 5 morceaux font 1 Trèfle, soit 1 point. Chance de 0,1 % par Perle au départ, 10 % au plus. Aucun point offert, pas d’anti-malchance, réserve sans limite, 1 000 points au plus pour un talent. Les talents s’ajoutent au fil de l’eau, sans total prévu | Demande du concepteur, sur le modèle des shards d’Obelisk Miner. Le tirage suit la Perle et non la culture fauchée, qui donnerait des centaines de milliers de morceaux | Le Renard ouvre donc deux systèmes, choix du concepteur. Prix de la Boutique et du Moulin, parts du Moulin et du Village **à éprouver**. Simulé, joueur moyen : premier Trèfle vers la deuxième semaine, 6 en un mois, 140 au jour 100, 660 à la vague 100. Rythme des vagues presque inchangé |
+| D-142 | **L’arbre de talents a trois branches** (2027-01-01), Moisson, Nature et Fortune, chacune avec son décor, ses cases et ses flèches | Demande du concepteur : le style des arbres de World of Warcraft Classic | Nature et Fortune sont vides tant que leurs talents ne sont pas choisis. Noms et thèmes des branches **à confirmer** |
+| D-143 | **Une rangée de talents s’ouvre après un minimum de Trèfles dépensés dans sa branche** (2027-01-01) : 5, 15, 30, 60, 100, 150 | Demande du concepteur, comme dans World of Warcraft Classic : pousser à choisir une branche | Seuils **à éprouver**. Les talents des rangées du dessus doivent pouvoir absorber ces Trèfles, un test le vérifie |
+| D-144 | **Le trèfle se tire au clic sur la fiole** (2027-01-02), à 1 % au départ et 5 % à la Boutique ; le butin suit le nombre de Perles de la fiole. Remplace le tirage par Perle et le départ à 0,1 % de D-140 | Demande du concepteur : ce n’est pas la Perle qui donne la chance, et le butin doit grandir avec la réserve | Un morceau par Perle est une première valeur, **à éprouver**. Simulé, joueur moyen : 2 Trèfles au jour 7, 20 au jour 30, 170 au jour 100, 340 au jour 169. Presque rien avant la vague 20 |
 | D-145 | **Dégâts de Faux II s’ouvre au niveau 30** (2027-01-02), au lieu de 40, et son premier niveau coûte 150 Pommes au lieu de 40. Le dernier reste à 20 000 | Validé par le concepteur : ses journaux montrent un creux entre le Renard et le Corbeau, la première Faux à 15/15 et plus rien à acheter pour elle. Il a déjà près de 300 Pommes avant le niveau 30 | Dégâts de la Faux et PV des Boss inchangés |
+| D-146 | **Quantité récoltée II quitte l’Établi et devient le talent Récolte abondante** (2027-01-02) : 5 niveaux à +5 %, pour 2, 5, 15, 40 et 120 Trèfles, sous Lame affûtée. Les Pommes dépensées sont rendues | Validé par le concepteur : +2 % par niveau pour des Pommes que la Faux II réclame en même temps ; la simulation va aussi vite sans elle | Les lignes Citrouille, Champi et Lotus gardent leurs +2 % et deviennent II, III et IV. Précise D-130 |
 | D-147 | **Élan prend la place de l’Éclaboussure à l’Établi** (2027-01-02) : dès le niveau 15, en Blé, 15 niveaux à +10 % (Combo de 2,4 à 6 s) au lieu de 10 à +5 %. L’Éclaboussure passe au niveau 30, en Pommes | Demande du concepteur : le Combo ne tenait pas d’une pousse à l’autre. Simulé à son rythme, vers les vagues 7 à 11 : 2,8 s entre deux pousses le plus souvent, 4 s au plus neuf fois sur dix | Le rythme des vagues ne bouge presque pas. Allonger la Frénésie reste une piste |
 | D-148 | **Le Combo n’est plus limité au nombre de cases** (2027-01-02) : +2 % de récolte par combo au lieu de 4 %, jusqu’à +20 %. Le talent **Cadence** ajoute jusqu’à 2 % par combo | Demande du concepteur : D-135 avait mal compris. Au déblocage, le Combo retombe avant la repousse ; ce sont les améliorations, Élan à l’Établi en premier, qui permettent de le garder au maximum | Remplace D-135. Cadence et le Prestige dépassent les 20 % : 10 combos à 8 %, puis 25 avec Grand Combo (+200 %) |
 
 ### À coder
+
+| N° | Décision | Conséquence pour la suite |
+|---|---|---|
+| D-141 | **Dégâts à la Obelisk Miner** (2027-01-01) : `(base × (1 + somme des %) × multiplicateurs − armure) × critiques`, critiques en trois étages (crit, super, ultra), chacun exigeant le précédent, multiplicateurs cumulés. Montée de la Faux lissée entre les systèmes | PV des cultures et des Boss à refaire sur la même échelle. L’abandon des nombres gigantesques pour la Faux (D-86) reste à confirmer |
 
 Décidées le 2026-12-28.
 

@@ -12,6 +12,7 @@ import {
   PLOT_EXPANSION_ORDER,
   PRESTIGE_UPGRADE_ORDER,
   SHOP_UPGRADE_ORDER,
+  TALENT_ORDER,
   UPGRADES,
   VILLAGE_BUILDING_ORDER,
   VILLAGE_BUILDINGS,
@@ -32,7 +33,10 @@ import {
   canPayVillage,
   canPrestige,
   catchButterfly,
+  canLearnTalent,
   claimPearls,
+  getTalentCost,
+  learnTalent,
   clearLot,
   countLikedNeighbours,
   enlargeBuilding,
@@ -185,9 +189,19 @@ export function sellSpareCrops(state: GameState, events: FieldEvent[], allows: A
   }
 }
 
-export function shopWithPearls(state: GameState, events: FieldEvent[], allows: Allows): void {
+/** The cheapest level within reach first. */
+export function learnTalents(state: GameState, events: FieldEvent[], allows: Allows): void {
+  for (;;) {
+    const [next] = TALENT_ORDER.filter((id) => allows(id) && canLearnTalent(state, id)).sort(
+      (a, b) => (getTalentCost(state, a) ?? 0) - (getTalentCost(state, b) ?? 0),
+    );
+    if (!next || !learnTalent(state, next, events)) return;
+  }
+}
+
+export function shopWithPearls(state: GameState, events: FieldEvent[], rng: Rng, allows: Allows): void {
   if (!isShopUnlocked(state)) return;
-  claimPearls(state, events);
+  claimPearls(state, events, rng);
   // A new station of the Mill goes before any level of the Shop
   if (isMillUnlocked(state)) {
     const closed = getRevealedMillGoods(state).filter((id) => !state.millStations[id]);

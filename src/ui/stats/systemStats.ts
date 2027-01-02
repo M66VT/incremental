@@ -1,5 +1,6 @@
 /** Stats of the places around the field: Dew, Prestige, Market and Mill. */
 import {
+  CLOVER_PIECES,
   CROPS,
   MILL_GOODS,
   MARKET_UPGRADES,
@@ -9,10 +10,20 @@ import {
   PRESTIGE_AMBER_STEP_PCT,
   PRESTIGE_UPGRADES,
   SHOP_UPGRADES,
+  TALENT_CHANCE_MAX,
   VILLAGE_BUILDINGS,
+  VILLAGE_MAX_LEVEL,
 } from '../../engine/config';
 import { formatDecimal, formatDuration, formatNumber, formatPercent } from '../../engine/format';
 import {
+  areTalentsUnlocked,
+  getGardenTalentBonusPct,
+  getMillCloverBonusPct,
+  getShopTalentChanceAtLevel,
+  getTalentChance,
+  getVillageLevel,
+  getWellPearlCharges,
+  isVillageUnlocked,
   getAmberBonusPct,
   getCropSellPrice,
   getGlowMultipliers,
@@ -48,6 +59,9 @@ function getBestAmberPct(state: GameState, full: GameState): number {
 
 export function getDewStats(state: GameState): StatEntry[] {
   const charges = getMaxPearlCharges(state);
+  const shop = state.shopUpgrades;
+  const well = getVillageLevel(state, 'well');
+  const garden = getVillageEffectPct(state, 'garden');
   return [
     {
       label: 'Une Perle toutes les',
@@ -66,16 +80,47 @@ export function getDewStats(state: GameState): StatEntry[] {
       help: 'Une fois pleine, elle s’arrête jusqu’à la récolte.',
       sources: [
         { label: 'Base', value: formatNumber(getMaxPearlChargesAtLevel(0)) },
-        { label: 'Boutique', value: `+${charges - getMaxPearlChargesAtLevel(0)}` },
+        { label: 'Boutique', value: `+${getMaxPearlChargesAtLevel(shop.shop_capacity) - getMaxPearlChargesAtLevel(0)}` },
+        ...(well > 0 ? [{ label: VILLAGE_BUILDINGS.well.name, value: `+${getWellPearlCharges(well)}` }] : []),
         { label: 'Pleine en', value: formatDuration(charges * PEARL_INTERVAL_SECONDS) },
       ],
-      max: formatNumber(getMaxPearlChargesAtLevel(SHOP_UPGRADES.shop_capacity.maxLevel)),
+      max: formatNumber(
+        getMaxPearlChargesAtLevel(SHOP_UPGRADES.shop_capacity.maxLevel) +
+          (isVillageUnlocked(state) ? getWellPearlCharges(VILLAGE_MAX_LEVEL) : 0),
+      ),
     },
     {
       label: 'Perles récoltées',
       value: formatNumber(state.totalPearls),
       help: 'Depuis le début de la partie.',
     },
+    ...(areTalentsUnlocked(state)
+      ? [
+          {
+            label: 'Chance de morceau de trèfle',
+            value: formatPercent(getTalentChance(state)),
+            help: `Tirée à chaque fois que tu vides la fiole. Une réussite donne autant de morceaux que la fiole contenait de Perles. ${CLOVER_PIECES} morceaux forment un Trèfle de talent.`,
+            sources: lines(
+              { label: 'Boutique', value: formatPercent(getShopTalentChanceAtLevel(shop.shop_talent)) },
+              isMillUpgradeUnlocked(state, 'mill_clover') && {
+                label: `${MILL_UPGRADES.mill_clover.name} (Moulin)`,
+                value: bonus(getMillCloverBonusPct(state.millUpgrades.mill_clover)),
+              },
+              garden > 0 && {
+                label: VILLAGE_BUILDINGS.garden.name,
+                value: bonus(getGardenTalentBonusPct(garden)),
+              },
+            ),
+            max: formatPercent(TALENT_CHANCE_MAX),
+          },
+          {
+            label: 'Trèfles de talent complétés',
+            value: formatNumber(state.totalTalentPoints),
+            help: 'Depuis le début de la partie, même dépensés.',
+            sources: [{ label: 'Morceaux du prochain', value: `${state.cloverPieces}/${CLOVER_PIECES}` }],
+          },
+        ]
+      : []),
   ];
 }
 

@@ -128,6 +128,10 @@ export function FieldCanvas({
         if (ev.opensUpgrade) haptics.milestone(vib);
       } else if (ev.kind === 'pearl_ready') {
         sfx.pearlReady(sound);
+      } else if (ev.kind === 'clover_found') {
+        if (ev.clovers > 0) sfx.levelUp(sound);
+        else sfx.pearlReady(sound);
+        haptics.milestone(vib);
       } else if (ev.kind === 'butterfly_catch') {
         sfx.pearlClaim(sound);
         if (ev.golden) sfx.goldenReap(sound);

@@ -51,6 +51,7 @@ export const ITEM_MAX_STACKED_DURATION_SECONDS = 600; // Cap stacked duration at
 export const PEARL_INTERVAL_SECONDS = 120; // 1 Perle de Rosée every 2 minutes
 export const BASE_PEARL_CHARGES = 1; // 1 charge by default; expandable up to x5 via Shop!
 export const PEARL_AMOUNT_PER_CHARGE = 1;
+export const WELL_PEARL_CHARGES = 1; // More Pearls kept in the vial, per level of the Well
 export const OFFLINE_REPORT_MIN_SECONDS = 60; // Shorter absences count too, but without the recap
 export const OFFLINE_MAX_SECONDS = 4 * 3600; // Per absence, before the Mill extends it
 export const MILL_OFFLINE_STEP_SECONDS = 1800;
@@ -84,7 +85,7 @@ export const BASE_WATER_SURGE_SECONDS = 0.58; // Growth gained per watering gest
 /**
  * At first a combo covers about one field: it ends before the crops have grown back. Longer combos,
  * from the Bench and Prestige, carry on from one field to the next, up to
- * this many steps: +20% before Prestige.
+ * this many steps: +20% before Prestige and Talents.
  */
 export const HARVEST_COMBO_MAX = 10;
 export const HARVEST_COMBO_BASE_STEP_PCT = 2; // Yield added by each step of the combo

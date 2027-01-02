@@ -25,6 +25,7 @@ import {
   getGoldenPlotCapacity,
   getUnlockedPlotCount,
   hasAnyBarnAction,
+  hasAnyTalentAction,
   hasAnyHiveAction,
   hasAnyMarketAction,
   hasAnyMillAction,
@@ -307,6 +308,7 @@ export function App() {
     mill: millBadge,
     market: hasAnyMarketAction(state),
     barn: hasAnyBarnAction(state),
+    talents: hasAnyTalentAction(state),
     plan: planBadge,
     village: hasAnyVillageAction(state),
   };

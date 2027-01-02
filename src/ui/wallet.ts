@@ -3,6 +3,7 @@ import {
   getGoldIconUrl,
   getMillGoodIconUrl,
   getPearlIconUrl,
+  getTalentPointIconUrl,
   getVillageMaterialIconUrl,
 } from '../canvas/menuIcons';
 import { getSpriteDataUrl } from '../canvas/sprites';
@@ -18,6 +19,7 @@ import {
   getWaveCrops,
 } from '../engine/config';
 import {
+  areTalentsUnlocked,
   getPearlLockPrice,
   getUpgradeCost,
   isBeeUpgradeOpen,
@@ -31,7 +33,7 @@ import {
 } from '../engine/simulation';
 import type { CropId, GameState, MenuScreenId, MillGoodId, VillageMaterialId } from '../engine/types';
 
-export type WalletId = CropId | MillGoodId | VillageMaterialId | 'gold' | 'amber' | 'pearls';
+export type WalletId = CropId | MillGoodId | VillageMaterialId | 'gold' | 'amber' | 'pearls' | 'talentPoints';
 
 interface WalletEntry {
   label: string;
@@ -98,6 +100,12 @@ export const WALLET: Record<WalletId, WalletEntry> = {
     amount: (s) => s.pearls,
     visible: (s) => isShopUnlocked(s) || s.pearls > 0 || s.totalPearls > 0,
   },
+  talentPoints: {
+    label: 'Trèfles de talent',
+    icon: getTalentPointIconUrl,
+    amount: (s) => s.talentPoints,
+    visible: areTalentsUnlocked,
+  },
 };
 
 const WALLET_IDS = Object.keys(WALLET) as WalletId[];
@@ -120,7 +128,9 @@ function getScreenResources(screen: MenuScreenId, state: GameState): readonly Wa
     case 'prestige':
       return ['amber'];
     case 'shop':
-      return ['pearls'];
+      return ['pearls', 'talentPoints'];
+    case 'talents':
+      return ['talentPoints'];
     case 'hive':
       return BEE_UPGRADE_ORDER.some((id) => isBeeUpgradeOpen(state, id) && getPearlLockPrice(state, id) !== null)
         ? ['apple', 'gold', 'pearls']

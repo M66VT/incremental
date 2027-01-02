@@ -62,7 +62,6 @@ function formatBenchStat(id: UpgradeId, level: number): string {
       return `+${formatDecimal(getWaterPowerBonusPct(level))}%`;
     case 'harvest_yield':
       return `+${getYieldRowBonusPct(level, true)}%`;
-    case 'harvest_apple':
     case 'harvest_pumpkin':
     case 'harvest_mushroom':
     case 'harvest_lotus':

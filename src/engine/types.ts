@@ -23,7 +23,6 @@ export type UpgradeId =
   | 'water_berry'
   | 'water_grape'
   | 'harvest_yield'
-  | 'harvest_apple'
   | 'harvest_pumpkin'
   | 'harvest_mushroom'
   | 'harvest_lotus'
@@ -59,7 +58,13 @@ export type PrestigeUpgradeId =
   | 'prestige_splash'
   | 'prestige_sweep';
 
-export type ShopUpgradeId = 'shop_damage' | 'shop_water' | 'shop_gold' | 'shop_capacity';
+export type ShopUpgradeId = 'shop_damage' | 'shop_water' | 'shop_gold' | 'shop_capacity' | 'shop_talent';
+
+/** Branches of the Talent tree. */
+export type TalentBranchId = 'harvest' | 'nature' | 'fortune';
+
+/** Talents, paid in Talent points. */
+export type TalentId = 'talent_blade' | 'talent_harvest' | 'talent_combo';
 
 /** Market upgrades, paid in Gold. */
 export type MarketUpgradeId = 'market_blade' | 'market_basket' | 'market_sale';
@@ -127,7 +132,8 @@ export type MillUpgradeId =
   | 'mill_feast'
   | 'mill_infusion'
   | 'mill_golden'
-  | 'mill_nectar';
+  | 'mill_nectar'
+  | 'mill_clover';
 
 export type BossId =
   | 'amber_marmot'
@@ -179,6 +185,7 @@ export type MenuScreenId =
   | 'bench'
   | 'prestige'
   | 'shop'
+  | 'talents'
   | 'hive'
   | 'market'
   | 'mill'
@@ -327,6 +334,10 @@ export interface GameState {
   prestigeCount: number;
   pearls: number; // permanent premium/freebie currency (Perles de Rosée)
   totalPearls: number;
+  cloverPieces: number; // found along with Pearls, fewer than a whole clover
+  talentPoints: number; // whole Talent clovers, spent in the Talent tree
+  totalTalentPoints: number;
+  talents: Record<TalentId, number>; // permanent across Prestige
   pearlCharges: number; // ready-to-claim periodic pearls (capped)
   pearlTimer: number; // seconds elapsed toward the next pearl charge
   beeTimer: number; // seconds elapsed toward the next Reaper Bee action
@@ -421,6 +432,8 @@ export type FieldEvent =
   | { kind: 'mill_craft'; good: MillGoodId; amount: number }
   | { kind: 'pearl_ready'; charges: number }
   | { kind: 'pearl_claim'; amount: number }
+  | { kind: 'clover_found'; pieces: number; clovers: number } // `clovers`: those completed by these pieces
+  | { kind: 'talent_upgrade'; id: TalentId; level: number }
   | { kind: 'item_activate'; id: ActiveItemId; duration: number; totalRemaining: number }
   | { kind: 'sell'; crop: CropId; sold: number; goldEarned: number }
   | { kind: 'prestige'; amberEarned: number; prestigeCount: number }

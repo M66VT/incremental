@@ -24,7 +24,7 @@ import type { GameState, PearlLockId, VillageBuildingId } from '../../engine/typ
 import { Lock } from '../shared/icons';
 import { PearlLockRow } from '../shared/PearlLockRow';
 import { UpgradeRow } from '../shared/UpgradeRow';
-import { FamilyTitle, formatVillageBonus } from './VillageFamilies';
+import { FamilyTitle, formatSideBonus, formatVillageBonus } from './VillageFamilies';
 
 interface LotPanelProps {
   state: GameState;
@@ -75,6 +75,11 @@ function Likes({ state, lot, id }: { state: GameState; lot: number; id: VillageB
   );
 }
 
+function SideBonus({ id, level, liked }: { id: VillageBuildingId; level: number; liked: number }) {
+  const text = formatSideBonus(id, level, getVillageBonusPct(id, level, liked));
+  return text && <div className="px-1 text-[10.5px] font-extrabold text-[var(--place-ink)]">{text}</div>;
+}
+
 interface FoundationProps {
   state: GameState;
   lot: number;
@@ -105,6 +110,7 @@ function Foundation({ state, lot, id, onFound }: FoundationProps) {
         popSeq={0}
         onBuy={() => onFound(lot, id)}
       />
+      <SideBonus id={id} level={1} liked={countLikedNeighbours(state, lot, id)} />
       <Likes state={state} lot={lot} id={id} />
     </div>
   );
@@ -175,6 +181,7 @@ export function LotPanel({ state, lot, onClear, onFound, onEnlarge, onOpenPlan, 
             onBuy={() => onEnlarge(lot)}
           />
         )}
+        {level > 0 && <SideBonus id={building} level={level} liked={liked} />}
         <div className="flex items-center justify-between gap-2">
           <Likes state={state} lot={lot} id={building} />
           <button type="button" onClick={() => onMove(lot)} className="ui-btn ui-btn-wood h-9 px-3 ml-auto text-[11px]">

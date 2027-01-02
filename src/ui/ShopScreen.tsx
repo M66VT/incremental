@@ -1,6 +1,6 @@
 import { getMenuIconUrl, getPearlIconUrl, getShopUpgradeIconUrl } from '../canvas/menuIcons';
 import { SHOP_UPGRADE_ORDER, SHOP_UPGRADES } from '../engine/config';
-import { formatCountdown, formatNumber } from '../engine/format';
+import { formatCountdown, formatNumber, formatPercent } from '../engine/format';
 import {
   SCREEN_UNLOCK_BOSS,
   getClaimablePearls,
@@ -9,6 +9,7 @@ import {
   getShopBulkQuote,
   getShopDamageBonusPct,
   getShopGoldBonusPct,
+  getShopTalentChanceAtLevel,
   getShopWaterBonusPct,
   isShopUnlocked,
   isShopUpgradeUnlocked,
@@ -41,6 +42,8 @@ function formatShopStat(id: ShopUpgradeId, level: number): string {
       return `+${getShopGoldBonusPct(level)}%`;
     case 'shop_capacity':
       return `×${getMaxPearlChargesAtLevel(level)}`;
+    case 'shop_talent':
+      return formatPercent(getShopTalentChanceAtLevel(level));
   }
 }
 

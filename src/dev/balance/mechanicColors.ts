@@ -6,6 +6,7 @@ export const MECHANIC_COLORS: Record<PowerSourceId, string> = {
   barn: '#c94a2c',
   combo: '#ff6f91',
   butterflies: '#f49ac1',
+  talents: '#9a6bff',
   reaper: '#ffe27a',
   mill: '#d9b48a',
   prestige1: '#ff8a5c',

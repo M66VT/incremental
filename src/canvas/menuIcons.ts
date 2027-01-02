@@ -10,6 +10,8 @@ import type {
   MillUpgradeId,
   PrestigeUpgradeId,
   ShopUpgradeId,
+  TalentBranchId,
+  TalentId,
   UpgradeId,
   VillageBuildingId,
   VillageMaterialId,
@@ -157,6 +159,19 @@ import {
   drawRelentlessIcon,
   drawWideCutIcon,
 } from './icons/upgrades';
+import {
+  drawCloverPieceIcon,
+  drawFortuneBranchIcon,
+  drawHarvestBranchIcon,
+  drawMillCloverIcon,
+  drawNatureBranchIcon,
+  drawShopTalentIcon,
+  drawTalentBladeIcon,
+  drawTalentComboIcon,
+  drawTalentHarvestIcon,
+  drawTalentPointIcon,
+  drawTalentTreeIcon,
+} from './icons/talents';
 import { drawClayIcon, drawIronIcon, drawVillageIcon, drawWoodIcon } from './icons/village';
 import { bakeBee } from './sprites/bees';
 import { getBuildingBox, getBuildingLook, getBuildingSprite } from './village/buildings';
@@ -165,6 +180,7 @@ const HUB_DRAWERS: Record<MenuIconId, () => string> = {
   bench: drawBenchIcon,
   prestige: drawAmberCrystalIcon,
   shop: drawShopStallIcon,
+  talents: drawTalentTreeIcon,
   hive: drawHiveHubIcon,
   market: drawMarketIcon,
   mill: drawMillHubIcon,
@@ -186,7 +202,6 @@ const UPGRADE_DRAWERS: Record<UpgradeId, () => string> = {
   water_berry: drawWaterPowerIcon,
   water_grape: drawWaterPowerIcon,
   harvest_yield: drawHarvestYieldIcon,
-  harvest_apple: drawHarvestYieldIcon,
   harvest_pumpkin: drawHarvestYieldIcon,
   harvest_mushroom: drawHarvestYieldIcon,
   harvest_lotus: drawHarvestYieldIcon,
@@ -239,6 +254,13 @@ const SHOP_UPGRADE_DRAWERS: Record<ShopUpgradeId, () => string> = {
   shop_water: drawShopWaterIcon,
   shop_gold: drawShopGoldIcon,
   shop_capacity: drawShopCapacityIcon,
+  shop_talent: drawShopTalentIcon,
+};
+
+const TALENT_DRAWERS: Record<TalentId, () => string> = {
+  talent_blade: drawTalentBladeIcon,
+  talent_harvest: drawTalentHarvestIcon,
+  talent_combo: drawTalentComboIcon,
 };
 
 const BEE_UPGRADE_DRAWERS: Record<BeeUpgradeId, () => string> = {
@@ -316,6 +338,7 @@ const MILL_UPGRADE_DRAWERS: Record<MillUpgradeId, () => string> = {
   mill_bee: drawMillBeeIcon,
   mill_giant: drawMillGiantIcon,
   mill_offline: drawMillOfflineIcon,
+  mill_clover: drawMillCloverIcon,
   mill_vat: drawMillVatIcon,
   mill_items: drawMillItemsIcon,
   mill_double: drawMillDoubleIcon,
@@ -375,6 +398,28 @@ export function getBarnUpgradeIconUrl(id: BarnUpgradeId): string {
 
 export function getShopUpgradeIconUrl(id: ShopUpgradeId): string {
   return cachedIcon(`shop:${id}`, SHOP_UPGRADE_DRAWERS[id]);
+}
+
+export function getTalentIconUrl(id: TalentId): string {
+  return cachedIcon(`talent:${id}`, TALENT_DRAWERS[id]);
+}
+
+const TALENT_BRANCH_ICONS: Record<TalentBranchId, () => string> = {
+  harvest: drawHarvestBranchIcon,
+  nature: drawNatureBranchIcon,
+  fortune: drawFortuneBranchIcon,
+};
+
+export function getTalentBranchIconUrl(id: TalentBranchId): string {
+  return cachedIcon(`branch-${id}`, TALENT_BRANCH_ICONS[id]);
+}
+
+export function getCloverPieceIconUrl(): string {
+  return cachedIcon('clover-piece', drawCloverPieceIcon);
+}
+
+export function getTalentPointIconUrl(): string {
+  return cachedIcon('talent-point', drawTalentPointIcon);
 }
 
 export function getBossIconUrl(id: BossId = 'amber_marmot'): string {

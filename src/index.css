@@ -116,6 +116,12 @@
   --place-accent: #1c89ad;
 }
 
+[data-place='talents'] {
+  --place-bg: #4a3478;
+  --place-header: #2c1f50;
+  --place-accent: #8a5fd6;
+}
+
 [data-place='hive'] {
   --place-bg: #b06f12;
   --place-header: #7a4708;
@@ -749,4 +755,89 @@
 
 .boot-title img {
   image-rendering: pixelated;
+}
+
+/* Talent tree: framed like a page of stone and gold, square talents with their rank in a corner. */
+.talent-frame {
+  border: 3px solid #8d6a35;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 2px #1a1020,
+    inset 0 0 0 2px #1a1020;
+  overflow: hidden;
+}
+.talent-node {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2036;
+  border: 3px solid #b3a7c4;
+  border-radius: 5px;
+  box-shadow:
+    0 0 0 2px #120b18,
+    inset 0 2px 0 rgba(255, 255, 255, 0.14),
+    0 4px 0 2px rgba(0, 0, 0, 0.35);
+  color: #e9e2f2;
+}
+.talent-node.is-ready {
+  border-color: #4fd13f;
+  color: #7df06c;
+}
+.talent-node.is-maxed {
+  border-color: #ffcf3d;
+  color: #ffdc6b;
+}
+.talent-node.is-locked {
+  background: #211d26;
+  border-color: #5c5663;
+  color: #97909f;
+}
+.talent-node.is-locked img {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.talent-node[aria-pressed='true'] {
+  outline: 2px solid #fff6da;
+  outline-offset: 2px;
+}
+/* Rows still closed, from the first one down, with what it asks. */
+.talent-closed {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 6, 16, 0.45);
+  border-top: 1px dashed rgba(255, 246, 218, 0.45);
+  pointer-events: none;
+}
+.talent-closed > span {
+  position: absolute;
+  top: -1px;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  background: #120b18;
+  border-radius: 0 0 0 4px;
+  color: #fff6da;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.talent-rank {
+  position: absolute;
+  right: -9px;
+  bottom: -9px;
+  padding: 1px 3px;
+  background: #120b18;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }

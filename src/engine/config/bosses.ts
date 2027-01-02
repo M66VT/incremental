@@ -56,8 +56,8 @@ export const BOSSES: Record<BossId, BossConfig> = {
     name: 'Le Renard de Cuivre',
     shortName: 'Renard',
     subtitle: 'Voleur d’Outils',
-    unlocksLabel: 'Débloque la Besace et les Papillons',
-    victorySummary: 'La Besace est à toi (2 Lames, 1 Sablier). Un premier Papillon t’attend sur le champ : attrape-le !',
+    unlocksLabel: 'Débloque la Besace, les Papillons et les Talents',
+    victorySummary: 'La Besace est à toi (2 Lames, 1 Sablier). Un premier Papillon t’attend sur le champ, et ta fiole cache parfois des morceaux de trèfle de talent !',
     fleeMessage: 'Le Renard de Cuivre a filé dans les fourrés !',
   },
   golden_crow: {

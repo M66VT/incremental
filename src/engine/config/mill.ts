@@ -222,6 +222,10 @@ export const MILL_UPGRADES: Record<MillUpgradeId, MillUpgradeConfig> = {
     { id: 'mill_offline', name: 'Provisions', effect: 'hors ligne au maximum', maxLevel: 8, minWave: 26 }, // 4h -> 8h
     { jam: [0, 15, 1500], bread: [0, 20, 5000], soup: [5, 200, 900] },
   ),
+  mill_clover: priced(
+    { id: 'mill_clover', name: 'Tisane de trèfle', effect: 'chance de morceau de trèfle', maxLevel: 10, minWave: 29 }, // +6% / lvl -> x1.6
+    { jam: [0, 15, 3000], turnover: [0, 20, 3000] },
+  ),
   // With Pumpkins
   mill_basket: priced(
     { id: 'mill_basket', name: 'Paniers tressés', effect: 'quantité récoltée', maxLevel: 10, minWave: 32 }, // +5% / lvl -> +50%
@@ -292,6 +296,7 @@ export const MILL_UPGRADE_ORDER: readonly MillUpgradeId[] = [
   'mill_giant',
   'mill_items',
   'mill_offline',
+  'mill_clover',
   // With Pumpkins
   'mill_basket',
   'mill_nectar',

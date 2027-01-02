@@ -62,6 +62,8 @@ import {
   getVillageEffectPct,
   getVillageLevel,
   getThunderChanceAtLevel,
+  areTalentsUnlocked,
+  getTalentBonus,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
 import { bonus, getVisibleCrops, itemLine, lines, observed, times } from './helpers';
@@ -81,6 +83,7 @@ export function getScytheStats(state: GameState): StatEntry[] {
       boosted: wide,
       sources: lines(
         { label: 'Établi', value: formatDecimal(getBenchDamage(state)) },
+        areTalentsUnlocked(state) && { label: 'Talents', value: bonus(getTalentBonus(state, 'scytheBasePct')) },
         isMillUnlocked(state) && {
           label: MILL_UPGRADES.mill_blade.name,
           value: times(getMillBladeMultiplierAtLevel(millUpgrades.mill_blade)),

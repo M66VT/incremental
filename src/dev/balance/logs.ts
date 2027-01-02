@@ -113,6 +113,7 @@ function rebuildState(snap: RunLogSnapshot, full: RunLogProgress): GameState {
   state.totalGold = full.totals.gold;
   state.totalAmber = full.totals.amber;
   state.totalPearls = full.totals.pearls;
+  state.totalTalentPoints = full.totals.talentPoints ?? 0;
   return state;
 }
 

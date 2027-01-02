@@ -7,6 +7,8 @@ import {
   MILL_UPGRADES,
   PRESTIGE_UPGRADES,
   SHOP_UPGRADES,
+  TALENT_ORDER,
+  TALENTS,
   UPGRADES,
   VILLAGE_BUILDING_ORDER,
   VILLAGE_BUILDINGS,
@@ -18,12 +20,13 @@ import type {
   MillUpgradeId,
   PrestigeUpgradeId,
   ShopUpgradeId,
+  TalentId,
   UpgradeId,
   VillageBuildingId,
 } from '../../engine/types';
 import { getBossMilestone } from './steps';
 
-export type AnyUpgradeId = UpgradeId | PrestigeUpgradeId | ShopUpgradeId | BeeUpgradeId | MillUpgradeId | BarnUpgradeId | MarketUpgradeId | VillageBuildingId;
+export type AnyUpgradeId = UpgradeId | PrestigeUpgradeId | ShopUpgradeId | BeeUpgradeId | MillUpgradeId | BarnUpgradeId | MarketUpgradeId | TalentId | VillageBuildingId;
 
 export type MechanicId =
   | 'bench'
@@ -31,6 +34,7 @@ export type MechanicId =
   | 'barn'
   | 'combo'
   | 'butterflies'
+  | 'talents'
   | 'reaper'
   | 'mill'
   | 'prestige1'
@@ -66,7 +70,7 @@ export const MECHANICS: readonly Mechanic[] = [
     name: 'Boutique',
     opensWith: getBossMilestone('amber_marmot'),
     apart: true,
-    upgrades: ['shop_damage', 'shop_water', 'shop_gold', 'shop_capacity'],
+    upgrades: ['shop_damage', 'shop_water', 'shop_gold', 'shop_capacity', 'shop_talent'],
   },
   {
     id: 'barn',
@@ -95,6 +99,12 @@ export const MECHANICS: readonly Mechanic[] = [
     upgrades: ['butterfly_chance', 'prestige_butterfly', 'mill_butterfly', 'mill_items', 'mill_nectar', 'prestige_nacre'],
   },
   {
+    id: 'talents',
+    name: 'Talents',
+    opensWith: getBossMilestone('copper_fox'),
+    upgrades: TALENT_ORDER,
+  },
+  {
     id: 'reaper',
     name: 'Abeille Faucheuse',
     opensWith: getBossMilestone('amber_marmot'),
@@ -116,6 +126,7 @@ export const MECHANICS: readonly Mechanic[] = [
       'mill_growth',
       'mill_giant',
       'mill_offline',
+      'mill_clover',
       'mill_vat',
       'mill_double',
       'mill_amber',
@@ -197,7 +208,7 @@ const VILLAGE_LEVELS = Object.values(VILLAGE_BUILDINGS).map(({ id, maxCopies, co
 
 const MAX_LEVELS = new Map<string, number>([
   ...VILLAGE_LEVELS,
-  ...[UPGRADES, PRESTIGE_UPGRADES, SHOP_UPGRADES, BEE_UPGRADES, MILL_UPGRADES, BARN_UPGRADES, MARKET_UPGRADES].flatMap((table) =>
+  ...[UPGRADES, PRESTIGE_UPGRADES, SHOP_UPGRADES, BEE_UPGRADES, MILL_UPGRADES, BARN_UPGRADES, MARKET_UPGRADES, TALENTS].flatMap((table) =>
     Object.values(table).map(({ id, maxLevel }): [string, number] => [id, maxLevel]),
   ),
 ]);

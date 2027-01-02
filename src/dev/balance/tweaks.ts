@@ -15,6 +15,7 @@ import {
   PRESTIGE_UPGRADES,
   SCYTHE_DAMAGE_BY_LEVEL,
   SHOP_UPGRADES,
+  TALENTS,
   UPGRADES,
   VILLAGE_BUILDINGS,
   VILLAGE_MATERIAL_ORDER,
@@ -54,7 +55,7 @@ const PRICES = new Map<string, { name: string; slots: Slot[] }>();
 for (const { id, name, costs } of Object.values(UPGRADES)) {
   PRICES.set(id, { name, slots: costs.map((cost) => slot(cost, 'amount')) });
 }
-for (const table of [PRESTIGE_UPGRADES, SHOP_UPGRADES, BEE_UPGRADES, MARKET_UPGRADES]) {
+for (const table of [PRESTIGE_UPGRADES, SHOP_UPGRADES, BEE_UPGRADES, MARKET_UPGRADES, TALENTS]) {
   for (const { id, name, costs } of Object.values(table)) PRICES.set(id, { name, slots: slotsOf(costs) });
 }
 for (const { id, name, costs } of Object.values(MILL_UPGRADES)) {

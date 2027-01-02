@@ -9,6 +9,7 @@ import {
   BEE_UPGRADES,
   BOSS_LESSON_ORDER,
   BOSS_ORDER,
+  CLOVER_PIECES,
   CROP_ORDER,
   ITEM_MAX_STACKED_DURATION_SECONDS,
   MARKET_UPGRADE_ORDER,
@@ -28,6 +29,8 @@ import {
   SAVE_VERSION,
   SHOP_UPGRADE_ORDER,
   SHOP_UPGRADES,
+  TALENT_ORDER,
+  TALENTS,
   UPGRADE_ORDER,
   UPGRADES,
 } from './config';
@@ -38,7 +41,7 @@ import {
   getFrenzyTarget,
   getGoldenPlotCapacity,
   getWaveQuota,
-  getMaxPearlChargesAtLevel,
+  getMaxPearlCharges,
   getUnlockedSet,
 } from './simulation';
 import {
@@ -48,6 +51,7 @@ import {
   splitCoreRows,
   OLDER_STOCK_CAPS,
   convertOlderBench,
+  refundHarvestApple,
   refundOlderShop,
 } from './olderSaves';
 import { deserializeVillage } from './villageSave';
@@ -123,6 +127,8 @@ export function deserializeState(raw: string): GameState | null {
     const converted = olderBench ? convertOlderBench(rawUpgrades ?? {}, upgrades) : null;
     if (converted) upgrades = converted.levels;
     if (singleRow) splitCoreRows(upgrades, (id) => Math.max(0, Math.floor(finiteOr(rawUpgrades?.[id], 0))));
+
+    const refundedApples = refundHarvestApple(rawUpgrades ?? {});
 
     const prestigeUpgrades = { ...fresh.prestigeUpgrades };
     const rawPrestige = parsed.prestigeUpgrades as Record<string, unknown> | undefined;
@@ -247,6 +253,7 @@ export function deserializeState(raw: string): GameState | null {
     const totalCrops = { ...fresh.totalCrops };
     for (const id of CROP_ORDER) {
       crops[id] = Math.min(caps.crops, Math.max(0, finiteOr(parsed.crops?.[id], 0)) + (converted?.crops[id] ?? 0));
+      if (id === 'apple') crops[id] += refundedApples;
       totalCrops[id] = Math.max(crops[id], finiteOr(parsed.totalCrops?.[id], 0));
     }
 
@@ -257,7 +264,17 @@ export function deserializeState(raw: string): GameState | null {
     const prestigeCount = Math.max(0, Math.floor(finiteOr(parsed.prestigeCount, 0)));
     const pearls = Math.max(0, Math.floor(finiteOr(parsed.pearls, 0))) + refund;
     const totalPearls = Math.max(pearls, Math.floor(finiteOr(parsed.totalPearls, pearls)));
-    const maxPearlCharges = getMaxPearlChargesAtLevel(shopUpgrades.shop_capacity);
+    const talents = { ...fresh.talents };
+    const rawTalents = parsed.talents as Record<string, unknown> | undefined;
+    for (const id of TALENT_ORDER) {
+      const n = Math.floor(finiteOr(rawTalents?.[id], 0));
+      talents[id] = Math.max(0, Math.min(TALENTS[id].maxLevel, n));
+    }
+    const cloverPieces = Math.max(0, Math.min(CLOVER_PIECES - 1, Math.floor(finiteOr(parsed.cloverPieces, 0))));
+    const talentPoints = Math.max(0, Math.floor(finiteOr(parsed.talentPoints, 0)));
+    const totalTalentPoints = Math.max(talentPoints, Math.floor(finiteOr(parsed.totalTalentPoints, talentPoints)));
+    const village = deserializeVillage(parsed.village);
+    const maxPearlCharges = getMaxPearlCharges({ shopUpgrades, village });
     const pearlCharges = Math.max(
       0,
       Math.min(maxPearlCharges, Math.floor(finiteOr(parsed.pearlCharges, 0))),
@@ -314,7 +331,6 @@ export function deserializeState(raw: string): GameState | null {
           })
         : fresh.plots;
 
-    const village = deserializeVillage(parsed.village);
     const restored: GameState = {
       ...fresh,
       currentWave,
@@ -344,6 +360,10 @@ export function deserializeState(raw: string): GameState | null {
       prestigeCount,
       pearls,
       totalPearls,
+      cloverPieces,
+      talentPoints,
+      totalTalentPoints,
+      talents,
       pearlCharges,
       pearlTimer,
       beeTimer: 0,

@@ -28,12 +28,13 @@ export interface ProgressionSample {
   bossPct: number | null; // Share of the next boss's required damage reached with the thumb held down
 }
 
-export type ResourceId = CropId | MillGoodId | VillageMaterialId | 'gold' | 'amber' | 'pearls';
+export type ResourceId = CropId | MillGoodId | VillageMaterialId | 'gold' | 'amber' | 'pearls' | 'talentPoints';
 export const RESOURCE_IDS: readonly ResourceId[] = [
   ...CROP_ORDER,
   'gold',
   'amber',
   'pearls',
+  'talentPoints',
   ...MILL_GOOD_ORDER,
   ...VILLAGE_MATERIAL_ORDER,
 ];

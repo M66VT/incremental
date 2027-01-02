@@ -4,7 +4,7 @@
  * The Shop levels that are no longer sold are refunded too. Until version 303, the core upgrades were
  * a single row each, whatever the crop.
  */
-import { BENCH_FAMILIES, BENCH_FAMILY_ORDER, SHOP_UPGRADES, UPGRADES, type BenchFamilyId } from './config';
+import { BENCH_FAMILY_ORDER, SHOP_UPGRADES, UPGRADES, type BenchFamilyId } from './config';
 import type { CropId, UpgradeId } from './types';
 
 export const OLDER_BENCH_VERSION = 301;
@@ -58,23 +58,40 @@ function convertCoreLevel(id: BenchFamilyId, level: number): number {
   return WHEAT_LEVELS + (later <= levels ? Math.ceil((later * steps) / levels) : later - levels + steps);
 }
 
-/** Levels that each crop sold in the single row of version 303. */
-const SINGLE_ROW_LEVELS: Record<BenchFamilyId, readonly number[]> = {
-  scythe_damage: [WHEAT_LEVELS, 15, 12, 12, 12],
-  water_power: [WHEAT_LEVELS, 5, 8, 8],
-  harvest_yield: [WHEAT_LEVELS, 10, 10, 10, 10],
+/** Levels that each crop sold in the single row of version 303, and the row they went to, if any is left. */
+type OldRow = readonly [levels: number, to: UpgradeId | null];
+const SINGLE_ROW_LEVELS: Record<BenchFamilyId, readonly OldRow[]> = {
+  scythe_damage: [
+    [WHEAT_LEVELS, 'scythe_damage'],
+    [15, 'scythe_apple'],
+    [12, 'scythe_berry'],
+    [12, 'scythe_grape'],
+    [12, 'scythe_lotus'],
+  ],
+  water_power: [
+    [WHEAT_LEVELS, 'water_power'],
+    [5, 'water_apple'],
+    [8, 'water_berry'],
+    [8, 'water_grape'],
+  ],
+  harvest_yield: [
+    [WHEAT_LEVELS, 'harvest_yield'],
+    [10, null], // Apples: now a talent
+    [10, 'harvest_pumpkin'],
+    [10, 'harvest_mushroom'],
+    [10, 'harvest_lotus'],
+  ],
 };
 
 /** Shares a single row out between the rows of today, each crop finished to the same extent. */
 export function splitCoreRows(levels: Record<UpgradeId, number>, readTotal: (id: BenchFamilyId) => number): void {
   for (const family of BENCH_FAMILY_ORDER) {
     let left = readTotal(family);
-    BENCH_FAMILIES[family].forEach((id, i) => {
-      const older = SINGLE_ROW_LEVELS[family][i];
+    for (const [older, id] of SINGLE_ROW_LEVELS[family]) {
       const taken = Math.min(left, older);
-      levels[id] = Math.ceil((taken * UPGRADES[id].maxLevel) / older);
+      if (id) levels[id] = Math.ceil((taken * UPGRADES[id].maxLevel) / older);
       left -= taken;
-    });
+    }
   }
 }
 
@@ -96,6 +113,15 @@ export function convertOlderBench(raw: Record<string, unknown>, clamped: Record<
     if (gold) result.gold += sumPrices(count, gold);
   }
   return result;
+}
+
+/** Apples paid for each level of the second harvest row, sold by the Bench until the Talents took over. */
+const HARVEST_APPLE_COSTS: readonly number[] = [16, 33, 67, 137, 280, 572, 1170, 2392, 4890, 10_000];
+
+/** Apples to give back to saves that still hold this row. */
+export function refundHarvestApple(raw: Record<string, unknown>): number {
+  const level = Math.max(0, Math.floor(Number(raw.harvest_apple) || 0));
+  return HARVEST_APPLE_COSTS.slice(0, level).reduce((sum, cost) => sum + cost, 0);
 }
 
 /** Pearl prices from when the Shop sold up to forty levels. */

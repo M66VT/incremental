@@ -9,6 +9,7 @@ import { PrestigeScreen } from './PrestigeScreen';
 import { SettingsScreen } from './SettingsScreen';
 import { ShopScreen } from './ShopScreen';
 import { StatsScreen } from './StatsScreen';
+import { TalentsScreen } from './TalentsScreen';
 import { VillageScreen } from './VillageScreen';
 import type { GameActions } from './hooks/useGameActions';
 
@@ -70,6 +71,16 @@ export function MenuScreens({
         onChangeBuyMode={onChangeBuyMode}
         onClaimPearls={actions.claimPearls}
         onBuyShopUpgrade={actions.buyShopUpgrade}
+        onGoToBoss={onGoToBoss}
+      />
+    );
+  }
+  if (screen === 'talents') {
+    return (
+      <TalentsScreen
+        state={state}
+        popped={actions.poppedTalent}
+        onLearnTalent={actions.learnTalent}
         onGoToBoss={onGoToBoss}
       />
     );

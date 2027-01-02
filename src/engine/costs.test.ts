@@ -13,6 +13,8 @@ import {
   PRESTIGE_UPGRADE_ORDER,
   SHOP_UPGRADES,
   SHOP_UPGRADE_ORDER,
+  TALENT_ORDER,
+  TALENTS,
   UPGRADES,
   UPGRADE_ORDER,
 } from './config';
@@ -33,6 +35,7 @@ describe('Price tables', () => {
       [BEE_UPGRADE_ORDER, BEE_UPGRADES],
       [MILL_UPGRADE_ORDER, MILL_UPGRADES],
       [MARKET_UPGRADE_ORDER, MARKET_UPGRADES],
+      [TALENT_ORDER, TALENTS],
     ] as const) {
       expect([...order].sort()).toEqual(Object.keys(table).sort());
     }
@@ -43,6 +46,7 @@ describe('Price tables', () => {
     ...SHOP_UPGRADE_ORDER.map((id) => SHOP_UPGRADES[id]),
     ...BEE_UPGRADE_ORDER.map((id) => BEE_UPGRADES[id]),
     ...MARKET_UPGRADE_ORDER.map((id) => MARKET_UPGRADES[id]),
+    ...TALENT_ORDER.map((id) => TALENTS[id]),
   ].map((cfg) => [cfg.id, cfg] as const))('price every level of %s, higher and higher', (_id, cfg) => {
     expect(cfg.costs).toHaveLength(cfg.maxLevel);
     expectRising(cfg.costs);

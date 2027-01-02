@@ -19,15 +19,16 @@ import {
 } from '../config';
 import type { GameState } from '../types';
 import { isItemActive } from './items';
+import { getTalentBonus } from './talents';
 import { getUnlockedPlotCount } from './unlocks';
 
 export function getComboStepBonusPctAtLevel(level: number): number {
   return Number((HARVEST_COMBO_BASE_STEP_PCT + Math.max(0, Math.floor(level)) * HARVEST_COMBO_LEVEL_STEP_PCT).toFixed(2));
 }
 
-/** Yield that each step of the combo adds, Prestige included. */
+/** Yield that each step of the combo adds, Prestige and Talents included. */
 export function getComboStepPct(state: GameState): number {
-  return getComboStepBonusPctAtLevel(state.prestigeUpgrades.prestige_combo);
+  return getComboStepBonusPctAtLevel(state.prestigeUpgrades.prestige_combo) + getTalentBonus(state, 'comboStepPct');
 }
 
 /** Highest combo within reach. */

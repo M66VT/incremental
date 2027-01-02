@@ -12,6 +12,7 @@ import {
   MARKET_UPGRADES,
   MILL_UPGRADES,
   VILLAGE_BUILDINGS,
+  TALENTS,
 } from '../../engine/config';
 import { formatDecimal, formatNumber, formatPercent } from '../../engine/format';
 import {
@@ -35,6 +36,8 @@ import {
   getPrestigeXpBonusPct,
   getSecondWindShareAtLevel,
   getStarBonusPct,
+  getTalentBonus,
+  getTalentValueAtLevel,
   getTenaciousSeconds,
   hasAmberCrown,
   getPrestigeYieldBonusPct,
@@ -77,6 +80,7 @@ export function getHarvestStats(state: GameState): StatEntry[] {
           label: VILLAGE_BUILDINGS.hall.name,
           value: extra(getVillageEffectPct(state, 'hall')),
         },
+        getTalentBonus(state, 'harvestPct') > 0 && { label: 'Talents', value: extra(getTalentBonus(state, 'harvestPct')) },
         isPrestigeUnlocked(state) && {
           label: 'Prestige',
           value: extra(getPrestigeYieldBonusPct(prestigeUpgrades.prestige_yield)),
@@ -135,7 +139,7 @@ export function getHarvestStats(state: GameState): StatEntry[] {
           { label: 'Meilleur Combo', value: `×${formatNumber(state.bestCombo)}` },
         ],
         max: isPrestigeUnlocked(state)
-          ? `+${formatDecimal(getComboStepBonusPctAtLevel(PRESTIGE_UPGRADES.prestige_combo.maxLevel))} %`
+          ? `+${formatDecimal(getComboStepBonusPctAtLevel(PRESTIGE_UPGRADES.prestige_combo.maxLevel) + getTalentValueAtLevel('talent_combo', TALENTS.talent_combo.maxLevel))} %`
           : undefined,
       },
       {

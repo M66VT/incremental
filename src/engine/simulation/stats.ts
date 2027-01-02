@@ -71,6 +71,7 @@ import {
 } from './bees';
 import { getComboStepPct, getComboYieldMultiplier, getFrenzyMultiplier } from './combo';
 import { isItemActive } from './items';
+import { getTalentBonus } from './talents';
 import {
   areGoldenCropsUnlocked,
   areGoldenPlotsUnlocked,
@@ -157,8 +158,13 @@ export function getMarketBasketBonusPct(level: number): number {
   return Math.max(0, Math.floor(level)) * MARKET_BASKET_STEP_PCT;
 }
 
+/** Damage of the Scythe itself, before everything that multiplies it. */
+export function getScytheBaseDamage(state: GameState): number {
+  return getBenchDamage(state) * (1 + getTalentBonus(state, 'scytheBasePct') / 100);
+}
+
 export function getScytheDamage(state: GameState): number {
-  const bench = getBenchDamage(state);
+  const base = getScytheBaseDamage(state);
   const relayMult =
     getMillBladeMultiplierAtLevel(state.millUpgrades.mill_blade) *
     getMarketBladeMultiplierAtLevel(state.marketUpgrades.market_blade);
@@ -169,7 +175,7 @@ export function getScytheDamage(state: GameState): number {
     : 1;
   const villageMult = 1 + getVillageEffectPct(state, 'forge') / 100;
   const permanent = getGlowMultipliers(state.totalAmber).damage * getTrophyMultiplier(state) * villageMult;
-  const raw = bench * relayMult * prestigeMult * shopMult * permanent * itemMult;
+  const raw = base * relayMult * prestigeMult * shopMult * permanent * itemMult;
   return raw < 10 ? Number(raw.toFixed(1)) : Math.round(raw);
 }
 
@@ -328,7 +334,8 @@ export function getHarvestBonusPct(state: GameState): number {
     getPrestigeYieldBonusPct(state.prestigeUpgrades.prestige_yield) +
     (getGlowMultipliers(state.totalAmber).harvest - 1) * 100 +
     getStarBonusPct(state) +
-    getVillageEffectPct(state, 'hall')
+    getVillageEffectPct(state, 'hall') +
+    getTalentBonus(state, 'harvestPct')
   );
 }
 

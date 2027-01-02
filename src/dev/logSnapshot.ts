@@ -27,6 +27,7 @@ export interface RunLogProgress {
     gold: number;
     amber: number;
     pearls: number;
+    talentPoints?: number; // Missing from logs older than the Talents
   };
 }
 
@@ -57,8 +58,8 @@ export interface RunLogSnapshot {
 
 export function buildProgress(state: GameState): RunLogProgress {
   const levels: Record<string, number> = {};
-  const { upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades, marketUpgrades } = state;
-  for (const table of [upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades, marketUpgrades]) {
+  const { upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades, marketUpgrades, talents } = state;
+  for (const table of [upgrades, prestigeUpgrades, shopUpgrades, beeUpgrades, millUpgrades, barnUpgrades, marketUpgrades, talents]) {
     for (const [id, level] of Object.entries(table)) if (level > 0) levels[id] = level;
   }
   for (const id of VILLAGE_BUILDING_ORDER) {
@@ -83,6 +84,7 @@ export function buildProgress(state: GameState): RunLogProgress {
       gold: state.totalGold,
       amber: state.totalAmber,
       pearls: state.totalPearls,
+      talentPoints: state.totalTalentPoints,
     },
   };
 }

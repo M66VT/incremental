@@ -5,6 +5,7 @@ import {
   spawnFrenzyStart,
   spawnLevelUp,
   spawnPrestige,
+  spawnCloverFound,
   spawnWaveUnlock,
 } from './effects/callouts';
 import { drawEffects } from './effects/draw';
@@ -81,6 +82,9 @@ export class TactileEffects {
           break;
         case 'butterfly_catch':
           spawnButterflyCatch(this.pools, ev, view);
+          break;
+        case 'clover_found':
+          spawnCloverFound(this.pools, ev, view);
           break;
         case 'replant':
           springReplant(this.pools, ev);

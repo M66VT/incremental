@@ -27,6 +27,7 @@ import {
   getMillAmberBonusPct,
   getMillBatchSize,
   getMillBulkQuote,
+  getMillCloverBonusPct,
   getMillDoubleChanceAtLevel,
   getMillFeastSeconds,
   getMillGrowthBonusPct,
@@ -107,6 +108,8 @@ function formatMillStat(id: MillUpgradeId, level: number): string {
       return `×${formatDecimal(getGiantYieldMultiplierAtLevel(level))}`;
     case 'mill_offline':
       return `${formatDecimal(getOfflineMaxSecondsAtLevel(level) / 3600)} h`;
+    case 'mill_clover':
+      return `×${formatDecimal(1 + getMillCloverBonusPct(level) / 100, 2)}`;
     case 'mill_vat':
       return `×${formatNumber(getMillVatSizeAtLevel(level))}`;
     case 'mill_items':

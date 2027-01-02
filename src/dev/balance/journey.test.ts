@@ -169,7 +169,7 @@ describe('simulated player over days', () => {
     const state = createInitialState(() => 0.5);
     state.defeatedBosses.push('amber_marmot');
     state.pearls = 1000;
-    for (let i = 0; i < 5; i++) shopWithPearls(state, [], () => true);
+    for (let i = 0; i < 5; i++) shopWithPearls(state, [], () => 0.5, () => true);
     expect(Object.values(state.shopUpgrades).reduce((a, b) => a + b, 0)).toBe(5);
   });
 

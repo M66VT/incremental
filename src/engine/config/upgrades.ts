@@ -114,11 +114,10 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
     maxLevel: 15, // +11% / lvl, then +2% in the next rows
     costs: cropCosts('wheat', 15, 18, 1.33),
   },
-  // Berry: Market. Grape: Mill
-  harvest_apple: laterRow('harvest_apple', 'Quantité récoltée II', 'apple', 30, appleClimb(10, 16, 10_000)),
-  harvest_pumpkin: laterRow('harvest_pumpkin', 'Quantité récoltée III', 'pumpkin', 65, series('pumpkin', 10, 1.3)),
-  harvest_mushroom: laterRow('harvest_mushroom', 'Quantité récoltée IV', 'mushroom', 105, series('mushroom', 10, 1.3)),
-  harvest_lotus: laterRow('harvest_lotus', 'Quantité récoltée V', 'lotus', 125, series('lotus', 10, 1.3)),
+  // Apple: Talents. Berry: Market. Grape: Mill
+  harvest_pumpkin: laterRow('harvest_pumpkin', 'Quantité récoltée II', 'pumpkin', 65, series('pumpkin', 10, 1.3)),
+  harvest_mushroom: laterRow('harvest_mushroom', 'Quantité récoltée III', 'mushroom', 105, series('mushroom', 10, 1.3)),
+  harvest_lotus: laterRow('harvest_lotus', 'Quantité récoltée IV', 'lotus', 125, series('lotus', 10, 1.3)),
   giant_chance: {
     id: 'giant_chance',
     name: 'Culture Géante',
@@ -181,7 +180,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeConfig> = {
 export const BENCH_FAMILIES = {
   scythe_damage: ['scythe_damage', 'scythe_apple', 'scythe_berry', 'scythe_grape', 'scythe_lotus'],
   water_power: ['water_power', 'water_apple', 'water_berry', 'water_grape'],
-  harvest_yield: ['harvest_yield', 'harvest_apple', 'harvest_pumpkin', 'harvest_mushroom', 'harvest_lotus'],
+  harvest_yield: ['harvest_yield', 'harvest_pumpkin', 'harvest_mushroom', 'harvest_lotus'],
 } as const satisfies Partial<Record<UpgradeId, readonly UpgradeId[]>>;
 export type BenchFamilyId = keyof typeof BENCH_FAMILIES;
 export const BENCH_FAMILY_ORDER = Object.keys(BENCH_FAMILIES) as BenchFamilyId[];
@@ -441,6 +440,12 @@ export const SHOP_UPGRADES: Record<ShopUpgradeId, ShopUpgradeConfig> = {
     maxLevel: 9, // 1 -> 10 charges stored
     costs: [3, 6, 12, 24, 45, 80, 130, 200, 300],
   },
+  shop_talent: {
+    id: 'shop_talent',
+    name: 'Chance de trèfle',
+    maxLevel: 8, // 1% -> 5% per emptied vial, before the Mill and the Village
+    costs: [20, 60, 150, 350, 700, 1200, 2000, 3000],
+  },
 };
 
 export const SHOP_UPGRADE_ORDER: readonly ShopUpgradeId[] = [
@@ -448,6 +453,7 @@ export const SHOP_UPGRADE_ORDER: readonly ShopUpgradeId[] = [
   'shop_water',
   'shop_gold',
   'shop_capacity',
+  'shop_talent',
 ];
 
 export interface BeeUpgradeConfig {

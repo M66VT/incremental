@@ -19,6 +19,7 @@ import {
   foundBuilding,
   goToWave,
   hammerSite,
+  learnTalent,
   moveBuilding,
   performPrestige,
   openMillStation,
@@ -48,6 +49,7 @@ import type {
   MillUpgradeId,
   PrestigeUpgradeId,
   ShopUpgradeId,
+  TalentId,
   UpgradeId,
   VillageBuildingId,
 } from '../../engine/types';
@@ -66,6 +68,7 @@ export function useGameActions(
   const [poppedUpgrade, popUpgrade] = usePopped<readonly UpgradeId[]>();
   const [poppedPrestige, popPrestige] = usePopped<PrestigeUpgradeId>();
   const [poppedShop, popShop] = usePopped<ShopUpgradeId>();
+  const [poppedTalent, popTalent] = usePopped<TalentId>();
   const [poppedMill, popMill] = usePopped<MillUpgradeId>();
   const [poppedBee, popBee] = usePopped<BeeUpgradeId>();
   const [poppedMarket, popMarket] = usePopped<MarketUpgradeId>();
@@ -106,6 +109,7 @@ export function useGameActions(
     poppedUpgrade,
     poppedPrestige,
     poppedShop,
+    poppedTalent,
     poppedMill,
     poppedBee,
     poppedBarn,
@@ -129,6 +133,9 @@ export function useGameActions(
 
     buyShopUpgrade: (id: ShopUpgradeId, mode: BuyMode) =>
       purchase((s, ev) => buyShopUpgradeBulk(s, id, mode, ev), () => popShop(id)),
+
+    learnTalent: (id: TalentId) =>
+      purchase((s, ev) => Number(learnTalent(s, id, ev)), () => popTalent(id)),
 
     buyMillUpgrade: (id: MillUpgradeId, mode: BuyMode) =>
       purchase((s, ev) => buyMillUpgradeBulk(s, id, mode, ev), () => popMill(id)),

@@ -12,6 +12,8 @@ import {
   PRESTIGE_UPGRADES,
   SHOP_UPGRADE_ORDER,
   SHOP_UPGRADES,
+  TALENT_ORDER,
+  TALENTS,
   UPGRADE_ORDER,
   UPGRADES,
   VILLAGE_BUILDING_ORDER,
@@ -22,6 +24,7 @@ import {
   canFound,
   getExpectedCritFactor,
   getScytheDamage,
+  getTalentCost,
   getVillageLevel,
   isBarnUnlocked,
   isBeeUpgradeOpen,
@@ -30,6 +33,7 @@ import {
   isMillUpgradeUnlocked,
   isPrestigeUpgradeUnlocked,
   isShopUpgradeUnlocked,
+  isTalentOpen,
   isVillageUnlocked,
 } from '../../engine/simulation';
 import type { GameState } from '../../engine/types';
@@ -80,6 +84,11 @@ export function listOpenPurchases(
     if (level < maxLevel && isShopUpgradeUnlocked(state, id)) {
       add('Boutique', SHOP_UPGRADES[id], level, { pearls: costs[level] });
     }
+  }
+  for (const id of TALENT_ORDER.filter(allows)) {
+    const level = state.talents[id];
+    const cost = getTalentCost(state, id);
+    if (cost !== null && isTalentOpen(state, id)) add('Talents', TALENTS[id], level, { talentPoints: cost });
   }
   for (const config of Object.values(BEE_UPGRADES)) {
     const { id, currency, costs, maxLevel } = config;
@@ -135,12 +144,13 @@ export function getEarned(state: GameState): Amounts {
     gold: state.totalGold,
     amber: state.totalAmber,
     pearls: state.totalPearls,
+    talentPoints: state.totalTalentPoints,
   };
 }
 
 export function getStock(state: GameState): Amounts {
-  const { crops, millGoods, gold, amber, pearls } = state;
-  return { ...crops, ...millGoods, ...state.village.materials, gold, amber, pearls };
+  const { crops, millGoods, gold, amber, pearls, talentPoints } = state;
+  return { ...crops, ...millGoods, ...state.village.materials, gold, amber, pearls, talentPoints };
 }
 
 export function mapAmounts(amounts: Amounts, map: (amount: number, id: ResourceId) => number): Amounts {

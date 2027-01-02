@@ -111,7 +111,7 @@ export function countVillageCopies(state: GameState, id: VillageBuildingId): num
 }
 
 /** Levels of every building of this kind, added up. */
-export function getVillageLevel(state: GameState, id: VillageBuildingId): number {
+export function getVillageLevel(state: Pick<GameState, 'village'>, id: VillageBuildingId): number {
   return state.village.lots.reduce((sum, { building, level }) => sum + (building === id ? level : 0), 0);
 }
 

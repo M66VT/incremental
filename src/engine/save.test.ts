@@ -185,6 +185,15 @@ describe('Save clamping', () => {
     expect(loaded.bees.waterer.unlocked).toBe(false);
   });
 
+  it('gives back the Apples of the harvest row that became a talent, once', () => {
+    const raw = JSON.parse(serializeState(createInitialState()));
+    raw.upgrades.harvest_apple = 3;
+    raw.crops.apple = 100;
+    const loaded = deserializeState(JSON.stringify(raw))!;
+    expect(loaded.crops.apple).toBe(100 + 16 + 33 + 67);
+    expect(deserializeState(serializeState(loaded))!.crops.apple).toBe(loaded.crops.apple);
+  });
+
   it('gives back the Pearls of the harvest upgrade the Shop no longer sells, once', () => {
     const raw = JSON.parse(serializeState({ ...createInitialState(), pearls: 5 }));
     raw.shopUpgrades.shop_yield = 2;

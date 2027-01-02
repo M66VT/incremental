@@ -13,6 +13,7 @@ import {
   HARVEST_COMBO_MAX,
   HARVEST_COMBO_WINDOW_SECONDS,
   PRESTIGE_UPGRADES,
+  TALENTS,
   UPGRADES,
 } from './config';
 import {
@@ -75,11 +76,13 @@ describe('Harvest Combo', () => {
     expect(state).toMatchObject({ harvestCombo: 0, lastReapedTile: null, bestCombo: 3 });
   });
 
-  it('adds yield at each step, more with Prestige', () => {
+  it('adds yield at each step, more with Prestige and Talents', () => {
     const { state } = comboState();
     expect(getComboStepPct(state)).toBe(HARVEST_COMBO_BASE_STEP_PCT);
     expect(getComboYieldMultiplier(1, 2)).toBe(1);
     expect(getComboYieldMultiplier(6, 2)).toBeCloseTo(1.12, 4);
+    state.talents.talent_combo = TALENTS.talent_combo.maxLevel;
+    expect(getComboStepPct(state)).toBe(2 * HARVEST_COMBO_BASE_STEP_PCT);
     const before = getComboStepPct(state);
     state.prestigeUpgrades.prestige_combo = PRESTIGE_UPGRADES.prestige_combo.maxLevel;
     expect(getComboStepPct(state)).toBeGreaterThan(before);

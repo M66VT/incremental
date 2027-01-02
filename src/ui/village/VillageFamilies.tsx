@@ -1,7 +1,13 @@
 import { getVillageBuildingIconUrl } from '../../canvas/menuIcons';
 import { VILLAGE_BUILDINGS, VILLAGE_FAMILIES } from '../../engine/config';
 import { formatDecimal } from '../../engine/format';
-import { getVillageEffectPct, getVillageLevel, getVillageProgress } from '../../engine/simulation';
+import {
+  getGardenTalentBonusPct,
+  getVillageEffectPct,
+  getVillageLevel,
+  getVillageProgress,
+  getWellPearlCharges,
+} from '../../engine/simulation';
 import type { GameState, VillageBuildingId, VillageFamily } from '../../engine/types';
 
 const FAMILIES: readonly { id: VillageFamily; title: string }[] = [
@@ -21,6 +27,16 @@ export function FamilyTitle({ state, id }: { state: GameState; id: VillageFamily
       <span className="tabular-nums">{Math.floor(getVillageProgress(state, id) * 100)} %</span>
     </div>
   );
+}
+
+/** Smaller help that some buildings give on top of their main bonus. */
+export function formatSideBonus(id: VillageBuildingId, level: number, pct: number): string | null {
+  if (id === 'well') {
+    const kept = getWellPearlCharges(level);
+    return `+${kept} Perle${kept > 1 ? 's' : ''} dans la fiole`;
+  }
+  if (id === 'garden') return `×${formatDecimal(1 + getGardenTalentBonusPct(pct) / 100, 2)} chance de morceau de trèfle`;
+  return null;
 }
 
 /** What the Village brings, split between itself and the fields. */

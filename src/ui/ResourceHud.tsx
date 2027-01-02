@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { getWaveCrops } from '../engine/config';
 import { formatNumber } from '../engine/format';
 import {
+  getComboStepPct,
   getComboYieldMultiplier,
   getXpForNextLevel,
   isFrenzyActive,
@@ -56,7 +57,7 @@ function ComboPill({ state }: { state: GameState }) {
   const combo = state.harvestCombo;
   if (!frenzy && combo < 2) return null;
   const comboPct = Math.round(
-    (getComboYieldMultiplier(combo, state.prestigeUpgrades.prestige_combo) - 1) * 100,
+    (getComboYieldMultiplier(combo, getComboStepPct(state)) - 1) * 100,
   );
   return (
     <div

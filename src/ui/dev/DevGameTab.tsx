@@ -237,6 +237,19 @@ export function DevGameTab({
             type="button"
             onClick={() =>
               mutate((s) => {
+                const n = boost(s.talentPoints, 10);
+                s.talentPoints += n;
+                s.totalTalentPoints += n;
+              }, 'Trèfles de talent ×10')
+            }
+            className="h-8 rounded-lg bg-[#2c1f50] border border-[#b48cff] text-[#efe2ff] text-[11px] font-black active:scale-95"
+          >
+            Trèfles
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              mutate((s) => {
                 const n = boost(s.amber, 50);
                 s.amber += n;
                 s.totalAmber += n;

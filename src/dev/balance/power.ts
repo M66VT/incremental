@@ -41,6 +41,7 @@ import {
   getItemDurationSeconds,
   getMaxCombo,
   getMaxPearlCharges,
+  getTalentChance,
   getMillDoubleChanceAtLevel,
   getMillSpeedMultiplier,
   getMillVatSizeAtLevel,
@@ -87,6 +88,7 @@ export type MetricId =
   | 'damp'
   | 'gold'
   | 'pearls'
+  | 'talentChance'
   | 'absence'
   | 'convoy'
   | 'glint'
@@ -115,6 +117,7 @@ export const METRIC_NAMES: Record<MetricId, string> = {
   damp: 'Terre humide',
   gold: 'Or',
   pearls: 'Réserve de Perles',
+  talentChance: 'Chance de trèfle',
   absence: 'Absence comptée',
   convoy: 'Convoi',
   glint: 'Éclats de la Route',
@@ -165,6 +168,7 @@ const METRICS: Record<MetricId, (state: GameState) => number> = {
   damp: (s) => 1 / getWetnessDecayPerSecond(s),
   gold: (s) => getCropSellPrice(s, 'apple'),
   pearls: getMaxPearlCharges,
+  talentChance: getTalentChance,
   absence: getOfflineMaxSeconds,
   convoy: (s) => getConvoyForce(s) * getConvoySupplies(s),
   glint: getGlintStrikes,
@@ -184,6 +188,7 @@ const TABLES = [
   'millUpgrades',
   'barnUpgrades',
   'marketUpgrades',
+  'talents',
 ] as const;
 
 /** Spreads these levels over the copies of a building, founding on free lots those that are missing. */
@@ -226,6 +231,7 @@ export function copyAtBest(state: GameState, best: ReadonlyMap<string, number>):
     millUpgrades: { ...state.millUpgrades },
     barnUpgrades: { ...state.barnUpgrades },
     marketUpgrades: { ...state.marketUpgrades },
+    talents: { ...state.talents },
     village: { ...state.village, lots: state.village.lots.map((lot) => ({ ...lot })) },
   };
   setLevels(copy, best);

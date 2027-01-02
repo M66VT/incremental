@@ -16,6 +16,9 @@ export function drawButterflyIcon(): string {
   return p.toDataUrl();
 }
 
+/** Graduations that the vial has room for. */
+const MAX_TICKS = 10;
+
 export function drawDewVialSprite(
   fillSteps: number,
   maxSteps: number,
@@ -61,7 +64,8 @@ export function drawDewVialSprite(
 
   // Capacity graduation ticks when upgraded beyond x1
   if (unlocked && maxCharges > 1) {
-    for (let i = 1; i < maxCharges; i++) {
+    const step = Math.ceil(maxCharges / MAX_TICKS); // Too many would fill the glass
+    for (let i = step; i < maxCharges; i += step) {
       const ty = Math.round(botY - 2 - (i / maxCharges) * innerH);
       p.rect(7, ty, 3, 1, '#09141d');
       p.rect(14, ty, 3, 1, '#09141d');

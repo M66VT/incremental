@@ -17,6 +17,7 @@ import type { BossId, CropId, GameState, MenuIconId, PearlLockId, PrestigeUpgrad
 /** Boss that opens each gated menu screen. Screens left out are not gated by a Boss. */
 export const SCREEN_UNLOCK_BOSS = {
   shop: 'amber_marmot',
+  talents: 'copper_fox',
   barn: 'barn_ram',
   prestige: 'bramble_hedgehog',
   hive: 'amber_marmot',
@@ -140,6 +141,10 @@ export function isOfflineModeUnlocked(state: GameState): boolean {
 
 export function isSatchelUnlocked(state: GameState): boolean {
   return isBossDefeated(state, 'copper_fox');
+}
+
+export function areTalentsUnlocked(state: GameState): boolean {
+  return isBossDefeated(state, SCREEN_UNLOCK_BOSS.talents);
 }
 
 export function isMarketUnlocked(state: GameState): boolean {
